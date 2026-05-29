@@ -12,5 +12,7 @@ interface LocalModelManager {
 
     suspend fun downloadModel(): ModelReadinessState = getReadinessState()
 
+    fun lastDownloadError(): String? = null
+
     suspend fun deleteModel(): ModelReadinessState = getReadinessState()
 }

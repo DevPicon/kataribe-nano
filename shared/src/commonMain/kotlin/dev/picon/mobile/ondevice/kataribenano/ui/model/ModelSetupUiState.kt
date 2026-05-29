@@ -76,11 +76,12 @@ data class ModelSetupUiState(
         fun createMock(
             selectedModel: LocalModelDescriptor?,
             readinessState: ModelReadinessState = ModelReadinessState.UNKNOWN,
+            statusMessage: String = defaultStatusMessage(readinessState, selectedModel),
         ): ModelSetupUiState {
             return ModelSetupUiState(
                 selectedModel = selectedModel,
                 readinessState = readinessState,
-                statusMessage = defaultStatusMessage(readinessState, selectedModel),
+                statusMessage = statusMessage,
             )
         }
     }
@@ -122,7 +123,7 @@ private fun MockModelSetupAction.statusMessage(
     }
 }
 
-private fun defaultStatusMessage(
+internal fun defaultStatusMessage(
     readinessState: ModelReadinessState,
     selectedModel: LocalModelDescriptor?,
 ): String {

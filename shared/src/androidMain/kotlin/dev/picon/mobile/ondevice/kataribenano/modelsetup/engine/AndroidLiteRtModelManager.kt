@@ -4,10 +4,16 @@ import dev.picon.mobile.ondevice.kataribenano.inference.AndroidLiteRtRuntime
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.LocalModelDescriptor
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.ModelReadinessState
 
+private const val TAG = "ModelManager"
+private fun log(msg: String) = println("D/$TAG: $msg")
+
 class AndroidLiteRtModelManager internal constructor(
     private val runtime: AndroidLiteRtRuntime,
     private val downloader: AndroidModelDownloader,
 ) : LocalModelManager {
+
+    private var _lastDownloadError: String? = null
+    override fun lastDownloadError(): String? = _lastDownloadError
 
     constructor(runtime: AndroidLiteRtRuntime) : this(
         runtime = runtime,
@@ -27,12 +33,21 @@ class AndroidLiteRtModelManager internal constructor(
     }
 
     override suspend fun downloadModel(): ModelReadinessState {
+        _lastDownloadError = null
         return try {
+            log("downloadModel: starting download of ${runtime.selectedModel().displayName}")
             downloader.download(runtime.selectedModel())
+            log("downloadModel: download complete, running prepare")
             prepareSelectedModel()
-        } catch (_: AndroidModelDownloader.AndroidModelDownloadException) {
+        } catch (exception: AndroidModelDownloader.AndroidModelDownloadException) {
+            val cause = exception.cause
+            val detail = if (cause != null) "${cause.javaClass.simpleName}: ${cause.message}" else exception.message
+            log("downloadModel: failed — $detail")
+            _lastDownloadError = exception.message ?: "Download failed."
             ModelReadinessState.ERROR
-        } catch (_: AndroidLiteRtRuntime.AndroidLiteRtRuntimeException) {
+        } catch (exception: AndroidLiteRtRuntime.AndroidLiteRtRuntimeException) {
+            log("downloadModel: runtime prepare failed — ${exception.message}")
+            _lastDownloadError = exception.message
             runtime.getReadinessState()
         }
     }

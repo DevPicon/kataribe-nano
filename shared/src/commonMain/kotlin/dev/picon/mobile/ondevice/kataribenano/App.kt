@@ -20,6 +20,7 @@ import dev.picon.mobile.ondevice.kataribenano.narration.engine.NarrationOrchestr
 import dev.picon.mobile.ondevice.kataribenano.ui.model.CharacterCreationUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.model.MockModelSetupAction
 import dev.picon.mobile.ondevice.kataribenano.ui.model.ModelSetupUiState
+import dev.picon.mobile.ondevice.kataribenano.ui.model.defaultStatusMessage
 import dev.picon.mobile.ondevice.kataribenano.ui.model.StoryUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.screens.KataribeNanoAppRoot
 import dev.picon.mobile.ondevice.kataribenano.ui.theme.ArcaneConsoleTheme
@@ -105,9 +106,14 @@ fun App(
                     )
                     val finalState = modelManager?.downloadModel()
                         ?: ModelReadinessState.ERROR
+                    val errorMessage = if (finalState == ModelReadinessState.ERROR) {
+                        modelManager?.lastDownloadError()
+                    } else null
                     modelSetupState = ModelSetupUiState.createMock(
                         selectedModel = selectedModel,
                         readinessState = finalState,
+                        statusMessage = errorMessage
+                            ?: defaultStatusMessage(finalState, selectedModel),
                     )
                     navigationState = navigationState.withModelReadiness(finalState)
                 }

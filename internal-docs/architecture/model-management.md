@@ -63,3 +63,4 @@ This documentation supports:
 - Task 018 — Android LiteRT-LM Integration
 - Task 019 — iOS LiteRT-LM Integration
 - Task 021A — Android Model Download Flow
+- Task 022A — iOS Model Download Flow

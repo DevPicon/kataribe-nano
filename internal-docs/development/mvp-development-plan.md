@@ -1538,6 +1538,192 @@ fix character creation UX so the seal action is clearly communicated.
   - `./gradlew :shared:compileCommonMainKotlinMetadata` — passed
   - `./gradlew :shared:testAndroidHostTest` — 128 tests passed
 
+### Task 022 — iOS Real LiteRT-LM Validation
+
+**Status: Pending**
+
+**Goal**: Validate whether Gemma 4 E2B can realistically power Kataribe Nano
+gameplay on iOS. Confirm bridge/framework availability, real model load
+behavior, prompt handoff, airplane-mode isolation, latency, memory pressure,
+and narration quality. Determine whether iOS is ready for cross-platform
+tuning or blocked by bridge availability.
+
+**Prerequisite**: Task 022A must be completed before real-device validation
+can proceed without manual file placement.
+
+**Scope (iOS-only)**:
+- Real device validation on a physical iOS device
+- Real model load if the native LiteRT-LM bridge/framework is available and
+  linked into the iOS target
+- Document bridge-unavailable behavior if the native bridge is still missing
+- Prompt handoff from shared `NarrationOrchestrator` to iOS narrator
+- Airplane mode validation (after download)
+- Latency observations: SHA-256 verification time, model load time, generation
+  time per narration
+- Memory pressure observations: available RAM, thermal behavior
+- Narration quality evaluation: Good / Acceptable / Poor using the criteria
+  defined in `internal-docs/testing/android-litert-validation.md`
+- Readiness gate determination: is iOS ready for cross-platform performance
+  tuning, or is it blocked by bridge availability?
+- Create `internal-docs/testing/ios-litert-validation.md` with validation
+  procedure, expected ranges, and recorded observations
+
+**Bridge-unavailable fallback**:
+If the native LiteRT-LM iOS bridge/framework is not yet linked:
+- Document the exact error or fallback behavior observed
+- Confirm the "bridge unavailable" state is correctly isolated behind the iOS
+  adapter boundary
+- Mark Task 022 as Blocked with reason: bridge not available
+- Document what is needed to unblock (framework version, linking step, etc.)
+
+**Prohibited**:
+- Architecture redesign
+- New gameplay systems
+- RAG implementation
+- Android changes
+- UI redesign beyond strictly necessary loading state
+
+**Validation target**:
+- Physical iOS device with `gemma-4-E2B-it.litertlm` in the app's local
+  storage directory
+- Airplane mode enabled during gameplay validation (after download)
+- Expected ranges (hypothesis, not confirmed): SHA-256 ~5–15s, load
+  ~10–30s, generation ~15–60s per narration
+
+**Validation document**: `internal-docs/testing/ios-litert-validation.md`
+(to be created during Task 022)
+
+**Verification commands**:
+- `./gradlew :shared:compileCommonMainKotlinMetadata`
+- `./gradlew :shared:iosSimulatorArm64Test` (where available)
+
+**Task relationships**:
+- Task 022 = real iOS LiteRT validation (this task)
+- Task 022A = in-app iOS model download flow, required to enable realistic
+  validation without manual file placement
+- Task 022B = iOS runtime and UX hardening derived from real-device findings
+
+**Implementation record**:
+- Implementation commit: TBD
+- Docs commit: TBD
+
+### Task 022A — iOS Model Download Flow
+
+**Status: Pending**
+
+**Goal**: Implement a minimal iOS model download flow so Task 022 can
+validate real LiteRT-LM inference without manually copying the model file.
+Mirrors the scope of Task 021A for Android.
+
+**Scope (iOS-only)**:
+- iOS model downloader — HTTP download to temp file, rename on success,
+  delete temp on failure; injectable download source for testability
+- `LocalModelManager.downloadModel()` iOS override using the shared
+  interface added in Task 021A
+- Local storage location: `<Application Support>/models/gemma-4-E2B-it.litertlm`
+  (iOS equivalent of Android's `<filesDir>/models/`)
+- SHA-256 verification using `DefaultLocalModels.gemma4E2B` metadata after
+  download
+- `deleteModel()` — removes local model file, resets readiness state to
+  MISSING
+- Retry-safe: after delete or failure, DOWNLOAD MODEL re-enables
+- No custom model URL flow — use `DefaultLocalModels.gemma4E2B.downloadUrl`
+- Tests must not download the real model — use a fake/injectable HTTP source
+
+**Download behavior**:
+- Download URL from `DefaultLocalModels.gemma4E2B.downloadUrl`
+- Destination: `<Application Support>/models/gemma-4-E2B-it.litertlm`
+- Uses temp file during download; renames atomically on success
+- Temp file deleted on failure — no corrupt final file left
+- After successful download, transitions to DOWNLOADED state
+- SHA-256 verification and model load triggered by explicit LOAD MODEL action
+
+**Tests added** (mirrors `AndroidModelDownloadTest` scope):
+- Destination path resolves to expected iOS-local directory
+- Download writes content to final file
+- Models directory created if missing
+- No temp file left after success
+- HTTP 404/500 throws appropriate platform exception
+- No final file after failed download
+- No temp file after failed download
+- Null URL throws exception
+- `deleteModel()` removes file, returns MISSING
+- `deleteModel()` enables re-download
+- Missing file maps to MISSING state
+- Checksum mismatch maps to ERROR state
+
+**Prohibited**:
+- Android download flow changes
+- Custom model URLs
+- Multiple model catalog
+- iOS download flow
+- RAG, persistence backend changes
+- Cloud inference
+
+**Verification commands**:
+- `./gradlew :shared:compileCommonMainKotlinMetadata`
+- `./gradlew :shared:iosSimulatorArm64Test` (where available)
+
+**Implementation record**:
+- Implementation commit: TBD
+- Docs commit: TBD
+
+### Task 022B — iOS Runtime/UX Hardening
+
+**Status: Pending**
+
+**Goal**: Apply hardening derived from iOS real-device validation findings.
+Mirror the improvements made in Task 021B for Android, adapted for iOS
+platform constraints and findings from Task 022.
+
+**Expected scope** (to be refined after Task 022 findings):
+
+#### Main-thread safety
+- Ensure model load, SHA-256 verification, and inference are dispatched off
+  the main thread on iOS
+- Verify Kotlin coroutines dispatch correctly on iOS with `Dispatchers.IO`
+  or add platform-specific bridging if required
+
+#### Loading/progress UX
+- Download progress indicator — determinate when Content-Length is known,
+  indeterminate otherwise
+- Mirrors Android `LinearProgressIndicator` behavior from Task 021B
+
+#### State survival
+- Confirm UI state survives iOS app lifecycle transitions
+  (background/foreground, low-memory warnings)
+- Identify where process-scoped resources (runtime, model manager, narrator)
+  should be anchored on iOS
+
+#### Explicit detect-vs-load flow
+- `detectLocalState()` equivalent for iOS: fast filesystem check
+  (session active → READY, file exists → DOWNLOADED, no file → MISSING)
+- Startup uses detect only; LOAD MODEL is an explicit user action
+
+#### Bridge error UX
+- If the native LiteRT-LM bridge is unavailable, surface a clear status
+  message rather than a silent failure or crash
+- Bridge error state must remain isolated behind the iOS adapter boundary
+
+#### App responsiveness under memory pressure
+- Confirm model load and inference do not trigger iOS watchdog kills or
+  memory-pressure termination
+- Document observed peak memory usage in validation notes
+
+**Prohibited**:
+- Android changes
+- New gameplay systems
+- RAG implementation
+- Architecture redesign
+
+**Verification commands**:
+- `./gradlew :shared:compileCommonMainKotlinMetadata`
+- `./gradlew :shared:iosSimulatorArm64Test` (where available)
+
+**Implementation record**:
+- Implementation commit: TBD
+- Docs commit: TBD
+
 ## Phases
 
 ### Phase 0 — Repository Baseline
@@ -1711,6 +1897,44 @@ Suggested commits:
 - feat(memory): add memory entry model
 - feat(rag): add retrieval contract
 - feat(context): include retrieved lore in prompt
+
+### Phase 9 — Cross-Platform Tuning
+
+**Prerequisite**: This phase must not begin until all of the following are
+true:
+
+- Task 021 (Android real LiteRT validation) — Completed
+- Task 021A (Android model download flow) — Completed
+- Task 021B (Android runtime/UX hardening) — Completed
+- Task 022 (iOS real LiteRT validation) — Completed **or** Blocked with
+  documented reason
+- Task 022A (iOS model download flow) — Completed **or** Blocked with
+  documented reason
+- Task 022B (iOS runtime/UX hardening) — Completed **or** Blocked with
+  documented reason
+
+If any iOS task is Blocked, the block reason and unblock path must be
+recorded in the backlog before Phase 9 begins. Cross-platform tuning may
+proceed on Android only if the iOS block is hardware-level (bridge/framework
+not available), but the block must be explicit.
+
+Tasks:
+
+- Profile narration latency on both platforms with representative gameplay
+  prompts
+- Evaluate context window size vs. narration quality trade-offs
+- Tune prompt templates for on-device Gemma 4 E2B behavior
+- Evaluate streaming narration if LiteRT-LM API supports it on both platforms
+- Benchmark peak memory usage under a typical gameplay session
+- Compare Android and iOS narration quality for identical prompts
+- Document platform-specific constraints in
+  `internal-docs/testing/cross-platform-tuning-notes.md`
+
+Suggested commits:
+
+- perf(inference): tune prompt context for on-device latency
+- perf(narration): optimize token budget for Gemma 4 E2B
+- docs: add cross-platform latency observations
 
 ## Initial Recommended Sprint
 

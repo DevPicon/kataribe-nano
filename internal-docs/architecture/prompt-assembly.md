@@ -150,3 +150,29 @@ Future retrieval-backed lore may be added as an optional extension after Task
 
 Task 018 and Task 019 should consume prompt text through the shared narration
 orchestrator rather than rebuilding prompts inside platform integrations.
+
+## Retrieved Lore in Prompt Assembly (Task 020 / Task 020A)
+
+Retrieved lore is injected into the prompt via `PromptBuildInput.retrievedLore`
+and `NarrationOrchestrator.narrate(retrievedLore = ...)`. The lore section is
+optional: prompt builders only include it when the list is non-empty.
+
+### Lore Cap
+
+`PromptBuildInput.maxRetrievedLore` (default: 5) is enforced inside prompt
+assembly regardless of how many entries are passed via `retrievedLore`. Entries
+are sorted by `RetrievedMemory.relevanceScore` descending before the cap is
+applied, so only the most relevant entries are included. This bound enforces the
+small-context strategy and prevents accidental context explosion.
+
+The cap can be adjusted per call by setting `maxRetrievedLore` explicitly in
+`PromptBuildInput`, but the default of 5 should be sufficient for MVP narration.
+
+### Audit Note
+
+Retrieved lore is intentionally not propagated into `NarrationInput`. It is
+consumed during prompt assembly and surfaces only in the assembled prompt string.
+`NarrationInput` is the narrator's view of an already-built prompt, not an audit
+record of retrieval decisions. If traceability becomes a concrete requirement,
+the retrieval decision should be logged outside the narration pipeline rather
+than expanding `NarrationInput`.

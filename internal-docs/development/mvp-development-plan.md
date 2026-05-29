@@ -1230,6 +1230,75 @@ Implementation record:
   - MemoryContractTest added with 18 tests covering models, queries, ordering,
     prompt integration, and no-full-transcript assumptions.
 
+### Task 020A — RAG Contract Hardening
+
+Status:
+Completed.
+
+Scope:
+Harden the shared memory and retrieval contracts introduced in Task 020 based on
+independent review findings. No real vector database, embeddings, or persistence
+backend is implemented. Contracts, prompt assembly safeguards, and documentation
+only.
+
+Inputs:
+- Task 020 implementation and review findings
+- `internal-docs/architecture/persistence-and-memory-notes.md`
+- `internal-docs/architecture/prompt-assembly.md`
+
+Changes:
+
+1. Lore cap — `PromptBuildInput.maxRetrievedLore` (default 5) applied inside
+   `formatRetrievedLore`. Callers cannot accidentally inject unbounded lore.
+   Highest-relevance entries survive the cap. Cap is configurable per call.
+
+2. EmbeddingVector cohesion — Added `VectorStoreItem(entry, embedding)`.
+   `VectorStore` now uses `upsert(item)` and `upsertAll(items)` instead of the
+   previous `upsert(entries: List<MemoryEntry>)`. `EmbeddingVector` is no longer
+   an orphan: it is part of the public `VectorStore` contract.
+
+3. Timestamp semantics — `MemoryEntry.timestamp` changed from `Long = 0L` to
+   `Long? = null`. Null means unknown/unset. `0L` is a valid epoch timestamp.
+
+4. Importance range — Added `require(importance in 0.0f..1.0f)` to
+   `MemoryEntry.init`. Construction fails for values outside `[0.0, 1.0]`.
+
+5. Tag filter semantics — Documented OR semantics on `MemoryQuery.tags`. An
+   empty list means no tag filter; a non-empty list matches entries that contain
+   at least one listed tag.
+
+6. Contract relationship — Added KDoc to `VectorStore` and `RetrievalEngine`
+   clarifying their responsibilities and the layering between them.
+
+7. Orchestrator lore test — Added two tests to `NarrationOrchestratorTest`:
+   retrieved lore reaches the generated prompt; no-lore path is backward
+   compatible.
+
+8. Audit note — Documented why retrieved lore is not propagated into
+   `NarrationInput` (see `PromptBuildInput.from` and prompt-assembly.md).
+
+Out of scope:
+- Real vector database integration
+- Embedding generation
+- Platform-specific code
+- Real retrieval behavior
+- Persistence backend changes
+
+Tests added/updated:
+- `MemoryContractTest` updated: timestamp null default, importance boundary
+  validation (5 tests), `VectorStoreItem` construction (2 tests), lore cap
+  (3 tests), empty tag semantics (1 test).
+- `NarrationOrchestratorTest` updated: lore pass-through test, backward
+  compatibility test.
+
+Verification commands:
+- `./gradlew :shared:compileCommonMainKotlinMetadata`
+- `./gradlew :shared:testAndroidHostTest`
+
+Implementation record:
+- Commit: see below
+- Verification: both commands passed
+
 ## Phases
 
 ### Phase 0 — Repository Baseline

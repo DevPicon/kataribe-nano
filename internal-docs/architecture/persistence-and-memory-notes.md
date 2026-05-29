@@ -55,3 +55,35 @@ Prompt assembly format is also separate from persistence and memory strategy.
 The MVP should support multiple deterministic prompt formats through a simple
 factory, with Markdown sections as the default. Format experimentation must not
 change what state is persisted or require full transcript storage.
+
+## Memory Contract Details (Task 020 / Task 020A)
+
+### MemoryEntry
+
+`MemoryEntry.timestamp` is `Long?`. Null means unknown or unset. A value of `0L`
+is a valid timestamp (Unix epoch) and is explicitly distinct from null. This
+avoids silently ordering entries by recency when no timestamp was captured.
+
+`MemoryEntry.importance` is a `Float` in the range `[0.0, 1.0]`. Values outside
+this range are rejected at construction time via `require(...)`. Higher values
+indicate entries that should be preferred when competing for limited prompt space.
+
+`MemoryEntry.tags` are plain strings. Tag filtering in `MemoryQuery` uses OR
+semantics: an entry matches a query if it contains at least one of the query's
+listed tags. An empty tag list in the query means no tag filter is applied.
+
+### VectorStore and EmbeddingVector
+
+`VectorStore` owns raw vector persistence and similarity search. It accepts
+`VectorStoreItem` pairs (a `MemoryEntry` plus a pre-computed `EmbeddingVector`).
+The store does not generate embeddings; a future `EmbeddingService` will bridge
+raw entry text to `EmbeddingVector` values before calling `VectorStore.upsert`.
+
+### RetrievalEngine vs VectorStore
+
+`VectorStore` is the low-level persistence and search contract.
+`RetrievalEngine` is the higher-level read API used by prompt and context
+assembly. It may wrap a `VectorStore` and apply additional filtering, re-ranking,
+importance weighting, or result-count caps on top of raw similarity results.
+Prompt assembly and the narration orchestrator depend only on `RetrievalEngine`,
+never directly on `VectorStore`.

@@ -6,6 +6,9 @@ import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.ModelReadinessSta
 import java.io.File
 import java.security.MessageDigest
 
+private const val TAG = "LiteRtRuntime"
+private fun log(msg: String) = println("D/$TAG: $msg")
+
 class AndroidLiteRtRuntime internal constructor(
     private val modelDescriptor: LocalModelDescriptor,
     private val modelsDirectory: File,
@@ -64,7 +67,10 @@ class AndroidLiteRtRuntime internal constructor(
 
         readinessState = ModelReadinessState.VERIFYING
         modelDescriptor.sha256?.let { expectedSha256 ->
+            log("prepare: verifying SHA-256 for ${modelFile.name} (${modelFile.length()} bytes)")
+            val verifyStart = System.currentTimeMillis()
             val actualSha256 = modelFile.sha256()
+            val verifyMs = System.currentTimeMillis() - verifyStart
             if (!actualSha256.equals(expectedSha256, ignoreCase = true)) {
                 readinessState = ModelReadinessState.ERROR
                 throw AndroidLiteRtRuntimeException(
@@ -74,10 +80,13 @@ class AndroidLiteRtRuntime internal constructor(
                     ),
                 )
             }
+            log("prepare: SHA-256 verified in ${verifyMs}ms")
         }
 
         readinessState = ModelReadinessState.VERIFIED
         readinessState = ModelReadinessState.LOADING
+        log("prepare: loading model from ${modelFile.absolutePath}")
+        val loadStart = System.currentTimeMillis()
 
         try {
             val newSession = sessionFactory.create(
@@ -86,6 +95,8 @@ class AndroidLiteRtRuntime internal constructor(
             )
             newSession.initialize()
             session = newSession
+            val loadMs = System.currentTimeMillis() - loadStart
+            log("prepare: model READY — load took ${loadMs}ms")
             readinessState = ModelReadinessState.READY
             return readinessState
         } catch (exception: AndroidLiteRtRuntimeException) {
@@ -113,8 +124,13 @@ class AndroidLiteRtRuntime internal constructor(
                 ),
             )
 
+        log("generate: sending prompt (${prompt.length} chars)")
+        val generateStart = System.currentTimeMillis()
         return try {
-            loadedSession.generate(prompt)
+            val output = loadedSession.generate(prompt)
+            val generateMs = System.currentTimeMillis() - generateStart
+            log("generate: response received in ${generateMs}ms (${output.length} chars output)")
+            output
         } catch (throwable: Throwable) {
             readinessState = ModelReadinessState.ERROR
             throw AndroidLiteRtRuntimeException(throwable.toAndroidLiteRtFailure())

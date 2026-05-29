@@ -622,9 +622,16 @@ private fun StoryGameplayScreen(
                     )
                 }
             }
+            if (state.isGeneratingNarration) {
+                Text(
+                    text = "NARRATOR GENERATING...",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+            }
             TerminalButton(
                 onClick = onSubmitAction,
-                enabled = state.canSubmitAction && currentCharacter != null,
+                enabled = state.canSubmitAction && currentCharacter != null && !state.isGeneratingNarration,
             ) {
                 Text("RESOLVE ACTION")
             }

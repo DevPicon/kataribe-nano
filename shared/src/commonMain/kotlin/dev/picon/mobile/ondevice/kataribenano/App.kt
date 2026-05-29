@@ -144,11 +144,12 @@ fun App(
             },
             onSubmitAction = {
                 coroutineScope.launch {
+                    storyState = storyState.copy(isGeneratingNarration = true)
                     storyState = storyState.submitAction(
                         character = characterCreationState.createdCharacter,
                         actionResolver = actionResolver,
                         narrationOrchestrator = narrationOrchestrator,
-                    )
+                    ).copy(isGeneratingNarration = false)
                 }
             },
         )

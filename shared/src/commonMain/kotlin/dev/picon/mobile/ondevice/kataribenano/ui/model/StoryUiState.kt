@@ -22,6 +22,7 @@ data class StoryUiState(
     val latestResolution: SceneResolutionResult? = null,
     val latestPrompt: String = "",
     val validationMessage: String? = null,
+    val isGeneratingNarration: Boolean = false,
 ) {
     val pendingAction: PlayerAction?
         get() = actionInput.trim()

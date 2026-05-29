@@ -920,7 +920,7 @@ Definition of Done:
 ### Task 017 — Minimal Persistence Store
 
 Status:
-Pending.
+Completed. Commit: `10779e0 feat(persistence): add minimal game snapshot store`.
 
 Scope:
 Implement a minimal KMP-friendly persistence boundary and simple MVP store.
@@ -941,16 +941,18 @@ Out of scope:
 - Cloud sync
 
 Tests:
-- Save and load a snapshot.
-- Missing snapshot returns an empty/null state as designed.
-- Stored data does not require model inference.
+- Saving then loading returns the same snapshot.
+- Loading with no saved snapshot returns `null`.
+- `hasSnapshot()` reflects saved and cleared state.
+- `clear()` removes the saved snapshot.
+- Saving a new snapshot overwrites the previous one.
 
 Verification commands:
 - `./gradlew :shared:compileCommonMainKotlinMetadata`
 - `./gradlew :shared:testAndroidHostTest`
 
 Commit strategy:
-- `feat(persistence): add minimal game snapshot storage`
+- `feat(persistence): add minimal game snapshot store`
 
 Definition of Done:
 - Minimal save/load path is covered by tests.

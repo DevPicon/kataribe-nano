@@ -348,7 +348,7 @@ Definition of Done:
 ### Task 005 — Scene and Action Models
 
 Status:
-Pending.
+Completed. Commit: `0a94e1f feat(game): add scene and action models`.
 
 Scope:
 Define shared story scene and player action models used by the deterministic

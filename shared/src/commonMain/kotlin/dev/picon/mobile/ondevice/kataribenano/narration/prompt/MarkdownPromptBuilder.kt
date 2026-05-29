@@ -14,6 +14,9 @@ class MarkdownPromptBuilder : PromptBuilder {
             appendSection("Player Action", content.playerAction)
             appendSection("Resolved Dice/Result Data", content.resolvedDiceResultData)
             appendSection("Short Recap", content.shortRecap)
+            if (content.retrievedLore.isNotBlank()) {
+                appendSection("Retrieved Lore", content.retrievedLore)
+            }
             appendSection("Output Rules", content.outputRules)
         }.trim()
     }

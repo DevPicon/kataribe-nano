@@ -15,6 +15,9 @@ class XmlPromptBuilder : PromptBuilder {
             appendXmlSection("player_action", content.playerAction)
             appendXmlSection("resolved_dice_result_data", content.resolvedDiceResultData)
             appendXmlSection("short_recap", content.shortRecap)
+            if (content.retrievedLore.isNotBlank()) {
+                appendXmlSection("retrieved_lore", content.retrievedLore)
+            }
             appendXmlSection("output_rules", content.outputRules)
             append("</prompt>")
         }

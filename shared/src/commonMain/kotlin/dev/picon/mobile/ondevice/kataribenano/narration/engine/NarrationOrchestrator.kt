@@ -1,6 +1,7 @@
 package dev.picon.mobile.ondevice.kataribenano.narration.engine
 
 import dev.picon.mobile.ondevice.kataribenano.character.model.PlayerCharacter
+import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievedMemory
 import dev.picon.mobile.ondevice.kataribenano.narration.model.NarrationInput
 import dev.picon.mobile.ondevice.kataribenano.narration.model.NarrationOutput
 import dev.picon.mobile.ondevice.kataribenano.narration.model.PromptBuildInput
@@ -17,6 +18,7 @@ class NarrationOrchestrator(
         resolution: SceneResolutionResult,
         character: PlayerCharacter? = null,
         recap: String = "",
+        retrievedLore: List<RetrievedMemory> = emptyList(),
         promptFormat: PromptFormat = defaultPromptFormat,
     ): NarrationOutput {
         val prompt = promptBuilderFactory.create(promptFormat).build(
@@ -24,6 +26,7 @@ class NarrationOrchestrator(
                 resolution = resolution,
                 character = character,
                 recap = recap,
+                retrievedLore = retrievedLore,
             ),
         )
         val narrationInput = NarrationInput(

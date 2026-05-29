@@ -3,6 +3,7 @@ package dev.picon.mobile.ondevice.kataribenano.narration.prompt
 import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterStat
 import dev.picon.mobile.ondevice.kataribenano.character.model.PlayerCharacter
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DiceResolution
+import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievedMemory
 import dev.picon.mobile.ondevice.kataribenano.narration.model.PromptBuildInput
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionTarget
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
@@ -16,6 +17,7 @@ internal data class PromptSectionContent(
     val playerAction: String,
     val resolvedDiceResultData: String,
     val shortRecap: String,
+    val retrievedLore: String,
     val outputRules: String,
 )
 
@@ -28,6 +30,7 @@ internal fun PromptBuildInput.toPromptSectionContent(): PromptSectionContent {
         playerAction = formatPlayerAction(resolution.action),
         resolvedDiceResultData = formatResolvedDiceResultData(this),
         shortRecap = recap.ifBlank { "No recap provided." },
+        retrievedLore = formatRetrievedLore(retrievedLore),
         outputRules = outputRules.toBulletList(),
     )
 }
@@ -125,6 +128,13 @@ private fun formatDiceResolution(diceResolution: DiceResolution?): String {
 private fun formatTarget(target: ActionTarget): String {
     val type = target.type.name.lowercase().replace('_', ' ')
     return "${target.displayName} ($type)"
+}
+
+private fun formatRetrievedLore(retrievedLore: List<RetrievedMemory>): String {
+    if (retrievedLore.isEmpty()) return ""
+    return retrievedLore
+        .sortedByDescending { it.relevanceScore }
+        .joinToString(separator = "\n") { "- ${it.entry.content}" }
 }
 
 private fun List<String>.toBulletList(): String = joinToString(separator = "\n") { "- $it" }

@@ -1,12 +1,14 @@
 package dev.picon.mobile.ondevice.kataribenano.narration.model
 
 import dev.picon.mobile.ondevice.kataribenano.character.model.PlayerCharacter
+import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievedMemory
 import dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionResult
 
 data class PromptBuildInput(
     val resolution: SceneResolutionResult,
     val character: PlayerCharacter? = null,
     val recap: String = "",
+    val retrievedLore: List<RetrievedMemory> = emptyList(),
     val systemRules: List<String> = DEFAULT_SYSTEM_RULES,
     val outputRules: List<String> = DEFAULT_OUTPUT_RULES,
 ) {

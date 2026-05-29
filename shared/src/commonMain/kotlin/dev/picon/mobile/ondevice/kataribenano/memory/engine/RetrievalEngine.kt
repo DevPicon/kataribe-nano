@@ -1,7 +1,8 @@
 package dev.picon.mobile.ondevice.kataribenano.memory.engine
 
-import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryEntry
+import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryQuery
+import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievedMemory
 
 interface RetrievalEngine {
-    suspend fun retrieve(query: String): List<MemoryEntry>
+    suspend fun retrieve(query: MemoryQuery): List<RetrievedMemory>
 }

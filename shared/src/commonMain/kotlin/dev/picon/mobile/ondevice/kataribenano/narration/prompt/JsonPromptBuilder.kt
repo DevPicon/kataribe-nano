@@ -15,6 +15,9 @@ class JsonPromptBuilder : PromptBuilder {
             appendJsonField("player_action", content.playerAction, trailingComma = true)
             appendJsonField("resolved_dice_result_data", content.resolvedDiceResultData, trailingComma = true)
             appendJsonField("short_recap", content.shortRecap, trailingComma = true)
+            if (content.retrievedLore.isNotBlank()) {
+                appendJsonField("retrieved_lore", content.retrievedLore, trailingComma = true)
+            }
             appendJsonField("output_rules", content.outputRules, trailingComma = false)
             append("}")
         }

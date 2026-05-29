@@ -546,7 +546,7 @@ Definition of Done:
 ### Task 009 — Prompt Builder
 
 Status:
-Pending.
+Completed. Commit: `740fed1 feat(context): add narration prompt builder`.
 
 Scope:
 Build a shared prompt assembly boundary for future local model narration with
@@ -607,6 +607,13 @@ Tests:
 Verification commands:
 - `./gradlew :shared:compileCommonMainKotlinMetadata`
 - `./gradlew :shared:testAndroidHostTest`
+
+Implementation record:
+- Commit: `740fed1`
+- Message: `feat(context): add narration prompt builder`
+- Verified with:
+  - `./gradlew :shared:compileCommonMainKotlinMetadata`
+  - `./gradlew :shared:testAndroidHostTest`
 
 Commit strategy:
 - `feat(context): add narration prompt builder`

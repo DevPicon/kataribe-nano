@@ -352,7 +352,9 @@ Pending.
 
 Scope:
 Define shared story scene and player action models used by the deterministic
-game loop.
+game loop. Player actions must use the hybrid model documented in
+`internal-docs/gameplay/story-flow.md`: structured action type plus raw player
+input.
 
 Inputs:
 - `internal-docs/gameplay/story-flow.md`
@@ -361,21 +363,35 @@ Inputs:
 - Dice models from Task 003
 
 Expected changes:
-- Add or refine `Scene`, `PlayerAction`, `SceneResolutionRequest`,
-  `SceneResolutionResult`, `StoryEntry`, and `StoryEntryType`.
+- Add or refine `Scene`.
+- Add or refine `PlayerAction` using structured action type plus raw input.
+- Add `ActionType` with at least Attack, Inspect, Talk, Use Item, Cast Spell,
+  Sneak, and Custom.
+- Add optional target modeling for creature, object, place, NPC, or unknown if
+  it stays small.
+- Add `SceneResolutionRequest` and `SceneResolutionResult` placeholders/models
+  as needed for Task 006.
+- Add or refine `StoryEntry` and `StoryEntryType`.
 - Represent narration, player action, system output, and dice result entries.
 - Keep models simple and serialization-friendly.
 
 Out of scope:
 - Resolver logic
+- Narration
 - UI screens
-- Narration implementation
 - Persistence implementation
 
 Tests:
 - Models can be constructed with expected required fields.
+- PlayerAction preserves both structured type and raw input.
+- ActionType includes the required MVP action list.
+- PlayerAction validation is covered if validation exists.
+- SceneResolutionRequest and SceneResolutionResult placeholders can be
+  constructed for Task 006.
 - Story entry types cover narration, player action, system prompt, and dice
   result.
+- Unit tests are mandatory for behavior and validation.
+- No instrumentation or integration tests are required.
 
 Verification commands:
 - `./gradlew :shared:compileCommonMainKotlinMetadata`
@@ -385,7 +401,7 @@ Commit strategy:
 - `feat(game): add scene and action models`
 
 Definition of Done:
-- Shared scene/action models compile and have focused tests where useful.
+- Shared scene/action models compile and have focused unit tests.
 - No resolution behavior is implemented.
 
 ### Task 006 — Deterministic Action Resolver

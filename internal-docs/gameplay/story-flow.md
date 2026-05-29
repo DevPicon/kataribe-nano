@@ -26,6 +26,44 @@ Examples of quick action use:
 - Offering contextual follow-up actions after narration
 - Speeding up repeated interactions on mobile
 
+## Player Action Model
+
+Kataribe Nano uses a hybrid player action model:
+
+- Structured action type for deterministic gameplay.
+- Raw player input for narrative flexibility.
+
+This lets the UI support quick action chips and custom text at the same time.
+
+The MVP action type list should include:
+
+- Attack
+- Inspect
+- Talk
+- Use Item
+- Cast Spell
+- Sneak
+- Custom
+
+The `PlayerAction` model should include:
+
+- `type`: one of the structured action types.
+- `rawInput`: the exact text written by the player.
+- `target`: optional target such as creature, object, place, NPC, or unknown.
+- `metadata`: optional extension point only if needed later.
+
+Why this model:
+
+- The deterministic engine needs a structured action type.
+- The narrator needs the raw text to preserve player intent.
+- The UI supports both quick action chips and custom text.
+- Fully raw text is too ambiguous for the resolver.
+- Fully structured actions are too rigid for an AI-assisted RPG.
+
+The resolver should use the structured type as the first gameplay signal and
+may use raw input as supporting context. The narrator should receive the raw
+input so player phrasing can survive into the narrated outcome.
+
 ## Story Loop
 
 The main story loop should behave as follows:

@@ -62,3 +62,4 @@ This documentation supports:
 - Task 013 — Model Setup Mock Flow
 - Task 018 — Android LiteRT-LM Integration
 - Task 019 — iOS LiteRT-LM Integration
+- Task 021A — Android Model Download Flow

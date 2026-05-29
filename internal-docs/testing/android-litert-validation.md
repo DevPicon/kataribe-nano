@@ -21,9 +21,13 @@ Nano gameplay on Android in airplane mode.
 
 Real device validation requires a physical Android device with:
 
-- The model file placed at `<filesDir>/models/gemma-4-E2B-it.litertlm`
 - Sufficient RAM for a 2B model on-device (~4–6 GB available recommended)
-- Airplane mode enabled during validation runs
+- Either: use the in-app DOWNLOAD MODEL button to fetch the model over Wi-Fi
+- Or: manually place `gemma-4-E2B-it.litertlm` in `<filesDir>/models/`
+- Airplane mode enabled during gameplay validation (after download)
+
+Task 021A adds an in-app download flow, so manual file placement is no longer
+required for Task 021 validation.
 
 Emulator is not suitable for this task — LiteRT-LM CPU inference on an
 emulated device does not represent real-world latency.
@@ -88,18 +92,21 @@ Or in Android Studio, filter the Logcat panel by `LiteRtRuntime` or `LiteRtNarra
 ## Validation Procedure
 
 1. Install the debug APK on a physical Android device.
-2. Place `gemma-4-E2B-it.litertlm` in `<filesDir>/models/`.
-3. Enable airplane mode.
-4. Open the app and navigate to Model Setup.
-5. Tap SCAN DEVICE. Verify the app transitions through VERIFYING → VERIFIED → LOADING → READY.
-6. Record SHA-256 verification time from Logcat.
-7. Record model load time from Logcat.
+2. Open the app and navigate to Model Setup.
+3. Tap DOWNLOAD MODEL (requires Wi-Fi; ~2.4 GB). The status bar shows DOWNLOADING.
+4. Wait for the download to complete and the state to transition to READY
+   (download → auto-verify SHA-256 → auto-load).
+5. Record SHA-256 verification time from Logcat.
+6. Record model load time from Logcat.
+7. Enable airplane mode.
 8. Create a character and navigate to Story Gameplay.
 9. Declare an action and tap RESOLVE ACTION.
 10. Observe that NARRATOR GENERATING... appears and the button is disabled.
 11. Record generation time from Logcat after narration returns.
 12. Observe the narrated story entry in the story log.
 13. Repeat for 3–5 different actions across different action types.
+
+To remove the model and re-download: navigate to Model Setup and tap DELETE MODEL.
 
 ## Observations to Record
 

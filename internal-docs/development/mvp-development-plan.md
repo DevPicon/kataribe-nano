@@ -1345,14 +1345,87 @@ adb logcat | grep "LiteRtRuntime\|LiteRtNarrator"
 - `./gradlew :shared:compileCommonMainKotlinMetadata`
 - `./gradlew :shared:testAndroidHostTest`
 
+**Dependency**: Task 021 depends on Task 021A for real-device validation unless
+the model is manually preloaded via `adb push` or file manager.
+
 **Status note**: Task status is In Progress because real device validation
 has not been performed. The instrumentation code is complete. Update to
 Completed once a device run produces recorded observations in the validation
 document.
 
 Implementation record:
-- Implementation commit: TBD — `feat(inference): validate Android LiteRT narration`
-- Docs commit: TBD — `docs(testing): add Android LiteRT validation notes`
+- Implementation commit: `fe88ac5` — `feat(inference): validate Android LiteRT narration`
+- Docs commit: `773402b` — `docs(testing): add Android LiteRT validation notes`
+- Verification:
+  - `./gradlew :shared:compileCommonMainKotlinMetadata` — passed
+  - `./gradlew :shared:testAndroidHostTest` — passed
+
+### Task 021A — Android Model Download Flow
+
+**Status: Completed**
+
+**Goal**: Implement a minimal Android model download flow so Task 021 can
+validate real LiteRT-LM inference without manually copying the model file.
+
+**Scope (Android-only)**:
+- `AndroidModelDownloader` — HTTP download to temp file, rename on success,
+  delete temp on failure. Injectable `ModelDownloadSource` for testability.
+- `LocalModelManager.downloadModel()` and `deleteModel()` — added to shared
+  interface with default no-op implementations
+- `AndroidLiteRtRuntime.deleteModelFile()` — removes local model file, resets
+  session and readiness state to MISSING
+- `AndroidLiteRtModelManager` — implements `downloadModel()` (download + auto
+  verify + load) and `deleteModel()`. Secondary constructor keeps backward
+  compatibility for existing callers.
+- `ModelSetupUiState` — add `canDownloadModel` and `canDeleteModel` computed
+  properties; updated status messages for all states
+- `KataribeNanoAppRoot` — DOWNLOAD MODEL and DELETE MODEL buttons in Model
+  Setup screen; new `onDownloadModel` and `onDeleteModel` callbacks
+- `App.kt` — wires download/delete callbacks with DOWNLOADING state set
+  before the coroutine, final state after
+
+**Download behavior**:
+- Download URL from `DefaultLocalModels.gemma4E2B.downloadUrl`
+- Destination: `<filesDir>/models/gemma-4-E2B-it.litertlm`
+- Uses temp file during download; renames atomically on success
+- Temp file deleted on failure — no corrupt final file left
+- After successful download, auto-runs `prepare()` to verify SHA-256 and load
+
+**Tests added** (`AndroidModelDownloadTest`, 13 tests):
+- Destination path resolves to `modelsDirectory/localFilename`
+- Download writes content to final file
+- Models directory created if missing
+- No temp file left after success
+- HTTP 404/500 throws `AndroidModelDownloadException`
+- No final file after failed download
+- No temp file after failed download
+- Null URL throws exception
+- `deleteModel()` removes file, returns MISSING
+- `deleteModel()` enables re-download
+- Missing file maps to MISSING state
+- Checksum mismatch maps to ERROR state
+- `isStartGameEnabled` false for all non-READY states, true for READY
+- `canDownloadModel` true only for MISSING/ERROR
+- `canDeleteModel` false for UNKNOWN/MISSING/DOWNLOADING
+
+**Prohibited**:
+- Custom model URLs
+- Multiple model catalog
+- iOS download flow
+- RAG, persistence backend changes
+- Cloud inference
+
+**Verification commands**:
+- `./gradlew :shared:compileCommonMainKotlinMetadata`
+- `./gradlew :shared:testAndroidHostTest`
+
+**Implementation record**:
+- Implementation commit: TBD — `feat(modelsetup): add Android model download flow`
+- Docs commit: TBD — `docs: add Task 021A model download flow`
+- Real model download: NOT executed — all tests use fake HTTP source
+- Verification:
+  - `./gradlew :shared:compileCommonMainKotlinMetadata` — passed
+  - `./gradlew :shared:testAndroidHostTest` — passed
 
 ## Phases
 

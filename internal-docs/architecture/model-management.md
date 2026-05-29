@@ -1,0 +1,64 @@
+# Model Management
+
+## Default MVP Model
+
+Name:
+Gemma 4 E2B (LiteRT-LM CPU)
+
+Source:
+Hugging Face LiteRT community model
+
+URL:
+https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm
+
+Local filename:
+gemma-4-E2B-it.litertlm
+
+Format:
+.litertlm
+
+Engine:
+LiteRT-LM
+
+Backend preference:
+CPU
+
+Expected size bytes:
+2,588,147,712
+
+SHA-256:
+181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c
+
+Default context length:
+4096
+
+Supports streaming:
+true
+
+Supports speculative decoding:
+true
+
+Requires prompt template formatting:
+false
+
+## MVP Rules
+
+- The default model should be treated as metadata, not hardcoded across the
+  codebase.
+- Model setup should eventually read from a single source of truth.
+- Start Game must remain disabled until a compatible model is downloaded,
+  verified, and loaded.
+- SHA-256 validation should be used when possible.
+- The model file must not be committed to Git.
+- Downloaded model files must remain ignored by `.gitignore`.
+- Custom model URLs are future scope, not MVP phase 1.
+- Android and iOS integrations must consume the same shared model metadata
+  where possible, while keeping platform-specific loading code isolated.
+
+## Related Tasks
+
+This documentation supports:
+
+- Task 013 — Model Setup Mock Flow
+- Task 018 — Android LiteRT-LM Integration
+- Task 019 — iOS LiteRT-LM Integration

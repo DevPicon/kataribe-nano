@@ -686,6 +686,7 @@ Inputs:
 - Task 012 navigation shell
 - Task 011 terminal components
 - `internal-docs/design/design-system.md`
+- `internal-docs/architecture/model-management.md`
 
 Expected changes:
 - Add model readiness UI state and mock transitions.
@@ -893,6 +894,7 @@ Inputs:
 - Task 007 local narrator contract
 - Task 009 prompt builder
 - Task 013 model setup flow
+- `internal-docs/architecture/model-management.md`
 - LiteRT-LM Android documentation and dependency guidance
 
 Expected changes:
@@ -938,6 +940,7 @@ Inputs:
 - Task 007 local narrator contract
 - Task 009 prompt builder
 - Task 013 model setup flow
+- `internal-docs/architecture/model-management.md`
 - Current iOS LiteRT-LM documentation and SDK state
 
 Expected changes:

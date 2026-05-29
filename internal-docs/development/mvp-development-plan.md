@@ -499,7 +499,7 @@ Definition of Done:
 ### Task 008 — Fake Narrator
 
 Status:
-Pending.
+Completed.
 
 Scope:
 Implement a deterministic shared fake narrator for MVP UI and game loop testing.
@@ -528,6 +528,13 @@ Tests:
 Verification commands:
 - `./gradlew :shared:compileCommonMainKotlinMetadata`
 - `./gradlew :shared:testAndroidHostTest`
+
+Implementation record:
+- Commit: `55a5cd7`
+- Message: `feat(narration): add fake local narrator`
+- Verified with:
+  - `./gradlew :shared:compileCommonMainKotlinMetadata`
+  - `./gradlew :shared:testAndroidHostTest`
 
 Commit strategy:
 - `feat(narration): add fake narrator implementation`

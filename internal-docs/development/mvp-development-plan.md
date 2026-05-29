@@ -1666,7 +1666,7 @@ Mirrors the scope of Task 021A for Android.
 
 **Implementation record**:
 - Implementation commit: efcca0e
-- Docs commit: TBD
+- Docs commit: 8a9326d
 
 **Task relationships**:
 - Task 022A extends Task 021A (shares `LocalModelManager` interface and `DefaultLocalModels` metadata)

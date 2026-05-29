@@ -831,7 +831,8 @@ Definition of Done:
 ### Task 015 — Story Screen Mock
 
 Status:
-Pending.
+Completed. Commits: `fbb4423 feat(game): add story screen mock`,
+`docs: mark Task 015 completed`.
 
 Scope:
 Implement a mock story/gameplay screen that exercises the MVP loop with fake

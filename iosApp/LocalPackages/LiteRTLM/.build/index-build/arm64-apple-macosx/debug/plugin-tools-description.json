@@ -1,0 +1,330 @@
+{
+  "builtTestProducts" : [
+
+  ],
+  "copyCommands" : {
+
+  },
+  "explicitTargetDependencyImportCheckingMode" : {
+    "none" : {
+
+    }
+  },
+  "generatedSourceTargetSet" : [
+
+  ],
+  "pluginDescriptions" : [
+
+  ],
+  "swiftCommands" : {
+    "C.LiteRTLM-arm64-apple-macosx-debug.module" : {
+      "executable" : "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+      "fileList" : "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/sources",
+      "importPath" : "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/Modules",
+      "inputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Benchmark.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Capabilities.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Config.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Conversation.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Engine.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/ExperimentalFlags.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/LiteRTLMError.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Message.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Tool.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/ToolManager.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/swift-version--58304C5D6DBC2206.txt"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/sources"
+        }
+      ],
+      "isLibrary" : true,
+      "moduleName" : "LiteRTLM",
+      "moduleOutputPath" : "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/Modules/LiteRTLM.swiftmodule",
+      "objects" : [
+        "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Benchmark.swift.o",
+        "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Capabilities.swift.o",
+        "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Config.swift.o",
+        "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Conversation.swift.o",
+        "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Engine.swift.o",
+        "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/ExperimentalFlags.swift.o",
+        "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/LiteRTLMError.swift.o",
+        "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Message.swift.o",
+        "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Tool.swift.o",
+        "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/ToolManager.swift.o"
+      ],
+      "otherArguments" : [
+        "-target",
+        "arm64-apple-macosx12.0",
+        "-incremental",
+        "-enable-batch-mode",
+        "-serialize-diagnostics",
+        "-Onone",
+        "-enable-testing",
+        "-j8",
+        "-DSWIFT_PACKAGE",
+        "-DDEBUG",
+        "-DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE",
+        "-module-cache-path",
+        "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/ModuleCache",
+        "-parseable-output",
+        "-parse-as-library",
+        "-emit-objc-header",
+        "-emit-objc-header-path",
+        "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/include/LiteRTLM-Swift.h",
+        "-swift-version",
+        "5",
+        "-Xfrontend",
+        "-experimental-lazy-typecheck",
+        "-Xfrontend",
+        "-experimental-skip-all-function-bodies",
+        "-Xfrontend",
+        "-experimental-allow-module-with-compiler-errors",
+        "-Xfrontend",
+        "-empty-abi-descriptor",
+        "-plugin-path",
+        "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing",
+        "-sdk",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk",
+        "-F",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+        "-I",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+        "-L",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+        "-g",
+        "-Xcc",
+        "-isysroot",
+        "-Xcc",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk",
+        "-Xcc",
+        "-F",
+        "-Xcc",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+        "-Xcc",
+        "-fPIC",
+        "-Xcc",
+        "-g",
+        "-package-name",
+        "litertlm"
+      ],
+      "outputFileMapPath" : "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/output-file-map.json",
+      "outputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/Modules/LiteRTLM.swiftmodule"
+        }
+      ],
+      "prepareForIndexing" : true,
+      "sources" : [
+        "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Benchmark.swift",
+        "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Capabilities.swift",
+        "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Config.swift",
+        "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Conversation.swift",
+        "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Engine.swift",
+        "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/ExperimentalFlags.swift",
+        "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/LiteRTLMError.swift",
+        "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Message.swift",
+        "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Tool.swift",
+        "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/ToolManager.swift"
+      ],
+      "tempsPath" : "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build",
+      "wholeModuleOptimization" : false
+    }
+  },
+  "swiftFrontendCommands" : {
+
+  },
+  "swiftTargetScanArgs" : {
+    "LiteRTLM" : [
+      "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+      "-module-name",
+      "LiteRTLM",
+      "-package-name",
+      "litertlm",
+      "-c",
+      "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Benchmark.swift",
+      "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Capabilities.swift",
+      "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Config.swift",
+      "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Conversation.swift",
+      "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Engine.swift",
+      "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/ExperimentalFlags.swift",
+      "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/LiteRTLMError.swift",
+      "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Message.swift",
+      "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Tool.swift",
+      "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/ToolManager.swift",
+      "-I",
+      "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/Modules",
+      "-target",
+      "arm64-apple-macosx12.0",
+      "-incremental",
+      "-enable-batch-mode",
+      "-serialize-diagnostics",
+      "-Onone",
+      "-enable-testing",
+      "-j8",
+      "-DSWIFT_PACKAGE",
+      "-DDEBUG",
+      "-DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE",
+      "-module-cache-path",
+      "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/ModuleCache",
+      "-parseable-output",
+      "-parse-as-library",
+      "-emit-objc-header",
+      "-emit-objc-header-path",
+      "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/include/LiteRTLM-Swift.h",
+      "-swift-version",
+      "5",
+      "-Xfrontend",
+      "-experimental-lazy-typecheck",
+      "-Xfrontend",
+      "-experimental-skip-all-function-bodies",
+      "-Xfrontend",
+      "-experimental-allow-module-with-compiler-errors",
+      "-Xfrontend",
+      "-empty-abi-descriptor",
+      "-plugin-path",
+      "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing",
+      "-sdk",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk",
+      "-F",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+      "-I",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+      "-L",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+      "-g",
+      "-Xcc",
+      "-isysroot",
+      "-Xcc",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk",
+      "-Xcc",
+      "-F",
+      "-Xcc",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+      "-Xcc",
+      "-fPIC",
+      "-Xcc",
+      "-g",
+      "-package-name",
+      "litertlm",
+      "-driver-use-frontend-path",
+      "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc"
+    ]
+  },
+  "targetDependencyMap" : {
+    "LiteRTLM" : [
+      "CLiteRTLM"
+    ]
+  },
+  "testDiscoveryCommands" : {
+
+  },
+  "testEntryPointCommands" : {
+
+  },
+  "traitConfiguration" : {
+    "default" : {
+
+    }
+  },
+  "writeCommands" : {
+    "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/sources" : {
+      "alwaysOutOfDate" : false,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<sources-file-list>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Benchmark.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Capabilities.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Config.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Conversation.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Engine.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/ExperimentalFlags.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/LiteRTLMError.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Message.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Tool.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/ToolManager.swift"
+        }
+      ],
+      "outputFilePath" : "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/sources"
+    },
+    "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/swift-version--58304C5D6DBC2206.txt" : {
+      "alwaysOutOfDate" : true,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<swift-get-version>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc"
+        }
+      ],
+      "outputFilePath" : "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/swift-version--58304C5D6DBC2206.txt"
+    }
+  }
+}

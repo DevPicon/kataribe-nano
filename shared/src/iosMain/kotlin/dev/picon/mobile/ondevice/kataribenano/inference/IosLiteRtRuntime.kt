@@ -184,6 +184,7 @@ class IosLiteRtRuntime internal constructor(
         @OptIn(ExperimentalForeignApi::class)
         fun create(
             modelDescriptor: LocalModelDescriptor,
+            bridgeFactory: IosLiteRtBridgeFactory? = null,
         ): IosLiteRtRuntime {
             val appSupportDirectory = (NSSearchPathForDirectoriesInDomains(
                 directory = NSApplicationSupportDirectory,
@@ -197,10 +198,15 @@ class IosLiteRtRuntime internal constructor(
                 attributes = null,
                 error = null,
             )
+            val sessionFactory = if (bridgeFactory != null) {
+                BridgedLiteRtLmSessionFactory(bridgeFactory)
+            } else {
+                UnlinkedLiteRtLmSessionFactory
+            }
             return IosLiteRtRuntime(
                 modelDescriptor = modelDescriptor,
                 modelsDirectoryPath = modelsDirectoryPath,
-                sessionFactory = UnlinkedLiteRtLmSessionFactory,
+                sessionFactory = sessionFactory,
             )
         }
     }
@@ -230,6 +236,33 @@ private object UnlinkedLiteRtLmSessionFactory : LiteRtLmSessionFactory {
                 userMessage = "The iOS LiteRT-LM bridge is not linked yet. Add the native bridge before running local inference on iOS.",
             ),
         )
+    }
+}
+
+// Adapts the public IosLiteRtBridgeFactory (implemented in Swift) to the internal
+// LiteRtLmSessionFactory interface used by IosLiteRtRuntime.
+private class BridgedLiteRtLmSessionFactory(
+    private val bridge: IosLiteRtBridgeFactory,
+) : LiteRtLmSessionFactory {
+    override fun create(modelPath: String, modelDescriptor: LocalModelDescriptor): LiteRtLmSession {
+        val bridgeSession = bridge.session(modelPath)
+        return object : LiteRtLmSession {
+            override fun initialize() {
+                val error = bridgeSession.load()
+                if (error != null) {
+                    throw IosLiteRtRuntime.IosLiteRtRuntimeException(
+                        IosLiteRtFailure(
+                            category = IosLiteRtFailureCategory.LOAD_FAILURE,
+                            userMessage = error,
+                        ),
+                    )
+                }
+            }
+
+            override fun generate(prompt: String): String = bridgeSession.generate(prompt)
+
+            override fun close() = bridgeSession.shutdown()
+        }
     }
 }
 

@@ -1606,9 +1606,10 @@ If the native LiteRT-LM iOS bridge/framework is not yet linked:
 - Docs commit: 88c387e — `docs(testing): add iOS LiteRT validation — Task 022 BLOCKED`
 
 **Task relationships**:
-- Task 022 = real iOS LiteRT validation (this task) — **BLOCKED**
+- Task 022 = real iOS LiteRT validation (this task) — **BLOCKED** (bridge linked by 022C; real-device validation still pending)
 - Task 022A = in-app iOS model download flow — **Completed**
 - Task 022B = iOS runtime and UX hardening — may proceed for non-inference items
+- Task 022C = link iOS LiteRT-LM Swift API — **Completed**
 
 **Completion note**: Validation was executed via code analysis. The native
 LiteRT-LM iOS framework is not linked in `iosApp.xcodeproj` or
@@ -1617,6 +1618,46 @@ correctly isolates the missing bridge. Timing instrumentation was added to
 `IosLiteRtRuntime` and `IosLiteRtLocalNarrator` matching Android's pattern.
 The full validation procedure and unblock requirements are documented in
 `internal-docs/testing/ios-litert-validation.md`.
+
+### Task 022C — Link iOS LiteRT-LM Swift API
+
+**Status: Completed**
+
+**Goal**: Link the LiteRT-LM Swift API into the iOS app and replace
+`UnlinkedLiteRtLmSessionFactory` with a real bridge so the model lifecycle
+and narration path can reach actual LiteRT-LM inference on a physical device.
+
+**Scope**:
+- Review LiteRT-LM Swift API availability and integration method
+- Add the LiteRT-LM dependency to `iosApp.xcodeproj`
+- Implement `LiteRtSwiftBridgeFactory` and `LiteRtSwiftBridgeSession` in Swift
+- Define `IosLiteRtBridgeFactory` / `IosLiteRtBridgeSession` Kotlin interfaces (ObjC interop)
+- Update `IosLiteRtRuntime.create()` to accept and use the bridge factory
+- Confirm the iOS app builds with the bridge wired end-to-end
+
+**Key findings**:
+- LiteRT-LM v0.12.0 is available via SPM at `https://github.com/google-ai-edge/LiteRT-LM`
+- The remote SPM dependency was blocked by SPM's unsafe-flags restriction (upstream uses `-all_load`)
+- Workaround: local SPM package at `iosApp/LocalPackages/LiteRTLM/` (local packages are trusted)
+- `-all_load` caused duplicate Skia/ICU symbols (CLiteRTLM and KMP Shared.framework both bundle Skia)
+- Workaround: replaced `-all_load` with `-ObjC` in local `Package.swift`
+- iOS deployment target bumped 18.2 → 18.5 to match KMP ICU object min-version
+- Build result: `** BUILD SUCCEEDED **` (iPhone 17 simulator, iOS Simulator 26.5)
+- Real inference not yet validated — requires physical device + Gemma 4 E2B model file
+
+**Constraints respected**:
+- All LiteRT-LM Swift code isolated to `iosApp/` — no leakage into `commonMain`
+- All Kotlin bridge interfaces in `iosMain` — no changes to Android or common code
+- `DefaultLocalModels.gemma4E2B` used as the model descriptor
+- No Android changes, no RAG, no UI redesign
+
+**Verification commands**:
+- `./gradlew :shared:compileCommonMainKotlinMetadata` — passed
+- `./gradlew :shared:compileKotlinIosSimulatorArm64` — passed
+- `./gradlew :shared:iosSimulatorArm64Test` — passed
+- `xcodebuild … build` — BUILD SUCCEEDED
+
+**Implementation commit**: (see git log — `feat(inference): link iOS LiteRT-LM Swift API`)
 
 ### Task 022A — iOS Model Download Flow
 

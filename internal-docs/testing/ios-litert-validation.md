@@ -150,45 +150,70 @@ outcome, or hallucates game mechanics.
 
 ## Validation Status
 
-**Status: BLOCKED**
+**Status: BRIDGE LINKED — real-device inference pending**
 
-**Blocker: Native LiteRT-LM iOS framework not linked**
+The LiteRT-LM Swift API is linked and the app builds successfully (Task 022C).
+The bridge code compiles and is wired into the KMP runtime. Real inference has
+not yet been executed — it requires a physical iOS device with the Gemma 4 E2B
+model file present.
 
-### Evidence
+### Bridge integration summary (Task 022C)
 
-1. **`shared/build.gradle.kts`** — `libs.litertlm.android` is the only LiteRT-LM
-   dependency. No iOS equivalent is configured.
+**LiteRT-LM availability**: Swift Package Manager (Early Preview, v0.12.0)
+- Repository: `https://github.com/google-ai-edge/LiteRT-LM`
+- Swift API: `Engine`, `Conversation`, `Message`, `EngineConfig`
+- iOS deployment target: iOS 15+
 
-2. **`IosLiteRtRuntime.kt` — `UnlinkedLiteRtLmSessionFactory`** — the session
-   factory used at runtime is a placeholder that throws
-   `IosLiteRtRuntimeException(BRIDGE_UNAVAILABLE)` on any attempt to create
-   a session. This is intentional: it isolates the missing bridge from shared
-   game logic.
+**Integration method**: Local SPM package (`iosApp/LocalPackages/LiteRTLM/`)
 
-3. **`iosApp.xcodeproj`** — no LiteRT-LM framework or Swift Package Manager
-   dependency is linked in the Xcode project. The only linked Kotlin artifact
-   is the shared KMP framework.
-
-4. **No Swift bridge code** — there is no Swift-side `LiteRtLmSessionFactory`
-   implementation that could call into a native LiteRT-LM library.
-
-### Observable behavior (confirmed via code analysis)
-
-The model lifecycle will progress as follows when a user taps LOAD MODEL:
-
+The upstream package was declared as a remote SPM dependency first, but the
+build failed with:
 ```
-SCAN DEVICE    → state: DOWNLOADED   (if model file exists)
-                 state: MISSING      (if model file not found)
-LOAD MODEL     → state: VERIFYING   (SHA-256 check — will succeed)
-               → state: LOADING     (session factory called)
-               → state: ERROR       (BRIDGE_UNAVAILABLE thrown)
+error: The package product 'LiteRTLM' cannot be used as a dependency of this
+target because it uses unsafe build flags.
 ```
 
-The app will surface an error message derived from:
-```
-"The iOS LiteRT-LM bridge is not linked yet.
- Add the native bridge before running local inference on iOS."
-```
+The upstream `Package.swift` uses `.unsafeFlags(["-Xlinker", "-all_load"])` in
+its linker settings. SPM blocks unsafe flags for remote packages but allows them
+for local packages. The fix: copy the Swift overlay source files and `Package.swift`
+into `iosApp/LocalPackages/LiteRTLM/` and reference it as a local package.
+
+A second issue emerged with `-all_load`: the flag force-loads ALL static archives,
+causing hundreds of duplicate symbol errors from Skia (`SkCanvas`, etc.) and ICU
+(`icu_skiko`) — both `CLiteRTLM.xcframework` and the KMP `Shared.framework`
+bundle independent copies of these libraries. Fix: replace `-all_load` with
+`-ObjC` in the local `Package.swift`. The `-ObjC` flag loads Objective-C categories
+without force-loading all C++ objects, avoiding the Skia symbol collision.
+
+The project deployment target was also bumped from 18.2 → 18.5 to match the
+minimum version embedded in the KMP framework's ICU data objects.
+
+**Build result**: `** BUILD SUCCEEDED **` for iPhone 17 simulator (iOS Simulator 26.5).
+
+**Files introduced**:
+- `iosApp/LocalPackages/LiteRTLM/Package.swift` — local SPM package (LiteRTLM v0.12.0 overlay)
+- `iosApp/LocalPackages/LiteRTLM/swift/` — Swift overlay sources (10 non-test files)
+- `iosApp/iosApp/LiteRtSwiftBridge.swift` — `LiteRtSwiftBridgeFactory` + `LiteRtSwiftBridgeSession`
+- `shared/src/iosMain/.../inference/IosLiteRtBridge.kt` — `IosLiteRtBridgeFactory` / `IosLiteRtBridgeSession` interfaces
+
+**Files modified**:
+- `iosApp/iosApp/ContentView.swift` — passes `LiteRtSwiftBridgeFactory()` to `MainViewController`
+- `iosApp/iosApp.xcodeproj/project.pbxproj` — local package reference, deployment target 18.5
+- `shared/src/iosMain/.../inference/IosLiteRtRuntime.kt` — `BridgedLiteRtLmSessionFactory`, `create(bridgeFactory:)`
+- `shared/src/iosMain/.../MainViewController.kt` — accepts and forwards `bridgeFactory`
+
+**Remaining blocker**: Real inference requires a physical iOS device + the
+Gemma 4 E2B model file (`gemma-4-E2B-it.litertlm`, ~2.4 GB). The simulator
+cannot run the `.litertlm` model format.
+
+### Observable behavior (pre-bridge — no longer applicable)
+
+~~The app will surface `BRIDGE_UNAVAILABLE` error on LOAD MODEL.~~
+
+With the bridge linked, the app will now proceed past the bridge and attempt
+actual model loading. If the model file is not present, the state will be MISSING.
+If the model file is present, the full lifecycle (VERIFYING → LOADING → READY) will
+execute through the real LiteRT-LM Swift API.
 
 ### Airplane mode
 
@@ -196,10 +221,10 @@ The download flow (Task 022A) is correctly implemented and does not require
 changes. Airplane mode behavior of the model download is validated by the
 `IosModelDownloadTest` unit tests (14 tests, all passing).
 
-Once the bridge is available, airplane mode inference should work without
+Once the bridge is available, airplane mode inference will work without
 modifications since all narration is local.
 
-### What was NOT tested (deferred to post-bridge)
+### What was NOT tested (deferred to real-device execution)
 
 - Real model load time
 - Real SHA-256 verification time
@@ -208,46 +233,18 @@ modifications since all narration is local.
 - Memory pressure under inference
 - Thermal behavior during sustained inference
 - App responsiveness during generation
-
-## Unblock Requirements
-
-To unblock Task 022 and enable real iOS inference:
-
-1. **Obtain the LiteRT-LM iOS framework or Swift Package**
-
-   Monitor: `https://github.com/google/LiteRT` for iOS Swift API availability.
-   At the time of Task 019, iOS LiteRT-LM support was documented as early
-   preview or not yet stable.
-
-2. **Add the dependency to the iOS target**
-
-   Either:
-   - Add a Swift Package Manager dependency in `iosApp.xcodeproj`
-   - Or: add a `cinterop` definition in `shared/build.gradle.kts` if a C/ObjC
-     API is available for Kotlin/Native interop
-
-3. **Implement a real `LiteRtLmSessionFactory` for iOS**
-
-   Replace or augment `UnlinkedLiteRtLmSessionFactory` with an implementation
-   that calls the native LiteRT-LM iOS API. This must stay in `iosMain` and
-   must not touch shared game logic.
-
-4. **Link the framework in Xcode**
-
-   Add the native library/framework to the `iosApp` Frameworks build phase.
-
-5. **Re-run Task 022 validation** after linking to confirm real-device behavior.
+- Whether `-ObjC` (vs `-all_load`) is sufficient for correct LiteRT-LM runtime initialization
 
 ## Recommendation
 
-**BLOCKED — do not proceed to cross-platform tuning for iOS.**
+**Bridge linked — proceed to real-device validation.**
 
-Android validation (Task 021) confirmed Gemma 4 E2B is capable of offline
-gameplay narration on Android. iOS is architecturally ready (narration pipeline,
-model manager, download flow, and instrumentation are all in place) but requires
-the native LiteRT-LM bridge before real inference can be validated.
+The native LiteRT-LM Swift API is linked, the bridge compiles, and the app
+builds. The next step is physical device validation: install the debug build on
+an iOS device, download or sideload the Gemma 4 E2B model, and execute the
+validation procedure below.
 
-**Recommended next step**: complete Task 022B (iOS runtime/UX hardening) items
-that can be done without inference (main-thread safety, download progress UX,
-loading state polish), then revisit Task 022 once the native bridge becomes
-available.
+If LiteRT-LM runtime initialization fails at runtime (e.g., C++ static
+initializers not running due to `-ObjC` not being sufficient), restore
+`-all_load` and investigate the Skia duplication as a separate linking problem
+(possibly via `-force_load` targeting only `CLiteRTLM` rather than all archives).

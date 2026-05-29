@@ -1,0 +1,75 @@
+{
+  "": {
+    "swift-dependencies": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/primary.swiftdeps"
+  },
+  "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Benchmark.swift": {
+    "dependencies": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Benchmark.d",
+    "object": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Benchmark.swift.o",
+    "swiftmodule": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Benchmark~partial.swiftmodule",
+    "swift-dependencies": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Benchmark.swiftdeps",
+    "diagnostics": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Benchmark.dia"
+  },
+  "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Capabilities.swift": {
+    "dependencies": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Capabilities.d",
+    "object": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Capabilities.swift.o",
+    "swiftmodule": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Capabilities~partial.swiftmodule",
+    "swift-dependencies": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Capabilities.swiftdeps",
+    "diagnostics": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Capabilities.dia"
+  },
+  "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Config.swift": {
+    "dependencies": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Config.d",
+    "object": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Config.swift.o",
+    "swiftmodule": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Config~partial.swiftmodule",
+    "swift-dependencies": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Config.swiftdeps",
+    "diagnostics": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Config.dia"
+  },
+  "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Conversation.swift": {
+    "dependencies": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Conversation.d",
+    "object": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Conversation.swift.o",
+    "swiftmodule": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Conversation~partial.swiftmodule",
+    "swift-dependencies": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Conversation.swiftdeps",
+    "diagnostics": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Conversation.dia"
+  },
+  "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Engine.swift": {
+    "dependencies": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Engine.d",
+    "object": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Engine.swift.o",
+    "swiftmodule": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Engine~partial.swiftmodule",
+    "swift-dependencies": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Engine.swiftdeps",
+    "diagnostics": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Engine.dia"
+  },
+  "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/ExperimentalFlags.swift": {
+    "dependencies": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/ExperimentalFlags.d",
+    "object": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/ExperimentalFlags.swift.o",
+    "swiftmodule": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/ExperimentalFlags~partial.swiftmodule",
+    "swift-dependencies": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/ExperimentalFlags.swiftdeps",
+    "diagnostics": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/ExperimentalFlags.dia"
+  },
+  "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/LiteRTLMError.swift": {
+    "dependencies": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/LiteRTLMError.d",
+    "object": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/LiteRTLMError.swift.o",
+    "swiftmodule": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/LiteRTLMError~partial.swiftmodule",
+    "swift-dependencies": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/LiteRTLMError.swiftdeps",
+    "diagnostics": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/LiteRTLMError.dia"
+  },
+  "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Message.swift": {
+    "dependencies": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Message.d",
+    "object": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Message.swift.o",
+    "swiftmodule": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Message~partial.swiftmodule",
+    "swift-dependencies": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Message.swiftdeps",
+    "diagnostics": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Message.dia"
+  },
+  "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/Tool.swift": {
+    "dependencies": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Tool.d",
+    "object": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Tool.swift.o",
+    "swiftmodule": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Tool~partial.swiftmodule",
+    "swift-dependencies": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Tool.swiftdeps",
+    "diagnostics": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/Tool.dia"
+  },
+  "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/swift/ToolManager.swift": {
+    "dependencies": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/ToolManager.d",
+    "object": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/ToolManager.swift.o",
+    "swiftmodule": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/ToolManager~partial.swiftmodule",
+    "swift-dependencies": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/ToolManager.swiftdeps",
+    "diagnostics": "/Users/devpicon/Dev/own-projects/kataribe-nano/iosApp/LocalPackages/LiteRTLM/.build/index-build/arm64-apple-macosx/debug/LiteRTLM.build/ToolManager.dia"
+  }
+}

@@ -1296,8 +1296,11 @@ Verification commands:
 - `./gradlew :shared:testAndroidHostTest`
 
 Implementation record:
-- Commit: see below
-- Verification: both commands passed
+- Implementation commit: `625d049` — `refactor(memory): harden RAG memory contracts`
+- Docs commit: `2a56392` — `docs: add Task 020A RAG hardening notes`
+- Verification:
+  - `./gradlew :shared:compileCommonMainKotlinMetadata` — passed
+  - `./gradlew :shared:testAndroidHostTest` — passed
 
 ## Phases
 

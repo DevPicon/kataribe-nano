@@ -12,11 +12,11 @@ import dev.picon.mobile.ondevice.kataribenano.app.navigation.KataribeNanoNavigat
 import dev.picon.mobile.ondevice.kataribenano.dice.engine.DefaultDiceEngine
 import dev.picon.mobile.ondevice.kataribenano.game.engine.DefaultActionResolver
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.engine.LocalModelManager
+import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.DefaultLocalModels
+import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.ModelReadinessState
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.FakeLocalNarrator
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.LocalNarrator
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.NarrationOrchestrator
-import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.DefaultLocalModels
-import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.ModelReadinessState
 import dev.picon.mobile.ondevice.kataribenano.ui.model.CharacterCreationUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.model.MockModelSetupAction
 import dev.picon.mobile.ondevice.kataribenano.ui.model.ModelSetupUiState
@@ -94,6 +94,34 @@ fun App(
 
                     modelSetupState = nextModelSetupState
                     navigationState = navigationState.withModelReadiness(nextModelSetupState.readinessState)
+                }
+            },
+            onDownloadModel = {
+                coroutineScope.launch {
+                    val selectedModel = modelManager?.getSelectedModel() ?: defaultModel
+                    modelSetupState = ModelSetupUiState.createMock(
+                        selectedModel = selectedModel,
+                        readinessState = ModelReadinessState.DOWNLOADING,
+                    )
+                    val finalState = modelManager?.downloadModel()
+                        ?: ModelReadinessState.ERROR
+                    modelSetupState = ModelSetupUiState.createMock(
+                        selectedModel = selectedModel,
+                        readinessState = finalState,
+                    )
+                    navigationState = navigationState.withModelReadiness(finalState)
+                }
+            },
+            onDeleteModel = {
+                coroutineScope.launch {
+                    val selectedModel = modelManager?.getSelectedModel() ?: defaultModel
+                    val finalState = modelManager?.deleteModel()
+                        ?: ModelReadinessState.MISSING
+                    modelSetupState = ModelSetupUiState.createMock(
+                        selectedModel = selectedModel,
+                        readinessState = finalState,
+                    )
+                    navigationState = navigationState.withModelReadiness(finalState)
                 }
             },
             onCharacterNameChange = { name ->

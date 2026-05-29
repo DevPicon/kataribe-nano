@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import dev.picon.mobile.ondevice.kataribenano.app.navigation.AppScreen
 import dev.picon.mobile.ondevice.kataribenano.app.navigation.KataribeNanoNavigationState
+import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.ModelReadinessState
 import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterClass
 import dev.picon.mobile.ondevice.kataribenano.character.model.PlayerCharacter
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
@@ -54,6 +55,8 @@ fun KataribeNanoAppRoot(
     currentCharacter: PlayerCharacter?,
     onNavigate: (AppScreen) -> Unit,
     onModelSetupAction: (MockModelSetupAction) -> Unit,
+    onDownloadModel: () -> Unit,
+    onDeleteModel: () -> Unit,
     onCharacterNameChange: (String) -> Unit,
     onCharacterClassSelected: (CharacterClass) -> Unit,
     onRollCharacterStats: () -> Unit,
@@ -95,6 +98,8 @@ fun KataribeNanoAppRoot(
                         state = modelSetupState,
                         onBackClick = { onNavigate(AppScreen.MAIN_MENU) },
                         onModelSetupAction = onModelSetupAction,
+                        onDownloadModel = onDownloadModel,
+                        onDeleteModel = onDeleteModel,
                     )
                     AppScreen.CHARACTER_CREATION -> CharacterCreationScreen(
                         state = characterCreationState,
@@ -248,6 +253,8 @@ private fun ModelSetupScreen(
     state: ModelSetupUiState,
     onBackClick: () -> Unit,
     onModelSetupAction: (MockModelSetupAction) -> Unit,
+    onDownloadModel: () -> Unit,
+    onDeleteModel: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -323,6 +330,40 @@ private fun ModelSetupScreen(
                     onClick = { onModelSetupAction(MockModelSetupAction.CLEAR_MODEL) },
                     selected = false,
                     enabled = state.canClearModel,
+                )
+            }
+        }
+        TerminalCard(
+            headlineContent = {
+                Text(
+                    text = "[MODEL DOWNLOAD]",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            },
+            supportingContent = {
+                Text(
+                    text = "Download or remove the local model file. Gemma 4 E2B is ~2.4 GB. Requires network access.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+        ) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
+                verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
+            ) {
+                ActionChip(
+                    label = "DOWNLOAD MODEL",
+                    onClick = onDownloadModel,
+                    selected = state.readinessState == ModelReadinessState.DOWNLOADING,
+                    enabled = state.canDownloadModel,
+                )
+                ActionChip(
+                    label = "DELETE MODEL",
+                    onClick = onDeleteModel,
+                    selected = false,
+                    enabled = state.canDeleteModel,
                 )
             }
         }

@@ -9,4 +9,8 @@ interface LocalModelManager {
     suspend fun getSelectedModel(): LocalModelDescriptor?
 
     suspend fun prepareSelectedModel(): ModelReadinessState = getReadinessState()
+
+    suspend fun downloadModel(): ModelReadinessState = getReadinessState()
+
+    suspend fun deleteModel(): ModelReadinessState = getReadinessState()
 }

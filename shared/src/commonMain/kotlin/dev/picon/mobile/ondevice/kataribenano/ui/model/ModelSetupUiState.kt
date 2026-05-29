@@ -32,6 +32,15 @@ data class ModelSetupUiState(
         get() = readinessState != ModelReadinessState.UNKNOWN &&
             readinessState != ModelReadinessState.MISSING
 
+    val canDownloadModel: Boolean
+        get() = readinessState == ModelReadinessState.MISSING ||
+            readinessState == ModelReadinessState.ERROR
+
+    val canDeleteModel: Boolean
+        get() = readinessState != ModelReadinessState.UNKNOWN &&
+            readinessState != ModelReadinessState.MISSING &&
+            readinessState != ModelReadinessState.DOWNLOADING
+
     fun transition(action: MockModelSetupAction): ModelSetupUiState {
         val nextReadinessState = when (action) {
             MockModelSetupAction.SCAN_DEVICE -> {
@@ -121,20 +130,20 @@ private fun defaultStatusMessage(
         ModelReadinessState.UNKNOWN ->
             "Inspect the device to check whether ${selectedModel?.displayName ?: "a local model"} is available."
         ModelReadinessState.MISSING ->
-            "No compatible local model is staged. Begin the mock install to simulate download and load."
+            "No compatible local model found. Use DOWNLOAD MODEL to fetch ${selectedModel?.displayName ?: "the model"} (~2.4 GB)."
         ModelReadinessState.DOWNLOADING ->
-            "The shell is simulating the local model transfer onto the device."
+            "Downloading ${selectedModel?.displayName ?: "the model"}. This may take several minutes on mobile data."
         ModelReadinessState.DOWNLOADED ->
-            "The shell sees a model payload and is ready to simulate verification."
+            "${selectedModel?.displayName ?: "The model"} downloaded. SHA-256 verification will run before load."
         ModelReadinessState.VERIFYING ->
-            "The shell is simulating integrity verification before runtime load."
+            "Verifying ${selectedModel?.displayName ?: "model"} checksum. This may take 5–15 seconds."
         ModelReadinessState.VERIFIED ->
-            "The shell marked the model as verified and ready for load."
+            "${selectedModel?.displayName ?: "The model"} passed verification and is ready to load."
         ModelReadinessState.LOADING ->
-            "The shell is simulating model preparation. Seal the model ready or trigger a mock fault."
+            "Loading ${selectedModel?.displayName ?: "the model"} into the LiteRT-LM runtime. This may take 10–30 seconds."
         ModelReadinessState.READY ->
-            "${selectedModel?.displayName ?: "The selected model"} is ready for shared-shell gameplay."
+            "${selectedModel?.displayName ?: "The selected model"} is ready. Start Game is now unlocked."
         ModelReadinessState.ERROR ->
-            "The shell recorded a mock runtime failure. Clear the model state or retry the mock install."
+            "A model setup error occurred. Tap SCAN DEVICE to retry verification, or DELETE MODEL to remove and re-download."
     }
 }

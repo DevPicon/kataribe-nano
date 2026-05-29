@@ -11,7 +11,7 @@ private fun log(msg: String) = println("D/$TAG: $msg")
 
 class AndroidLiteRtRuntime internal constructor(
     private val modelDescriptor: LocalModelDescriptor,
-    private val modelsDirectory: File,
+    internal val modelsDirectory: File,
     private val sessionFactory: LiteRtLmSessionFactory,
 ) {
     private var session: LiteRtLmSession? = null
@@ -112,6 +112,13 @@ class AndroidLiteRtRuntime internal constructor(
                 ),
             )
         }
+    }
+
+    suspend fun deleteModelFile() {
+        val modelFile = File(modelsDirectory, modelDescriptor.localFilename)
+        modelFile.delete()
+        session = null
+        readinessState = ModelReadinessState.MISSING
     }
 
     suspend fun generate(prompt: String): String {

@@ -1540,7 +1540,12 @@ fix character creation UX so the seal action is clearly communicated.
 
 ### Task 022 — iOS Real LiteRT-LM Validation
 
-**Status: Pending**
+**Status: Blocked**
+
+**Blocker**: Native LiteRT-LM iOS framework/bridge not linked. Real inference
+cannot execute until the bridge is available. See
+`internal-docs/testing/ios-litert-validation.md` for full evidence and unblock
+requirements.
 
 **Goal**: Validate whether Gemma 4 E2B can realistically power Kataribe Nano
 gameplay on iOS. Confirm bridge/framework availability, real model load
@@ -1591,21 +1596,27 @@ If the native LiteRT-LM iOS bridge/framework is not yet linked:
   ~10–30s, generation ~15–60s per narration
 
 **Validation document**: `internal-docs/testing/ios-litert-validation.md`
-(to be created during Task 022)
 
 **Verification commands**:
 - `./gradlew :shared:compileCommonMainKotlinMetadata`
 - `./gradlew :shared:iosSimulatorArm64Test` (where available)
 
-**Task relationships**:
-- Task 022 = real iOS LiteRT validation (this task)
-- Task 022A = in-app iOS model download flow, required to enable realistic
-  validation without manual file placement
-- Task 022B = iOS runtime and UX hardening derived from real-device findings
-
 **Implementation record**:
-- Implementation commit: TBD
+- Implementation commit: 9d66cbf — `feat(inference): add timing instrumentation to iOS LiteRT runtime and narrator`
 - Docs commit: TBD
+
+**Task relationships**:
+- Task 022 = real iOS LiteRT validation (this task) — **BLOCKED**
+- Task 022A = in-app iOS model download flow — **Completed**
+- Task 022B = iOS runtime and UX hardening — may proceed for non-inference items
+
+**Completion note**: Validation was executed via code analysis. The native
+LiteRT-LM iOS framework is not linked in `iosApp.xcodeproj` or
+`shared/build.gradle.kts`. The `UnlinkedLiteRtLmSessionFactory` placeholder
+correctly isolates the missing bridge. Timing instrumentation was added to
+`IosLiteRtRuntime` and `IosLiteRtLocalNarrator` matching Android's pattern.
+The full validation procedure and unblock requirements are documented in
+`internal-docs/testing/ios-litert-validation.md`.
 
 ### Task 022A — iOS Model Download Flow
 

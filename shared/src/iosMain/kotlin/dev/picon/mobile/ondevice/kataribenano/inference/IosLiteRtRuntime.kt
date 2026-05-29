@@ -8,7 +8,7 @@ import kotlinx.cinterop.alloc
 import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
 import kotlinx.cinterop.usePinned
-import platform.Foundation.NSDocumentDirectory
+import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSTemporaryDirectory
@@ -18,12 +18,12 @@ import platform.posix.S_IFREG
 import platform.posix.fclose
 import platform.posix.fopen
 import platform.posix.fread
-import platform.posix.mkdir
+import platform.posix.remove
 import platform.posix.stat
 
 class IosLiteRtRuntime internal constructor(
     private val modelDescriptor: LocalModelDescriptor,
-    private val modelsDirectoryPath: String,
+    internal val modelsDirectoryPath: String,
     private val sessionFactory: LiteRtLmSessionFactory,
 ) {
     private var session: LiteRtLmSession? = null
@@ -32,6 +32,28 @@ class IosLiteRtRuntime internal constructor(
     fun selectedModel(): LocalModelDescriptor = modelDescriptor
 
     suspend fun getReadinessState(): ModelReadinessState = readinessState
+
+    suspend fun detectLocalState(): ModelReadinessState {
+        if (session != null) return ModelReadinessState.READY
+        val modelPath = "$modelsDirectoryPath/${modelDescriptor.localFilename}"
+        val fileStatus = statOrNull(modelPath)
+        return if (fileStatus != null && (fileStatus.mode and S_IFMT) == S_IFREG) {
+            readinessState = ModelReadinessState.DOWNLOADED
+            ModelReadinessState.DOWNLOADED
+        } else {
+            readinessState = ModelReadinessState.MISSING
+            ModelReadinessState.MISSING
+        }
+    }
+
+    @OptIn(ExperimentalForeignApi::class)
+    fun deleteModelFile() {
+        session?.close()
+        session = null
+        val modelPath = "$modelsDirectoryPath/${modelDescriptor.localFilename}"
+        remove(modelPath)
+        readinessState = ModelReadinessState.MISSING
+    }
 
     suspend fun prepare(): ModelReadinessState {
         session?.let {
@@ -146,19 +168,18 @@ class IosLiteRtRuntime internal constructor(
         fun create(
             modelDescriptor: LocalModelDescriptor,
         ): IosLiteRtRuntime {
-            val documentsDirectory = (NSSearchPathForDirectoriesInDomains(
-                directory = NSDocumentDirectory,
+            val appSupportDirectory = (NSSearchPathForDirectoriesInDomains(
+                directory = NSApplicationSupportDirectory,
                 domainMask = NSUserDomainMask,
                 expandTilde = true,
             ).firstOrNull() as? String).orEmpty().ifBlank { NSTemporaryDirectory() }
-            val modelsDirectoryPath = "$documentsDirectory/models"
+            val modelsDirectoryPath = "$appSupportDirectory/models"
             NSFileManager.defaultManager.createDirectoryAtPath(
-                path = documentsDirectory,
+                path = modelsDirectoryPath,
                 withIntermediateDirectories = true,
                 attributes = null,
                 error = null,
             )
-            mkdir(modelsDirectoryPath, 0x1EDu.toUShort())
             return IosLiteRtRuntime(
                 modelDescriptor = modelDescriptor,
                 modelsDirectoryPath = modelsDirectoryPath,

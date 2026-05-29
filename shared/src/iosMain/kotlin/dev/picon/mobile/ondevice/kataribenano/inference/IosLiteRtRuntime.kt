@@ -2,6 +2,7 @@ package dev.picon.mobile.ondevice.kataribenano.inference
 
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.LocalModelDescriptor
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.ModelReadinessState
+import kotlin.time.TimeSource
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.alloc
@@ -20,6 +21,9 @@ import platform.posix.fopen
 import platform.posix.fread
 import platform.posix.remove
 import platform.posix.stat
+
+private const val TAG = "LiteRtRuntime"
+private fun log(msg: String) = println("D/$TAG: $msg")
 
 class IosLiteRtRuntime internal constructor(
     private val modelDescriptor: LocalModelDescriptor,
@@ -102,7 +106,10 @@ class IosLiteRtRuntime internal constructor(
 
         readinessState = ModelReadinessState.VERIFYING
         modelDescriptor.sha256?.let { expectedSha256 ->
+            log("prepare: verifying SHA-256 for ${modelDescriptor.localFilename} (${fileStatus.size} bytes)")
+            val verifyMark = TimeSource.Monotonic.markNow()
             val actualSha256 = sha256(modelPath)
+            val verifyMs = verifyMark.elapsedNow().inWholeMilliseconds
             if (!actualSha256.equals(expectedSha256, ignoreCase = true)) {
                 readinessState = ModelReadinessState.ERROR
                 throw IosLiteRtRuntimeException(
@@ -112,10 +119,13 @@ class IosLiteRtRuntime internal constructor(
                     ),
                 )
             }
+            log("prepare: SHA-256 verified in ${verifyMs}ms")
         }
 
         readinessState = ModelReadinessState.VERIFIED
         readinessState = ModelReadinessState.LOADING
+        log("prepare: loading model from $modelPath")
+        val loadMark = TimeSource.Monotonic.markNow()
 
         try {
             val newSession = sessionFactory.create(
@@ -124,6 +134,8 @@ class IosLiteRtRuntime internal constructor(
             )
             newSession.initialize()
             session = newSession
+            val loadMs = loadMark.elapsedNow().inWholeMilliseconds
+            log("prepare: model READY — load took ${loadMs}ms")
             readinessState = ModelReadinessState.READY
             return readinessState
         } catch (exception: IosLiteRtRuntimeException) {
@@ -151,8 +163,13 @@ class IosLiteRtRuntime internal constructor(
                 ),
             )
 
+        log("generate: sending prompt (${prompt.length} chars)")
+        val generateMark = TimeSource.Monotonic.markNow()
         return try {
-            loadedSession.generate(prompt)
+            val output = loadedSession.generate(prompt)
+            val generateMs = generateMark.elapsedNow().inWholeMilliseconds
+            log("generate: response received in ${generateMs}ms (${output.length} chars output)")
+            output
         } catch (throwable: Throwable) {
             readinessState = ModelReadinessState.ERROR
             throw IosLiteRtRuntimeException(throwable.toIosLiteRtFailure())

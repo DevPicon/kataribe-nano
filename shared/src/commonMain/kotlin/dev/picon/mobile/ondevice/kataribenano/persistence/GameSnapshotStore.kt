@@ -6,4 +6,8 @@ interface GameSnapshotStore {
     suspend fun load(): GameSnapshot?
 
     suspend fun save(snapshot: GameSnapshot)
+
+    suspend fun clear()
+
+    suspend fun hasSnapshot(): Boolean
 }

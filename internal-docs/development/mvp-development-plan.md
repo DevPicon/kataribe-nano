@@ -407,7 +407,8 @@ Definition of Done:
 ### Task 006 — Deterministic Action Resolver
 
 Status:
-Pending.
+Completed. Commits: `5c89e25 feat(game): add deterministic action resolver`,
+`3afa275 docs(gameplay): document action resolver rules`.
 
 Scope:
 Implement a minimal shared action resolver that uses deterministic rules and

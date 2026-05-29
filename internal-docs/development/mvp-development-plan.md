@@ -1420,8 +1420,8 @@ validate real LiteRT-LM inference without manually copying the model file.
 - `./gradlew :shared:testAndroidHostTest`
 
 **Implementation record**:
-- Implementation commit: TBD — `feat(modelsetup): add Android model download flow`
-- Docs commit: TBD — `docs: add Task 021A model download flow`
+- Implementation commit: `5441b11` — `feat(modelsetup): add Android model download flow`
+- Docs commit: `6a6bf1a` — `docs: add Task 021A model download flow`
 - Real model download: NOT executed — all tests use fake HTTP source
 - Verification:
   - `./gradlew :shared:compileCommonMainKotlinMetadata` — passed
@@ -1525,8 +1525,8 @@ fix character creation UX so the seal action is clearly communicated.
 - `./gradlew :shared:testAndroidHostTest`
 
 **Implementation record**:
-- Implementation commit: TBD — `feat(app): runtime IO dispatch, download progress, ViewModel state, and model load flow`
-- Docs commit: TBD — `docs: add Task 021B runtime and UX improvements`
+- Implementation commit: `4b2b0fa` — `feat(app): runtime IO dispatch, download progress, ViewModel state, and model load flow`
+- Docs commit: `35c5fff` — `docs: add Task 021B runtime and UX improvements`
 - Verification:
   - `./gradlew :shared:compileCommonMainKotlinMetadata` — passed
   - `./gradlew :shared:testAndroidHostTest` — 128 tests passed
@@ -1716,10 +1716,13 @@ Suggested commits:
 
 ## Definition of Done
 
-A task is done when:
+A task is not complete until all of the following are true:
 
-- implementation is complete,
-- project builds,
-- relevant tests pass,
-- docs are updated if decisions changed,
-- changes are committed using Conventional Commits.
+- Implementation is complete.
+- Required unit tests exist.
+- Unit tests pass.
+- Verification commands pass.
+- Documentation is updated if decisions changed.
+- Task state is updated.
+- Commit hash is recorded.
+- Changes are committed using Conventional Commits.

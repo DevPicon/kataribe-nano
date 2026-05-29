@@ -6,6 +6,7 @@ data class SceneResolutionResult(
     val scene: Scene? = null,
     val action: PlayerAction = PlayerAction(),
     val diceResolution: DiceResolution? = null,
+    val difficultyClass: Int? = null,
     val success: Boolean = false,
     val mechanicalSummary: String = "",
     val storyEntries: List<StoryEntry> = emptyList(),

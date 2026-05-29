@@ -1427,6 +1427,110 @@ validate real LiteRT-LM inference without manually copying the model file.
   - `./gradlew :shared:compileCommonMainKotlinMetadata` — passed
   - `./gradlew :shared:testAndroidHostTest` — passed
 
+### Task 021B — Runtime Fixes, Download UX, ViewModel State, and Model Load Flow
+
+**Status: Completed**
+
+**Goal**: Fix ANR-causing blocking I/O on the main thread, add download progress
+feedback, move all UI state to a ViewModel so it survives configuration changes,
+separate the "detect model on device" check from the "verify and load" step, and
+fix character creation UX so the seal action is clearly communicated.
+
+**Fixes and improvements**:
+
+#### ANR fix — IO dispatch for blocking runtime operations
+- `AndroidLiteRtRuntime.prepare()` wrapped in `withContext(Dispatchers.IO)`:
+  SHA-256 verification (~5–15 s) and model loading (~10–30 s) no longer block
+  the Compose main dispatcher
+- `AndroidLiteRtRuntime.generate()` wrapped in `withContext(Dispatchers.IO)`:
+  LLM inference (~15–60 s) no longer blocks the main thread
+- `generate()` no longer calls `prepare()` internally — callers must ensure the
+  model is READY before calling `generate()`
+- `AndroidLiteRtIntegrationTest` updated to use `runBlocking` instead of
+  `startCoroutine` with `EmptyCoroutineContext` (required because
+  `withContext(Dispatchers.IO)` suspends to the IO dispatcher)
+
+#### Download progress indicator
+- `ModelDownloadConnection` gains `contentLength: Long` (−1 when unknown)
+- `HttpModelDownloadConnectionAdapter` exposes `connection.contentLengthLong`
+- `AndroidModelDownloader.download()` accepts `onProgress: (Float) -> Unit`;
+  reports at every 1% boundary (at most 100 callbacks per download) from the
+  IO thread
+- `LocalModelManager.downloadModel()` and `AndroidLiteRtModelManager` thread
+  `onProgress` through the call chain
+- `ModelSetupUiState.downloadProgress: Float?` added (`null` = not downloading)
+- Model Download card in `ModelSetupScreen` shows `LinearProgressIndicator`:
+  determinate with percentage text when Content-Length is known, indeterminate
+  otherwise
+
+#### App state moved to ViewModel
+- `KataribeNanoAppViewModel` created in `commonMain` — holds all UI state as
+  `StateFlow`, uses `viewModelScope` for coroutines, takes `LocalNarrator` and
+  `LocalModelManager?` as constructor parameters
+- `App.kt` rewritten to use `viewModel { KataribeNanoAppViewModel(...) }` and
+  `collectAsStateWithLifecycle()`; all `remember`/`mutableStateOf` state removed
+- `KataribeNanoApplication` Application subclass created in `androidApp` —
+  holds `runtime`, `modelManager`, and `narrator` as `lazy` properties scoped to
+  the process lifetime; prevents recreation on configuration changes
+- `AndroidManifest.xml` updated with `android:name=".KataribeNanoApplication"`
+- `MainActivity` simplified: reads resources from `application as
+  KataribeNanoApplication`, no `remember` blocks
+
+#### Main menu model display
+- `MainMenuUiState.selectedModel: LocalModelDescriptor?` added
+- `KataribeNanoAppRoot` passes `modelSetupState.selectedModel` into
+  `mainMenuState`; `ModelStatusCard` in `MainMenuScreen` now shows the model
+  name/version instead of the static "No local model selected." fallback
+
+#### Model startup detection and explicit load step
+- `AndroidLiteRtRuntime.detectLocalState()` — lightweight filesystem check:
+  returns READY if session loaded, DOWNLOADED if file exists, MISSING otherwise;
+  no SHA-256 or model load
+- `LocalModelManager.checkReadinessState()` added (default falls back to
+  `getReadinessState()`); `AndroidLiteRtModelManager` overrides with
+  `runtime.detectLocalState()`
+- `KataribeNanoAppViewModel.init` and SCAN DEVICE action now call
+  `checkReadinessState()` instead of `prepareSelectedModel()` — app startup is
+  fast regardless of whether the model file is on device
+- `KataribeNanoAppViewModel.loadModel()` added — sets LOADING state, calls
+  `prepareSelectedModel()` (verify + load), updates final state
+- `ModelSetupUiState.canLoadModel` added (true when DOWNLOADED or VERIFIED)
+- "LOAD MODEL" `ActionChip` added to the Model Download card; active while
+  LOADING or VERIFYING
+
+**User-facing startup flow after this task**:
+1. App opens → `checkReadinessState()` runs (<1 s)
+2. If model file is on device: status shows DOWNLOADED, "LOAD MODEL" enabled
+3. User taps LOAD MODEL → verify + load (~45 s) → READY
+4. If model file is missing: status shows MISSING, "DOWNLOAD MODEL" enabled
+
+#### Character creation UX
+- "CREATE CHARACTER" button promoted to `PRIMARY` tone (was SECONDARY); "ROLL
+  STATS" demoted to `SECONDARY` — the terminal action is now visually dominant
+- When `createdCharacter != null`, an inline confirmation line appears inside the
+  creation card: "Dossier sealed. Return to the main menu — Start Game is now
+  available." — visible without scrolling
+- "RETURN TO MENU" button becomes `PRIMARY` and relabels to "RETURN TO MENU —
+  CHARACTER READY" when the dossier is sealed
+
+**Tests updated**:
+- `AndroidLiteRtIntegrationTest`: `runSuspend` changed from `startCoroutine` to
+  `runBlocking`; `orchestratorHandsSharedPromptToAndroidNarrator` now calls
+  `runtime.prepare()` explicitly before narrating
+- `AndroidModelDownloadTest`: `FakeDownloadConnection` implements
+  `contentLength`
+
+**Verification commands**:
+- `./gradlew :shared:compileCommonMainKotlinMetadata`
+- `./gradlew :shared:testAndroidHostTest`
+
+**Implementation record**:
+- Implementation commit: TBD — `feat(app): runtime IO dispatch, download progress, ViewModel state, and model load flow`
+- Docs commit: TBD — `docs: add Task 021B runtime and UX improvements`
+- Verification:
+  - `./gradlew :shared:compileCommonMainKotlinMetadata` — passed
+  - `./gradlew :shared:testAndroidHostTest` — 128 tests passed
+
 ## Phases
 
 ### Phase 0 — Repository Baseline

@@ -36,6 +36,59 @@ Tasks are stable execution units. A coding assistant should be able to receive
 an instruction such as "Work on Task 004" and use the active task below as the
 source of truth for scope, constraints, tests, verification, and commit shape.
 
+### Task Lifecycle Rules
+
+Task status must be explicit.
+
+Valid statuses:
+- Pending
+- In Progress
+- Completed
+- Blocked
+
+Normal transition:
+- Pending -> In Progress -> Completed
+
+Blocked transition:
+- Pending/In Progress -> Blocked
+
+Blocked tasks must include:
+- Reason
+- Blocker
+- Next action
+
+Completion rules:
+A task is not complete until all of the following are true:
+- Implementation exists.
+- Required unit tests exist.
+- Unit tests pass.
+- Verification commands pass.
+- Documentation is updated.
+- Task state is updated.
+- Commit hash is recorded.
+- Changes are committed.
+
+Testing rules:
+- Unit tests are mandatory by default.
+- Every task that introduces behavior must include tests unless explicitly
+  documented otherwise.
+- Unit tests are the minimum requirement.
+- Instrumentation tests are not required for the MVP.
+- Integration tests are not required for the MVP.
+- Shared/common business logic should prioritize commonTest coverage.
+- Deterministic systems must be testable, including dice, action resolution,
+  state transitions, prompt building, and persistence mapping.
+- A task cannot be marked Completed if tests fail.
+- A task cannot be marked Completed if required tests are missing.
+- If tests are intentionally deferred, the backlog task must explicitly document
+  why.
+
+AI workflow rule:
+- AI assistants must update task state immediately after completing work.
+- The backlog is the source of truth.
+- Future sessions may continue using only "Work on Task XXX".
+- Do not rely on conversational memory to determine task state.
+
 ### Task 000 — Repository Baseline
 
 Status:
@@ -121,8 +174,7 @@ Definition of Done:
 ### Task 002 — Shared Package Skeleton
 
 Status:
-Pending. A local uncommitted skeleton is present, but the task is not complete
-until it is reviewed, verified, and committed.
+Completed. Commit: `bd4fcbd feat(core): add shared package skeleton`.
 
 Scope:
 Create the initial shared package structure under
@@ -150,14 +202,15 @@ Out of scope:
 - Model inference
 
 Tests:
-- No behavior tests required unless placeholders include validation.
+- No behavior tests required. This task creates structure only and explicitly
+  does not introduce behavior.
 
 Verification commands:
 - `./gradlew :shared:compileCommonMainKotlinMetadata`
 - `./gradlew :shared:testAndroidHostTest`
 
 Commit strategy:
-- `chore: add shared package skeleton`
+- `feat(core): add shared package skeleton`
 
 Definition of Done:
 - Shared placeholder packages compile.

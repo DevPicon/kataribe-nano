@@ -138,7 +138,8 @@ Development tasks are defined in:
 - internal-docs/development/mvp-development-plan.md
 
 AI assistants should follow the task backlog and avoid implementing work outside
-the active task.
+the active task. The backlog is the source of truth for task status, required
+tests, verification commands, and completion criteria.
 
 ---
 

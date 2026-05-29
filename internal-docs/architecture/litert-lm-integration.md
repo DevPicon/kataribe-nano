@@ -154,6 +154,10 @@ Testing constraints:
 - Do not require device-hosted real inference for unit test completion.
 - Manual device testing should be documented separately from automated tests.
 
+Task 018 currently verifies adapter behavior, readiness/error mapping, and
+prompt handoff in automated tests. Full LiteRT-LM model execution remains
+manual Android device validation.
+
 ## Manual Validation Checklist
 
 Later Android validation should confirm:

@@ -1026,7 +1026,7 @@ Definition of Done:
 ### Task 018 — Android LiteRT-LM Integration
 
 Status:
-Pending.
+Completed.
 
 Scope:
 Add Android-specific local narrator/model loading integration.
@@ -1082,6 +1082,16 @@ Commit strategy:
 Definition of Done:
 - Android integration is isolated outside common game logic.
 - No cloud inference is introduced.
+
+Implementation record:
+- Commit: `df62b2a`
+- Message: `feat(inference): add Android LiteRT-LM integration`
+- Verification:
+  - `./gradlew :shared:compileCommonMainKotlinMetadata`
+  - `./gradlew :shared:testAndroidHostTest`
+- Manual validation:
+  - Real LiteRT-LM model execution was not performed in automated tests.
+  - Full model load and on-device inference remain manual/device validation.
 
 ### Task 019 — iOS LiteRT-LM Integration
 

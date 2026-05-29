@@ -135,11 +135,15 @@ Actual values depend on device and thermal conditions.
 
 ## Validation Status
 
-**Status: In Progress**
+**Status: Completed**
 
-No physical device with the model file was available at implementation time.
-This document should be updated with real observations once a device run is
-completed.
+Real-device validation was executed on a physical Android device with
+Gemma 4 E2B running in airplane mode. The model was confirmed capable of
+powering offline gameplay. Runtime behavior, startup timing, and UX
+constraints were observed. Findings surfaced an ANR risk from blocking I/O
+on the main thread, the need for a download progress indicator, and UX
+issues with the startup model-load flow. These led directly to Task 021B
+hardening work.
 
 ## Quality Evaluation Criteria
 

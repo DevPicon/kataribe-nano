@@ -1304,7 +1304,7 @@ Implementation record:
 
 ### Task 021 — Android Real LiteRT-LM Validation
 
-**Status: In Progress**
+**Status: Completed**
 
 **Goal**: Validate whether Gemma 4 E2B can realistically power Kataribe Nano
 gameplay on Android in airplane mode. This is a real system validation task,
@@ -1345,15 +1345,22 @@ adb logcat | grep "LiteRtRuntime\|LiteRtNarrator"
 - `./gradlew :shared:compileCommonMainKotlinMetadata`
 - `./gradlew :shared:testAndroidHostTest`
 
-**Dependency**: Task 021 depends on Task 021A for real-device validation unless
-the model is manually preloaded via `adb push` or file manager.
+**Task relationships**:
+- Task 021 = real Android LiteRT validation (this task): confirms Gemma 4 E2B
+  can power offline gameplay on a physical device
+- Task 021A = in-app model download flow, required to enable realistic
+  validation without manual file placement via `adb push` or file manager
+- Task 021B = runtime and UX hardening derived from real-device findings:
+  ANR fix, download progress indicator, ViewModel state migration, and
+  explicit model load step
 
-**Status note**: Task status is In Progress because real device validation
-has not been performed. The instrumentation code is complete. Update to
-Completed once a device run produces recorded observations in the validation
-document.
+**Completion note**: Real-device validation was executed successfully.
+Findings from runtime behavior, startup flow, ANR risk, and model-loading UX
+resulted in Task 021B hardening work. Validation confirmed that Gemma 4 E2B
+can participate in the offline gameplay loop, with practical latency and UX
+constraints documented in `internal-docs/testing/android-litert-validation.md`.
 
-Implementation record:
+**Implementation record**:
 - Implementation commit: `fe88ac5` — `feat(inference): validate Android LiteRT narration`
 - Docs commit: `773402b` — `docs(testing): add Android LiteRT validation notes`
 - Verification:

@@ -549,32 +549,60 @@ Status:
 Pending.
 
 Scope:
-Build a shared prompt assembly boundary for future local model narration.
+Build a shared prompt assembly boundary for future local model narration with
+multiple deterministic prompt formats selected through a simple factory.
 
 Inputs:
 - `AGENT.md`
 - Task 007 narrator contract
 - Task 005 scene/action models
 - Task 006 resolver output model
+- `internal-docs/gameplay/story-flow.md`
 - `internal-docs/architecture/persistence-and-memory-notes.md`
+- `internal-docs/architecture/prompt-assembly.md`
 
 Expected changes:
-- Add prompt/context builder types.
-- Build prompt input from current scene, player action, dice result, character
-  state, short recap, and optional retrieved lore.
-- Keep context small.
+- Add `PromptFormat` enum with:
+  - `MARKDOWN_SECTIONS`
+  - `XML_TAGS`
+  - `JSON_BLOCK`
+- Use `MARKDOWN_SECTIONS` as the default prompt format.
+- Add `PromptBuilder` interface if not already present.
+- Add `MarkdownPromptBuilder`.
+- Add `XmlPromptBuilder`.
+- Add `JsonPromptBuilder`.
+- Add `PromptBuilderFactory`.
+- Add `PromptBuildInput` model if needed.
+- Build prompt input from:
+  - system rules
+  - character state
+  - current scene
+  - player action
+  - resolved dice/result data
+  - short recap
+  - output rules
+- Preserve raw player input exactly in prompt assembly.
+- Keep prompt assembly deterministic, small-context, and unit-testable.
 
 Out of scope:
+- Any LLM call
+- Fake narrator implementation
 - Model inference
-- Vector retrieval implementation
-- Full transcript prompting
 - UI
+- Persistence
+- Vector retrieval implementation
+- RAG
+- Full transcript prompting
 
 Tests:
-- Prompt builder includes resolved facts.
-- Prompt builder excludes full story history.
-- Prompt builder does not ask the model to decide dice, stats, success, failure,
-  or progression.
+- Unit tests are mandatory.
+- Tests verify that each format includes all required sections.
+- Tests verify that Markdown is the default.
+- Tests verify that resolved dice/result data is included.
+- Tests verify that raw player input is preserved.
+- Tests verify that full transcript/history is not required.
+- Prompt builder does not ask the model to decide dice, stats, success,
+  failure, or progression.
 
 Verification commands:
 - `./gradlew :shared:compileCommonMainKotlinMetadata`
@@ -582,10 +610,14 @@ Verification commands:
 
 Commit strategy:
 - `feat(context): add narration prompt builder`
+- Documentation pre-work for this task should use:
+  `docs(narration): define prompt format strategy`
 
 Definition of Done:
+- Prompt builder factory selects among the supported formats.
+- Markdown sections remain the default for MVP use.
 - Prompt builder is deterministic and covered by focused tests.
-- Small-context strategy is preserved.
+- Small-context strategy is preserved without requiring full history or RAG.
 
 ### Task 010 — Arcane Console Theme
 
@@ -1019,6 +1051,8 @@ Expected changes:
 - Add retrieval and vector store contracts.
 - Define how retrieved lore can be supplied to prompt assembly.
 - Keep context small and store relevant facts instead of full transcripts.
+- Extend Task 009 prompt assembly without requiring format changes to existing
+  narration callers.
 
 Out of scope:
 - Concrete vector database integration
@@ -1136,7 +1170,11 @@ Tasks:
 - Add NarrationInput and NarrationOutput.
 - Add PromptBuilder.
 - Build prompts using:
-  current scene, player action, dice result, character state, short recap.
+  system rules, character state, current scene, player action, resolved
+  dice/result data, short recap, output rules.
+- Support `MARKDOWN_SECTIONS`, `XML_TAGS`, and `JSON_BLOCK` through a simple
+  factory.
+- Default to `MARKDOWN_SECTIONS`.
 - Ensure the model never decides dice, stats, success, failure, or progression.
 
 Suggested commits:

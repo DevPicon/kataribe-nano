@@ -99,6 +99,38 @@ The main story loop should behave as follows:
 7. Append the narrative result to the chat log.
 8. Update current story state and recap.
 
+Between step 5 and step 6, prompt assembly should remain a deterministic shared
+boundary. The prompt builder should assemble only the small-context inputs
+needed for narration and must not require the full transcript or any future RAG
+source.
+
+For Task 009, prompt assembly must include:
+
+- System rules
+- Character state
+- Current scene
+- Player action
+- Resolved dice/result data
+- Short recap
+- Output rules
+
+Task 009 should support multiple prompt formats for experimentation with local
+on-device narration:
+
+- `MARKDOWN_SECTIONS`
+- `XML_TAGS`
+- `JSON_BLOCK`
+
+`MARKDOWN_SECTIONS` is the default because it is readable, easy to debug, and
+likely the safest baseline for small on-device models. `XML_TAGS` is an
+experimental option for stronger section boundaries. `JSON_BLOCK` is an
+experimental option for more explicit structure, but it may bias the model
+toward JSON-shaped outputs or be more brittle.
+
+Prompt assembly must preserve the player's raw input exactly as written so the
+narrator can keep the user's phrasing intact while still relying on resolved
+mechanical facts from the engine.
+
 ## Engine and Model Responsibilities
 
 The model narrates.

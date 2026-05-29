@@ -1,0 +1,10 @@
+package dev.picon.mobile.ondevice.kataribenano.modelsetup.engine
+
+import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.LocalModelDescriptor
+import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.ModelReadinessState
+
+interface LocalModelManager {
+    suspend fun getReadinessState(): ModelReadinessState
+
+    suspend fun getSelectedModel(): LocalModelDescriptor?
+}

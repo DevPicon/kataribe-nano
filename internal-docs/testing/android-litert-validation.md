@@ -1,0 +1,164 @@
+# Android LiteRT-LM Validation Notes
+
+## Purpose
+
+This document captures the validation approach, instrumentation strategy, and
+expected observations for Task 021 — Android Real LiteRT-LM Validation.
+
+The goal is to determine whether Gemma 4 E2B can realistically power Kataribe
+Nano gameplay on Android in airplane mode.
+
+## Model Under Test
+
+- **Model**: Gemma 4 E2B (2B instruction-tuned)
+- **File**: `gemma-4-E2B-it.litertlm`
+- **Expected size**: 2,588,147,712 bytes (~2.4 GB)
+- **SHA-256**: `181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c`
+- **Device path**: `<filesDir>/models/gemma-4-E2B-it.litertlm`
+- **Backend**: CPU (via LiteRT-LM `Backend.CPU()`)
+
+## Device Notes
+
+Real device validation requires a physical Android device with:
+
+- The model file placed at `<filesDir>/models/gemma-4-E2B-it.litertlm`
+- Sufficient RAM for a 2B model on-device (~4–6 GB available recommended)
+- Airplane mode enabled during validation runs
+
+Emulator is not suitable for this task — LiteRT-LM CPU inference on an
+emulated device does not represent real-world latency.
+
+## Instrumentation Added (Task 021)
+
+### Logcat tags
+
+All timing metrics appear under two Logcat tags:
+
+- **`LiteRtRuntime`** — model lifecycle and generation timing
+- **`LiteRtNarrator`** — end-to-end narration timing from narrator call to output
+
+### Log events
+
+Metrics are written via `println("D/<TAG>: <message>")` and appear in Logcat
+under the process stdout stream.
+
+**Model loading** (`LiteRtRuntime`):
+
+```
+D/LiteRtRuntime: prepare: verifying SHA-256 for <filename> (<bytes> bytes)
+D/LiteRtRuntime: prepare: SHA-256 verified in <ms>ms
+D/LiteRtRuntime: prepare: loading model from <path>
+D/LiteRtRuntime: prepare: model READY — load took <ms>ms
+```
+
+**Narration generation** (`LiteRtRuntime`):
+
+```
+D/LiteRtRuntime: generate: sending prompt (<n> chars)
+D/LiteRtRuntime: generate: response received in <ms>ms (<n> chars output)
+```
+
+**End-to-end narration** (`LiteRtNarrator`):
+
+```
+D/LiteRtNarrator: narrate: start — prompt <n> chars
+D/LiteRtNarrator: narrate: complete — <n> chars output in <ms>ms total
+```
+
+### UI loading state
+
+`StoryUiState.isGeneratingNarration` is set to `true` before `submitAction`
+and back to `false` after the narration coroutine completes.
+
+The RESOLVE ACTION button is disabled during generation.
+
+A "NARRATOR GENERATING..." label is shown while inference runs so testers can
+distinguish a slow response from a frozen app.
+
+## Logcat Filtering
+
+To observe validation metrics, filter by text prefix:
+
+```
+adb logcat | grep "LiteRtRuntime\|LiteRtNarrator"
+```
+
+Or in Android Studio, filter the Logcat panel by `LiteRtRuntime` or `LiteRtNarrator`.
+
+## Validation Procedure
+
+1. Install the debug APK on a physical Android device.
+2. Place `gemma-4-E2B-it.litertlm` in `<filesDir>/models/`.
+3. Enable airplane mode.
+4. Open the app and navigate to Model Setup.
+5. Tap SCAN DEVICE. Verify the app transitions through VERIFYING → VERIFIED → LOADING → READY.
+6. Record SHA-256 verification time from Logcat.
+7. Record model load time from Logcat.
+8. Create a character and navigate to Story Gameplay.
+9. Declare an action and tap RESOLVE ACTION.
+10. Observe that NARRATOR GENERATING... appears and the button is disabled.
+11. Record generation time from Logcat after narration returns.
+12. Observe the narrated story entry in the story log.
+13. Repeat for 3–5 different actions across different action types.
+
+## Observations to Record
+
+For each narration attempt:
+
+| Field                 | Value |
+|-----------------------|-------|
+| Action type           |       |
+| Prompt length (chars) |       |
+| Generation time (ms)  |       |
+| Output length (chars) |       |
+| Quality rating        | Good / Acceptable / Poor |
+| Notes                 |       |
+
+## Expected Ranges (Hypothesis)
+
+These are estimates based on published Gemma 2B benchmarks on mid-range ARM CPUs.
+Actual values depend on device and thermal conditions.
+
+| Metric                     | Estimate       |
+|----------------------------|----------------|
+| SHA-256 verification time  | 5–15 seconds   |
+| Model load time            | 10–30 seconds  |
+| Narration generation time  | 15–60 seconds  |
+| Acceptable quality rate    | ≥70% of responses |
+
+## Validation Status
+
+**Status: In Progress**
+
+No physical device with the model file was available at implementation time.
+This document should be updated with real observations once a device run is
+completed.
+
+## Quality Evaluation Criteria
+
+A narration response is rated **Good** if it:
+
+- Acknowledges the player's declared action
+- Describes a plausible story outcome consistent with the resolution result
+- Does not contradict the resolved dice outcome (success/failure)
+- Does not hallucinate game rules or invent stats
+- Is grammatically coherent
+- Is 2–5 sentences in length
+
+A response is rated **Acceptable** if it meets most of the above criteria but
+is slightly off-tone, truncated, or contains minor factual drift.
+
+A response is rated **Poor** if it is empty, repetitive, contradicts the dice
+outcome, or hallucates game mechanics.
+
+## Blocking Criteria
+
+Task 021 is considered blocked if:
+
+- The model file fails SHA-256 verification on device
+- `engine.initialize()` throws on the target device
+- Generation consistently times out after 120 seconds
+- The app crashes before reaching READY state
+
+If any of these occur, record the exact Logcat output and update the status
+to Blocked with the failure details.

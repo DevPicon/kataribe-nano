@@ -1302,6 +1302,58 @@ Implementation record:
   - `./gradlew :shared:compileCommonMainKotlinMetadata` — passed
   - `./gradlew :shared:testAndroidHostTest` — passed
 
+### Task 021 — Android Real LiteRT-LM Validation
+
+**Status: In Progress**
+
+**Goal**: Validate whether Gemma 4 E2B can realistically power Kataribe Nano
+gameplay on Android in airplane mode. This is a real system validation task,
+not a feature task.
+
+**Scope (Android-only)**:
+- Add `isGeneratingNarration: Boolean = false` to `StoryUiState` and set it
+  during narration coroutine in `App.kt`
+- Update `StoryGameplayScreen` to show "NARRATOR GENERATING..." and disable the
+  RESOLVE ACTION button while inference runs
+- Add Logcat timing metrics to `AndroidLiteRtRuntime.prepare()` and
+  `generate()` under tag `LiteRtRuntime`
+- Add end-to-end narration timing to `AndroidLiteRtLocalNarrator` under tag
+  `LiteRtNarrator`
+- Create `internal-docs/testing/android-litert-validation.md` with validation
+  procedure, expected ranges, and quality evaluation criteria
+
+**Prohibited**:
+- Architecture redesign
+- New gameplay systems
+- RAG implementation
+- iOS changes
+- UI redesign beyond strictly necessary loading state
+
+**Validation target**:
+- Physical Android device with `gemma-4-E2B-it.litertlm` in `<filesDir>/models/`
+- Airplane mode enabled
+- Expected ranges: SHA-256 ~5–15s, load ~10–30s, generation ~15–60s per narration
+
+**Validation document**: `internal-docs/testing/android-litert-validation.md`
+
+**Logcat filter**:
+```
+adb logcat | grep "LiteRtRuntime\|LiteRtNarrator"
+```
+
+**Verification commands**:
+- `./gradlew :shared:compileCommonMainKotlinMetadata`
+- `./gradlew :shared:testAndroidHostTest`
+
+**Status note**: Task status is In Progress because real device validation
+has not been performed. The instrumentation code is complete. Update to
+Completed once a device run produces recorded observations in the validation
+document.
+
+Implementation record:
+- Implementation commit: TBD — `feat(inference): validate Android LiteRT narration`
+- Docs commit: TBD — `docs(testing): add Android LiteRT validation notes`
+
 ## Phases
 
 ### Phase 0 — Repository Baseline

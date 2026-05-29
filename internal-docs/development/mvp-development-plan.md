@@ -1170,7 +1170,7 @@ Definition of Done:
 ### Task 020 — RAG and Vector Memory Contracts
 
 Status:
-Pending.
+Completed.
 
 Scope:
 Define future memory and retrieval contracts without implementing a full vector
@@ -1211,6 +1211,24 @@ Commit strategy:
 Definition of Done:
 - Future RAG boundaries are explicit.
 - No advanced memory implementation blocks the MVP loop.
+
+Implementation record:
+- Commit: `308ecfe`
+- Message: `feat(memory): add RAG and vector memory contracts`
+- Verification:
+  - `./gradlew :shared:compileCommonMainKotlinMetadata` — passed
+  - `./gradlew :shared:testAndroidHostTest` — passed
+- Notes:
+  - Contracts-only implementation. No real vector DB, embeddings, or persistence
+    backend was implemented.
+  - New models: MemoryCategory, EmbeddingVector, MemoryQuery, RetrievedMemory.
+  - Enhanced MemoryEntry with category, importance, timestamp, sourceSceneId.
+  - RetrievalEngine and VectorStore refined to use MemoryQuery/RetrievedMemory.
+  - PromptBuildInput extended with optional retrievedLore (existing callers unaffected).
+  - All prompt builders (Markdown/XML/JSON) conditionally include retrieved lore section.
+  - NarrationOrchestrator.narrate() accepts optional retrievedLore parameter.
+  - MemoryContractTest added with 18 tests covering models, queries, ordering,
+    prompt integration, and no-full-transcript assumptions.
 
 ## Phases
 

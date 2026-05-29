@@ -629,7 +629,7 @@ Definition of Done:
 ### Task 010 — Arcane Console Theme
 
 Status:
-Pending.
+Completed. Commit: `bd883b3 feat(ui): add arcane console theme`.
 
 Scope:
 Implement shared UI theme tokens based on the Arcane Console design system.
@@ -652,7 +652,7 @@ Tests:
 - Compile checks.
 - Add snapshot or UI tests only if the project already has a supported pattern.
 
-Verification commands:
+Verification commands (passed):
 - `./gradlew :shared:compileCommonMainKotlinMetadata`
 - `./gradlew :shared:testAndroidHostTest`
 
@@ -666,7 +666,7 @@ Definition of Done:
 ### Task 011 — Terminal UI Components
 
 Status:
-Pending.
+Completed. Commit: `7dac825 feat(ui): add terminal components`.
 
 Scope:
 Implement reusable shared Compose components for the MVP terminal interface.
@@ -691,7 +691,7 @@ Tests:
 - Compile checks.
 - Add component tests only if local Compose testing support is available.
 
-Verification commands:
+Verification commands (passed):
 - `./gradlew :shared:compileCommonMainKotlinMetadata`
 - `./gradlew :shared:testAndroidHostTest`
 
@@ -705,7 +705,7 @@ Definition of Done:
 ### Task 012 — Navigation Shell
 
 Status:
-Pending.
+Completed. Commit: `95d6a9f feat(navigation): add main app shell`.
 
 Scope:
 Add the shared UI navigation shell for the MVP flow.
@@ -730,7 +730,7 @@ Tests:
 - Compile checks.
 - Navigation state tests if the route model has behavior.
 
-Verification commands:
+Verification commands (passed):
 - `./gradlew :shared:compileCommonMainKotlinMetadata`
 - `./gradlew :shared:testAndroidHostTest`
 

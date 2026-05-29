@@ -8,6 +8,7 @@ import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryCategory
 import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryEntry
 import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryQuery
 import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievedMemory
+import dev.picon.mobile.ondevice.kataribenano.memory.model.VectorStoreItem
 import dev.picon.mobile.ondevice.kataribenano.narration.model.PromptBuildInput
 import dev.picon.mobile.ondevice.kataribenano.narration.prompt.JsonPromptBuilder
 import dev.picon.mobile.ondevice.kataribenano.narration.prompt.MarkdownPromptBuilder
@@ -18,8 +19,8 @@ import dev.picon.mobile.ondevice.kataribenano.story.model.Scene
 import dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionResult
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -45,7 +46,7 @@ class MemoryContractTest {
         assertTrue(entry.tags.isEmpty())
         assertEquals(MemoryCategory.GENERAL, entry.category)
         assertEquals(1.0f, entry.importance)
-        assertEquals(0L, entry.timestamp)
+        assertNull(entry.timestamp)
         assertNull(entry.sourceSceneId)
     }
 
@@ -66,6 +67,57 @@ class MemoryContractTest {
         assertEquals(0.85f, entry.importance)
         assertEquals(1_000_000L, entry.timestamp)
         assertEquals("scene_tavern", entry.sourceSceneId)
+    }
+
+    @Test
+    fun memoryEntryTimestampNullMeansUnset() {
+        val entry = MemoryEntry(id = "ts1", content = "Fact with no known timestamp.")
+
+        assertNull(entry.timestamp, "Null timestamp means unset, distinct from epoch zero.")
+    }
+
+    @Test
+    fun memoryEntryTimestampZeroIsValidAndDistinctFromNull() {
+        val entry = MemoryEntry(id = "ts2", content = "Fact created at Unix epoch.", timestamp = 0L)
+
+        assertEquals(0L, entry.timestamp)
+    }
+
+    // --- MemoryEntry importance validation ---
+
+    @Test
+    fun memoryEntryImportanceAtZeroIsValid() {
+        val entry = MemoryEntry(id = "imp1", content = "Least important fact.", importance = 0.0f)
+
+        assertEquals(0.0f, entry.importance)
+    }
+
+    @Test
+    fun memoryEntryImportanceAtOneIsValid() {
+        val entry = MemoryEntry(id = "imp2", content = "Most important fact.", importance = 1.0f)
+
+        assertEquals(1.0f, entry.importance)
+    }
+
+    @Test
+    fun memoryEntryImportanceMidRangeIsValid() {
+        val entry = MemoryEntry(id = "imp3", content = "Mid-importance fact.", importance = 0.5f)
+
+        assertEquals(0.5f, entry.importance)
+    }
+
+    @Test
+    fun memoryEntryImportanceBelowZeroFails() {
+        assertFailsWith<IllegalArgumentException> {
+            MemoryEntry(id = "imp4", content = "Invalid.", importance = -0.1f)
+        }
+    }
+
+    @Test
+    fun memoryEntryImportanceAboveOneFails() {
+        assertFailsWith<IllegalArgumentException> {
+            MemoryEntry(id = "imp5", content = "Invalid.", importance = 1.1f)
+        }
     }
 
     // --- MemoryCategory ---
@@ -99,6 +151,37 @@ class MemoryContractTest {
         assertEquals(128, vector.dimensions)
     }
 
+    @Test
+    fun embeddingVectorWithZeroValuesHasDimensionsZero() {
+        val vector = EmbeddingVector(values = emptyList())
+
+        assertEquals(0, vector.dimensions)
+    }
+
+    // --- VectorStoreItem ---
+
+    @Test
+    fun vectorStoreItemPairsEntryWithEmbedding() {
+        val entry = MemoryEntry(id = "v1", content = "The vault is behind the waterfall.")
+        val embedding = EmbeddingVector(values = listOf(0.4f, 0.8f, 0.1f))
+
+        val item = VectorStoreItem(entry = entry, embedding = embedding)
+
+        assertEquals(entry, item.entry)
+        assertEquals(embedding, item.embedding)
+        assertEquals(3, item.embedding.dimensions)
+    }
+
+    @Test
+    fun vectorStoreItemEmbeddingDimensionsAreAccessible() {
+        val item = VectorStoreItem(
+            entry = MemoryEntry(id = "v2", content = "The eastern road is flooded."),
+            embedding = EmbeddingVector(values = List(256) { it * 0.001f }),
+        )
+
+        assertEquals(256, item.embedding.dimensions)
+    }
+
     // --- MemoryQuery ---
 
     @Test
@@ -123,6 +206,13 @@ class MemoryContractTest {
         assertEquals(listOf("ruins", "river"), query.tags)
         assertEquals(listOf(MemoryCategory.WORLD_LORE), query.categories)
         assertEquals(3, query.maxResults)
+    }
+
+    @Test
+    fun memoryQueryEmptyTagsListMeansNoTagFilter() {
+        val query = MemoryQuery(text = "anything", tags = emptyList())
+
+        assertTrue(query.tags.isEmpty(), "Empty tags means no tag filter is applied.")
     }
 
     // --- RetrievedMemory ---
@@ -183,6 +273,14 @@ class MemoryContractTest {
         val input = PromptBuildInput(resolution = minimalResolution())
 
         assertTrue(input.retrievedLore.isEmpty())
+    }
+
+    @Test
+    fun promptBuildInputDefaultMaxRetrievedLoreIsFive() {
+        val input = PromptBuildInput(resolution = minimalResolution())
+
+        assertEquals(5, input.maxRetrievedLore)
+        assertEquals(5, PromptBuildInput.DEFAULT_MAX_RETRIEVED_LORE)
     }
 
     // --- Prompt builders with retrieved lore ---
@@ -280,6 +378,74 @@ class MemoryContractTest {
         assertTrue(prompt.contains("No recap provided."), "Prompt must build without a session transcript.")
         assertTrue(prompt.contains("Relevant world fact."), "Prompt must include the retrieved lore fact.")
         assertTrue(prompt.contains("No dice resolution provided."), "Prompt must build without dice history entries.")
+    }
+
+    // --- Lore cap ---
+
+    @Test
+    fun promptBuilderCapsLoreAtDefaultMaximum() {
+        val manyEntries = (1..10).map { i ->
+            RetrievedMemory(
+                entry = MemoryEntry(id = "cap$i", content = "Lore entry $i."),
+                relevanceScore = i * 0.1f,
+            )
+        }
+
+        val input = PromptBuildInput(
+            resolution = minimalResolution(),
+            retrievedLore = manyEntries,
+        )
+
+        val prompt = MarkdownPromptBuilder().build(input)
+        val loreCount = prompt.lines().count { it.startsWith("- Lore entry") }
+
+        assertEquals(PromptBuildInput.DEFAULT_MAX_RETRIEVED_LORE, loreCount,
+            "Prompt must include at most DEFAULT_MAX_RETRIEVED_LORE lore entries.")
+    }
+
+    @Test
+    fun promptBuilderKeepsHighestRelevanceEntriesWhenCapping() {
+        val manyEntries = (1..10).map { i ->
+            RetrievedMemory(
+                entry = MemoryEntry(id = "cap$i", content = "Lore entry $i."),
+                relevanceScore = i * 0.1f,
+            )
+        }
+
+        val input = PromptBuildInput(
+            resolution = minimalResolution(),
+            retrievedLore = manyEntries,
+        )
+
+        val prompt = MarkdownPromptBuilder().build(input)
+
+        assertTrue(prompt.contains("Lore entry 10."), "Highest relevance entry (10) must be included.")
+        assertTrue(prompt.contains("Lore entry 9."), "Second highest relevance entry (9) must be included.")
+        assertTrue(prompt.contains("Lore entry 6."), "5th highest relevance entry (6) must be included.")
+        assertFalse(prompt.contains("Lore entry 5."), "6th highest relevance entry (5) must be excluded.")
+        assertFalse(prompt.contains("Lore entry 1."), "Lowest relevance entry (1) must be excluded.")
+    }
+
+    @Test
+    fun promptBuilderRespectsManuallyCappedMaxEntries() {
+        val threeEntries = (1..3).map { i ->
+            RetrievedMemory(
+                entry = MemoryEntry(id = "cap$i", content = "Custom cap entry $i."),
+                relevanceScore = i * 0.3f,
+            )
+        }
+
+        val input = PromptBuildInput(
+            resolution = minimalResolution(),
+            retrievedLore = threeEntries,
+            maxRetrievedLore = 2,
+        )
+
+        val prompt = MarkdownPromptBuilder().build(input)
+        val loreCount = prompt.lines().count { it.startsWith("- Custom cap entry") }
+
+        assertEquals(2, loreCount, "Prompt must respect manually configured maxRetrievedLore = 2.")
+        assertFalse(prompt.contains("Custom cap entry 1."), "Lowest relevance entry must be excluded.")
     }
 
     // --- Helpers ---

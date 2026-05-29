@@ -29,6 +29,10 @@ class NarrationOrchestrator(
                 retrievedLore = retrievedLore,
             ),
         )
+        // Retrieved lore is intentionally not echoed into NarrationInput.
+        // It is consumed during prompt assembly (PromptBuildInput) and surfaces in the
+        // assembled prompt string. NarrationInput is the narrator's view of an already-built
+        // prompt, not an audit record of retrieval decisions.
         val narrationInput = NarrationInput(
             resolution = resolution,
             character = character,

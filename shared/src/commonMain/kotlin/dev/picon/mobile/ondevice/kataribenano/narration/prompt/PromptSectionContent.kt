@@ -30,7 +30,7 @@ internal fun PromptBuildInput.toPromptSectionContent(): PromptSectionContent {
         playerAction = formatPlayerAction(resolution.action),
         resolvedDiceResultData = formatResolvedDiceResultData(this),
         shortRecap = recap.ifBlank { "No recap provided." },
-        retrievedLore = formatRetrievedLore(retrievedLore),
+        retrievedLore = formatRetrievedLore(retrievedLore, maxRetrievedLore),
         outputRules = outputRules.toBulletList(),
     )
 }
@@ -130,10 +130,11 @@ private fun formatTarget(target: ActionTarget): String {
     return "${target.displayName} ($type)"
 }
 
-private fun formatRetrievedLore(retrievedLore: List<RetrievedMemory>): String {
+private fun formatRetrievedLore(retrievedLore: List<RetrievedMemory>, maxEntries: Int): String {
     if (retrievedLore.isEmpty()) return ""
     return retrievedLore
         .sortedByDescending { it.relevanceScore }
+        .take(maxEntries)
         .joinToString(separator = "\n") { "- ${it.entry.content}" }
 }
 

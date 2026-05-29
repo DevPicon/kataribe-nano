@@ -6,6 +6,8 @@ import dev.picon.mobile.ondevice.kataribenano.character.model.PlayerCharacter
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DiceRoll
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DiceRollResult
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DieRoll
+import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryEntry
+import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievedMemory
 import dev.picon.mobile.ondevice.kataribenano.narration.model.NarrationInput
 import dev.picon.mobile.ondevice.kataribenano.narration.model.NarrationOutput
 import dev.picon.mobile.ondevice.kataribenano.narration.prompt.PromptFormat
@@ -152,6 +154,50 @@ class NarrationOrchestratorTest {
         assertContains(output.text, "Intent: Slip past the guard and hug the wall.")
         assertContains(output.text, "Outcome: success.")
         assertContains(output.prompt, "## Output Rules")
+    }
+
+    @Test
+    fun retrievedLorePassedToOrchestratorReachesGeneratedPrompt() {
+        val narrator = RecordingLocalNarrator()
+        val lore = listOf(
+            RetrievedMemory(
+                entry = MemoryEntry(
+                    id = "lore1",
+                    content = "The old well is cursed by a warding seal.",
+                ),
+                relevanceScore = 0.88f,
+            ),
+        )
+
+        runSuspend {
+            NarrationOrchestrator(narrator = narrator).narrate(
+                resolution = successfulResolution(),
+                character = rogue(),
+                recap = recap(),
+                retrievedLore = lore,
+            )
+        }
+
+        val input = assertNotNull(narrator.lastInput)
+        assertContains(input.prompt, "The old well is cursed by a warding seal.")
+        assertContains(input.prompt, "Retrieved Lore")
+    }
+
+    @Test
+    fun noLorePathRemainsBackwardCompatible() {
+        val narrator = RecordingLocalNarrator()
+
+        runSuspend {
+            NarrationOrchestrator(narrator = narrator).narrate(
+                resolution = successfulResolution(),
+                character = rogue(),
+                recap = recap(),
+            )
+        }
+
+        val input = assertNotNull(narrator.lastInput)
+        assertFalse(input.prompt.contains("Retrieved Lore"),
+            "Prompt must not contain a Retrieved Lore section when no lore is provided.")
     }
 
     private class RecordingLocalNarrator : LocalNarrator {

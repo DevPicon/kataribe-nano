@@ -9,10 +9,21 @@ data class PromptBuildInput(
     val character: PlayerCharacter? = null,
     val recap: String = "",
     val retrievedLore: List<RetrievedMemory> = emptyList(),
+    val maxRetrievedLore: Int = DEFAULT_MAX_RETRIEVED_LORE,
     val systemRules: List<String> = DEFAULT_SYSTEM_RULES,
     val outputRules: List<String> = DEFAULT_OUTPUT_RULES,
 ) {
     companion object {
+        /**
+         * Maximum number of retrieved lore entries included in the assembled prompt.
+         *
+         * Applied inside prompt assembly regardless of how many entries are passed via
+         * [retrievedLore]. Entries are ranked by relevance score before the cap is applied,
+         * so only the most relevant entries survive. This bound enforces the small-context
+         * strategy and prevents accidental context explosion.
+         */
+        const val DEFAULT_MAX_RETRIEVED_LORE: Int = 5
+
         val DEFAULT_SYSTEM_RULES: List<String> = listOf(
             "Narrate only the consequences of resolved engine facts.",
             "Do not invent dice results, success, failure, stats, or progression.",
@@ -31,6 +42,10 @@ data class PromptBuildInput(
             resolution = input.resolution,
             character = input.character,
             recap = input.recap,
+            // retrievedLore is not carried through NarrationInput. Retrieved lore lives in
+            // PromptBuildInput only, where it is consumed during prompt assembly. It is not
+            // echoed into NarrationInput because NarrationInput is the narrator's view of an
+            // already-assembled prompt, not an audit record of what informed assembly.
         )
     }
 }

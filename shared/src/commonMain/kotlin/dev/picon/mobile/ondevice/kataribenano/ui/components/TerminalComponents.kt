@@ -205,6 +205,8 @@ fun DiceResultCard(
     result: DiceRollResult,
     modifier: Modifier = Modifier,
     outcomeLabel: String? = null,
+    difficultyClass: Int? = null,
+    success: Boolean? = null,
 ) {
     TerminalCard(
         modifier = modifier,
@@ -225,7 +227,11 @@ fun DiceResultCard(
         trailingContent = {
             StatusBadge(
                 label = outcomeLabel ?: "total ${result.total}",
-                tone = BadgeTone.READY,
+                tone = when (success) {
+                    true -> BadgeTone.READY
+                    false -> BadgeTone.ERROR
+                    null -> BadgeTone.NEUTRAL
+                },
             )
         },
     ) {
@@ -235,10 +241,33 @@ fun DiceResultCard(
             style = MaterialTheme.typography.bodyMedium,
         )
         Text(
+            text = "Modifier: ${result.roll.modifier}",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
             text = "Total: ${result.total}",
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.primaryContainer,
         )
+        difficultyClass?.let { dc ->
+            Text(
+                text = "DC: $dc",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        success?.let { passed ->
+            Text(
+                text = if (passed) "Outcome: Success" else "Outcome: Failure",
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (passed) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.error
+                },
+            )
+        }
     }
 }
 

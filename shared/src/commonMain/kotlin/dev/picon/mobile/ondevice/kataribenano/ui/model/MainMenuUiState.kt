@@ -4,5 +4,6 @@ import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.ModelReadinessSta
 
 data class MainMenuUiState(
     val modelReadinessState: ModelReadinessState = ModelReadinessState.UNKNOWN,
+    val hasCreatedCharacter: Boolean = false,
     val isStartGameEnabled: Boolean = false,
 )

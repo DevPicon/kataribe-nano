@@ -12,6 +12,7 @@ class KataribeNanoNavigationStateTest {
         val initialState = KataribeNanoNavigationState(
             currentScreen = AppScreen.MAIN_MENU,
             modelReadinessState = ModelReadinessState.LOADING,
+            hasCreatedCharacter = true,
         )
 
         val nextState = initialState.navigateTo(AppScreen.STORY_GAMEPLAY)
@@ -24,6 +25,7 @@ class KataribeNanoNavigationStateTest {
         val initialState = KataribeNanoNavigationState(
             currentScreen = AppScreen.MAIN_MENU,
             modelReadinessState = ModelReadinessState.READY,
+            hasCreatedCharacter = true,
         )
 
         val nextState = initialState.navigateTo(AppScreen.STORY_GAMEPLAY)
@@ -36,6 +38,7 @@ class KataribeNanoNavigationStateTest {
         val initialState = KataribeNanoNavigationState(
             currentScreen = AppScreen.STORY_GAMEPLAY,
             modelReadinessState = ModelReadinessState.READY,
+            hasCreatedCharacter = true,
         )
 
         val nextState = initialState.withModelReadiness(ModelReadinessState.ERROR)
@@ -48,10 +51,38 @@ class KataribeNanoNavigationStateTest {
     fun startGameGateTracksModelReadiness() {
         val lockedState = KataribeNanoNavigationState(
             modelReadinessState = ModelReadinessState.MISSING,
+            hasCreatedCharacter = true,
         )
         val readyState = lockedState.withModelReadiness(ModelReadinessState.READY)
 
         assertFalse(lockedState.isStartGameEnabled)
         assertTrue(readyState.isStartGameEnabled)
+    }
+
+    @Test
+    fun storyGameplayRemainsLockedUntilCharacterExists() {
+        val initialState = KataribeNanoNavigationState(
+            currentScreen = AppScreen.MAIN_MENU,
+            modelReadinessState = ModelReadinessState.READY,
+            hasCreatedCharacter = false,
+        )
+
+        val nextState = initialState.navigateTo(AppScreen.STORY_GAMEPLAY)
+
+        assertEquals(AppScreen.MAIN_MENU, nextState.currentScreen)
+    }
+
+    @Test
+    fun losingCharacterWhilePlayingReturnsToMainMenu() {
+        val initialState = KataribeNanoNavigationState(
+            currentScreen = AppScreen.STORY_GAMEPLAY,
+            modelReadinessState = ModelReadinessState.READY,
+            hasCreatedCharacter = true,
+        )
+
+        val nextState = initialState.withCharacterAvailability(false)
+
+        assertEquals(AppScreen.MAIN_MENU, nextState.currentScreen)
+        assertFalse(nextState.hasCreatedCharacter)
     }
 }

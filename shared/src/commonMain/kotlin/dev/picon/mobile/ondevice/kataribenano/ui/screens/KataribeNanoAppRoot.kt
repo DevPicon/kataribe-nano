@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import dev.picon.mobile.ondevice.kataribenano.app.navigation.AppScreen
 import dev.picon.mobile.ondevice.kataribenano.app.navigation.KataribeNanoNavigationState
 import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterClass
+import dev.picon.mobile.ondevice.kataribenano.character.model.PlayerCharacter
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
 import dev.picon.mobile.ondevice.kataribenano.ui.components.ActionChip
 import dev.picon.mobile.ondevice.kataribenano.ui.components.AttributeRollBreakdownPanel
@@ -50,6 +51,7 @@ fun KataribeNanoAppRoot(
     modelSetupState: ModelSetupUiState,
     characterCreationState: CharacterCreationUiState,
     storyState: StoryUiState,
+    currentCharacter: PlayerCharacter?,
     onNavigate: (AppScreen) -> Unit,
     onModelSetupAction: (MockModelSetupAction) -> Unit,
     onCharacterNameChange: (String) -> Unit,
@@ -58,10 +60,12 @@ fun KataribeNanoAppRoot(
     onCreateCharacter: () -> Unit,
     onPendingActionChange: (String) -> Unit,
     onQuickActionSelected: (ActionType) -> Unit,
+    onSubmitAction: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val mainMenuState = MainMenuUiState(
         modelReadinessState = navigationState.modelReadinessState,
+        hasCreatedCharacter = navigationState.hasCreatedCharacter,
         isStartGameEnabled = navigationState.isStartGameEnabled,
     )
 
@@ -102,8 +106,10 @@ fun KataribeNanoAppRoot(
                     )
                     AppScreen.STORY_GAMEPLAY -> StoryGameplayScreen(
                         state = storyState,
+                        currentCharacter = currentCharacter,
                         onActionChange = onPendingActionChange,
                         onQuickActionSelected = onQuickActionSelected,
+                        onSubmitAction = onSubmitAction,
                         onBackClick = { onNavigate(AppScreen.MAIN_MENU) },
                     )
                 }
@@ -220,6 +226,8 @@ private fun MainMenuScreen(
             Text(
                 text = if (state.isStartGameEnabled) {
                     "The shell is ready to route into story gameplay."
+                } else if (!state.hasCreatedCharacter) {
+                    "Seal a character dossier before opening story gameplay."
                 } else {
                     "Seal a ready model before opening story gameplay."
                 },
@@ -471,8 +479,10 @@ private fun CharacterCreationScreen(
 @Composable
 private fun StoryGameplayScreen(
     state: StoryUiState,
+    currentCharacter: PlayerCharacter?,
     onActionChange: (String) -> Unit,
     onQuickActionSelected: (ActionType) -> Unit,
+    onSubmitAction: () -> Unit,
     onBackClick: () -> Unit,
 ) {
     Column(
@@ -481,17 +491,100 @@ private fun StoryGameplayScreen(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.large),
     ) {
+        TerminalCard(
+            headlineContent = {
+                Text(
+                    text = "[CURRENT SCENE]",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            },
+            supportingContent = {
+                Text(
+                    text = state.scene.title,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+            },
+        ) {
+            Text(
+                text = state.scene.description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            if (state.scene.suggestedTargets.isNotEmpty()) {
+                Text(
+                    text = "Suggested targets: ${state.scene.suggestedTargets.joinToString { it.displayName }}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        currentCharacter?.let { character ->
+            TerminalCard(
+                headlineContent = {
+                    Text(
+                        text = "[ACTIVE DOSSIER]",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                },
+                supportingContent = {
+                    Text(
+                        text = "${character.name} the ${character.characterClass?.displayName ?: "Wanderer"}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+            ) {
+                Text(
+                    text = "Weapon: ${character.loadout.startingWeapon}",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Text(
+                    text = "Abilities: ${character.loadout.startingAbilities.joinToString()}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         StoryLog(
             entries = state.storyLog,
             modifier = Modifier.fillMaxWidth(),
         )
-        state.storyLog.lastOrNull()?.diceResolution?.let { diceResolution ->
+        state.latestResolution?.diceResolution?.let { diceResolution ->
             DiceResultCard(
-                formula = "1d20 + 3",
+                formula = "1d20 ${modifierLabel(diceResolution.roll.modifier)}",
                 result = diceResolution,
-                outcomeLabel = "Success",
+                outcomeLabel = if (state.latestResolution.success) "Success" else "Failure",
+                difficultyClass = state.latestResolution.difficultyClass,
+                success = state.latestResolution.success,
                 modifier = Modifier.fillMaxWidth(),
             )
+        }
+        if (state.latestPrompt.isNotBlank()) {
+            TerminalCard(
+                headlineContent = {
+                    Text(
+                        text = "[PROMPT PREVIEW]",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                },
+                supportingContent = {
+                    Text(
+                        text = "Default prompt builder format: MARKDOWN_SECTIONS",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+            ) {
+                Text(
+                    text = state.latestPrompt,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
         }
         TerminalCard(
             headlineContent = {
@@ -503,14 +596,15 @@ private fun StoryGameplayScreen(
             },
             supportingContent = {
                 Text(
-                    text = "Task 015 will connect this input to the story loop. The shell is in place now.",
+                    text = state.validationMessage
+                        ?: "Choose a quick action or type a raw command. The resolver will determine checks before narration is generated.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             },
         ) {
             TerminalInput(
-                value = state.pendingAction.rawInput,
+                value = state.actionInput,
                 onValueChange = onActionChange,
                 label = "Action Input",
                 placeholder = "Describe what your character attempts next.",
@@ -520,18 +614,19 @@ private fun StoryGameplayScreen(
                 horizontalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
                 verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
             ) {
-                listOf(
-                    ActionType.INSPECT,
-                    ActionType.TALK,
-                    ActionType.ATTACK,
-                    ActionType.SNEAK,
-                ).forEach { actionType ->
+                ActionType.entries.forEach { actionType ->
                     ActionChip(
                         label = actionType.displayLabel,
                         onClick = { onQuickActionSelected(actionType) },
-                        selected = state.pendingAction.type == actionType,
+                        selected = state.selectedActionType == actionType,
                     )
                 }
+            }
+            TerminalButton(
+                onClick = onSubmitAction,
+                enabled = state.canSubmitAction && currentCharacter != null,
+            ) {
+                Text("RESOLVE ACTION")
             }
         }
         TerminalButton(
@@ -542,6 +637,14 @@ private fun StoryGameplayScreen(
             Text("RETURN TO MENU")
         }
         Spacer(modifier = Modifier.height(ArcaneTheme.spacing.small))
+    }
+}
+
+private fun modifierLabel(modifier: Int): String {
+    return if (modifier >= 0) {
+        "+$modifier"
+    } else {
+        modifier.toString()
     }
 }
 

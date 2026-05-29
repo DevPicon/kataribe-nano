@@ -5,9 +5,10 @@ import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.ModelReadinessSta
 data class KataribeNanoNavigationState(
     val currentScreen: AppScreen = AppScreen.MAIN_MENU,
     val modelReadinessState: ModelReadinessState = ModelReadinessState.UNKNOWN,
+    val hasCreatedCharacter: Boolean = false,
 ) {
     val isStartGameEnabled: Boolean
-        get() = modelReadinessState == ModelReadinessState.READY
+        get() = modelReadinessState == ModelReadinessState.READY && hasCreatedCharacter
 
     fun navigateTo(destination: AppScreen): KataribeNanoNavigationState {
         return if (destination == AppScreen.STORY_GAMEPLAY && !isStartGameEnabled) {
@@ -29,6 +30,19 @@ data class KataribeNanoNavigationState(
         return copy(
             currentScreen = destination,
             modelReadinessState = readinessState,
+        )
+    }
+
+    fun withCharacterAvailability(hasCharacter: Boolean): KataribeNanoNavigationState {
+        val destination = if (currentScreen == AppScreen.STORY_GAMEPLAY && !hasCharacter) {
+            AppScreen.MAIN_MENU
+        } else {
+            currentScreen
+        }
+
+        return copy(
+            currentScreen = destination,
+            hasCreatedCharacter = hasCharacter,
         )
     }
 }

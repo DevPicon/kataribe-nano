@@ -1,9 +1,173 @@
 package dev.picon.mobile.ondevice.kataribenano.ui.model
 
+import dev.picon.mobile.ondevice.kataribenano.character.model.PlayerCharacter
+import dev.picon.mobile.ondevice.kataribenano.game.engine.ActionResolver
+import dev.picon.mobile.ondevice.kataribenano.narration.engine.LocalNarrator
+import dev.picon.mobile.ondevice.kataribenano.narration.model.NarrationInput
+import dev.picon.mobile.ondevice.kataribenano.narration.model.PromptBuildInput
+import dev.picon.mobile.ondevice.kataribenano.narration.prompt.PromptBuilder
+import dev.picon.mobile.ondevice.kataribenano.story.model.ActionTarget
+import dev.picon.mobile.ondevice.kataribenano.story.model.ActionTargetType
+import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
 import dev.picon.mobile.ondevice.kataribenano.story.model.PlayerAction
+import dev.picon.mobile.ondevice.kataribenano.story.model.Scene
+import dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionRequest
+import dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionResult
 import dev.picon.mobile.ondevice.kataribenano.story.model.StoryEntry
+import dev.picon.mobile.ondevice.kataribenano.story.model.StoryEntryType
 
 data class StoryUiState(
-    val storyLog: List<StoryEntry> = emptyList(),
-    val pendingAction: PlayerAction = PlayerAction(),
+    val scene: Scene = defaultStoryScene(),
+    val storyLog: List<StoryEntry> = defaultStoryLog(defaultStoryScene()),
+    val selectedActionType: ActionType = ActionType.CUSTOM,
+    val actionInput: String = "",
+    val latestResolution: SceneResolutionResult? = null,
+    val latestPrompt: String = "",
+    val validationMessage: String? = null,
+) {
+    val pendingAction: PlayerAction?
+        get() = actionInput.trim()
+            .takeIf { it.isNotBlank() }
+            ?.let { rawInput ->
+                PlayerAction.create(
+                    type = selectedActionType,
+                    rawInput = rawInput,
+                )
+            }
+
+    val canSubmitAction: Boolean
+        get() = pendingAction != null
+
+    fun withActionInput(rawInput: String): StoryUiState = copy(
+        actionInput = rawInput,
+        validationMessage = null,
+    )
+
+    fun withSelectedActionType(actionType: ActionType): StoryUiState {
+        val nextInput = when {
+            actionInput.isNotBlank() -> actionInput
+            actionType == ActionType.CUSTOM -> ""
+            else -> actionType.displayLabel
+        }
+
+        return copy(
+            selectedActionType = actionType,
+            actionInput = nextInput,
+            validationMessage = null,
+        )
+    }
+
+    suspend fun submitAction(
+        character: PlayerCharacter?,
+        actionResolver: ActionResolver,
+        promptBuilder: PromptBuilder,
+        narrator: LocalNarrator,
+    ): StoryUiState {
+        val resolvedAction = pendingAction
+            ?: return copy(validationMessage = "Enter an action before resolving the scene.")
+        val playerCharacter = character
+            ?: return copy(validationMessage = "Create a character before entering story gameplay.")
+
+        val resolution = actionResolver.resolve(
+            SceneResolutionRequest(
+                scene = scene,
+                action = resolvedAction,
+                character = playerCharacter,
+                recentEntries = storyLog.takeLast(6),
+            )
+        )
+        val recap = buildRecap()
+        val narrationInput = NarrationInput(
+            resolution = resolution,
+            character = playerCharacter,
+            recap = recap,
+        )
+        val prompt = promptBuilder.build(PromptBuildInput.from(narrationInput))
+        val narration = narrator.narrate(narrationInput)
+        val updatedLog = storyLog +
+            StoryEntry(
+                id = "action-${storyLog.size}",
+                type = StoryEntryType.PLAYER_ACTION,
+                text = resolvedAction.rawInput,
+                action = resolvedAction,
+            ) +
+            resolution.storyEntries +
+            StoryEntry(
+                id = "narration-${storyLog.size + resolution.storyEntries.size + 1}",
+                type = StoryEntryType.NARRATION,
+                text = narration.text,
+            )
+
+        return copy(
+            storyLog = updatedLog,
+            latestResolution = resolution,
+            latestPrompt = prompt,
+            actionInput = "",
+            validationMessage = null,
+        )
+    }
+
+    private fun buildRecap(): String {
+        return storyLog
+            .takeLast(4)
+            .joinToString(separator = " ") { entry -> entry.text }
+            .trim()
+    }
+
+    companion object {
+        fun createMock(
+            scene: Scene = defaultStoryScene(),
+        ): StoryUiState = StoryUiState(
+            scene = scene,
+            storyLog = defaultStoryLog(scene),
+        )
+    }
+}
+
+private fun defaultStoryScene(): Scene = Scene.create(
+    id = "vault-antechamber",
+    title = "Vault Antechamber",
+    description = "A damp archive chamber opens around a sealed obsidian gate, a whispering custodian, and sigils that flare when touched.",
+    availableActions = ActionType.entries,
+    suggestedTargets = listOf(
+        ActionTarget(
+            type = ActionTargetType.OBJECT,
+            id = "obsidian-gate",
+            displayName = "Obsidian gate",
+        ),
+        ActionTarget(
+            type = ActionTargetType.NPC,
+            id = "whispering-custodian",
+            displayName = "Whispering custodian",
+        ),
+        ActionTarget(
+            type = ActionTargetType.PLACE,
+            id = "sigil-floor",
+            displayName = "Sigil floor",
+        ),
+    ),
 )
+
+private fun defaultStoryLog(scene: Scene): List<StoryEntry> = listOf(
+    StoryEntry(
+        id = "scene-0",
+        type = StoryEntryType.NARRATION,
+        text = scene.description,
+    ),
+    StoryEntry(
+        id = "scene-1",
+        type = StoryEntryType.SYSTEM_PROMPT,
+        text = "Declare your next action in the antechamber.",
+    ),
+)
+
+private val ActionType.displayLabel: String
+    get() = when (this) {
+        ActionType.ATTACK -> "Attack"
+        ActionType.INSPECT -> "Inspect"
+        ActionType.TALK -> "Talk"
+        ActionType.USE_ITEM -> "Use Item"
+        ActionType.CAST_SPELL -> "Cast Spell"
+        ActionType.SNEAK -> "Sneak"
+        ActionType.CUSTOM -> "Custom"
+    }

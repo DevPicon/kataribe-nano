@@ -7,6 +7,7 @@ data class ModelSetupUiState(
     val selectedModel: LocalModelDescriptor? = null,
     val readinessState: ModelReadinessState = ModelReadinessState.UNKNOWN,
     val statusMessage: String = defaultStatusMessage(ModelReadinessState.UNKNOWN, null),
+    val downloadProgress: Float? = null,
 ) {
     val isStartGameEnabled: Boolean
         get() = readinessState == ModelReadinessState.READY
@@ -35,6 +36,10 @@ data class ModelSetupUiState(
     val canDownloadModel: Boolean
         get() = readinessState == ModelReadinessState.MISSING ||
             readinessState == ModelReadinessState.ERROR
+
+    val canLoadModel: Boolean
+        get() = readinessState == ModelReadinessState.DOWNLOADED ||
+            readinessState == ModelReadinessState.VERIFIED
 
     val canDeleteModel: Boolean
         get() = readinessState != ModelReadinessState.UNKNOWN &&
@@ -77,11 +82,13 @@ data class ModelSetupUiState(
             selectedModel: LocalModelDescriptor?,
             readinessState: ModelReadinessState = ModelReadinessState.UNKNOWN,
             statusMessage: String = defaultStatusMessage(readinessState, selectedModel),
+            downloadProgress: Float? = null,
         ): ModelSetupUiState {
             return ModelSetupUiState(
                 selectedModel = selectedModel,
                 readinessState = readinessState,
                 statusMessage = statusMessage,
+                downloadProgress = downloadProgress,
             )
         }
     }
@@ -135,13 +142,13 @@ internal fun defaultStatusMessage(
         ModelReadinessState.DOWNLOADING ->
             "Downloading ${selectedModel?.displayName ?: "the model"}. This may take several minutes on mobile data."
         ModelReadinessState.DOWNLOADED ->
-            "${selectedModel?.displayName ?: "The model"} downloaded. SHA-256 verification will run before load."
+            "${selectedModel?.displayName ?: "The model"} is on device. Tap LOAD MODEL to verify and load it for gameplay."
         ModelReadinessState.VERIFYING ->
             "Verifying ${selectedModel?.displayName ?: "model"} checksum. This may take 5–15 seconds."
         ModelReadinessState.VERIFIED ->
             "${selectedModel?.displayName ?: "The model"} passed verification and is ready to load."
         ModelReadinessState.LOADING ->
-            "Loading ${selectedModel?.displayName ?: "the model"} into the LiteRT-LM runtime. This may take 10–30 seconds."
+            "Verifying and loading ${selectedModel?.displayName ?: "the model"} into the LiteRT-LM runtime. This may take up to 45 seconds."
         ModelReadinessState.READY ->
             "${selectedModel?.displayName ?: "The selected model"} is ready. Start Game is now unlocked."
         ModelReadinessState.ERROR ->

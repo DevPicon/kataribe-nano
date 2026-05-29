@@ -320,6 +320,7 @@ class AndroidModelDownloadTest {
     ) : ModelDownloadSource {
         override fun connect(url: String): ModelDownloadConnection = object : ModelDownloadConnection {
             override val responseCode: Int get() = this@FakeDownloadSource.responseCode
+            override val contentLength: Long get() = content.toByteArray().size.toLong()
             override fun openInputStream() = ByteArrayInputStream(content.toByteArray())
             override fun disconnect() = Unit
         }

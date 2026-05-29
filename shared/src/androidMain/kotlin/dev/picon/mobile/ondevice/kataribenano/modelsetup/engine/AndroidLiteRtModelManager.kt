@@ -22,6 +22,8 @@ class AndroidLiteRtModelManager internal constructor(
 
     override suspend fun getReadinessState(): ModelReadinessState = runtime.getReadinessState()
 
+    override suspend fun checkReadinessState(): ModelReadinessState = runtime.detectLocalState()
+
     override suspend fun getSelectedModel(): LocalModelDescriptor = runtime.selectedModel()
 
     override suspend fun prepareSelectedModel(): ModelReadinessState {
@@ -32,11 +34,11 @@ class AndroidLiteRtModelManager internal constructor(
         }
     }
 
-    override suspend fun downloadModel(): ModelReadinessState {
+    override suspend fun downloadModel(onProgress: (Float) -> Unit): ModelReadinessState {
         _lastDownloadError = null
         return try {
             log("downloadModel: starting download of ${runtime.selectedModel().displayName}")
-            downloader.download(runtime.selectedModel())
+            downloader.download(runtime.selectedModel(), onProgress)
             log("downloadModel: download complete, running prepare")
             prepareSelectedModel()
         } catch (exception: AndroidModelDownloader.AndroidModelDownloadException) {

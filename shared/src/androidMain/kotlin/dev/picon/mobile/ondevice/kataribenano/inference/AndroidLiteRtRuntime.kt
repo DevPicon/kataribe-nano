@@ -5,6 +5,8 @@ import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.LocalModelDescrip
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.ModelReadinessState
 import java.io.File
 import java.security.MessageDigest
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private const val TAG = "LiteRtRuntime"
 private fun log(msg: String) = println("D/$TAG: $msg")
@@ -21,16 +23,28 @@ class AndroidLiteRtRuntime internal constructor(
 
     suspend fun getReadinessState(): ModelReadinessState = readinessState
 
-    suspend fun prepare(): ModelReadinessState {
+    suspend fun detectLocalState(): ModelReadinessState = withContext(Dispatchers.IO) {
+        if (session != null) return@withContext ModelReadinessState.READY
+        val modelFile = File(modelsDirectory, modelDescriptor.localFilename)
+        if (modelFile.exists() && modelFile.isFile) {
+            readinessState = ModelReadinessState.DOWNLOADED
+            ModelReadinessState.DOWNLOADED
+        } else {
+            readinessState = ModelReadinessState.MISSING
+            ModelReadinessState.MISSING
+        }
+    }
+
+    suspend fun prepare(): ModelReadinessState = withContext(Dispatchers.IO) {
         session?.let {
             readinessState = ModelReadinessState.READY
-            return readinessState
+            return@withContext readinessState
         }
 
         val modelFile = File(modelsDirectory, modelDescriptor.localFilename)
         if (!modelFile.exists()) {
             readinessState = ModelReadinessState.MISSING
-            return readinessState
+            return@withContext readinessState
         }
         if (!modelFile.isFile) {
             readinessState = ModelReadinessState.ERROR
@@ -98,7 +112,7 @@ class AndroidLiteRtRuntime internal constructor(
             val loadMs = System.currentTimeMillis() - loadStart
             log("prepare: model READY — load took ${loadMs}ms")
             readinessState = ModelReadinessState.READY
-            return readinessState
+            readinessState
         } catch (exception: AndroidLiteRtRuntimeException) {
             readinessState = ModelReadinessState.ERROR
             throw exception
@@ -121,8 +135,7 @@ class AndroidLiteRtRuntime internal constructor(
         readinessState = ModelReadinessState.MISSING
     }
 
-    suspend fun generate(prompt: String): String {
-        prepare()
+    suspend fun generate(prompt: String): String = withContext(Dispatchers.IO) {
         val loadedSession = session
             ?: throw AndroidLiteRtRuntimeException(
                 AndroidLiteRtFailure(
@@ -133,7 +146,7 @@ class AndroidLiteRtRuntime internal constructor(
 
         log("generate: sending prompt (${prompt.length} chars)")
         val generateStart = System.currentTimeMillis()
-        return try {
+        try {
             val output = loadedSession.generate(prompt)
             val generateMs = System.currentTimeMillis() - generateStart
             log("generate: response received in ${generateMs}ms (${output.length} chars output)")

@@ -1,0 +1,196 @@
+package dev.picon.mobile.ondevice.kataribenano
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dev.picon.mobile.ondevice.kataribenano.app.navigation.AppScreen
+import dev.picon.mobile.ondevice.kataribenano.app.navigation.KataribeNanoNavigationState
+import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterClass
+import dev.picon.mobile.ondevice.kataribenano.dice.engine.DefaultDiceEngine
+import dev.picon.mobile.ondevice.kataribenano.game.engine.DefaultActionResolver
+import dev.picon.mobile.ondevice.kataribenano.modelsetup.engine.LocalModelManager
+import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.DefaultLocalModels
+import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.ModelReadinessState
+import dev.picon.mobile.ondevice.kataribenano.narration.engine.LocalNarrator
+import dev.picon.mobile.ondevice.kataribenano.narration.engine.NarrationOrchestrator
+import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
+import dev.picon.mobile.ondevice.kataribenano.ui.model.CharacterCreationUiState
+import dev.picon.mobile.ondevice.kataribenano.ui.model.MockModelSetupAction
+import dev.picon.mobile.ondevice.kataribenano.ui.model.ModelSetupUiState
+import dev.picon.mobile.ondevice.kataribenano.ui.model.StoryUiState
+import dev.picon.mobile.ondevice.kataribenano.ui.model.defaultStatusMessage
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+class KataribeNanoAppViewModel(
+    private val localNarrator: LocalNarrator,
+    private val modelManager: LocalModelManager?,
+) : ViewModel() {
+
+    private val defaultModel = DefaultLocalModels.gemma4E2B
+    private val diceEngine = DefaultDiceEngine()
+    private val actionResolver = DefaultActionResolver(diceEngine)
+    private val narrationOrchestrator = NarrationOrchestrator(narrator = localNarrator)
+
+    private val _navigationState = MutableStateFlow(KataribeNanoNavigationState())
+    val navigationState: StateFlow<KataribeNanoNavigationState> = _navigationState.asStateFlow()
+
+    private val _modelSetupState = MutableStateFlow(
+        ModelSetupUiState.createMock(selectedModel = defaultModel),
+    )
+    val modelSetupState: StateFlow<ModelSetupUiState> = _modelSetupState.asStateFlow()
+
+    private val _characterCreationState = MutableStateFlow(CharacterCreationUiState())
+    val characterCreationState: StateFlow<CharacterCreationUiState> = _characterCreationState.asStateFlow()
+
+    private val _storyState = MutableStateFlow(StoryUiState.createMock())
+    val storyState: StateFlow<StoryUiState> = _storyState.asStateFlow()
+
+    init {
+        if (modelManager != null) {
+            viewModelScope.launch {
+                val selectedModel = modelManager.getSelectedModel() ?: defaultModel
+                val readinessState = modelManager.checkReadinessState()
+                _modelSetupState.update {
+                    ModelSetupUiState.createMock(
+                        selectedModel = selectedModel,
+                        readinessState = readinessState,
+                    )
+                }
+                _navigationState.update { it.withModelReadiness(readinessState) }
+            }
+        }
+    }
+
+    fun navigateTo(destination: AppScreen) {
+        _navigationState.update { it.navigateTo(destination) }
+    }
+
+    fun onModelSetupAction(action: MockModelSetupAction) {
+        viewModelScope.launch {
+            val nextState = if (modelManager != null && action == MockModelSetupAction.SCAN_DEVICE) {
+                val selectedModel = modelManager.getSelectedModel() ?: defaultModel
+                val readinessState = modelManager.checkReadinessState()
+                ModelSetupUiState.createMock(
+                    selectedModel = selectedModel,
+                    readinessState = readinessState,
+                )
+            } else {
+                _modelSetupState.value.transition(action)
+            }
+            _modelSetupState.value = nextState
+            _navigationState.update { it.withModelReadiness(nextState.readinessState) }
+        }
+    }
+
+    fun loadModel() {
+        viewModelScope.launch {
+            val selectedModel = modelManager?.getSelectedModel() ?: defaultModel
+            _modelSetupState.value = ModelSetupUiState.createMock(
+                selectedModel = selectedModel,
+                readinessState = ModelReadinessState.LOADING,
+            )
+            val finalState = modelManager?.prepareSelectedModel() ?: ModelReadinessState.ERROR
+            _modelSetupState.value = ModelSetupUiState.createMock(
+                selectedModel = selectedModel,
+                readinessState = finalState,
+                statusMessage = defaultStatusMessage(finalState, selectedModel),
+            )
+            _navigationState.update { it.withModelReadiness(finalState) }
+        }
+    }
+
+    fun downloadModel() {
+        viewModelScope.launch {
+            val selectedModel = modelManager?.getSelectedModel() ?: defaultModel
+            _modelSetupState.value = ModelSetupUiState.createMock(
+                selectedModel = selectedModel,
+                readinessState = ModelReadinessState.DOWNLOADING,
+            )
+            val finalState = modelManager?.downloadModel(
+                onProgress = { progress ->
+                    _modelSetupState.update { it.copy(downloadProgress = progress) }
+                },
+            ) ?: ModelReadinessState.ERROR
+            val errorMessage = if (finalState == ModelReadinessState.ERROR) {
+                modelManager?.lastDownloadError()
+            } else null
+            _modelSetupState.value = ModelSetupUiState.createMock(
+                selectedModel = selectedModel,
+                readinessState = finalState,
+                statusMessage = errorMessage ?: defaultStatusMessage(finalState, selectedModel),
+            )
+            _navigationState.update { it.withModelReadiness(finalState) }
+        }
+    }
+
+    fun deleteModel() {
+        viewModelScope.launch {
+            val selectedModel = modelManager?.getSelectedModel() ?: defaultModel
+            val finalState = modelManager?.deleteModel() ?: ModelReadinessState.MISSING
+            _modelSetupState.value = ModelSetupUiState.createMock(
+                selectedModel = selectedModel,
+                readinessState = finalState,
+            )
+            _navigationState.update { it.withModelReadiness(finalState) }
+        }
+    }
+
+    fun onCharacterNameChange(name: String) {
+        val nextState = _characterCreationState.value.withName(name)
+        _characterCreationState.value = nextState
+        _navigationState.update { it.withCharacterAvailability(nextState.createdCharacter != null) }
+        if (nextState.createdCharacter == null) {
+            _storyState.value = StoryUiState.createMock()
+        }
+    }
+
+    fun onCharacterClassSelected(characterClass: CharacterClass) {
+        val nextState = _characterCreationState.value.withSelectedClass(characterClass)
+        _characterCreationState.value = nextState
+        _navigationState.update { it.withCharacterAvailability(nextState.createdCharacter != null) }
+        if (nextState.createdCharacter == null) {
+            _storyState.value = StoryUiState.createMock()
+        }
+    }
+
+    fun onRollCharacterStats() {
+        val nextState = _characterCreationState.value.rollStats(diceEngine)
+        _characterCreationState.value = nextState
+        _navigationState.update { it.withCharacterAvailability(nextState.createdCharacter != null) }
+        if (nextState.createdCharacter == null) {
+            _storyState.value = StoryUiState.createMock()
+        }
+    }
+
+    fun onCreateCharacter() {
+        val nextState = _characterCreationState.value.createCharacter()
+        _characterCreationState.value = nextState
+        _navigationState.update { it.withCharacterAvailability(nextState.createdCharacter != null) }
+        if (nextState.createdCharacter != null) {
+            _storyState.value = StoryUiState.createMock()
+        }
+    }
+
+    fun onPendingActionChange(rawInput: String) {
+        _storyState.update { it.withActionInput(rawInput) }
+    }
+
+    fun onQuickActionSelected(actionType: ActionType) {
+        _storyState.update { it.withSelectedActionType(actionType) }
+    }
+
+    fun onSubmitAction() {
+        viewModelScope.launch {
+            _storyState.update { it.copy(isGeneratingNarration = true) }
+            val nextState = _storyState.value.submitAction(
+                character = _characterCreationState.value.createdCharacter,
+                actionResolver = actionResolver,
+                narrationOrchestrator = narrationOrchestrator,
+            ).copy(isGeneratingNarration = false)
+            _storyState.value = nextState
+        }
+    }
+}

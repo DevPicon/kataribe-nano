@@ -19,11 +19,8 @@ import dev.picon.mobile.ondevice.kataribenano.story.model.Scene
 import dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionResult
 import java.io.File
 import java.security.MessageDigest
-import kotlin.coroutines.Continuation
-import kotlin.coroutines.CoroutineContext
-import kotlin.coroutines.EmptyCoroutineContext
-import kotlin.coroutines.startCoroutine
 import kotlin.io.path.createTempDirectory
+import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
@@ -77,6 +74,8 @@ class AndroidLiteRtIntegrationTest {
             sessionFactory = sessionFactory,
         )
         val narrator = AndroidLiteRtLocalNarrator(runtime)
+
+        runSuspend { runtime.prepare() }
 
         val output = runSuspend {
             NarrationOrchestrator(narrator = narrator).narrate(
@@ -176,19 +175,5 @@ class AndroidLiteRtIntegrationTest {
         return bytes.joinToString(separator = "") { byte -> "%02x".format(byte) }
     }
 
-    private fun <T> runSuspend(block: suspend () -> T): T {
-        var outcome: Result<T>? = null
-
-        block.startCoroutine(
-            object : Continuation<T> {
-                override val context: CoroutineContext = EmptyCoroutineContext
-
-                override fun resumeWith(result: Result<T>) {
-                    outcome = result
-                }
-            },
-        )
-
-        return checkNotNull(outcome).getOrThrow()
-    }
+    private fun <T> runSuspend(block: suspend () -> T): T = runBlocking { block() }
 }

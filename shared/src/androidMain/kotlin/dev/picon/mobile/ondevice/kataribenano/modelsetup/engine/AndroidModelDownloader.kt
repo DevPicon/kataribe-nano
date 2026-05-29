@@ -14,6 +14,7 @@ internal interface ModelDownloadSource {
 
 internal interface ModelDownloadConnection {
     val responseCode: Int
+    val contentLength: Long
     fun openInputStream(): InputStream
     fun disconnect()
 }
@@ -22,7 +23,10 @@ internal class AndroidModelDownloader(
     private val modelsDirectory: File,
     private val source: ModelDownloadSource = HttpModelDownloadSource(),
 ) {
-    suspend fun download(descriptor: LocalModelDescriptor): File = withContext(Dispatchers.IO) {
+    suspend fun download(
+        descriptor: LocalModelDescriptor,
+        onProgress: (Float) -> Unit = {},
+    ): File = withContext(Dispatchers.IO) {
         val downloadUrl = requireNotNull(descriptor.downloadUrl) {
             "No download URL available for ${descriptor.displayName}."
         }
@@ -40,9 +44,25 @@ internal class AndroidModelDownloader(
                     "Download failed: HTTP ${connection.responseCode} for ${descriptor.displayName}."
                 )
             }
+            val totalBytes = connection.contentLength
             connection.openInputStream().use { input ->
                 tempFile.outputStream().buffered().use { output ->
-                    input.copyTo(output)
+                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                    var bytesWritten = 0L
+                    var lastReportedPercent = -1
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read <= 0) break
+                        output.write(buffer, 0, read)
+                        bytesWritten += read
+                        if (totalBytes > 0) {
+                            val percent = ((bytesWritten * 100) / totalBytes).toInt()
+                            if (percent > lastReportedPercent) {
+                                lastReportedPercent = percent
+                                onProgress(bytesWritten.toFloat() / totalBytes.toFloat())
+                            }
+                        }
+                    }
                 }
             }
             connection.disconnect()
@@ -85,6 +105,7 @@ private class HttpModelDownloadConnectionAdapter(
     private val connection: HttpURLConnection,
 ) : ModelDownloadConnection {
     override val responseCode: Int get() = connection.responseCode
+    override val contentLength: Long get() = connection.contentLengthLong
     override fun openInputStream(): InputStream = connection.inputStream
     override fun disconnect() = connection.disconnect()
 }

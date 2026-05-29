@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -55,6 +56,7 @@ fun KataribeNanoAppRoot(
     currentCharacter: PlayerCharacter?,
     onNavigate: (AppScreen) -> Unit,
     onModelSetupAction: (MockModelSetupAction) -> Unit,
+    onLoadModel: () -> Unit,
     onDownloadModel: () -> Unit,
     onDeleteModel: () -> Unit,
     onCharacterNameChange: (String) -> Unit,
@@ -70,6 +72,7 @@ fun KataribeNanoAppRoot(
         modelReadinessState = navigationState.modelReadinessState,
         hasCreatedCharacter = navigationState.hasCreatedCharacter,
         isStartGameEnabled = navigationState.isStartGameEnabled,
+        selectedModel = modelSetupState.selectedModel,
     )
 
     Box(
@@ -98,6 +101,7 @@ fun KataribeNanoAppRoot(
                         state = modelSetupState,
                         onBackClick = { onNavigate(AppScreen.MAIN_MENU) },
                         onModelSetupAction = onModelSetupAction,
+                        onLoadModel = onLoadModel,
                         onDownloadModel = onDownloadModel,
                         onDeleteModel = onDeleteModel,
                     )
@@ -242,6 +246,7 @@ private fun MainMenuScreen(
         }
         ModelStatusCard(
             readinessState = state.modelReadinessState,
+            modelDescriptor = state.selectedModel,
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -253,6 +258,7 @@ private fun ModelSetupScreen(
     state: ModelSetupUiState,
     onBackClick: () -> Unit,
     onModelSetupAction: (MockModelSetupAction) -> Unit,
+    onLoadModel: () -> Unit,
     onDownloadModel: () -> Unit,
     onDeleteModel: () -> Unit,
 ) {
@@ -360,11 +366,35 @@ private fun ModelSetupScreen(
                     enabled = state.canDownloadModel,
                 )
                 ActionChip(
+                    label = "LOAD MODEL",
+                    onClick = onLoadModel,
+                    selected = state.readinessState == ModelReadinessState.LOADING ||
+                        state.readinessState == ModelReadinessState.VERIFYING,
+                    enabled = state.canLoadModel,
+                )
+                ActionChip(
                     label = "DELETE MODEL",
                     onClick = onDeleteModel,
                     selected = false,
                     enabled = state.canDeleteModel,
                 )
+            }
+            if (state.readinessState == ModelReadinessState.DOWNLOADING) {
+                Spacer(modifier = Modifier.height(ArcaneTheme.spacing.small))
+                val progress = state.downloadProgress
+                if (progress != null) {
+                    LinearProgressIndicator(
+                        progress = { progress },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Text(
+                        text = "${(progress * 100).toInt()}%",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                }
             }
         }
         TerminalCard(
@@ -445,16 +475,26 @@ private fun CharacterCreationScreen(
                 horizontalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
                 verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
             ) {
-                TerminalButton(onClick = onRollStats) {
+                TerminalButton(
+                    onClick = onRollStats,
+                    tone = TerminalButtonTone.SECONDARY,
+                ) {
                     Text("ROLL STATS")
                 }
                 TerminalButton(
                     onClick = onCreateCharacter,
-                    tone = TerminalButtonTone.SECONDARY,
                     enabled = state.canCreateCharacter,
                 ) {
                     Text("CREATE CHARACTER")
                 }
+            }
+            if (state.createdCharacter != null) {
+                Spacer(modifier = Modifier.height(ArcaneTheme.spacing.medium))
+                Text(
+                    text = "Dossier sealed. Return to the main menu — Start Game is now available.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
             }
         }
         CharacterLoadoutPanel(
@@ -485,16 +525,12 @@ private fun CharacterCreationScreen(
                 },
                 supportingContent = {
                     Text(
-                        text = "${character.name} is assembled and valid for later gameplay wiring.",
+                        text = "${character.name} — ${character.characterClass?.displayName ?: "Wanderer"}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 },
             ) {
-                Text(
-                    text = "Class: ${character.characterClass?.displayName ?: "--"}",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
                 Text(
                     text = "Weapon: ${character.loadout.startingWeapon}",
                     style = MaterialTheme.typography.bodyMedium,
@@ -508,10 +544,10 @@ private fun CharacterCreationScreen(
         }
         TerminalButton(
             onClick = onBackClick,
-            tone = TerminalButtonTone.SECONDARY,
+            tone = if (state.createdCharacter != null) TerminalButtonTone.PRIMARY else TerminalButtonTone.SECONDARY,
             modifier = Modifier.align(Alignment.Start),
         ) {
-            Text("RETURN TO MENU")
+            Text(if (state.createdCharacter != null) "RETURN TO MENU — CHARACTER READY" else "RETURN TO MENU")
         }
     }
 }

@@ -133,6 +133,13 @@ Before committing code, contributors and AI assistants must follow the commit co
 
 Avoid duplicating commit rules directly in AGENT.md.
 
+Development tasks are defined in:
+
+- internal-docs/development/mvp-development-plan.md
+
+AI assistants should follow the task backlog and avoid implementing work outside
+the active task.
+
 ---
 
 # Coding Guidelines

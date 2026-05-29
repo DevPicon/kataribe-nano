@@ -30,6 +30,931 @@ session without requiring cloud inference.
 - Platform-specific inference isolated behind interfaces.
 - Documentation updated when decisions change.
 
+## Task Backlog
+
+Tasks are stable execution units. A coding assistant should be able to receive
+an instruction such as "Work on Task 004" and use the active task below as the
+source of truth for scope, constraints, tests, verification, and commit shape.
+
+### Task 000 — Repository Baseline
+
+Status:
+Completed. Commits: `130e804 chore: initial project scaffold`,
+`f21c4ee chore: update gitignore for local AI artifacts`.
+
+Scope:
+Establish the generated Kotlin Multiplatform baseline for Android, iOS, shared
+Kotlin code, Gradle wrapper, and repository ignore rules.
+
+Inputs:
+- `README.md`
+- `settings.gradle.kts`
+- `build.gradle.kts`
+- `shared/build.gradle.kts`
+- Generated Android and iOS app folders
+
+Expected changes:
+- Generated KMP project exists.
+- Android app, iOS app, shared module, Gradle wrapper, and base project files
+  are committed.
+- Local build and IDE artifacts are ignored.
+
+Out of scope:
+- Gameplay systems
+- UI redesign
+- Model inference
+- Persistence
+
+Tests:
+- No feature tests required.
+
+Verification commands:
+- `./gradlew :shared:compileCommonMainKotlinMetadata`
+
+Commit strategy:
+- `chore: initial project scaffold`
+- `chore: update gitignore for local AI artifacts`
+
+Definition of Done:
+- Project files are committed.
+- Shared module can compile.
+- Ignore rules avoid committing local/generated artifacts.
+
+### Task 001 — AI Guidance Documentation
+
+Status:
+Completed. Commits: `f88524f docs: add AI assistant guidance files`,
+`f0052f docs: add development commit conventions`.
+
+Scope:
+Create assistant-facing project guidance and local commit conventions.
+
+Inputs:
+- Project goals from `README.md`
+- MVP architecture assumptions
+
+Expected changes:
+- `AGENT.md`
+- `GEMINI.md`
+- `CLAUDE.md`
+- `internal-docs/development/commit-conventions.md`
+
+Out of scope:
+- Feature implementation
+- Architecture decisions not needed for contributor guidance
+
+Tests:
+- No code tests required.
+
+Verification commands:
+- `git status --short`
+
+Commit strategy:
+- `docs: add AI assistant guidance files`
+- `docs: add development commit conventions`
+
+Definition of Done:
+- Guidance files exist and are committed.
+- Commit conventions are documented.
+- AGENT.md points contributors to detailed workflow docs.
+
+### Task 002 — Shared Package Skeleton
+
+Status:
+Pending. A local uncommitted skeleton is present, but the task is not complete
+until it is reviewed, verified, and committed.
+
+Scope:
+Create the initial shared package structure under
+`shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano`.
+
+Inputs:
+- `AGENT.md`
+- This task backlog
+- `internal-docs/gameplay/character-system.md`
+- `internal-docs/gameplay/dice-resolution.md`
+- `internal-docs/gameplay/story-flow.md`
+- `internal-docs/architecture/persistence-and-memory-notes.md`
+
+Expected changes:
+- Package folders and placeholder interfaces/models for app state, character,
+  dice, game, memory, model setup, narration, persistence, story, and UI state.
+- No feature logic beyond empty models, enums, and interfaces.
+
+Out of scope:
+- Dice implementation
+- Character loadout implementation
+- UI screens
+- Narration
+- Persistence
+- Model inference
+
+Tests:
+- No behavior tests required unless placeholders include validation.
+
+Verification commands:
+- `./gradlew :shared:compileCommonMainKotlinMetadata`
+- `./gradlew :shared:testAndroidHostTest`
+
+Commit strategy:
+- `chore: add shared package skeleton`
+
+Definition of Done:
+- Shared placeholder packages compile.
+- No gameplay or platform logic is implemented.
+- Changes are committed separately from feature tasks.
+
+### Task 003 — Dice Engine
+
+Status:
+Completed. Commit: `52b8038 feat(game): add dice rolling engine`.
+
+Scope:
+Implement the shared dice engine in common code.
+
+Inputs:
+- `AGENT.md`
+- `internal-docs/gameplay/dice-resolution.md`
+- `internal-docs/gameplay/character-system.md`
+- Existing dice package skeleton
+
+Expected changes:
+- `DiceEngine` boundary supports generic dice rolls, d20 checks, and attribute
+  generation.
+- `RandomProvider` abstraction allows deterministic tests.
+- Production random provider delegates to Kotlin Random.
+- Dice models expose individual die rolls, roll totals, d20 check results, and
+  4d6 drop-lowest attribute results.
+- Common tests cover valid rolls and invalid input.
+
+Out of scope:
+- Dice notation parser
+- Advantage/disadvantage
+- Combat rules
+- UI
+- Character model implementation
+- Action resolver
+
+Tests:
+- Single die result is within range.
+- Multiple dice result count is correct.
+- Multiple dice total is correct with fake random values.
+- d20 check returns roll plus modifier.
+- 4d6 drop lowest exposes raw rolls, dropped value, kept values, and score.
+- Invalid sides throws a clear error.
+- Invalid dice count throws a clear error.
+
+Verification commands:
+- `./gradlew :shared:compileCommonMainKotlinMetadata`
+- `./gradlew :shared:testAndroidHostTest`
+- Run `./gradlew :shared:allTests` when the local native test environment is
+  reliable.
+
+Commit strategy:
+- `feat(game): add dice rolling engine`
+
+Definition of Done:
+- Dice engine implementation and tests are committed together.
+- Shared common compile passes.
+- Relevant shared tests pass.
+
+### Task 004 — Character Model and Class Preset Loadouts
+
+Status:
+Pending.
+
+Scope:
+Implement the shared character domain. Add the player character model, classic
+RPG classes, classic stats, simple preset class loadouts, and tests.
+
+Inputs:
+- `AGENT.md`
+- This task backlog
+- `internal-docs/gameplay/character-system.md`
+- `internal-docs/gameplay/dice-resolution.md`
+- Existing dice package from Task 003
+- Existing or planned character package under `shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/character`
+
+Expected changes:
+- Add or refine `PlayerCharacter`.
+- Add required classes:
+  Barbarian, Bard, Cleric, Druid, Fighter, Monk, Paladin, Ranger, Rogue,
+  Sorcerer, Warlock, Wizard, Psion.
+- Add required stats:
+  Strength, Dexterity, Constitution, Intelligence, Wisdom, Charisma.
+- Add a stats value model that can represent a complete character stat block.
+- Add one MVP preset loadout for each class.
+- Presets may include a starting weapon, starting spells or abilities when
+  applicable, and a short class fantasy description.
+- Add validation only if it stays small and useful for the model boundary.
+- Add common tests for the character domain.
+
+Out of scope:
+- Do not duplicate dice logic.
+- Do not call random directly from the character package.
+- Use dice results from the dice package when needed.
+- Do not implement UI.
+- Do not implement action resolution.
+- Do not implement persistence.
+- Do not implement model inference.
+- Do not add races/species, subclasses, alignment, spell slots, inventory
+  management, or leveling.
+
+Tests:
+- All required classes exist.
+- All required stats exist.
+- Each class has a preset loadout.
+- Character with valid name, class, and stats can be created.
+- Blank name is rejected if validation exists.
+- Incomplete stats are rejected if validation exists.
+- Character receives the matching class loadout.
+
+Verification commands:
+- `./gradlew :shared:compileCommonMainKotlinMetadata`
+- `./gradlew :shared:testAndroidHostTest`
+
+Commit strategy:
+Prefer two commits if clean:
+- `feat(character): add basic character model`
+- `feat(character): add class preset loadouts`
+
+Otherwise:
+- `feat(character): add character model and preset loadouts`
+
+Definition of Done:
+- Character models and class presets are implemented in shared code.
+- Character tests cover required classes, stats, presets, and validation if
+  validation exists.
+- Shared compile and relevant tests pass.
+- No UI, persistence, narration, or inference code is included.
+- Changes are committed with Conventional Commits.
+
+### Task 005 — Scene and Action Models
+
+Status:
+Pending.
+
+Scope:
+Define shared story scene and player action models used by the deterministic
+game loop.
+
+Inputs:
+- `internal-docs/gameplay/story-flow.md`
+- `internal-docs/gameplay/dice-resolution.md`
+- Character models from Task 004
+- Dice models from Task 003
+
+Expected changes:
+- Add or refine `Scene`, `PlayerAction`, `SceneResolutionRequest`,
+  `SceneResolutionResult`, `StoryEntry`, and `StoryEntryType`.
+- Represent narration, player action, system output, and dice result entries.
+- Keep models simple and serialization-friendly.
+
+Out of scope:
+- Resolver logic
+- UI screens
+- Narration implementation
+- Persistence implementation
+
+Tests:
+- Models can be constructed with expected required fields.
+- Story entry types cover narration, player action, system prompt, and dice
+  result.
+
+Verification commands:
+- `./gradlew :shared:compileCommonMainKotlinMetadata`
+- `./gradlew :shared:testAndroidHostTest`
+
+Commit strategy:
+- `feat(game): add scene and action models`
+
+Definition of Done:
+- Shared scene/action models compile and have focused tests where useful.
+- No resolution behavior is implemented.
+
+### Task 006 — Deterministic Action Resolver
+
+Status:
+Pending.
+
+Scope:
+Implement a minimal shared action resolver that uses deterministic rules and
+dice results to produce mechanical outcomes.
+
+Inputs:
+- Task 003 dice engine
+- Task 004 character model
+- Task 005 scene/action models
+- `internal-docs/gameplay/dice-resolution.md`
+- `internal-docs/gameplay/story-flow.md`
+
+Expected changes:
+- Implement `ActionResolver`.
+- Use d20 plus relevant modifier where a check is required.
+- Return success/failure and mechanical summary.
+- Preserve visible dice result data for UI and narrator input.
+
+Out of scope:
+- Combat system
+- Advantage/disadvantage
+- Complex difficulty tables
+- UI
+- Narration
+- Persistence
+
+Tests:
+- Resolver calls dice engine for check-based actions.
+- Resolver returns total, difficulty class, and success state.
+- Resolver does not ask narration/model code to decide mechanics.
+
+Verification commands:
+- `./gradlew :shared:compileCommonMainKotlinMetadata`
+- `./gradlew :shared:testAndroidHostTest`
+
+Commit strategy:
+- `feat(game): implement deterministic action resolver`
+
+Definition of Done:
+- Resolver behavior is deterministic in tests.
+- Engine remains the authority for success and failure.
+
+### Task 007 — Local Narrator Contract
+
+Status:
+Pending.
+
+Scope:
+Define the shared narration boundary without implementing real model inference.
+
+Inputs:
+- `AGENT.md`
+- `internal-docs/gameplay/story-flow.md`
+- Task 005 scene/action models
+- Task 006 resolver output model
+
+Expected changes:
+- Add or refine `LocalNarrator`.
+- Add `NarrationInput` and `NarrationOutput`.
+- Ensure input carries resolved facts, not unresolved gameplay decisions.
+
+Out of scope:
+- Fake narrator implementation
+- Prompt builder
+- Android LiteRT-LM
+- iOS LiteRT-LM
+- UI
+
+Tests:
+- Compile-only or small model construction tests if useful.
+
+Verification commands:
+- `./gradlew :shared:compileCommonMainKotlinMetadata`
+- `./gradlew :shared:testAndroidHostTest`
+
+Commit strategy:
+- `feat(narration): add local narrator contract`
+
+Definition of Done:
+- Narration boundary exists in shared code.
+- Contract keeps model responsibility limited to narration.
+
+### Task 008 — Fake Narrator
+
+Status:
+Pending.
+
+Scope:
+Implement a deterministic shared fake narrator for MVP UI and game loop testing.
+
+Inputs:
+- Task 007 narrator contract
+- Task 005 scene/action models
+- Task 006 resolver output model
+
+Expected changes:
+- Add a fake `LocalNarrator` implementation.
+- Return predictable narrative text based on the resolved input.
+- Keep implementation small and test-friendly.
+
+Out of scope:
+- Prompt builder
+- Real model inference
+- Platform-specific APIs
+- UI
+
+Tests:
+- Fake narrator returns deterministic output.
+- Output reflects resolved success/failure facts where provided.
+- Fake narrator does not create mechanics.
+
+Verification commands:
+- `./gradlew :shared:compileCommonMainKotlinMetadata`
+- `./gradlew :shared:testAndroidHostTest`
+
+Commit strategy:
+- `feat(narration): add fake narrator implementation`
+
+Definition of Done:
+- Fake narrator works in common tests.
+- It can unblock UI and story loop work before LiteRT-LM integration.
+
+### Task 009 — Prompt Builder
+
+Status:
+Pending.
+
+Scope:
+Build a shared prompt assembly boundary for future local model narration.
+
+Inputs:
+- `AGENT.md`
+- Task 007 narrator contract
+- Task 005 scene/action models
+- Task 006 resolver output model
+- `internal-docs/architecture/persistence-and-memory-notes.md`
+
+Expected changes:
+- Add prompt/context builder types.
+- Build prompt input from current scene, player action, dice result, character
+  state, short recap, and optional retrieved lore.
+- Keep context small.
+
+Out of scope:
+- Model inference
+- Vector retrieval implementation
+- Full transcript prompting
+- UI
+
+Tests:
+- Prompt builder includes resolved facts.
+- Prompt builder excludes full story history.
+- Prompt builder does not ask the model to decide dice, stats, success, failure,
+  or progression.
+
+Verification commands:
+- `./gradlew :shared:compileCommonMainKotlinMetadata`
+- `./gradlew :shared:testAndroidHostTest`
+
+Commit strategy:
+- `feat(context): add narration prompt builder`
+
+Definition of Done:
+- Prompt builder is deterministic and covered by focused tests.
+- Small-context strategy is preserved.
+
+### Task 010 — Arcane Console Theme
+
+Status:
+Pending.
+
+Scope:
+Implement shared UI theme tokens based on the Arcane Console design system.
+
+Inputs:
+- `internal-docs/design/design-system.md`
+- Existing Compose Multiplatform app setup
+
+Expected changes:
+- Add color, typography, and spacing/theme definitions for the MVP UI.
+- Preserve dark CRT-inspired, text-first, square-corner visual direction.
+
+Out of scope:
+- Reusable terminal components
+- Navigation shell
+- Feature screens
+- Animations beyond basic theme behavior
+
+Tests:
+- Compile checks.
+- Add snapshot or UI tests only if the project already has a supported pattern.
+
+Verification commands:
+- `./gradlew :shared:compileCommonMainKotlinMetadata`
+- `./gradlew :shared:testAndroidHostTest`
+
+Commit strategy:
+- `feat(ui): add arcane console theme`
+
+Definition of Done:
+- Theme compiles and is available to shared UI.
+- Design tokens match the documented design system.
+
+### Task 011 — Terminal UI Components
+
+Status:
+Pending.
+
+Scope:
+Implement reusable shared Compose components for the MVP terminal interface.
+
+Inputs:
+- Task 010 Arcane Console theme
+- `internal-docs/design/design-system.md`
+
+Expected changes:
+- Add `TerminalButton`, `TerminalCard`, `TerminalInput`, `StatusBadge`,
+  `DiceResultCard`, `ClassSelectionGrid`, `StoryLog`, `ActionChip`, and
+  `ModelStatusCard` as needed for the MVP.
+- Keep components presentation-focused and state-light.
+
+Out of scope:
+- Navigation
+- Feature screen orchestration
+- Persistence
+- Inference
+
+Tests:
+- Compile checks.
+- Add component tests only if local Compose testing support is available.
+
+Verification commands:
+- `./gradlew :shared:compileCommonMainKotlinMetadata`
+- `./gradlew :shared:testAndroidHostTest`
+
+Commit strategy:
+- `feat(ui): add terminal components`
+
+Definition of Done:
+- Components compile and follow the design-system guidance.
+- No gameplay logic is embedded in UI components.
+
+### Task 012 — Navigation Shell
+
+Status:
+Pending.
+
+Scope:
+Add the shared UI navigation shell for the MVP flow.
+
+Inputs:
+- Task 010 theme
+- Task 011 terminal components
+- `internal-docs/design/design-system.md`
+
+Expected changes:
+- Define navigation states/routes for Main Menu, Model Setup, Character
+  Creation, and Story/Gameplay.
+- Wire placeholder screens without implementing full feature behavior.
+
+Out of scope:
+- Real model loading
+- Character creation logic
+- Story resolver wiring
+- Persistence
+
+Tests:
+- Compile checks.
+- Navigation state tests if the route model has behavior.
+
+Verification commands:
+- `./gradlew :shared:compileCommonMainKotlinMetadata`
+- `./gradlew :shared:testAndroidHostTest`
+
+Commit strategy:
+- `feat(navigation): add main game flow`
+
+Definition of Done:
+- App can move through placeholder MVP screens.
+- Start Game remains gated by model readiness state.
+
+### Task 013 — Model Setup Mock Flow
+
+Status:
+Pending.
+
+Scope:
+Add a mock local model setup flow that can represent missing, loading, ready,
+and error states without real inference.
+
+Inputs:
+- Task 012 navigation shell
+- Task 011 terminal components
+- `internal-docs/design/design-system.md`
+
+Expected changes:
+- Add model readiness UI state and mock transitions.
+- Keep Start Game disabled until readiness is `READY`.
+- Surface model state through `ModelStatusCard`.
+
+Out of scope:
+- LiteRT-LM integration
+- Model downloads
+- Platform-specific loading APIs
+- Persistence
+
+Tests:
+- Readiness state gates Start Game.
+- Mock flow can represent ready and error states.
+
+Verification commands:
+- `./gradlew :shared:compileCommonMainKotlinMetadata`
+- `./gradlew :shared:testAndroidHostTest`
+
+Commit strategy:
+- `feat(inference): add mock model setup flow`
+
+Definition of Done:
+- Model setup screen can simulate readiness.
+- No real inference code is introduced.
+
+### Task 014 — Character Creation Screen
+
+Status:
+Pending.
+
+Scope:
+Implement the shared character creation screen using the character domain and
+dice engine.
+
+Inputs:
+- Task 003 dice engine
+- Task 004 character model and presets
+- Task 011 terminal components
+- Task 012 navigation shell
+- `internal-docs/gameplay/character-system.md`
+
+Expected changes:
+- Let the player enter a character name.
+- Let the player select a class from the required class list.
+- Generate attributes using dice package results.
+- Apply matching class preset loadout.
+
+Out of scope:
+- Races/species
+- Subclasses
+- Leveling
+- Inventory management
+- Persistence
+- Narration
+
+Tests:
+- Character creation state validates required inputs if validation exists.
+- Generated character receives selected class and preset loadout.
+- Dice generation uses dice package outputs.
+
+Verification commands:
+- `./gradlew :shared:compileCommonMainKotlinMetadata`
+- `./gradlew :shared:testAndroidHostTest`
+
+Commit strategy:
+- `feat(character): add character creation screen`
+
+Definition of Done:
+- Character creation supports MVP class and stat flow.
+- UI remains text-first and uses shared components.
+
+### Task 015 — Story Screen Mock
+
+Status:
+Pending.
+
+Scope:
+Implement a mock story/gameplay screen that exercises the MVP loop with fake
+data.
+
+Inputs:
+- Task 005 scene/action models
+- Task 008 fake narrator
+- Task 011 terminal components
+- Task 012 navigation shell
+- `internal-docs/gameplay/story-flow.md`
+- `internal-docs/design/design-system.md`
+
+Expected changes:
+- Display story log entries.
+- Accept free-text action input.
+- Show quick action chips.
+- Show visible dice result cards using fake or precomputed result data.
+
+Out of scope:
+- Real resolver wiring unless Task 006 is already complete and small to connect.
+- Real model inference
+- Persistence
+
+Tests:
+- Story UI state can append action/result entries if state logic exists.
+- Compile checks for screen composition.
+
+Verification commands:
+- `./gradlew :shared:compileCommonMainKotlinMetadata`
+- `./gradlew :shared:testAndroidHostTest`
+
+Commit strategy:
+- `feat(game): add story screen mock`
+
+Definition of Done:
+- Story screen demonstrates the read, act, resolve, narrate loop with mock data.
+- Dice results are visible.
+
+### Task 016 — Minimal Game Snapshot
+
+Status:
+Pending.
+
+Scope:
+Define the minimal shared snapshot model needed to resume an MVP session.
+
+Inputs:
+- Task 004 character model
+- Task 005 scene/action models
+- Task 013 model readiness state
+- `internal-docs/architecture/persistence-and-memory-notes.md`
+
+Expected changes:
+- Add or refine `GameSnapshot`.
+- Include character state, current scene, story log, recap, inventory/loadout
+  references, and model readiness state.
+- Keep vector memory and full transcript storage out of the snapshot.
+
+Out of scope:
+- Actual storage implementation
+- SQLDelight
+- Vector store
+- Cloud sync
+
+Tests:
+- Snapshot can represent the required MVP fields.
+- Snapshot does not require advanced memory structures.
+
+Verification commands:
+- `./gradlew :shared:compileCommonMainKotlinMetadata`
+- `./gradlew :shared:testAndroidHostTest`
+
+Commit strategy:
+- `feat(persistence): add minimal game snapshot model`
+
+Definition of Done:
+- Snapshot model compiles and matches MVP persistence notes.
+
+### Task 017 — Minimal Persistence Store
+
+Status:
+Pending.
+
+Scope:
+Implement a minimal KMP-friendly persistence boundary and simple MVP store.
+
+Inputs:
+- Task 016 `GameSnapshot`
+- `internal-docs/architecture/persistence-and-memory-notes.md`
+
+Expected changes:
+- Add or refine `GameSnapshotStore`.
+- Provide a minimal implementation appropriate for the shared architecture.
+- Persist only MVP snapshot data.
+
+Out of scope:
+- SQLDelight unless explicitly justified
+- Vector storage
+- Full RAG memory
+- Cloud sync
+
+Tests:
+- Save and load a snapshot.
+- Missing snapshot returns an empty/null state as designed.
+- Stored data does not require model inference.
+
+Verification commands:
+- `./gradlew :shared:compileCommonMainKotlinMetadata`
+- `./gradlew :shared:testAndroidHostTest`
+
+Commit strategy:
+- `feat(persistence): add minimal game snapshot storage`
+
+Definition of Done:
+- Minimal save/load path is covered by tests.
+- Persistence remains limited to MVP state.
+
+### Task 018 — Android LiteRT-LM Integration
+
+Status:
+Pending.
+
+Scope:
+Add Android-specific local narrator/model loading integration.
+
+Inputs:
+- Task 007 local narrator contract
+- Task 009 prompt builder
+- Task 013 model setup flow
+- LiteRT-LM Android documentation and dependency guidance
+
+Expected changes:
+- Android-specific model manager or narrator adapter.
+- Model loading, readiness, error reporting, and verification flow.
+- Shared game loop continues to depend only on shared contracts.
+
+Out of scope:
+- iOS integration
+- RAG/vector memory
+- UI redesign
+- Cloud inference
+
+Tests:
+- Shared tests still pass.
+- Android-specific tests or compile checks cover adapter boundaries where
+  feasible.
+
+Verification commands:
+- `./gradlew :shared:compileCommonMainKotlinMetadata`
+- `./gradlew :shared:testAndroidHostTest`
+- Add Android-specific Gradle verification once dependencies exist.
+
+Commit strategy:
+- `build(android): add LiteRT-LM dependency`
+- `feat(inference): add Android model loading`
+- `feat(inference): connect Android narrator to game loop`
+
+Definition of Done:
+- Android integration is isolated outside common game logic.
+- No cloud inference is introduced.
+
+### Task 019 — iOS LiteRT-LM Integration
+
+Status:
+Pending.
+
+Scope:
+Add iOS-specific local narrator/model loading integration when the target APIs
+are stable enough.
+
+Inputs:
+- Task 007 local narrator contract
+- Task 009 prompt builder
+- Task 013 model setup flow
+- Current iOS LiteRT-LM documentation and SDK state
+
+Expected changes:
+- iOS-specific narrator adapter or native bridge.
+- Model loading/readiness boundary for iOS.
+- Shared contract remains unchanged.
+
+Out of scope:
+- Android integration
+- RAG/vector memory
+- Cloud inference
+- Common game logic changes not required by the contract
+
+Tests:
+- Shared tests still pass.
+- iOS compile/test checks run where local tooling supports them.
+
+Verification commands:
+- `./gradlew :shared:compileCommonMainKotlinMetadata`
+- `./gradlew :shared:testAndroidHostTest`
+- `./gradlew :shared:compileKotlinIosSimulatorArm64`
+
+Commit strategy:
+- `feat(inference): add iOS narrator adapter`
+- `feat(inference): connect iOS model loading`
+
+Definition of Done:
+- iOS inference code is isolated behind shared interfaces.
+- Early-preview API limitations are documented if they affect implementation.
+
+### Task 020 — RAG and Vector Memory Contracts
+
+Status:
+Pending.
+
+Scope:
+Define future memory and retrieval contracts without implementing a full vector
+database.
+
+Inputs:
+- `AGENT.md`
+- `internal-docs/architecture/persistence-and-memory-notes.md`
+- Task 009 prompt builder
+
+Expected changes:
+- Add or refine `MemoryEntry`.
+- Add retrieval and vector store contracts.
+- Define how retrieved lore can be supplied to prompt assembly.
+- Keep context small and store relevant facts instead of full transcripts.
+
+Out of scope:
+- Concrete vector database integration
+- Embedding model integration
+- Full campaign memory UI
+- Persistence rewrite
+
+Tests:
+- Contract/model construction tests if useful.
+- Prompt builder can accept retrieved lore once Task 009 exists.
+
+Verification commands:
+- `./gradlew :shared:compileCommonMainKotlinMetadata`
+- `./gradlew :shared:testAndroidHostTest`
+
+Commit strategy:
+- `feat(memory): add memory entry model`
+- `feat(rag): add retrieval contract`
+- `feat(context): include retrieved lore in prompt`
+
+Definition of Done:
+- Future RAG boundaries are explicit.
+- No advanced memory implementation blocks the MVP loop.
+
 ## Phases
 
 ### Phase 0 — Repository Baseline

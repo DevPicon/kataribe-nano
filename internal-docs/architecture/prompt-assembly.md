@@ -45,6 +45,33 @@ Supporting multiple formats allows the project to compare which approach works
 better with Gemma 4 E2B on-device without changing the rest of the narration
 pipeline.
 
+## Narration Orchestrator Boundary
+
+Task 017A adds a shared `NarrationOrchestrator` between resolved engine output
+and any `LocalNarrator` implementation.
+
+The orchestrator is responsible for:
+
+- accepting an already-resolved `SceneResolutionResult`
+- selecting a `PromptFormat`
+- building prompt text through `PromptBuilderFactory`
+- attaching the generated prompt to `NarrationInput`
+- invoking the configured `LocalNarrator`
+- returning `NarrationOutput`
+
+The orchestrator must remain deterministic except for the injected narrator.
+
+The orchestrator must not:
+
+- resolve mechanics
+- modify dice results
+- decide success or failure
+- implement persistence
+- implement retrieval or RAG
+
+This keeps prompt assembly shared while allowing Android and iOS inference
+layers to implement only `LocalNarrator`.
+
 ## Required Task 009 Types
 
 Task 009 should explicitly implement:
@@ -120,3 +147,6 @@ It should not depend on:
 
 Future retrieval-backed lore may be added as an optional extension after Task
 020, but Task 009 should not require it.
+
+Task 018 and Task 019 should consume prompt text through the shared narration
+orchestrator rather than rebuilding prompts inside platform integrations.

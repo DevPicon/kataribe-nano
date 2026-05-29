@@ -5,6 +5,10 @@
 This document defines the Android and iOS LiteRT-LM integration boundary for
 the MVP.
 
+Task 017A must be completed before Task 018 and Task 019 so Android and iOS
+integrations inherit a shared narration pipeline instead of rebuilding prompt
+assembly logic.
+
 Task 018 and Task 019 should use this strategy to add platform inference
 support without pulling platform runtime concerns into shared game logic.
 
@@ -18,6 +22,7 @@ LiteRT-LM must stay platform-specific.
 Shared/common code owns:
 
 - `LocalNarrator` contract
+- `NarrationOrchestrator`
 - `NarrationInput`
 - `NarrationOutput`
 - `PromptBuilder`
@@ -37,7 +42,8 @@ Android-specific code owns:
 - platform error mapping
 - hardware/backend selection
 
-The shared layer prepares resolved gameplay facts and prompt text.
+The shared layer prepares resolved gameplay facts and prompt text through
+`NarrationOrchestrator`.
 
 The Android layer consumes shared prompt output and performs local inference.
 
@@ -53,7 +59,7 @@ Task 018 should implement:
 - Android-specific model manager implementation if needed
 - model readiness state mapping
 - loading from the default Gemma 4 E2B `.litertlm` metadata
-- inference using prompt text generated from shared `PromptBuilder`
+- inference using prompt text handed off by shared `NarrationOrchestrator`
 - basic error handling
 - tests where possible without requiring real model execution
 
@@ -140,7 +146,7 @@ Task 018 should prioritize unit tests that cover:
 - adapters
 - state mapping
 - error mapping
-- prompt handoff from shared `PromptBuilder`
+- prompt handoff from shared `NarrationOrchestrator`
 
 Testing constraints:
 
@@ -179,6 +185,7 @@ boundary documented in
 Shared/common code owns:
 
 - `LocalNarrator` contract
+- `NarrationOrchestrator`
 - `NarrationInput`
 - `NarrationOutput`
 - `PromptBuilder`
@@ -200,7 +207,8 @@ iOS-specific code owns:
 - hardware/backend selection
 - any Swift/native bridging if required
 
-The shared layer continues to own resolved gameplay facts and prompt text.
+The shared layer continues to own resolved gameplay facts and prompt text
+through `NarrationOrchestrator`.
 
 The iOS layer consumes shared prompt output and performs local inference through
 platform adapters only.
@@ -213,7 +221,7 @@ Task 019 should implement:
 - iOS-specific model manager implementation if needed
 - model readiness state mapping
 - loading from the default Gemma 4 E2B `.litertlm` metadata
-- inference using prompt text generated from shared `PromptBuilder`
+- inference using prompt text handed off by shared `NarrationOrchestrator`
 - basic error handling
 - tests where possible without requiring real model execution
 
@@ -251,7 +259,7 @@ Task 019 should prioritize unit tests that cover:
 - adapters
 - state mapping
 - error mapping
-- prompt handoff where possible
+- prompt handoff from shared `NarrationOrchestrator` where possible
 
 Testing constraints:
 

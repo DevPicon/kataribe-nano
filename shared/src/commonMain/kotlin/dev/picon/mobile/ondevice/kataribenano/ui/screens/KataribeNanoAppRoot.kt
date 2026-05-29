@@ -1,0 +1,440 @@
+package dev.picon.mobile.ondevice.kataribenano.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import dev.picon.mobile.ondevice.kataribenano.app.navigation.AppScreen
+import dev.picon.mobile.ondevice.kataribenano.app.navigation.KataribeNanoNavigationState
+import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterClass
+import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.ModelReadinessState
+import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
+import dev.picon.mobile.ondevice.kataribenano.ui.components.ActionChip
+import dev.picon.mobile.ondevice.kataribenano.ui.components.CharacterStatsPanel
+import dev.picon.mobile.ondevice.kataribenano.ui.components.ClassSelectionGrid
+import dev.picon.mobile.ondevice.kataribenano.ui.components.DiceResultCard
+import dev.picon.mobile.ondevice.kataribenano.ui.components.ModelStatusCard
+import dev.picon.mobile.ondevice.kataribenano.ui.components.StatusBadge
+import dev.picon.mobile.ondevice.kataribenano.ui.components.StoryLog
+import dev.picon.mobile.ondevice.kataribenano.ui.components.TerminalButton
+import dev.picon.mobile.ondevice.kataribenano.ui.components.TerminalButtonTone
+import dev.picon.mobile.ondevice.kataribenano.ui.components.TerminalCard
+import dev.picon.mobile.ondevice.kataribenano.ui.components.TerminalInput
+import dev.picon.mobile.ondevice.kataribenano.ui.model.CharacterCreationUiState
+import dev.picon.mobile.ondevice.kataribenano.ui.model.MainMenuUiState
+import dev.picon.mobile.ondevice.kataribenano.ui.model.ModelSetupUiState
+import dev.picon.mobile.ondevice.kataribenano.ui.model.StoryUiState
+import dev.picon.mobile.ondevice.kataribenano.ui.theme.ArcaneTheme
+
+@Composable
+fun KataribeNanoAppRoot(
+    navigationState: KataribeNanoNavigationState,
+    modelSetupState: ModelSetupUiState,
+    characterCreationState: CharacterCreationUiState,
+    storyState: StoryUiState,
+    onNavigate: (AppScreen) -> Unit,
+    onModelReadinessChange: (ModelReadinessState) -> Unit,
+    onCharacterNameChange: (String) -> Unit,
+    onCharacterClassSelected: (CharacterClass) -> Unit,
+    onPendingActionChange: (String) -> Unit,
+    onQuickActionSelected: (ActionType) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val mainMenuState = MainMenuUiState(
+        modelReadinessState = navigationState.modelReadinessState,
+        isStartGameEnabled = navigationState.isStartGameEnabled,
+    )
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(ArcaneTheme.spacing.large),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.large),
+        ) {
+            AppShellHeader(
+                navigationState = navigationState,
+                onNavigate = onNavigate,
+            )
+            Box(modifier = Modifier.fillMaxWidth()) {
+                when (navigationState.currentScreen) {
+                    AppScreen.MAIN_MENU -> MainMenuScreen(
+                        state = mainMenuState,
+                        onStartGameClick = { onNavigate(AppScreen.STORY_GAMEPLAY) },
+                        onModelSetupClick = { onNavigate(AppScreen.MODEL_SETUP) },
+                        onCharacterCreationClick = { onNavigate(AppScreen.CHARACTER_CREATION) },
+                    )
+                    AppScreen.MODEL_SETUP -> ModelSetupScreen(
+                        state = modelSetupState,
+                        onBackClick = { onNavigate(AppScreen.MAIN_MENU) },
+                        onModelReadinessChange = onModelReadinessChange,
+                    )
+                    AppScreen.CHARACTER_CREATION -> CharacterCreationScreen(
+                        state = characterCreationState,
+                        onNameChange = onCharacterNameChange,
+                        onClassSelected = onCharacterClassSelected,
+                        onBackClick = { onNavigate(AppScreen.MAIN_MENU) },
+                    )
+                    AppScreen.STORY_GAMEPLAY -> StoryGameplayScreen(
+                        state = storyState,
+                        onActionChange = onPendingActionChange,
+                        onQuickActionSelected = onQuickActionSelected,
+                        onBackClick = { onNavigate(AppScreen.MAIN_MENU) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AppShellHeader(
+    navigationState: KataribeNanoNavigationState,
+    onNavigate: (AppScreen) -> Unit,
+) {
+    TerminalCard(
+        headlineContent = {
+            Text(
+                text = "[KATARIBE NANO]",
+                style = MaterialTheme.typography.displayMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        },
+        supportingContent = {
+            Text(
+                text = "Arcane command shell for the offline RPG MVP.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+        trailingContent = {
+            StatusBadge(
+                label = navigationState.currentScreen.displayLabel,
+            )
+        },
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
+        ) {
+            AppScreen.entries.forEach { screen ->
+                TerminalButton(
+                    onClick = { onNavigate(screen) },
+                    tone = if (screen == navigationState.currentScreen) {
+                        TerminalButtonTone.PRIMARY
+                    } else {
+                        TerminalButtonTone.SECONDARY
+                    },
+                    enabled = screen != AppScreen.STORY_GAMEPLAY || navigationState.isStartGameEnabled,
+                ) {
+                    Text(
+                        text = screen.displayLabel.uppercase(),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MainMenuScreen(
+    state: MainMenuUiState,
+    onStartGameClick: () -> Unit,
+    onModelSetupClick: () -> Unit,
+    onCharacterCreationClick: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.large),
+    ) {
+        TerminalCard(
+            headlineContent = {
+                Text(
+                    text = "[MAIN MENU]",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            },
+            supportingContent = {
+                Text(
+                    text = "Move through the MVP shell. Gameplay remains locked until the model is ready.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+        ) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
+                verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
+            ) {
+                TerminalButton(
+                    onClick = onStartGameClick,
+                    enabled = state.isStartGameEnabled,
+                ) {
+                    Text("START GAME")
+                }
+                TerminalButton(
+                    onClick = onModelSetupClick,
+                    tone = TerminalButtonTone.SECONDARY,
+                ) {
+                    Text("MODEL SETUP")
+                }
+                TerminalButton(
+                    onClick = onCharacterCreationClick,
+                    tone = TerminalButtonTone.SECONDARY,
+                ) {
+                    Text("CHARACTER CREATION")
+                }
+            }
+            Text(
+                text = if (state.isStartGameEnabled) {
+                    "The shell is ready to route into story gameplay."
+                } else {
+                    "Seal a ready model before opening story gameplay."
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+        ModelStatusCard(
+            readinessState = state.modelReadinessState,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ModelSetupScreen(
+    state: ModelSetupUiState,
+    onBackClick: () -> Unit,
+    onModelReadinessChange: (ModelReadinessState) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.large),
+    ) {
+        ModelStatusCard(
+            readinessState = state.readinessState,
+            modelDescriptor = state.selectedModel,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        TerminalCard(
+            headlineContent = {
+                Text(
+                    text = "[READINESS SIMULATOR]",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            },
+            supportingContent = {
+                Text(
+                    text = "Task 013 will supply the real mock transitions. For now this screen drives the shared shell state.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+        ) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
+                verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
+            ) {
+                ModelReadinessState.entries.forEach { readiness ->
+                    ActionChip(
+                        label = readiness.name,
+                        onClick = { onModelReadinessChange(readiness) },
+                        selected = readiness == state.readinessState,
+                    )
+                }
+            }
+        }
+        TerminalButton(
+            onClick = onBackClick,
+            tone = TerminalButtonTone.SECONDARY,
+            modifier = Modifier.align(Alignment.Start),
+        ) {
+            Text("RETURN TO MENU")
+        }
+    }
+}
+
+@Composable
+private fun CharacterCreationScreen(
+    state: CharacterCreationUiState,
+    onNameChange: (String) -> Unit,
+    onClassSelected: (CharacterClass) -> Unit,
+    onBackClick: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.large),
+    ) {
+        TerminalCard(
+            headlineContent = {
+                Text(
+                    text = "[CHARACTER CREATION]",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            },
+            supportingContent = {
+                Text(
+                    text = "This placeholder shell establishes the shared layout and component contracts for Task 014.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+        ) {
+            TerminalInput(
+                value = state.characterName,
+                onValueChange = onNameChange,
+                label = "Character Name",
+                placeholder = "Name the next operator of the archive.",
+                modifier = Modifier.fillMaxWidth(),
+            )
+            ClassSelectionGrid(
+                classes = CharacterClass.entries,
+                selectedClass = state.selectedClass,
+                onClassSelected = onClassSelected,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        CharacterStatsPanel(
+            stats = state.rolledStats,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        TerminalButton(
+            onClick = onBackClick,
+            tone = TerminalButtonTone.SECONDARY,
+            modifier = Modifier.align(Alignment.Start),
+        ) {
+            Text("RETURN TO MENU")
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun StoryGameplayScreen(
+    state: StoryUiState,
+    onActionChange: (String) -> Unit,
+    onQuickActionSelected: (ActionType) -> Unit,
+    onBackClick: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.large),
+    ) {
+        StoryLog(
+            entries = state.storyLog,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        state.storyLog.lastOrNull()?.diceResolution?.let { diceResolution ->
+            DiceResultCard(
+                formula = "1d20 + 3",
+                result = diceResolution,
+                outcomeLabel = "Success",
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        TerminalCard(
+            headlineContent = {
+                Text(
+                    text = "[DECLARE ACTION]",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            },
+            supportingContent = {
+                Text(
+                    text = "Task 015 will connect this input to the story loop. The shell is in place now.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+        ) {
+            TerminalInput(
+                value = state.pendingAction.rawInput,
+                onValueChange = onActionChange,
+                label = "Action Input",
+                placeholder = "Describe what your character attempts next.",
+                modifier = Modifier.fillMaxWidth(),
+            )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
+                verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
+            ) {
+                listOf(
+                    ActionType.INSPECT,
+                    ActionType.TALK,
+                    ActionType.ATTACK,
+                    ActionType.SNEAK,
+                ).forEach { actionType ->
+                    ActionChip(
+                        label = actionType.displayLabel,
+                        onClick = { onQuickActionSelected(actionType) },
+                        selected = state.pendingAction.type == actionType,
+                    )
+                }
+            }
+        }
+        TerminalButton(
+            onClick = onBackClick,
+            tone = TerminalButtonTone.SECONDARY,
+            modifier = Modifier.align(Alignment.Start),
+        ) {
+            Text("RETURN TO MENU")
+        }
+        Spacer(modifier = Modifier.height(ArcaneTheme.spacing.small))
+    }
+}
+
+private val AppScreen.displayLabel: String
+    get() = when (this) {
+        AppScreen.MAIN_MENU -> "Main Menu"
+        AppScreen.MODEL_SETUP -> "Model Setup"
+        AppScreen.CHARACTER_CREATION -> "Character Creation"
+        AppScreen.STORY_GAMEPLAY -> "Story Gameplay"
+    }
+
+private val ActionType.displayLabel: String
+    get() = when (this) {
+        ActionType.ATTACK -> "Attack"
+        ActionType.INSPECT -> "Inspect"
+        ActionType.TALK -> "Talk"
+        ActionType.USE_ITEM -> "Use Item"
+        ActionType.CAST_SPELL -> "Cast Spell"
+        ActionType.SNEAK -> "Sneak"
+        ActionType.CUSTOM -> "Custom"
+    }

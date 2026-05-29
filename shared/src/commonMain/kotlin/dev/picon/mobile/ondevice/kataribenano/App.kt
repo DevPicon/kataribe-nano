@@ -7,7 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Preview
 import dev.picon.mobile.ondevice.kataribenano.app.navigation.KataribeNanoNavigationState
-import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterStats
+import dev.picon.mobile.ondevice.kataribenano.dice.engine.DefaultDiceEngine
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DiceRoll
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DiceRollResult
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DieRoll
@@ -28,6 +28,7 @@ import dev.picon.mobile.ondevice.kataribenano.ui.theme.ArcaneConsoleTheme
 fun App() {
     ArcaneConsoleTheme {
         val defaultModel = remember { DefaultLocalModels.gemma4E2B }
+        val diceEngine = remember { DefaultDiceEngine() }
         var navigationState by remember { mutableStateOf(KataribeNanoNavigationState()) }
         var modelSetupState by remember {
             mutableStateOf(
@@ -38,18 +39,7 @@ fun App() {
             )
         }
         var characterCreationState by remember {
-            mutableStateOf(
-                CharacterCreationUiState(
-                    rolledStats = CharacterStats(
-                        strength = 14,
-                        dexterity = 12,
-                        constitution = 13,
-                        intelligence = 11,
-                        wisdom = 10,
-                        charisma = 15,
-                    ),
-                ),
-            )
+            mutableStateOf(CharacterCreationUiState())
         }
         var storyState by remember {
             mutableStateOf(
@@ -77,10 +67,16 @@ fun App() {
                 navigationState = navigationState.withModelReadiness(nextModelSetupState.readinessState)
             },
             onCharacterNameChange = { name ->
-                characterCreationState = characterCreationState.copy(characterName = name)
+                characterCreationState = characterCreationState.withName(name)
             },
             onCharacterClassSelected = { characterClass ->
-                characterCreationState = characterCreationState.copy(selectedClass = characterClass)
+                characterCreationState = characterCreationState.withSelectedClass(characterClass)
+            },
+            onRollCharacterStats = {
+                characterCreationState = characterCreationState.rollStats(diceEngine)
+            },
+            onCreateCharacter = {
+                characterCreationState = characterCreationState.createCharacter()
             },
             onPendingActionChange = { rawInput ->
                 storyState = storyState.copy(

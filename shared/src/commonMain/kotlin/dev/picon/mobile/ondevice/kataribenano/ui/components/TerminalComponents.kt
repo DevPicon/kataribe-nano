@@ -27,8 +27,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterClass
+import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterLoadout
 import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterStat
 import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterStats
+import dev.picon.mobile.ondevice.kataribenano.dice.model.AttributeRollResult
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DiceRollResult
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.LocalModelDescriptor
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.ModelReadinessState
@@ -406,6 +408,7 @@ fun ModelStatusCard(
 fun CharacterStatsPanel(
     stats: CharacterStats,
     modifier: Modifier = Modifier,
+    supportingText: String = "Six classic attributes generated with 4d6, dropping the lowest die.",
 ) {
     TerminalCard(
         modifier = modifier,
@@ -418,7 +421,7 @@ fun CharacterStatsPanel(
         },
         supportingContent = {
             Text(
-                text = "Task 014 will connect this panel to actual dice generation.",
+                text = supportingText,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -440,6 +443,111 @@ fun CharacterStatsPanel(
                     color = MaterialTheme.colorScheme.primaryContainer,
                 )
             }
+        }
+    }
+}
+
+@Composable
+fun AttributeRollBreakdownPanel(
+    rolls: Map<CharacterStat, AttributeRollResult>,
+    modifier: Modifier = Modifier,
+) {
+    TerminalCard(
+        modifier = modifier,
+        headlineContent = {
+            Text(
+                text = "[ROLL BREAKDOWN]",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        },
+        supportingContent = {
+            Text(
+                text = "Each score uses 4d6 and drops the lowest single die.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+    ) {
+        if (rolls.isEmpty()) {
+            Text(
+                text = "No attribute rolls recorded yet.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            CharacterStat.entries.forEach { stat ->
+                val result = rolls[stat] ?: return@forEach
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.xSmall),
+                ) {
+                    Text(
+                        text = stat.displayLabel.uppercase(),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        text = "Raw: ${result.rawRolls.joinToString(separator = ", ")}",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Text(
+                        text = "Dropped: ${result.droppedValue}   Kept: ${result.keptValues.joinToString(separator = ", ")}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = "Final Score: ${result.score}",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun CharacterLoadoutPanel(
+    loadout: CharacterLoadout?,
+    modifier: Modifier = Modifier,
+) {
+    TerminalCard(
+        modifier = modifier,
+        headlineContent = {
+            Text(
+                text = "[PRESET LOADOUT]",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        },
+        supportingContent = {
+            Text(
+                text = loadout?.fantasyDescription ?: "Select a class to inspect its preset loadout.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+    ) {
+        if (loadout == null) {
+            Text(
+                text = "No class selected.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            Text(
+                text = "Weapon: ${loadout.startingWeapon}",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                text = "Abilities: ${loadout.startingAbilities.joinToString()}",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                text = "Kit: ${loadout.inventoryItemIds.joinToString()}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

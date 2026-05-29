@@ -25,6 +25,8 @@ import dev.picon.mobile.ondevice.kataribenano.app.navigation.KataribeNanoNavigat
 import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterClass
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
 import dev.picon.mobile.ondevice.kataribenano.ui.components.ActionChip
+import dev.picon.mobile.ondevice.kataribenano.ui.components.AttributeRollBreakdownPanel
+import dev.picon.mobile.ondevice.kataribenano.ui.components.CharacterLoadoutPanel
 import dev.picon.mobile.ondevice.kataribenano.ui.components.CharacterStatsPanel
 import dev.picon.mobile.ondevice.kataribenano.ui.components.ClassSelectionGrid
 import dev.picon.mobile.ondevice.kataribenano.ui.components.DiceResultCard
@@ -52,6 +54,8 @@ fun KataribeNanoAppRoot(
     onModelSetupAction: (MockModelSetupAction) -> Unit,
     onCharacterNameChange: (String) -> Unit,
     onCharacterClassSelected: (CharacterClass) -> Unit,
+    onRollCharacterStats: () -> Unit,
+    onCreateCharacter: () -> Unit,
     onPendingActionChange: (String) -> Unit,
     onQuickActionSelected: (ActionType) -> Unit,
     modifier: Modifier = Modifier,
@@ -92,6 +96,8 @@ fun KataribeNanoAppRoot(
                         state = characterCreationState,
                         onNameChange = onCharacterNameChange,
                         onClassSelected = onCharacterClassSelected,
+                        onRollStats = onRollCharacterStats,
+                        onCreateCharacter = onCreateCharacter,
                         onBackClick = { onNavigate(AppScreen.MAIN_MENU) },
                     )
                     AppScreen.STORY_GAMEPLAY -> StoryGameplayScreen(
@@ -346,6 +352,8 @@ private fun CharacterCreationScreen(
     state: CharacterCreationUiState,
     onNameChange: (String) -> Unit,
     onClassSelected: (CharacterClass) -> Unit,
+    onRollStats: () -> Unit,
+    onCreateCharacter: () -> Unit,
     onBackClick: () -> Unit,
 ) {
     Column(
@@ -364,7 +372,8 @@ private fun CharacterCreationScreen(
             },
             supportingContent = {
                 Text(
-                    text = "This placeholder shell establishes the shared layout and component contracts for Task 014.",
+                    text = state.validationMessage
+                        ?: "Select one class, roll six classic stats, inspect the preset loadout, and seal a valid dossier.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -383,11 +392,71 @@ private fun CharacterCreationScreen(
                 onClassSelected = onClassSelected,
                 modifier = Modifier.fillMaxWidth(),
             )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
+                verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
+            ) {
+                TerminalButton(onClick = onRollStats) {
+                    Text("ROLL STATS")
+                }
+                TerminalButton(
+                    onClick = onCreateCharacter,
+                    tone = TerminalButtonTone.SECONDARY,
+                    enabled = state.canCreateCharacter,
+                ) {
+                    Text("CREATE CHARACTER")
+                }
+            }
         }
-        CharacterStatsPanel(
-            stats = state.rolledStats,
+        CharacterLoadoutPanel(
+            loadout = state.selectedLoadout,
             modifier = Modifier.fillMaxWidth(),
         )
+        CharacterStatsPanel(
+            stats = state.rolledStats,
+            supportingText = if (state.rolledStats.isComplete()) {
+                "Final attribute scores are ready for character assembly."
+            } else {
+                "Roll stats to generate Strength, Dexterity, Constitution, Intelligence, Wisdom, and Charisma."
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        AttributeRollBreakdownPanel(
+            rolls = state.statRolls,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        state.createdCharacter?.let { character ->
+            TerminalCard(
+                headlineContent = {
+                    Text(
+                        text = "[DOSSIER SEALED]",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                },
+                supportingContent = {
+                    Text(
+                        text = "${character.name} is assembled and valid for later gameplay wiring.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+            ) {
+                Text(
+                    text = "Class: ${character.characterClass?.displayName ?: "--"}",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Text(
+                    text = "Weapon: ${character.loadout.startingWeapon}",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Text(
+                    text = "Abilities: ${character.loadout.startingAbilities.joinToString()}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         TerminalButton(
             onClick = onBackClick,
             tone = TerminalButtonTone.SECONDARY,

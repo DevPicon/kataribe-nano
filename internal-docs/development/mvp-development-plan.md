@@ -744,7 +744,7 @@ Definition of Done:
 ### Task 013 — Model Setup Mock Flow
 
 Status:
-Pending.
+Completed. Commit: `95376de feat(modelsetup): add mock model setup flow`.
 
 Scope:
 Add a mock local model setup flow that can represent missing, loading, ready,

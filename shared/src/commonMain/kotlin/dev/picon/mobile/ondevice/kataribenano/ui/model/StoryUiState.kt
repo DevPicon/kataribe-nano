@@ -2,6 +2,7 @@ package dev.picon.mobile.ondevice.kataribenano.ui.model
 
 import dev.picon.mobile.ondevice.kataribenano.character.model.PlayerCharacter
 import dev.picon.mobile.ondevice.kataribenano.game.engine.ActionResolver
+import dev.picon.mobile.ondevice.kataribenano.narration.engine.LocalNarrationException
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.NarrationOrchestrator
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionTarget
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionTargetType
@@ -73,11 +74,18 @@ data class StoryUiState(
             )
         )
         val recap = buildRecap()
-        val narration = narrationOrchestrator.narrate(
-            resolution = resolution,
-            character = playerCharacter,
-            recap = recap,
-        )
+        val narration = try {
+            narrationOrchestrator.narrate(
+                resolution = resolution,
+                character = playerCharacter,
+                recap = recap,
+            )
+        } catch (exception: LocalNarrationException) {
+            return copy(
+                latestResolution = resolution,
+                validationMessage = exception.message ?: "Local narration is unavailable.",
+            )
+        }
         val updatedLog = storyLog +
             StoryEntry(
                 id = "action-${storyLog.size}",

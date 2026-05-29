@@ -9,4 +9,10 @@ data class LocalModelDescriptor(
     val format: String = "",
     val localFilename: String = "",
     val expectedSizeBytes: Long? = null,
+    val sha256: String? = null,
+    val defaultContextLength: Int? = null,
+    val downloadUrl: String? = null,
+    val supportsStreaming: Boolean = false,
+    val supportsSpeculativeDecoding: Boolean = false,
+    val requiresPromptTemplateFormatting: Boolean = false,
 )

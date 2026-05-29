@@ -7,4 +7,6 @@ interface LocalModelManager {
     suspend fun getReadinessState(): ModelReadinessState
 
     suspend fun getSelectedModel(): LocalModelDescriptor?
+
+    suspend fun prepareSelectedModel(): ModelReadinessState = getReadinessState()
 }

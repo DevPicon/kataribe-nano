@@ -12,7 +12,9 @@ data class ModelSetupUiState(
         get() = readinessState == ModelReadinessState.READY
 
     val canScanDevice: Boolean
-        get() = readinessState != ModelReadinessState.LOADING
+        get() = readinessState != ModelReadinessState.LOADING &&
+            readinessState != ModelReadinessState.VERIFYING &&
+            readinessState != ModelReadinessState.DOWNLOADING
 
     val canBeginMockInstall: Boolean
         get() = readinessState == ModelReadinessState.UNKNOWN ||
@@ -120,6 +122,14 @@ private fun defaultStatusMessage(
             "Inspect the device to check whether ${selectedModel?.displayName ?: "a local model"} is available."
         ModelReadinessState.MISSING ->
             "No compatible local model is staged. Begin the mock install to simulate download and load."
+        ModelReadinessState.DOWNLOADING ->
+            "The shell is simulating the local model transfer onto the device."
+        ModelReadinessState.DOWNLOADED ->
+            "The shell sees a model payload and is ready to simulate verification."
+        ModelReadinessState.VERIFYING ->
+            "The shell is simulating integrity verification before runtime load."
+        ModelReadinessState.VERIFIED ->
+            "The shell marked the model as verified and ready for load."
         ModelReadinessState.LOADING ->
             "The shell is simulating model preparation. Seal the model ready or trigger a mock fault."
         ModelReadinessState.READY ->

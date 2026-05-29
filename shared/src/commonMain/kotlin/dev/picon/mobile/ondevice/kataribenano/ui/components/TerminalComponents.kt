@@ -693,6 +693,10 @@ private val ModelReadinessState.badgeTone: BadgeTone
     get() = when (this) {
         ModelReadinessState.UNKNOWN -> BadgeTone.NEUTRAL
         ModelReadinessState.MISSING -> BadgeTone.WARNING
+        ModelReadinessState.DOWNLOADING -> BadgeTone.PENDING
+        ModelReadinessState.DOWNLOADED -> BadgeTone.PENDING
+        ModelReadinessState.VERIFYING -> BadgeTone.PENDING
+        ModelReadinessState.VERIFIED -> BadgeTone.PENDING
         ModelReadinessState.LOADING -> BadgeTone.PENDING
         ModelReadinessState.READY -> BadgeTone.READY
         ModelReadinessState.ERROR -> BadgeTone.ERROR
@@ -704,6 +708,14 @@ private fun modelStatusDescription(readinessState: ModelReadinessState): String 
             "The shell has not inspected the local inference runtime yet."
         ModelReadinessState.MISSING ->
             "No compatible local model is mounted. Gameplay stays sealed."
+        ModelReadinessState.DOWNLOADING ->
+            "The model payload is being staged onto the device."
+        ModelReadinessState.DOWNLOADED ->
+            "The model file is present and waiting for integrity checks."
+        ModelReadinessState.VERIFYING ->
+            "Model integrity checks are running before the runtime can load."
+        ModelReadinessState.VERIFIED ->
+            "The model file passed verification and is ready for runtime load."
         ModelReadinessState.LOADING ->
             "Runtime checks are in progress. Terminal commands remain gated."
         ModelReadinessState.READY ->

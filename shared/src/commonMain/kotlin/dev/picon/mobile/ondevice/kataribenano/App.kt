@@ -1,6 +1,7 @@
 package dev.picon.mobile.ondevice.kataribenano
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -10,10 +11,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import dev.picon.mobile.ondevice.kataribenano.app.navigation.KataribeNanoNavigationState
 import dev.picon.mobile.ondevice.kataribenano.dice.engine.DefaultDiceEngine
 import dev.picon.mobile.ondevice.kataribenano.game.engine.DefaultActionResolver
+import dev.picon.mobile.ondevice.kataribenano.modelsetup.engine.LocalModelManager
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.FakeLocalNarrator
+import dev.picon.mobile.ondevice.kataribenano.narration.engine.LocalNarrator
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.NarrationOrchestrator
-import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.DefaultLocalModels
+import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.ModelReadinessState
 import dev.picon.mobile.ondevice.kataribenano.ui.model.CharacterCreationUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.model.MockModelSetupAction
 import dev.picon.mobile.ondevice.kataribenano.ui.model.ModelSetupUiState
@@ -24,12 +27,17 @@ import kotlinx.coroutines.launch
 
 @Composable
 @Preview
-fun App() {
+fun App(
+    localNarrator: LocalNarrator = FakeLocalNarrator(),
+    modelManager: LocalModelManager? = null,
+) {
     ArcaneConsoleTheme {
         val defaultModel = remember { DefaultLocalModels.gemma4E2B }
         val diceEngine = remember { DefaultDiceEngine() }
         val actionResolver = remember(diceEngine) { DefaultActionResolver(diceEngine) }
-        val narrationOrchestrator = remember { NarrationOrchestrator(narrator = FakeLocalNarrator()) }
+        val narrationOrchestrator = remember(localNarrator) {
+            NarrationOrchestrator(narrator = localNarrator)
+        }
         val coroutineScope = rememberCoroutineScope()
         var navigationState by remember { mutableStateOf(KataribeNanoNavigationState()) }
         var modelSetupState by remember {
@@ -47,6 +55,19 @@ fun App() {
             mutableStateOf(StoryUiState.createMock())
         }
 
+        LaunchedEffect(modelManager) {
+            if (modelManager == null) return@LaunchedEffect
+
+            val selectedModel = modelManager.getSelectedModel() ?: defaultModel
+            val readinessState = modelManager.prepareSelectedModel()
+
+            modelSetupState = ModelSetupUiState.createMock(
+                selectedModel = selectedModel,
+                readinessState = readinessState,
+            )
+            navigationState = navigationState.withModelReadiness(readinessState)
+        }
+
         KataribeNanoAppRoot(
             navigationState = navigationState,
             modelSetupState = modelSetupState,
@@ -57,9 +78,23 @@ fun App() {
                 navigationState = navigationState.navigateTo(destination)
             },
             onModelSetupAction = { action: MockModelSetupAction ->
-                val nextModelSetupState = modelSetupState.transition(action)
-                modelSetupState = nextModelSetupState
-                navigationState = navigationState.withModelReadiness(nextModelSetupState.readinessState)
+                coroutineScope.launch {
+                    val nextModelSetupState = if (modelManager != null &&
+                        action == MockModelSetupAction.SCAN_DEVICE
+                    ) {
+                        val selectedModel = modelManager.getSelectedModel() ?: defaultModel
+                        val readinessState = modelManager.prepareSelectedModel()
+                        ModelSetupUiState.createMock(
+                            selectedModel = selectedModel,
+                            readinessState = readinessState,
+                        )
+                    } else {
+                        modelSetupState.transition(action)
+                    }
+
+                    modelSetupState = nextModelSetupState
+                    navigationState = navigationState.withModelReadiness(nextModelSetupState.readinessState)
+                }
             },
             onCharacterNameChange = { name ->
                 val nextCharacterState = characterCreationState.withName(name)

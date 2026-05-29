@@ -37,6 +37,7 @@ kotlin {
     sourceSets {
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)
+            implementation(libs.litertlm.android)
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)

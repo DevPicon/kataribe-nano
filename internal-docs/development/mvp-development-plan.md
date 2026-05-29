@@ -785,7 +785,7 @@ Definition of Done:
 ### Task 014 — Character Creation Screen
 
 Status:
-Pending.
+Completed.
 
 Scope:
 Implement the shared character creation screen using the character domain and

@@ -454,7 +454,7 @@ Definition of Done:
 ### Task 007 — Local Narrator Contract
 
 Status:
-Pending.
+Completed. Commit: `6d75061 feat(narration): add local narrator contract`.
 
 Scope:
 Define the shared narration boundary without implementing real model inference.
@@ -483,6 +483,11 @@ Tests:
 Verification commands:
 - `./gradlew :shared:compileCommonMainKotlinMetadata`
 - `./gradlew :shared:testAndroidHostTest`
+
+Implementation note:
+- `NarrationInput` consumes resolved engine output via `SceneResolutionResult`
+  so narration receives resolved facts while preserving player phrasing through
+  `resolution.action.rawInput`.
 
 Commit strategy:
 - `feat(narration): add local narrator contract`

@@ -1609,7 +1609,7 @@ If the native LiteRT-LM iOS bridge/framework is not yet linked:
 
 ### Task 022A — iOS Model Download Flow
 
-**Status: Pending**
+**Status: Completed**
 
 **Goal**: Implement a minimal iOS model download flow so Task 022 can
 validate real LiteRT-LM inference without manually copying the model file.
@@ -1665,8 +1665,19 @@ Mirrors the scope of Task 021A for Android.
 - `./gradlew :shared:iosSimulatorArm64Test` (where available)
 
 **Implementation record**:
-- Implementation commit: TBD
+- Implementation commit: efcca0e
 - Docs commit: TBD
+
+**Task relationships**:
+- Task 022A extends Task 021A (shares `LocalModelManager` interface and `DefaultLocalModels` metadata)
+- Task 022A unblocks Task 022 (real iOS device validation)
+- Task 022A is a prerequisite for Task 022B (iOS runtime/UX hardening)
+
+**Completion note**: 14 tests pass. `IosModelDownloader` uses injectable
+`IosModelDownloadSource` backed by `NSURLSessionDownloadTask` with a dispatch
+semaphore for synchronous bridging. `IosLiteRtRuntime` gained `detectLocalState()`
+and `deleteModelFile()`. `IosLiteRtModelManager` wires the full download lifecycle
+without auto-loading after download.
 
 ### Task 022B — iOS Runtime/UX Hardening
 

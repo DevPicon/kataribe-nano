@@ -1603,7 +1603,7 @@ If the native LiteRT-LM iOS bridge/framework is not yet linked:
 
 **Implementation record**:
 - Implementation commit: 9d66cbf — `feat(inference): add timing instrumentation to iOS LiteRT runtime and narrator`
-- Docs commit: TBD
+- Docs commit: 88c387e — `docs(testing): add iOS LiteRT validation — Task 022 BLOCKED`
 
 **Task relationships**:
 - Task 022 = real iOS LiteRT validation (this task) — **BLOCKED**

@@ -64,6 +64,28 @@ The resolver should use the structured type as the first gameplay signal and
 may use raw input as supporting context. The narrator should receive the raw
 input so player phrasing can survive into the narrated outcome.
 
+For the MVP deterministic resolver, the structured type maps to mechanics as
+follows:
+
+- Attack -> Strength check, DC 12
+- Inspect -> Wisdom check, DC 11
+- Talk -> Charisma check, DC 10
+- Cast Spell -> class-based spellcasting check, DC 13
+- Sneak -> Dexterity check, DC 14
+- Use Item -> no dice check
+- Custom -> no dice check
+
+Spellcasting checks use class-based modifiers:
+
+- Charisma for Bard, Paladin, Sorcerer, and Warlock
+- Wisdom for Cleric, Druid, and Ranger
+- Intelligence for Wizard and Psion
+- Intelligence fallback for other classes or missing class data
+
+When `Use Item` or `Custom` does not require a check, the resolver returns an
+explicit deterministic mechanical summary without consulting narration or model
+logic.
+
 ## Story Loop
 
 The main story loop should behave as follows:
@@ -90,6 +112,10 @@ The deterministic game engine resolves:
 - Other mechanical outcomes
 
 The model must never be the authority for game rules.
+
+For Task 006, this means the resolver may return mechanical summaries and dice
+entries, but it must not generate prose narration, prompts, persistence data,
+or model-facing decisions beyond resolved facts.
 
 ## UI Notes
 

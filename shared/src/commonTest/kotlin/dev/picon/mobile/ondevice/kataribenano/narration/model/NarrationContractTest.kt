@@ -3,6 +3,7 @@ package dev.picon.mobile.ondevice.kataribenano.narration.model
 import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterClass
 import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterStats
 import dev.picon.mobile.ondevice.kataribenano.character.model.PlayerCharacter
+import dev.picon.mobile.ondevice.kataribenano.narration.prompt.PromptFormat
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionTarget
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionTargetType
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
@@ -59,5 +60,7 @@ class NarrationContractTest {
         assertEquals(ActionType.SNEAK, input.resolution.action.type)
         assertEquals("Slip past the guard and hug the wall", input.resolution.action.rawInput)
         assertTrue(input.resolution.success)
+        assertEquals("", input.prompt)
+        assertEquals(PromptFormat.MARKDOWN_SECTIONS, input.promptFormat)
     }
 }

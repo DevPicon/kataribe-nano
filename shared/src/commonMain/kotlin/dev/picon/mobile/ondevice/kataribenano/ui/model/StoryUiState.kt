@@ -2,10 +2,7 @@ package dev.picon.mobile.ondevice.kataribenano.ui.model
 
 import dev.picon.mobile.ondevice.kataribenano.character.model.PlayerCharacter
 import dev.picon.mobile.ondevice.kataribenano.game.engine.ActionResolver
-import dev.picon.mobile.ondevice.kataribenano.narration.engine.LocalNarrator
-import dev.picon.mobile.ondevice.kataribenano.narration.model.NarrationInput
-import dev.picon.mobile.ondevice.kataribenano.narration.model.PromptBuildInput
-import dev.picon.mobile.ondevice.kataribenano.narration.prompt.PromptBuilder
+import dev.picon.mobile.ondevice.kataribenano.narration.engine.NarrationOrchestrator
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionTarget
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionTargetType
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
@@ -60,8 +57,7 @@ data class StoryUiState(
     suspend fun submitAction(
         character: PlayerCharacter?,
         actionResolver: ActionResolver,
-        promptBuilder: PromptBuilder,
-        narrator: LocalNarrator,
+        narrationOrchestrator: NarrationOrchestrator,
     ): StoryUiState {
         val resolvedAction = pendingAction
             ?: return copy(validationMessage = "Enter an action before resolving the scene.")
@@ -77,13 +73,11 @@ data class StoryUiState(
             )
         )
         val recap = buildRecap()
-        val narrationInput = NarrationInput(
+        val narration = narrationOrchestrator.narrate(
             resolution = resolution,
             character = playerCharacter,
             recap = recap,
         )
-        val prompt = promptBuilder.build(PromptBuildInput.from(narrationInput))
-        val narration = narrator.narrate(narrationInput)
         val updatedLog = storyLog +
             StoryEntry(
                 id = "action-${storyLog.size}",
@@ -101,7 +95,7 @@ data class StoryUiState(
         return copy(
             storyLog = updatedLog,
             latestResolution = resolution,
-            latestPrompt = prompt,
+            latestPrompt = narration.prompt,
             actionInput = "",
             validationMessage = null,
         )

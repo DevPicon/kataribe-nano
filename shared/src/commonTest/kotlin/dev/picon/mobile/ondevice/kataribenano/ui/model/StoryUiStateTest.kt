@@ -12,7 +12,7 @@ import dev.picon.mobile.ondevice.kataribenano.dice.model.DiceRollResult
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DieRoll
 import dev.picon.mobile.ondevice.kataribenano.game.engine.DefaultActionResolver
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.FakeLocalNarrator
-import dev.picon.mobile.ondevice.kataribenano.narration.prompt.PromptBuilderFactory
+import dev.picon.mobile.ondevice.kataribenano.narration.engine.NarrationOrchestrator
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
 import dev.picon.mobile.ondevice.kataribenano.story.model.StoryEntryType
 import kotlin.coroutines.Continuation
@@ -29,8 +29,7 @@ import kotlin.test.assertTrue
 
 class StoryUiStateTest {
 
-    private val narrator = FakeLocalNarrator()
-    private val promptBuilder = PromptBuilderFactory().create()
+    private val narrationOrchestrator = NarrationOrchestrator(FakeLocalNarrator())
 
     @Test
     fun quickActionSelectionSeedsInputAndRawInputEditingPreservesActionType() {
@@ -55,8 +54,7 @@ class StoryUiStateTest {
             state.submitAction(
                 character = null,
                 actionResolver = DefaultActionResolver(FakeDiceEngine(12)),
-                promptBuilder = promptBuilder,
-                narrator = narrator,
+                narrationOrchestrator = narrationOrchestrator,
             )
         }
 
@@ -79,8 +77,7 @@ class StoryUiStateTest {
             state.submitAction(
                 character = character,
                 actionResolver = DefaultActionResolver(FakeDiceEngine(15)),
-                promptBuilder = promptBuilder,
-                narrator = narrator,
+                narrationOrchestrator = narrationOrchestrator,
             )
         }
 
@@ -113,8 +110,7 @@ class StoryUiStateTest {
             state.submitAction(
                 character = storyCharacter(),
                 actionResolver = DefaultActionResolver(FakeDiceEngine(9)),
-                promptBuilder = promptBuilder,
-                narrator = narrator,
+                narrationOrchestrator = narrationOrchestrator,
             )
         }
 

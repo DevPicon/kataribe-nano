@@ -11,7 +11,7 @@ import dev.picon.mobile.ondevice.kataribenano.app.navigation.KataribeNanoNavigat
 import dev.picon.mobile.ondevice.kataribenano.dice.engine.DefaultDiceEngine
 import dev.picon.mobile.ondevice.kataribenano.game.engine.DefaultActionResolver
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.FakeLocalNarrator
-import dev.picon.mobile.ondevice.kataribenano.narration.prompt.PromptBuilderFactory
+import dev.picon.mobile.ondevice.kataribenano.narration.engine.NarrationOrchestrator
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.DefaultLocalModels
 import dev.picon.mobile.ondevice.kataribenano.ui.model.CharacterCreationUiState
@@ -29,8 +29,7 @@ fun App() {
         val defaultModel = remember { DefaultLocalModels.gemma4E2B }
         val diceEngine = remember { DefaultDiceEngine() }
         val actionResolver = remember(diceEngine) { DefaultActionResolver(diceEngine) }
-        val promptBuilder = remember { PromptBuilderFactory().create() }
-        val narrator = remember { FakeLocalNarrator() }
+        val narrationOrchestrator = remember { NarrationOrchestrator(narrator = FakeLocalNarrator()) }
         val coroutineScope = rememberCoroutineScope()
         var navigationState by remember { mutableStateOf(KataribeNanoNavigationState()) }
         var modelSetupState by remember {
@@ -113,8 +112,7 @@ fun App() {
                     storyState = storyState.submitAction(
                         character = characterCreationState.createdCharacter,
                         actionResolver = actionResolver,
-                        promptBuilder = promptBuilder,
-                        narrator = narrator,
+                        narrationOrchestrator = narrationOrchestrator,
                     )
                 }
             },

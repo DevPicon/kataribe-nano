@@ -1096,7 +1096,7 @@ Implementation record:
 ### Task 019 — iOS LiteRT-LM Integration
 
 Status:
-Pending.
+Completed.
 
 Scope:
 Add iOS-specific local narrator/model loading integration when the target APIs
@@ -1134,11 +1134,12 @@ Tests:
 - iOS compile/test checks run where local tooling supports them.
 - Unit tests must not require real model execution.
 - Do not require a multi-GB model in automated tests.
+- Real LiteRT-LM execution remains deferred to manual/device validation.
 
 Verification commands:
 - `./gradlew :shared:compileCommonMainKotlinMetadata`
-- `./gradlew :shared:testAndroidHostTest`
 - `./gradlew :shared:compileKotlinIosSimulatorArm64`
+- `./gradlew :shared:iosSimulatorArm64Test`
 
 Implementation notes:
 - Do not commit model files.
@@ -1146,9 +1147,21 @@ Implementation notes:
 - Keep iOS LiteRT-LM code isolated from common game logic.
 - Keep early-preview API details out of common code.
 
-Commit strategy:
-- `feat(inference): add iOS narrator adapter`
-- `feat(inference): connect iOS model loading`
+Implementation commit:
+- `811c258` — `feat(inference): add iOS LiteRT-LM integration`
+
+Verification record:
+- `./gradlew :shared:compileCommonMainKotlinMetadata`
+- `./gradlew :shared:compileKotlinIosSimulatorArm64`
+- `./gradlew :shared:iosSimulatorArm64Test`
+
+Notes:
+- `iosSimulatorArm64Test` is the correct Gradle task name for iOS simulator
+  unit tests in this project.
+- Automated coverage validates adapter behavior, readiness/error mapping, and
+  prompt handoff without requiring a real model file.
+- Real LiteRT-LM execution remains a manual/device validation step until a
+  native iOS bridge/framework is linked.
 
 Definition of Done:
 - iOS inference code is isolated behind shared interfaces.

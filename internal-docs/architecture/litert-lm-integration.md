@@ -258,6 +258,17 @@ wrapper may be used later, but it must remain platform-specific.
 
 Real model execution tests are not required for Task 019.
 
+Current iOS integration validates adapter behavior, readiness/error mapping,
+and prompt handoff from shared orchestration.
+
+Real LiteRT-LM execution remains a manual/device validation step until a native
+LiteRT-LM bridge or framework is linked into the iOS target.
+
+The "bridge unavailable" runtime state is an expected development-state failure
+that remains isolated behind the iOS adapter boundary.
+
+This limitation must not leak into common game logic or shared gameplay code.
+
 Task 019 should prioritize unit tests that cover:
 
 - adapters

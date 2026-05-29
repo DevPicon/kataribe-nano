@@ -3,6 +3,8 @@ package dev.picon.mobile.ondevice.kataribenano.app.navigation
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.ModelReadinessState
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class KataribeNanoNavigationStateTest {
     @Test
@@ -40,5 +42,16 @@ class KataribeNanoNavigationStateTest {
 
         assertEquals(AppScreen.MAIN_MENU, nextState.currentScreen)
         assertEquals(ModelReadinessState.ERROR, nextState.modelReadinessState)
+    }
+
+    @Test
+    fun startGameGateTracksModelReadiness() {
+        val lockedState = KataribeNanoNavigationState(
+            modelReadinessState = ModelReadinessState.MISSING,
+        )
+        val readyState = lockedState.withModelReadiness(ModelReadinessState.READY)
+
+        assertFalse(lockedState.isStartGameEnabled)
+        assertTrue(readyState.isStartGameEnabled)
     }
 }

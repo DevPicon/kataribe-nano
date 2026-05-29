@@ -23,7 +23,6 @@ import androidx.compose.ui.Modifier
 import dev.picon.mobile.ondevice.kataribenano.app.navigation.AppScreen
 import dev.picon.mobile.ondevice.kataribenano.app.navigation.KataribeNanoNavigationState
 import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterClass
-import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.ModelReadinessState
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
 import dev.picon.mobile.ondevice.kataribenano.ui.components.ActionChip
 import dev.picon.mobile.ondevice.kataribenano.ui.components.CharacterStatsPanel
@@ -38,6 +37,7 @@ import dev.picon.mobile.ondevice.kataribenano.ui.components.TerminalCard
 import dev.picon.mobile.ondevice.kataribenano.ui.components.TerminalInput
 import dev.picon.mobile.ondevice.kataribenano.ui.model.CharacterCreationUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.model.MainMenuUiState
+import dev.picon.mobile.ondevice.kataribenano.ui.model.MockModelSetupAction
 import dev.picon.mobile.ondevice.kataribenano.ui.model.ModelSetupUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.model.StoryUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.theme.ArcaneTheme
@@ -49,7 +49,7 @@ fun KataribeNanoAppRoot(
     characterCreationState: CharacterCreationUiState,
     storyState: StoryUiState,
     onNavigate: (AppScreen) -> Unit,
-    onModelReadinessChange: (ModelReadinessState) -> Unit,
+    onModelSetupAction: (MockModelSetupAction) -> Unit,
     onCharacterNameChange: (String) -> Unit,
     onCharacterClassSelected: (CharacterClass) -> Unit,
     onPendingActionChange: (String) -> Unit,
@@ -86,7 +86,7 @@ fun KataribeNanoAppRoot(
                     AppScreen.MODEL_SETUP -> ModelSetupScreen(
                         state = modelSetupState,
                         onBackClick = { onNavigate(AppScreen.MAIN_MENU) },
-                        onModelReadinessChange = onModelReadinessChange,
+                        onModelSetupAction = onModelSetupAction,
                     )
                     AppScreen.CHARACTER_CREATION -> CharacterCreationScreen(
                         state = characterCreationState,
@@ -233,7 +233,7 @@ private fun MainMenuScreen(
 private fun ModelSetupScreen(
     state: ModelSetupUiState,
     onBackClick: () -> Unit,
-    onModelReadinessChange: (ModelReadinessState) -> Unit,
+    onModelSetupAction: (MockModelSetupAction) -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -249,31 +249,87 @@ private fun ModelSetupScreen(
         TerminalCard(
             headlineContent = {
                 Text(
-                    text = "[READINESS SIMULATOR]",
+                    text = "[MOCK SETUP FLOW]",
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
             },
             supportingContent = {
                 Text(
-                    text = "Task 013 will supply the real mock transitions. For now this screen drives the shared shell state.",
+                    text = "This task simulates inspection, loading, ready, and fault states without real downloads or platform code.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             },
         ) {
+            Text(
+                text = state.statusMessage,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(modifier = Modifier.height(ArcaneTheme.spacing.medium))
+            state.selectedModel?.let { model ->
+                Text(
+                    text = "Target: ${model.displayName} ${model.version} | ${model.engine} ${model.backend} | ${model.localFilename}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(modifier = Modifier.height(ArcaneTheme.spacing.medium))
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
                 verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
             ) {
-                ModelReadinessState.entries.forEach { readiness ->
-                    ActionChip(
-                        label = readiness.name,
-                        onClick = { onModelReadinessChange(readiness) },
-                        selected = readiness == state.readinessState,
-                    )
-                }
+                ActionChip(
+                    label = "SCAN DEVICE",
+                    onClick = { onModelSetupAction(MockModelSetupAction.SCAN_DEVICE) },
+                    selected = false,
+                    enabled = state.canScanDevice,
+                )
+                ActionChip(
+                    label = "BEGIN MOCK INSTALL",
+                    onClick = { onModelSetupAction(MockModelSetupAction.BEGIN_MOCK_INSTALL) },
+                    selected = false,
+                    enabled = state.canBeginMockInstall,
+                )
+                ActionChip(
+                    label = "SEAL READY",
+                    onClick = { onModelSetupAction(MockModelSetupAction.SEAL_READY) },
+                    selected = false,
+                    enabled = state.canSealReady,
+                )
+                ActionChip(
+                    label = "TRIGGER FAULT",
+                    onClick = { onModelSetupAction(MockModelSetupAction.TRIGGER_FAULT) },
+                    selected = false,
+                    enabled = state.canTriggerFault,
+                )
+                ActionChip(
+                    label = "CLEAR MODEL",
+                    onClick = { onModelSetupAction(MockModelSetupAction.CLEAR_MODEL) },
+                    selected = false,
+                    enabled = state.canClearModel,
+                )
             }
+        }
+        TerminalCard(
+            headlineContent = {
+                Text(
+                    text = "[START GAME GATE]",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            },
+        ) {
+            Text(
+                text = if (state.isStartGameEnabled) {
+                    "Story gameplay is unlocked because the mock model is ready."
+                } else {
+                    "Story gameplay stays locked until the mock model reaches READY."
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
         }
         TerminalButton(
             onClick = onBackClick,

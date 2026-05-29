@@ -334,15 +334,20 @@ fun ActionChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     selected: Boolean = false,
+    enabled: Boolean = true,
 ) {
     Surface(
-        modifier = modifier.clickable(onClick = onClick),
+        modifier = modifier.clickable(
+            enabled = enabled,
+            onClick = onClick,
+        ),
         shape = RoundedCornerShape(0.dp),
         color = if (selected) MaterialTheme.colorScheme.surfaceContainerHigh
         else MaterialTheme.colorScheme.surfaceContainerLowest,
         border = BorderStroke(
             1.dp,
-            if (selected) MaterialTheme.colorScheme.primaryContainer
+            if (!enabled) MaterialTheme.colorScheme.outlineVariant
+            else if (selected) MaterialTheme.colorScheme.primaryContainer
             else MaterialTheme.colorScheme.outlineVariant,
         ),
     ) {
@@ -353,7 +358,8 @@ fun ActionChip(
                 vertical = ArcaneTheme.spacing.small,
             ),
             style = MaterialTheme.typography.labelLarge,
-            color = if (selected) MaterialTheme.colorScheme.primary
+            color = if (!enabled) MaterialTheme.colorScheme.onSurfaceVariant
+            else if (selected) MaterialTheme.colorScheme.primary
             else MaterialTheme.colorScheme.onSurface,
         )
     }

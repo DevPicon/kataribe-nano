@@ -11,12 +11,13 @@ import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterStats
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DiceRoll
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DiceRollResult
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DieRoll
-import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.LocalModelDescriptor
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
 import dev.picon.mobile.ondevice.kataribenano.story.model.PlayerAction
 import dev.picon.mobile.ondevice.kataribenano.story.model.StoryEntry
 import dev.picon.mobile.ondevice.kataribenano.story.model.StoryEntryType
+import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.DefaultLocalModels
 import dev.picon.mobile.ondevice.kataribenano.ui.model.CharacterCreationUiState
+import dev.picon.mobile.ondevice.kataribenano.ui.model.MockModelSetupAction
 import dev.picon.mobile.ondevice.kataribenano.ui.model.ModelSetupUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.model.StoryUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.screens.KataribeNanoAppRoot
@@ -26,17 +27,11 @@ import dev.picon.mobile.ondevice.kataribenano.ui.theme.ArcaneConsoleTheme
 @Preview
 fun App() {
     ArcaneConsoleTheme {
-        val defaultModel = remember {
-            LocalModelDescriptor(
-                id = "mistral-7b-q4",
-                displayName = "Mistral 7B",
-                version = "q4_k_m",
-            )
-        }
+        val defaultModel = remember { DefaultLocalModels.gemma4E2B }
         var navigationState by remember { mutableStateOf(KataribeNanoNavigationState()) }
         var modelSetupState by remember {
             mutableStateOf(
-                ModelSetupUiState(
+                ModelSetupUiState.createMock(
                     selectedModel = defaultModel,
                     readinessState = navigationState.modelReadinessState,
                 ),
@@ -76,9 +71,10 @@ fun App() {
             onNavigate = { destination ->
                 navigationState = navigationState.navigateTo(destination)
             },
-            onModelReadinessChange = { readiness ->
-                navigationState = navigationState.withModelReadiness(readiness)
-                modelSetupState = modelSetupState.copy(readinessState = readiness)
+            onModelSetupAction = { action: MockModelSetupAction ->
+                val nextModelSetupState = modelSetupState.transition(action)
+                modelSetupState = nextModelSetupState
+                navigationState = navigationState.withModelReadiness(nextModelSetupState.readinessState)
             },
             onCharacterNameChange = { name ->
                 characterCreationState = characterCreationState.copy(characterName = name)

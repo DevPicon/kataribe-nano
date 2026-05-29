@@ -2,10 +2,11 @@
 
 ## Purpose
 
-This document defines the Android LiteRT-LM integration boundary for the MVP.
+This document defines the Android and iOS LiteRT-LM integration boundary for
+the MVP.
 
-Task 018 should use this strategy to add Android inference support without
-pulling platform runtime concerns into shared game logic.
+Task 018 and Task 019 should use this strategy to add platform inference
+support without pulling platform runtime concerns into shared game logic.
 
 This document complements, but does not replace, the source-of-truth model
 metadata in `internal-docs/architecture/model-management.md`.
@@ -170,3 +171,105 @@ The integration should preserve the shared prompt-assembly boundary documented
 in `internal-docs/architecture/prompt-assembly.md` and the shared persistence
 boundary documented in
 `internal-docs/architecture/persistence-and-memory-notes.md`.
+
+# iOS LiteRT-LM Integration Strategy
+
+## Architecture Boundary
+
+Shared/common code owns:
+
+- `LocalNarrator` contract
+- `NarrationInput`
+- `NarrationOutput`
+- `PromptBuilder`
+- `PromptFormat`
+- model metadata
+- game loop
+- resolver
+- story state
+
+iOS-specific code owns:
+
+- LiteRT-LM Swift API integration when stable enough
+- native framework/package setup
+- model file access
+- runtime/session creation
+- inference call
+- streaming support if available
+- platform error mapping
+- hardware/backend selection
+- any Swift/native bridging if required
+
+The shared layer continues to own resolved gameplay facts and prompt text.
+
+The iOS layer consumes shared prompt output and performs local inference through
+platform adapters only.
+
+## iOS Task 019 Scope
+
+Task 019 should implement:
+
+- iOS-specific `LocalNarrator` implementation
+- iOS-specific model manager implementation if needed
+- model readiness state mapping
+- loading from the default Gemma 4 E2B `.litertlm` metadata
+- inference using prompt text generated from shared `PromptBuilder`
+- basic error handling
+- tests where possible without requiring real model execution
+
+Task 019 should NOT implement:
+
+- Android integration
+- RAG/vector memory
+- cloud inference
+- UI redesign
+- persistence backend replacement
+- custom model URL flow
+- full benchmark system
+
+Task 019 must also keep iOS LiteRT-LM code isolated from common game logic.
+
+## Early Preview Constraint
+
+LiteRT-LM Swift/iOS support may be early preview or unstable.
+
+Task 019 must not leak early-preview API details into common code.
+
+All iOS-specific details must stay behind platform adapters.
+
+If the API changes, only the iOS adapter should need updates.
+
+If direct Swift API integration is not stable enough, a native bridge or
+wrapper may be used later, but it must remain platform-specific.
+
+## Testing Strategy for iOS
+
+Real model execution tests are not required for Task 019.
+
+Task 019 should prioritize unit tests that cover:
+
+- adapters
+- state mapping
+- error mapping
+- prompt handoff where possible
+
+Testing constraints:
+
+- Do not require a multi-GB model in automated tests.
+- Manual device testing should be documented separately.
+- Simulator support should not be assumed unless confirmed.
+
+## Manual iOS Validation Checklist
+
+Later iOS validation should confirm:
+
+- model metadata loaded
+- model available locally or downloaded manually
+- SHA-256 verified if implemented
+- model loads successfully
+- simple prompt returns text
+- game prompt returns narration
+- airplane mode works
+- no cloud calls are made
+- memory pressure is observed
+- app remains responsive during inference

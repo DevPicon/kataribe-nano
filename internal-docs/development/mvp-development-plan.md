@@ -274,7 +274,7 @@ Definition of Done:
 ### Task 004 — Character Model and Class Preset Loadouts
 
 Status:
-Pending.
+Completed. Commit: `ee1cef1 feat(character): add character model and preset loadouts`.
 
 Scope:
 Implement the shared character domain. Add the player character model, classic
@@ -338,6 +338,9 @@ Definition of Done:
 - Character models and class presets are implemented in shared code.
 - Character tests cover required classes, stats, presets, and validation if
   validation exists.
+- Verification commands passed:
+  - `./gradlew :shared:compileCommonMainKotlinMetadata`
+  - `./gradlew :shared:testAndroidHostTest`
 - Shared compile and relevant tests pass.
 - No UI, persistence, narration, or inference code is included.
 - Changes are committed with Conventional Commits.

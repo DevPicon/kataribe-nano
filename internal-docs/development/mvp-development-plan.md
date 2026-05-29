@@ -875,7 +875,7 @@ Definition of Done:
 ### Task 016 — Minimal Game Snapshot
 
 Status:
-Pending.
+Completed. Commit: `474a0b5 feat(game): add minimal game snapshot`.
 
 Scope:
 Define the minimal shared snapshot model needed to resume an MVP session.
@@ -905,6 +905,11 @@ Tests:
 Verification commands:
 - `./gradlew :shared:compileCommonMainKotlinMetadata`
 - `./gradlew :shared:testAndroidHostTest`
+
+Implementation notes:
+- `GameSnapshot` stores recap and current scene resume metadata through
+  `GameProgress`, while still exposing snapshot-level recap and scene reference
+  accessors for callers.
 
 Commit strategy:
 - `feat(persistence): add minimal game snapshot model`

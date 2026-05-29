@@ -14,4 +14,10 @@ enum class CharacterClass {
     WARLOCK,
     WIZARD,
     PSION,
+    ;
+
+    val displayName: String
+        get() = name.lowercase()
+            .split("_")
+            .joinToString(" ") { part -> part.replaceFirstChar { it.titlecase() } }
 }

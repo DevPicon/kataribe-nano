@@ -48,22 +48,17 @@ node_modules/
 .env
 .env.*
 
-# AI assistant files
-AGENT.md
-AGENTS.md
-CLAUDE.md
-CURSOR.md
-GEMINI.md
-COPILOT.md
-QWEN.md
+# Local AI assistant files
+.agent-local.md
+.gemini-local.md
+.claude-local.md
+.local-prompts/
+.ai-scratch/
 
 # AI / Models
 models/
 downloads/
 cache/
-
-# Internal documents
-internal-doc/
 
 # LiteRT / experimentation artifacts
 *.litertlm

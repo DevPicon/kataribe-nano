@@ -3,6 +3,8 @@ package dev.picon.mobile.ondevice.kataribenano.modelsetup.engine
 import dev.picon.mobile.ondevice.kataribenano.inference.IosLiteRtRuntime
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.LocalModelDescriptor
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.ModelReadinessState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class IosLiteRtModelManager internal constructor(
     private val runtime: IosLiteRtRuntime,
@@ -19,21 +21,23 @@ class IosLiteRtModelManager internal constructor(
 
     override suspend fun getReadinessState(): ModelReadinessState = runtime.getReadinessState()
 
-    override suspend fun checkReadinessState(): ModelReadinessState = runtime.detectLocalState()
+    override suspend fun checkReadinessState(): ModelReadinessState = withContext(Dispatchers.Default) {
+        runtime.detectLocalState()
+    }
 
     override suspend fun getSelectedModel(): LocalModelDescriptor = runtime.selectedModel()
 
-    override suspend fun prepareSelectedModel(): ModelReadinessState {
-        return try {
+    override suspend fun prepareSelectedModel(): ModelReadinessState = withContext(Dispatchers.Default) {
+        try {
             runtime.prepare()
         } catch (_: IosLiteRtRuntime.IosLiteRtRuntimeException) {
             runtime.getReadinessState()
         }
     }
 
-    override suspend fun downloadModel(onProgress: (Float) -> Unit): ModelReadinessState {
+    override suspend fun downloadModel(onProgress: (Float) -> Unit): ModelReadinessState = withContext(Dispatchers.Default) {
         _lastDownloadError = null
-        return try {
+        try {
             downloader.download(runtime.selectedModel(), onProgress)
             runtime.detectLocalState()
         } catch (e: IosModelDownloader.IosModelDownloadException) {
@@ -42,8 +46,8 @@ class IosLiteRtModelManager internal constructor(
         }
     }
 
-    override suspend fun deleteModel(): ModelReadinessState {
+    override suspend fun deleteModel(): ModelReadinessState = withContext(Dispatchers.Default) {
         runtime.deleteModelFile()
-        return ModelReadinessState.MISSING
+        ModelReadinessState.MISSING
     }
 }

@@ -17,10 +17,7 @@ import platform.posix.fclose
 import platform.posix.fopen
 import platform.posix.fread
 import platform.posix.fwrite
-import kotlin.coroutines.Continuation
-import kotlin.coroutines.CoroutineContext
-import kotlin.coroutines.EmptyCoroutineContext
-import kotlin.coroutines.startCoroutine
+import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -158,7 +155,7 @@ class IosModelDownloadTest {
         )
         val manager = IosLiteRtModelManager(runtime)
 
-        val state = runSuspend { manager.deleteModel() }
+        val state = runBlocking { manager.deleteModel() }
 
         assertEquals(ModelReadinessState.MISSING, state)
         assertFalse(
@@ -182,8 +179,8 @@ class IosModelDownloadTest {
             downloader = IosModelDownloader(modelsDir, FakeIosModelDownloadSource("new-content")),
         )
 
-        runSuspend { manager.deleteModel() }
-        assertEquals(ModelReadinessState.MISSING, runSuspend { manager.getReadinessState() })
+        runBlocking { manager.deleteModel() }
+        assertEquals(ModelReadinessState.MISSING, runBlocking { manager.getReadinessState() })
     }
 
     @Test
@@ -196,7 +193,7 @@ class IosModelDownloadTest {
         )
         val manager = IosLiteRtModelManager(runtime)
 
-        val state = runSuspend { manager.prepareSelectedModel() }
+        val state = runBlocking { manager.prepareSelectedModel() }
 
         assertEquals(ModelReadinessState.MISSING, state)
     }
@@ -217,7 +214,7 @@ class IosModelDownloadTest {
         )
         val manager = IosLiteRtModelManager(runtime)
 
-        val state = runSuspend { manager.prepareSelectedModel() }
+        val state = runBlocking { manager.prepareSelectedModel() }
 
         assertEquals(ModelReadinessState.ERROR, state)
     }
@@ -359,17 +356,6 @@ class IosModelDownloadTest {
         } finally {
             fclose(handle)
         }
-    }
-
-    private fun <T> runSuspend(block: suspend () -> T): T {
-        var outcome: Result<T>? = null
-        block.startCoroutine(object : Continuation<T> {
-            override val context: CoroutineContext = EmptyCoroutineContext
-            override fun resumeWith(result: Result<T>) {
-                outcome = result
-            }
-        })
-        return checkNotNull(outcome).getOrThrow()
     }
 
     private object NoOpSessionFactory : LiteRtLmSessionFactory {

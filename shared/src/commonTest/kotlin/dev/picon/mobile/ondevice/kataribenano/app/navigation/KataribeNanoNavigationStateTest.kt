@@ -119,6 +119,17 @@ class KataribeNanoNavigationStateTest {
     }
 
     @Test
+    fun backNavigationFromStoryGameplayGoesToMainMenu() {
+        val state = KataribeNanoNavigationState(
+            currentScreen = AppScreen.STORY_GAMEPLAY,
+            modelReadinessState = ModelReadinessState.READY,
+            hasCreatedCharacter = true,
+        )
+        val nextState = state.navigateTo(AppScreen.MAIN_MENU)
+        assertEquals(AppScreen.MAIN_MENU, nextState.currentScreen)
+    }
+
+    @Test
     fun startGameGateRequiresBothModelReadyAndCharacter() {
         val noModelNoCharacter = KataribeNanoNavigationState(
             modelReadinessState = ModelReadinessState.MISSING,

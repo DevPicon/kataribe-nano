@@ -38,6 +38,7 @@ import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterClass
 import dev.picon.mobile.ondevice.kataribenano.character.model.PlayerCharacter
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.ModelReadinessState
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
+import dev.picon.mobile.ondevice.kataribenano.story.model.Scene
 import dev.picon.mobile.ondevice.kataribenano.ui.components.ActionChip
 import dev.picon.mobile.ondevice.kataribenano.ui.components.AttributeRollBreakdownPanel
 import dev.picon.mobile.ondevice.kataribenano.ui.components.BadgeTone
@@ -96,34 +97,37 @@ fun KataribeNanoAppRoot(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
     ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(ArcaneTheme.spacing.large),
-            verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.large),
-        ) {
-            AppShellHeader(
-                navigationState = navigationState,
-                onNavigate = onNavigate,
-            )
-            when (navigationState.currentScreen) {
-                AppScreen.MAIN_MENU -> MainMenuScreen(
+        when (navigationState.currentScreen) {
+            AppScreen.MAIN_MENU -> Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .padding(ArcaneTheme.spacing.large),
+                verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.large),
+            ) {
+                AppShellHeader(
+                    navigationState = navigationState,
+                    onNavigate = onNavigate,
+                )
+                MainMenuScreen(
                     state = mainMenuState,
                     currentCharacter = currentCharacter,
                     onStartGameClick = { onNavigate(AppScreen.STORY_GAMEPLAY) },
                     onModelCardClick = onOpenModelSheet,
                     onCharacterCardClick = onOpenCharacterSheet,
                 )
-                AppScreen.STORY_GAMEPLAY -> StoryGameplayScreen(
-                    state = storyState,
-                    currentCharacter = currentCharacter,
-                    onActionChange = onPendingActionChange,
-                    onQuickActionSelected = onQuickActionSelected,
-                    onSubmitAction = onSubmitAction,
-                    onBackClick = { onNavigate(AppScreen.MAIN_MENU) },
-                )
             }
+            AppScreen.STORY_GAMEPLAY -> StoryGameplayScreen(
+                state = storyState,
+                currentCharacter = currentCharacter,
+                onActionChange = onPendingActionChange,
+                onQuickActionSelected = onQuickActionSelected,
+                onSubmitAction = onSubmitAction,
+                onBackClick = { onNavigate(AppScreen.MAIN_MENU) },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
+            )
         }
     }
 
@@ -529,7 +533,7 @@ private fun CharacterCreationSheetContent(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun StoryGameplayScreen(
     state: StoryUiState,
@@ -538,48 +542,264 @@ private fun StoryGameplayScreen(
     onQuickActionSelected: (ActionType) -> Unit,
     onSubmitAction: () -> Unit,
     onBackClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.large),
-    ) {
-        TerminalCard(
-            headlineContent = {
-                Text(
-                    text = "[CURRENT SCENE]",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            },
-            supportingContent = {
-                Text(
-                    text = state.scene.title,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.secondary,
-                )
-            },
+    var isDossierOpen by remember { mutableStateOf(false) }
+
+    Column(modifier = modifier) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    horizontal = ArcaneTheme.spacing.large,
+                    vertical = ArcaneTheme.spacing.small,
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.medium),
         ) {
+            TerminalButton(
+                onClick = onBackClick,
+                tone = TerminalButtonTone.SECONDARY,
+            ) {
+                Text("< BACK")
+            }
             Text(
-                text = state.scene.description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                text = "STORY GAMEPLAY",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
             )
-            if (state.scene.suggestedTargets.isNotEmpty()) {
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .padding(horizontal = ArcaneTheme.spacing.large),
+            verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.medium),
+        ) {
+            SceneHeaderCard(scene = state.scene, modifier = Modifier.fillMaxWidth())
+            val logScrollState = rememberScrollState()
+            LaunchedEffect(state.storyLog.size) {
+                logScrollState.animateScrollTo(logScrollState.maxValue)
+            }
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(logScrollState),
+                verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.medium),
+            ) {
+                StoryLog(
+                    entries = state.storyLog,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                state.latestResolution?.diceResolution?.let { diceResolution ->
+                    DiceResultCard(
+                        formula = "1d20 ${modifierLabel(diceResolution.roll.modifier)}",
+                        result = diceResolution,
+                        outcomeLabel = if (state.latestResolution.success) "Success" else "Failure",
+                        difficultyClass = state.latestResolution.difficultyClass,
+                        success = state.latestResolution.success,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                if (state.latestPrompt.isNotBlank()) {
+                    TerminalCard(
+                        headlineContent = {
+                            Text(
+                                text = "[PROMPT PREVIEW]",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        },
+                        supportingContent = {
+                            Text(
+                                text = "Default prompt builder format: MARKDOWN_SECTIONS",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        },
+                    ) {
+                        Text(
+                            text = state.latestPrompt,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(ArcaneTheme.spacing.small))
+            }
+        }
+        DeclareActionSection(
+            state = state,
+            currentCharacter = currentCharacter,
+            onActionChange = onActionChange,
+            onQuickActionSelected = onQuickActionSelected,
+            onSubmitAction = onSubmitAction,
+            onOpenDossier = { isDossierOpen = true },
+        )
+    }
+
+    if (isDossierOpen) {
+        ModalBottomSheet(
+            onDismissRequest = { isDossierOpen = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp),
+        ) {
+            DossierSheetContent(
+                character = currentCharacter,
+                onDismiss = { isDossierOpen = false },
+            )
+        }
+    }
+}
+
+@Composable
+private fun SceneHeaderCard(scene: Scene, modifier: Modifier = Modifier) {
+    TerminalCard(
+        modifier = modifier,
+        headlineContent = {
+            Text(
+                text = "[CURRENT SCENE]",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        },
+        supportingContent = {
+            Text(
+                text = scene.title,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.secondary,
+            )
+        },
+    ) {
+        Text(
+            text = scene.description,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        if (scene.suggestedTargets.isNotEmpty()) {
+            Text(
+                text = "Targets: ${scene.suggestedTargets.joinToString { it.displayName }}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DeclareActionSection(
+    state: StoryUiState,
+    currentCharacter: PlayerCharacter?,
+    onActionChange: (String) -> Unit,
+    onQuickActionSelected: (ActionType) -> Unit,
+    onSubmitAction: () -> Unit,
+    onOpenDossier: () -> Unit,
+) {
+    TerminalCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(ArcaneTheme.spacing.large),
+        headlineContent = {
+            Text(
+                text = "[DECLARE ACTION]",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        },
+        supportingContent = state.validationMessage?.let { msg ->
+            {
                 Text(
-                    text = "Suggested targets: ${state.scene.suggestedTargets.joinToString { it.displayName }}",
+                    text = msg,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+        },
+    ) {
+        TerminalInput(
+            value = state.actionInput,
+            onValueChange = onActionChange,
+            label = "Action Input",
+            placeholder = "Describe what your character attempts next.",
+            modifier = Modifier.fillMaxWidth(),
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
+            verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
+        ) {
+            ActionType.entries.forEach { actionType ->
+                ActionChip(
+                    label = actionType.displayLabel,
+                    onClick = { onQuickActionSelected(actionType) },
+                    selected = state.selectedActionType == actionType,
+                )
+            }
         }
-        currentCharacter?.let { character ->
+        if (state.isGeneratingNarration) {
+            Text(
+                text = "NARRATOR GENERATING...",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.secondary,
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TerminalButton(
+                onClick = onOpenDossier,
+                tone = TerminalButtonTone.SECONDARY,
+                enabled = currentCharacter != null,
+            ) {
+                Text("DOSSIER")
+            }
+            TerminalButton(
+                onClick = onSubmitAction,
+                enabled = state.canSubmitAction && currentCharacter != null && !state.isGeneratingNarration,
+            ) {
+                Text("RESOLVE ACTION")
+            }
+        }
+    }
+}
+
+@Composable
+private fun DossierSheetContent(
+    character: PlayerCharacter?,
+    onDismiss: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(ArcaneTheme.spacing.large),
+        verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.large),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+        ) {
+            TerminalButton(
+                onClick = onDismiss,
+                tone = TerminalButtonTone.SECONDARY,
+            ) {
+                Text("CLOSE")
+            }
+        }
+        if (character == null) {
+            Text(
+                text = "No operator on record.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
             TerminalCard(
                 headlineContent = {
                     Text(
                         text = "[ACTIVE DOSSIER]",
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
                 },
@@ -591,9 +811,21 @@ private fun StoryGameplayScreen(
                     )
                 },
             ) {
+                val stats = character.stats
+                Text(
+                    text = "STR: ${stats.strength ?: "—"} · DEX: ${stats.dexterity ?: "—"} · CON: ${stats.constitution ?: "—"}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = "INT: ${stats.intelligence ?: "—"} · WIS: ${stats.wisdom ?: "—"} · CHA: ${stats.charisma ?: "—"}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
                 Text(
                     text = "Weapon: ${character.loadout.startingWeapon}",
                     style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
                     text = "Abilities: ${character.loadout.startingAbilities.joinToString()}",
@@ -602,102 +834,7 @@ private fun StoryGameplayScreen(
                 )
             }
         }
-        StoryLog(
-            entries = state.storyLog,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        state.latestResolution?.diceResolution?.let { diceResolution ->
-            DiceResultCard(
-                formula = "1d20 ${modifierLabel(diceResolution.roll.modifier)}",
-                result = diceResolution,
-                outcomeLabel = if (state.latestResolution.success) "Success" else "Failure",
-                difficultyClass = state.latestResolution.difficultyClass,
-                success = state.latestResolution.success,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        if (state.latestPrompt.isNotBlank()) {
-            TerminalCard(
-                headlineContent = {
-                    Text(
-                        text = "[PROMPT PREVIEW]",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                },
-                supportingContent = {
-                    Text(
-                        text = "Default prompt builder format: MARKDOWN_SECTIONS",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                },
-            ) {
-                Text(
-                    text = state.latestPrompt,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-        }
-        TerminalCard(
-            headlineContent = {
-                Text(
-                    text = "[DECLARE ACTION]",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            },
-            supportingContent = {
-                Text(
-                    text = state.validationMessage
-                        ?: "Choose a quick action or type a raw command. The resolver will determine checks before narration is generated.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            },
-        ) {
-            TerminalInput(
-                value = state.actionInput,
-                onValueChange = onActionChange,
-                label = "Action Input",
-                placeholder = "Describe what your character attempts next.",
-                modifier = Modifier.fillMaxWidth(),
-            )
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
-                verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
-            ) {
-                ActionType.entries.forEach { actionType ->
-                    ActionChip(
-                        label = actionType.displayLabel,
-                        onClick = { onQuickActionSelected(actionType) },
-                        selected = state.selectedActionType == actionType,
-                    )
-                }
-            }
-            if (state.isGeneratingNarration) {
-                Text(
-                    text = "NARRATOR GENERATING...",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.secondary,
-                )
-            }
-            TerminalButton(
-                onClick = onSubmitAction,
-                enabled = state.canSubmitAction && currentCharacter != null && !state.isGeneratingNarration,
-            ) {
-                Text("RESOLVE ACTION")
-            }
-        }
-        TerminalButton(
-            onClick = onBackClick,
-            tone = TerminalButtonTone.SECONDARY,
-            modifier = Modifier.align(Alignment.Start),
-        ) {
-            Text("RETURN TO MENU")
-        }
-        Spacer(modifier = Modifier.height(ArcaneTheme.spacing.small))
+        Spacer(modifier = Modifier.height(ArcaneTheme.spacing.medium))
     }
 }
 

@@ -3,6 +3,7 @@ package dev.picon.mobile.ondevice.kataribenano.ui.screens
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -22,7 +23,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
 import dev.picon.mobile.ondevice.kataribenano.app.navigation.AppScreen
 import dev.picon.mobile.ondevice.kataribenano.app.navigation.KataribeNanoNavigationState
@@ -123,6 +131,7 @@ fun KataribeNanoAppRoot(
         ModalBottomSheet(
             onDismissRequest = onCloseModelSheet,
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp),
         ) {
             ModelSetupSheetContent(
                 state = modelSetupState,
@@ -139,6 +148,7 @@ fun KataribeNanoAppRoot(
         ModalBottomSheet(
             onDismissRequest = onCancelCharacterCreation,
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp),
         ) {
             CharacterCreationSheetContent(
                 state = characterCreationState,
@@ -316,6 +326,17 @@ private fun ModelSetupSheetContent(
             .padding(ArcaneTheme.spacing.large),
         verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.large),
     ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+        ) {
+            TerminalButton(
+                onClick = onDismiss,
+                tone = TerminalButtonTone.SECONDARY,
+            ) {
+                Text("CLOSE")
+            }
+        }
         ModelStatusCard(
             readinessState = state.readinessState,
             modelDescriptor = state.selectedModel,
@@ -342,6 +363,27 @@ private fun ModelSetupSheetContent(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
+            if (state.isModelBusy) {
+                Spacer(modifier = Modifier.height(ArcaneTheme.spacing.small))
+                val spinnerFrames = listOf("—", "\\", "|", "/")
+                var frameIndex by remember { mutableStateOf(0) }
+                LaunchedEffect(state.readinessState) {
+                    while (true) {
+                        delay(150)
+                        frameIndex = (frameIndex + 1) % spinnerFrames.size
+                    }
+                }
+                val spinnerLabel = if (state.readinessState == ModelReadinessState.LOADING) {
+                    "LOADING MODEL..."
+                } else {
+                    "VERIFYING INTEGRITY..."
+                }
+                Text(
+                    text = "${spinnerFrames[frameIndex]} $spinnerLabel",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
             Spacer(modifier = Modifier.height(ArcaneTheme.spacing.medium))
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
@@ -362,8 +404,7 @@ private fun ModelSetupSheetContent(
                 ActionChip(
                     label = "LOAD MODEL",
                     onClick = onLoadModel,
-                    selected = state.readinessState == ModelReadinessState.LOADING ||
-                        state.readinessState == ModelReadinessState.VERIFYING,
+                    selected = state.isModelBusy,
                     enabled = state.canLoadModel,
                 )
                 ActionChip(
@@ -390,13 +431,6 @@ private fun ModelSetupSheetContent(
                     LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 }
             }
-        }
-        TerminalButton(
-            onClick = onDismiss,
-            tone = TerminalButtonTone.SECONDARY,
-            modifier = Modifier.align(Alignment.Start),
-        ) {
-            Text("CLOSE")
         }
         Spacer(modifier = Modifier.height(ArcaneTheme.spacing.medium))
     }

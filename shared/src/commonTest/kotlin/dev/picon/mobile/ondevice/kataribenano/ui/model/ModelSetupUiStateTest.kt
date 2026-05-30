@@ -41,4 +41,31 @@ class ModelSetupUiStateTest {
         assertEquals(ModelReadinessState.MISSING, clearedState.readinessState)
         assertFalse(clearedState.isStartGameEnabled)
     }
+
+    @Test
+    fun isModelBusyTrueWhenLoading() {
+        val state = ModelSetupUiState.createMock(
+            selectedModel = DefaultLocalModels.gemma4E2B,
+            readinessState = ModelReadinessState.LOADING,
+        )
+        assertTrue(state.isModelBusy)
+    }
+
+    @Test
+    fun isModelBusyTrueWhenVerifying() {
+        val state = ModelSetupUiState.createMock(
+            selectedModel = DefaultLocalModels.gemma4E2B,
+            readinessState = ModelReadinessState.VERIFYING,
+        )
+        assertTrue(state.isModelBusy)
+    }
+
+    @Test
+    fun canLoadModelFalseWhenLoading() {
+        val state = ModelSetupUiState.createMock(
+            selectedModel = DefaultLocalModels.gemma4E2B,
+            readinessState = ModelReadinessState.LOADING,
+        )
+        assertFalse(state.canLoadModel)
+    }
 }

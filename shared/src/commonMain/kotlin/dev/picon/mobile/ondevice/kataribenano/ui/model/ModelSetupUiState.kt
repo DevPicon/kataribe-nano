@@ -46,6 +46,10 @@ data class ModelSetupUiState(
             readinessState != ModelReadinessState.MISSING &&
             readinessState != ModelReadinessState.DOWNLOADING
 
+    val isModelBusy: Boolean
+        get() = readinessState == ModelReadinessState.LOADING ||
+            readinessState == ModelReadinessState.VERIFYING
+
     fun transition(action: MockModelSetupAction): ModelSetupUiState {
         val nextReadinessState = when (action) {
             MockModelSetupAction.SCAN_DEVICE -> {

@@ -1825,6 +1825,56 @@ into its own file, each with a proper `@Preview`.
 
 **Implementation commit**: `c60d28e` — `refactor(ui): extract TerminalComponents into individual files with previews`
 
+---
+
+### Task 024 — Main Menu Card-Driven Navigation
+
+**Status: Completed**
+
+**Goal**: Refactor the MVP navigation so Model Setup and Character Creation are
+accessed from cards on the Main Menu instead of top menu options. Removes the
+Mock Setup Flow from the production UI entirely.
+
+**Scope**:
+- Removed `MODEL_SETUP` and `CHARACTER_CREATION` from `AppScreen` enum — only
+  `MAIN_MENU` and `STORY_GAMEPLAY` remain
+- Added `isModelSheetOpen` and `isCharacterSheetOpen` to
+  `KataribeNanoNavigationState` with `openModelSheet()`, `closeModelSheet()`,
+  `openCharacterSheet()`, `closeCharacterSheet()` methods
+- `KataribeNanoAppViewModel`: removed `onModelSetupAction` (mock controls);
+  added `onOpenModelSheet`, `onCloseModelSheet`, `onOpenCharacterSheet`,
+  `onCloseCharacterSheet`, `onCancelCharacterCreation`, `onScanModel`
+- `onCreateCharacter` now closes the character sheet on success
+- `ModelStatusCard`: added optional `onClick` parameter; card is clickable on
+  the main menu and triggers the model sheet
+- `CharacterStatusCard`: new private composable in `KataribeNanoAppRoot` —
+  shows compact stats (STR/DEX/CON / INT/WIS/CHA) when character exists,
+  "No operator on record" otherwise; whole card is clickable
+- Main Menu: two clickable status cards + full-width gated Start Game button;
+  removed FlowRow menu buttons
+- Model sheet: SCAN DEVICE / DOWNLOAD MODEL / LOAD MODEL / DELETE MODEL only —
+  no mock controls (BEGIN MOCK INSTALL, SEAL READY, TRIGGER FAULT, CLEAR MODEL
+  are gone from production UI)
+- Character sheet: Cancel / Create header actions + existing creation flow;
+  Cancel discards draft and closes sheet
+- `Scaffold` wraps the app root for correct safe-area padding
+- `App.kt` updated to wire all new callbacks; `onModelSetupAction` removed
+
+**Tests added** (`KataribeNanoNavigationStateTest`):
+- `openModelSheetSetsFlag`
+- `closeModelSheetClearsFlag`
+- `openCharacterSheetSetsFlag`
+- `closeCharacterSheetClearsFlag`
+- `startGameGateRequiresBothModelReadyAndCharacter`
+
+**Verification**:
+- `./gradlew :shared:compileCommonMainKotlinMetadata` — passed
+- `./gradlew :shared:testAndroidHostTest` — passed
+- `./gradlew :shared:iosSimulatorArm64Test` — passed
+
+**Implementation commit**: `refactor(ui): use card-driven main navigation`
+**Documentation commit**: `docs: mark Task 024 completed`
+
 ## Phases
 
 ### Phase 0 — Repository Baseline

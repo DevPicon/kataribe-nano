@@ -1787,6 +1787,44 @@ platform constraints and findings from Task 022.
 - Implementation commit: TBD
 - Docs commit: TBD
 
+### Task 023 — TerminalComponents Refactor
+
+**Status: Completed**
+
+**Goal**: Extract every composable from the monolithic `TerminalComponents.kt`
+into its own file, each with a proper `@Preview`.
+
+**Scope**:
+- Split `TerminalComponents.kt` into 12 focused files, one per component
+- Each file carries its private helpers (color resolvers, internal extensions)
+- Each file has at least one `@Preview` wrapping the component in `ArcaneConsoleTheme`
+- `TerminalButtonTone` moved to `TerminalButton.kt`
+- `BadgeTone` moved to `StatusBadge.kt`
+- `CharacterStat.displayLabel` promoted from `private` to `internal` so
+  both `CharacterStatsPanel.kt` and `AttributeRollBreakdownPanel.kt` can use it
+- `TerminalComponents.kt` deleted
+
+**Files created**:
+- `ActionChip.kt` — 1 preview (default / selected / disabled states)
+- `AttributeRollBreakdownPanel.kt` — 2 previews (with rolls, empty)
+- `CharacterLoadoutPanel.kt` — 2 previews (filled, null)
+- `CharacterStatsPanel.kt` — 2 previews (filled, empty)
+- `ClassSelectionGrid.kt` — 2 previews (class selected, none selected)
+- `DiceResultCard.kt` — 3 previews (success, failure, no outcome)
+- `ModelStatusCard.kt` — 4 previews (ready, missing, loading, error)
+- `StatusBadge.kt` — 1 preview (all 5 tones)
+- `StoryLog.kt` — 2 previews (with entries, empty)
+- `TerminalButton.kt` — 4 previews (primary, secondary, danger, disabled)
+- `TerminalCard.kt` — 2 previews (with header, minimal)
+- `TerminalInput.kt` — 3 previews (empty, filled, disabled)
+
+**Verification**:
+- `./gradlew :shared:compileCommonMainKotlinMetadata` — passed
+- `./gradlew :shared:iosSimulatorArm64Test` — passed
+- All previews verified in Android Studio
+
+**Implementation commit**: `c60d28e` — `refactor(ui): extract TerminalComponents into individual files with previews`
+
 ## Phases
 
 ### Phase 0 — Repository Baseline

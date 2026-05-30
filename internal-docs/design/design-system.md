@@ -207,6 +207,10 @@ Guidelines:
 - Use concise wording.
 - Favor bracketed or command-like formatting when it fits the context.
 - Green for ready or success, amber for pending, red for failure.
+- `StatusBadge` is a reusable component available for any card or list item
+  that needs an inline readiness or state indicator.
+- It is not currently shown beside the main app title in the primary
+  `AppShellHeader`. The header displays only the title and subtitle.
 
 ### DiceResultCard
 

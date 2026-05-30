@@ -172,11 +172,6 @@ private fun AppShellHeader(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },
-        trailingContent = {
-            StatusBadge(
-                label = navigationState.currentScreen.displayLabel,
-            )
-        },
     ) {
         Row(
             modifier = Modifier

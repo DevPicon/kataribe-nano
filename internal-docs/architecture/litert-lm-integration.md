@@ -296,3 +296,72 @@ Later iOS validation should confirm:
 - no cloud calls are made
 - memory pressure is observed
 - app remains responsive during inference
+
+## iOS Model Load Diagnostics (Task 022D)
+
+### Downloader Existence Guard
+
+`IosModelDownloader.download()` checks whether the final model file already
+exists on disk before starting any network activity. If the file exists, the
+download is skipped immediately. Correctness validation (size, SHA-256) is
+handled by `IosLiteRtRuntime.prepare()`, which runs on the separate LOAD MODEL
+action. Re-download is only possible after `deleteModel()` removes the file.
+
+This prevents accidental re-download of the full 2.4 GB model if `download()`
+is ever called while the model is already on disk.
+
+### Timing Instrumentation
+
+`IosLiteRtRuntime.prepare()` logs each phase with millisecond timing:
+
+```
+D/LiteRtRuntime: prepare: file found — <bytes>B, stat <ms>ms
+D/LiteRtRuntime: prepare: size check — expected <n>B, actual <n>B
+D/LiteRtRuntime: prepare: verifying SHA-256 for <file> (<bytes> bytes)
+D/LiteRtRuntime: prepare: SHA-256 verified in <ms>ms
+D/LiteRtRuntime: prepare: loading model from <path>
+D/LiteRtRuntime: prepare: session created — <ms>ms
+D/LiteRtRuntime: prepare: session.load() complete — <ms>ms
+D/LiteRtRuntime: prepare: model READY — load took <ms>ms, total prepare <ms>ms
+```
+
+Phases:
+- A: File stat (expected < 1ms)
+- B: Size validation (expected < 1ms)
+- C: SHA-256 verification (expected 60–120s on a 2.4 GB file via CPU)
+- D: Session factory creation
+- E: `session.load()` — bridges to Swift `Engine.initialize()`
+- F: Total prepare time (sum of all phases)
+
+SHA-256 verification is the suspected dominant bottleneck for the observed
+1–2 minute LOAD MODEL time. The hash is computed in pure Kotlin with a 64 KB
+read buffer and no hardware acceleration.
+
+### cacheDir Decision
+
+`LiteRtSwiftBridge.swift` uses `<Application Support>/litert-cache/` as the
+`cacheDir` for `EngineConfig` (changed from `NSTemporaryDirectory()` in Task
+022D). The directory is created if it does not exist. If Application Support
+resolution fails, the code falls back to `NSTemporaryDirectory()`.
+
+Rationale: the temp directory is cleared between app launches, which forces
+LiteRT-LM to rebuild any compiled runtime artifacts (kernel caches,
+quantization lookup tables) on every cold load. Using Application Support
+allows LiteRT-LM to reuse these artifacts across launches, potentially
+reducing `session.load()` time on second and subsequent loads.
+
+Model weights remain in `<Application Support>/models/`. The two paths are
+separate concerns and must not be conflated.
+
+Unknown: LiteRT-LM v0.12.0 is "Early Preview" — it is not confirmed whether
+the engine serializes reusable artifacts to `cacheDir`. Real-device testing
+should compare `session.load()` time on first vs second launch to determine
+whether the change has a measurable effect.
+
+### Main Thread Safety (confirmed)
+
+- `IosLiteRtModelManager.prepareSelectedModel()` runs in `withContext(Dispatchers.Default)`.
+- `IosLiteRtLocalNarrator.narrate()` runs in `withContext(Dispatchers.Default)`.
+- The Swift bridge blocks internally on `DispatchSemaphore` — this is on the
+  Dispatchers.Default thread pool, not the main thread.
+- No regression introduced by Task 022D.

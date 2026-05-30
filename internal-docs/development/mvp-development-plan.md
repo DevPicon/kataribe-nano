@@ -1610,6 +1610,7 @@ If the native LiteRT-LM iOS bridge/framework is not yet linked:
 - Task 022A = in-app iOS model download flow — **Completed**
 - Task 022B = iOS runtime and UX hardening — may proceed for non-inference items
 - Task 022C = link iOS LiteRT-LM Swift API — **Completed**
+- Task 022D = iOS model load performance guardrails — **Completed**
 
 **Completion note**: Validation was executed via code analysis. The native
 LiteRT-LM iOS framework is not linked in `iosApp.xcodeproj` or
@@ -1618,6 +1619,79 @@ correctly isolates the missing bridge. Timing instrumentation was added to
 `IosLiteRtRuntime` and `IosLiteRtLocalNarrator` matching Android's pattern.
 The full validation procedure and unblock requirements are documented in
 `internal-docs/testing/ios-litert-validation.md`.
+
+### Task 022D — iOS Model Load Performance Guardrails
+
+**Status: Completed**
+
+**Goal**: Improve correctness and observability of iOS model loading following
+real-device findings that LOAD MODEL takes 1–2 minutes. Preserve architecture,
+add diagnostics, document findings.
+
+**Scope (iOS only)**:
+- Fix downloader final-file guard
+- Add per-phase timing instrumentation to `IosLiteRtRuntime.prepare()`
+- Investigate and improve `cacheDir` persistence in `LiteRtSwiftBridge.swift`
+- Confirm main-thread safety is unchanged
+- Add tests for the downloader guard
+- Update validation and architecture documentation
+
+**Changes**:
+
+1. `IosModelDownloader.download()` — Added pre-flight guard: if the final model
+   file already exists on disk, `download()` returns immediately without
+   contacting the network source. Correctness validation (size + SHA-256) is
+   delegated to `runtime.prepare()`. Re-download is only possible after
+   `deleteModel()` removes the file.
+
+2. `IosLiteRtRuntime.prepare()` — Added per-phase timing logs (A–F):
+   - A: file stat time
+   - B: size check log with expected vs actual bytes
+   - C: SHA-256 verification (already existed, retained)
+   - D: session factory creation time
+   - E: `session.load()` (Swift `Engine.initialize()`) time
+   - F: total prepare time added to the READY log line
+
+3. `LiteRtSwiftBridge.swift` — `cacheDir` changed from `NSTemporaryDirectory()`
+   to `<Application Support>/litert-cache/` (created if missing). Fallback to
+   `NSTemporaryDirectory()` if Application Support is unavailable. Rationale:
+   prevents LiteRT-LM from rebuilding runtime artifacts on every cold launch.
+   Model weights remain in `<Application Support>/models/`.
+
+4. Main thread safety confirmed: `prepareSelectedModel()` and `narrate()` both
+   use `withContext(Dispatchers.Default)`. No regression introduced.
+
+**Suspected bottleneck**: SHA-256 verification of the 2.4 GB model file via
+pure Kotlin is the likely dominant cost (60–120s on CPU). The instrumentation
+added here will confirm this on real hardware.
+
+**Tests added** (`IosModelDownloadTest.kt`):
+- `existingModelFileSkipsDownloadSource` — guard prevents source from being
+  contacted when final file already exists; content is preserved
+- `downloadProceedsAfterExistingFileIsDeleted` — delete clears the guard; source
+  is contacted on subsequent download
+
+**Files changed**:
+- `shared/…/modelsetup/engine/IosModelDownloader.kt` — downloader guard
+- `shared/…/inference/IosLiteRtRuntime.kt` — timing instrumentation
+- `iosApp/iosApp/LiteRtSwiftBridge.swift` — persistent cacheDir
+- `shared/…/modelsetup/engine/IosModelDownloadTest.kt` — new guard tests
+- `internal-docs/testing/ios-litert-validation.md` — performance investigation section
+- `internal-docs/architecture/litert-lm-integration.md` — diagnostics and cacheDir docs
+- `internal-docs/development/mvp-development-plan.md` — this entry
+
+**Verification**:
+- `./gradlew :shared:compileCommonMainKotlinMetadata` — passed
+- `./gradlew :shared:compileKotlinIosSimulatorArm64` — passed
+- `./gradlew :shared:iosSimulatorArm64Test` — passed (16 tests)
+
+**Remaining unknowns** (to validate on real device):
+- Actual SHA-256 time on physical iOS hardware (expected to dominate)
+- Whether `cacheDir` change reduces `session.load()` time on second launch
+- Whether LiteRT-LM v0.12.0 serializes reusable artifacts to `cacheDir`
+
+**Implementation commit**: `fix(modelsetup): improve iOS model load diagnostics`
+**Documentation commit**: `docs: add Task 022D iOS load investigation`
 
 ### Task 022C — Link iOS LiteRT-LM Swift API
 

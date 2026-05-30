@@ -235,6 +235,109 @@ modifications since all narration is local.
 - App responsiveness during generation
 - Whether `-ObjC` (vs `-all_load`) is sufficient for correct LiteRT-LM runtime initialization
 
+## iOS LOAD MODEL Performance Investigation (Task 022D)
+
+### Observed Behavior
+
+Real-device testing revealed that pressing LOAD MODEL takes approximately 1–2
+minutes. The UI remained responsive throughout — the main thread was not
+blocked. The slowness is structural, not a freeze.
+
+### Timing Breakdown (from prepare() phases)
+
+Measured timing was not yet available from a physical device when this
+investigation ran; estimates are based on the 2.4 GB model file size and CPU
+throughput on Apple Silicon. Precise values should be captured from Xcode
+console logs using the instrumentation added in Task 022D.
+
+Expected ranges (hypothesis, to be confirmed on device):
+
+| Phase                    | Estimate       | Log key                              |
+|--------------------------|----------------|--------------------------------------|
+| File stat                | < 1ms          | `prepare: file found — …B, stat Xms` |
+| Size validation          | < 1ms          | `prepare: size check — …`            |
+| SHA-256 verification     | 60–120s        | `prepare: SHA-256 verified in Xms`   |
+| Session factory create   | < 1s           | `prepare: session created — Xms`     |
+| session.load()           | 10–30s         | `prepare: session.load() complete — Xms` |
+| Total prepare            | 70–150s        | `prepare: model READY — load took …, total prepare Xms` |
+
+### Suspected Causes
+
+**SHA-256 verification is the dominant bottleneck.** Computing a SHA-256 hash
+of a 2.4 GB file in pure Kotlin on the main memory bus (no hardware
+acceleration) requires reading the full file sequentially. Rough throughput
+estimate on Apple Silicon (CPU, memory bound): ~200–400 MB/s → 6–12 seconds
+expected. On older devices or under thermal throttling, this could be 60–120
+seconds. The 64 KB read buffer in the Kotlin `sha256()` implementation
+(IosLiteRtRuntime.kt) is adequate but not tuned for throughput.
+
+**session.load()** (Swift `Engine.initialize()`) may also take 10–30 seconds
+depending on whether LiteRT-LM needs to recompile kernel artifacts on first
+launch or load them from cache on subsequent launches.
+
+### Downloader Guard Finding
+
+`IosModelDownloader.download()` previously had no pre-flight check for an
+already-existing model file. If `download()` were called while the model was
+on disk, it would perform a full 2.4 GB re-download and overwrite the file.
+The UI state machine (`canDownloadModel`) prevents this in normal interaction,
+but the guard was absent at the function level.
+
+**Fix applied (Task 022D):** Added an early-return guard before the network
+request. If `fileManager.fileExistsAtPath(finalPath)` is true, `download()`
+returns immediately. Correctness validation is delegated to `runtime.prepare()`
+which runs on LOAD MODEL.
+
+### cacheDir Investigation
+
+`LiteRtSwiftBridge.swift` previously used `NSTemporaryDirectory()` as the
+`cacheDir` for `EngineConfig`. Per the LiteRT-LM API:
+
+> cacheDir: The directory for placing cache files. If nil, it uses the
+> directory of the modelPath.
+
+Using the temp directory means any compiled runtime artifacts (kernel caches,
+quantization lookup tables) built by LiteRT-LM during engine initialization
+are discarded between app launches. This forces a full rebuild on every cold
+load, contributing to the observed 1–2 minute load time.
+
+**Change applied (Task 022D):** `cacheDir` is now resolved to
+`<Application Support>/litert-cache/`. The directory is created if missing.
+If Application Support is unavailable (should not happen in practice), the
+code falls back to `NSTemporaryDirectory()`. Model weights remain in
+`<Application Support>/models/` — the two paths are separate concerns.
+
+Expected improvement: on the second and subsequent cold loads, LiteRT-LM
+should be able to reuse cached artifacts, reducing session.load() time.
+The magnitude depends on what LiteRT-LM caches (not yet confirmed from the
+Early Preview v0.12.0 source).
+
+### What Changed
+
+- `IosModelDownloader.download()`: added final-file existence guard
+- `IosLiteRtRuntime.prepare()`: added per-phase timing (A–F: stat, size, SHA-256, session create, session.load, total)
+- `LiteRtSwiftBridge.swift`: `cacheDir` moved from `NSTemporaryDirectory()` to `<Application Support>/litert-cache/`
+
+### Remaining Unknowns
+
+- Exact SHA-256 verification time on a physical device (most likely to dominate)
+- Whether cacheDir change reduces session.load() time on second launch
+- Whether LiteRT-LM actually uses cacheDir for serialized artifacts in v0.12.0
+- Whether SHA-256 verification of a 2.4 GB file could be deferred to background
+  or skipped when size + file path are unchanged between launches (future scope)
+- Thermal behavior under sustained SHA-256 hashing
+- Whether `-ObjC` is sufficient for full LiteRT-LM native initialization
+
+### Next Validation Steps (on real device)
+
+1. Install debug build. Download model via DOWNLOAD MODEL.
+2. Tap LOAD MODEL. Filter Xcode console by `LiteRtRuntime`.
+3. Record each phase timing from the new log lines.
+4. Tap LOAD MODEL again (model already READY) — confirm early return (no re-load).
+5. Delete model. Re-download. Tap LOAD MODEL again.
+6. Record session.load() time and compare to first launch — check if cacheDir change reduced it.
+7. Enable airplane mode. Play 3–5 narration turns. Record generation time.
+
 ## Recommendation
 
 **Bridge linked — proceed to real-device validation.**

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -497,6 +498,7 @@ private fun CharacterCreationSheetContent(
                 onValueChange = onNameChange,
                 label = "Character Name",
                 placeholder = "Name the next operator of the archive.",
+                singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             ClassSelectionGrid(
@@ -545,8 +547,9 @@ private fun StoryGameplayScreen(
     modifier: Modifier = Modifier,
 ) {
     var isDossierOpen by remember { mutableStateOf(false) }
+    var isPromptSheetOpen by remember { mutableStateOf(false) }
 
-    Column(modifier = modifier) {
+    Column(modifier = modifier.imePadding()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -581,6 +584,7 @@ private fun StoryGameplayScreen(
             LaunchedEffect(state.storyLog.size) {
                 logScrollState.animateScrollTo(logScrollState.maxValue)
             }
+            var isDiceExpanded by remember(state.storyLog.size) { mutableStateOf(false) }
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -591,38 +595,51 @@ private fun StoryGameplayScreen(
                     entries = state.storyLog,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                state.latestResolution?.diceResolution?.let { diceResolution ->
-                    DiceResultCard(
-                        formula = "1d20 ${modifierLabel(diceResolution.roll.modifier)}",
-                        result = diceResolution,
-                        outcomeLabel = if (state.latestResolution.success) "Success" else "Failure",
-                        difficultyClass = state.latestResolution.difficultyClass,
-                        success = state.latestResolution.success,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                if (state.latestPrompt.isNotBlank()) {
-                    TerminalCard(
-                        headlineContent = {
-                            Text(
-                                text = "[PROMPT PREVIEW]",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.primary,
+                state.latestResolution?.let { resolution ->
+                    resolution.diceResolution?.let { diceResolution ->
+                        if (isDiceExpanded) {
+                            DiceResultCard(
+                                formula = "1d20 ${modifierLabel(diceResolution.roll.modifier)}",
+                                result = diceResolution,
+                                outcomeLabel = if (resolution.success) "Success" else "Failure",
+                                difficultyClass = resolution.difficultyClass,
+                                success = resolution.success,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { isDiceExpanded = false },
                             )
-                        },
-                        supportingContent = {
-                            Text(
-                                text = "Default prompt builder format: MARKDOWN_SECTIONS",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        },
-                    ) {
-                        Text(
-                            text = state.latestPrompt,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
+                        } else {
+                            TerminalCard(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { isDiceExpanded = true },
+                                headlineContent = {
+                                    Text(
+                                        text = "[ROLL RESOLUTION]",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                },
+                                trailingContent = {
+                                    StatusBadge(
+                                        label = if (resolution.success) "SUCCESS" else "FAILURE",
+                                        tone = if (resolution.success) BadgeTone.READY else BadgeTone.ERROR,
+                                    )
+                                },
+                            ) {
+                                val dcText = resolution.difficultyClass?.let { dc -> " vs DC $dc" } ?: ""
+                                Text(
+                                    text = "${diceResolution.total}$dcText",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                )
+                                Text(
+                                    text = "Tap to expand",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
                     }
                 }
                 Spacer(modifier = Modifier.height(ArcaneTheme.spacing.small))
@@ -635,6 +652,7 @@ private fun StoryGameplayScreen(
             onQuickActionSelected = onQuickActionSelected,
             onSubmitAction = onSubmitAction,
             onOpenDossier = { isDossierOpen = true },
+            onOpenPromptPreview = { isPromptSheetOpen = true },
         )
     }
 
@@ -650,12 +668,26 @@ private fun StoryGameplayScreen(
             )
         }
     }
+
+    if (isPromptSheetOpen) {
+        ModalBottomSheet(
+            onDismissRequest = { isPromptSheetOpen = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp),
+        ) {
+            PromptPreviewSheetContent(
+                prompt = state.latestPrompt,
+                onDismiss = { isPromptSheetOpen = false },
+            )
+        }
+    }
 }
 
 @Composable
 private fun SceneHeaderCard(scene: Scene, modifier: Modifier = Modifier) {
+    var isExpanded by remember { mutableStateOf(false) }
     TerminalCard(
-        modifier = modifier,
+        modifier = modifier.clickable { isExpanded = !isExpanded },
         headlineContent = {
             Text(
                 text = "[CURRENT SCENE]",
@@ -671,15 +703,23 @@ private fun SceneHeaderCard(scene: Scene, modifier: Modifier = Modifier) {
             )
         },
     ) {
-        Text(
-            text = scene.description,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        if (scene.suggestedTargets.isNotEmpty()) {
+        if (isExpanded) {
             Text(
-                text = "Targets: ${scene.suggestedTargets.joinToString { it.displayName }}",
+                text = scene.description,
                 style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            if (scene.suggestedTargets.isNotEmpty()) {
+                Text(
+                    text = "Targets: ${scene.suggestedTargets.joinToString { it.displayName }}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        } else {
+            Text(
+                text = "Tap to expand scene details",
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -695,6 +735,7 @@ private fun DeclareActionSection(
     onQuickActionSelected: (ActionType) -> Unit,
     onSubmitAction: () -> Unit,
     onOpenDossier: () -> Unit,
+    onOpenPromptPreview: () -> Unit,
 ) {
     TerminalCard(
         modifier = Modifier
@@ -748,12 +789,22 @@ private fun DeclareActionSection(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TerminalButton(
-                onClick = onOpenDossier,
-                tone = TerminalButtonTone.SECONDARY,
-                enabled = currentCharacter != null,
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
             ) {
-                Text("DOSSIER")
+                TerminalButton(
+                    onClick = onOpenDossier,
+                    tone = TerminalButtonTone.SECONDARY,
+                    enabled = currentCharacter != null,
+                ) {
+                    Text("DOSSIER")
+                }
+                TerminalButton(
+                    onClick = onOpenPromptPreview,
+                    tone = TerminalButtonTone.SECONDARY,
+                ) {
+                    Text("PROMPT")
+                }
             }
             TerminalButton(
                 onClick = onSubmitAction,
@@ -831,6 +882,63 @@ private fun DossierSheetContent(
                     text = "Abilities: ${character.loadout.startingAbilities.joinToString()}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(ArcaneTheme.spacing.medium))
+    }
+}
+
+@Composable
+private fun PromptPreviewSheetContent(
+    prompt: String,
+    onDismiss: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(ArcaneTheme.spacing.large),
+        verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.large),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+        ) {
+            TerminalButton(
+                onClick = onDismiss,
+                tone = TerminalButtonTone.SECONDARY,
+            ) {
+                Text("CLOSE")
+            }
+        }
+        TerminalCard(
+            headlineContent = {
+                Text(
+                    text = "[PROMPT PREVIEW]",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            },
+            supportingContent = {
+                Text(
+                    text = "Default prompt builder format: MARKDOWN_SECTIONS",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+        ) {
+            if (prompt.isBlank()) {
+                Text(
+                    text = "No prompt generated yet. Resolve an action to see the narrator prompt.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                Text(
+                    text = prompt,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
         }

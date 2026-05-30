@@ -20,13 +20,14 @@ fun TerminalInput(
     placeholder: String? = null,
     promptMarker: String = ">",
     enabled: Boolean = true,
+    singleLine: Boolean = false,
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier,
         enabled = enabled,
-        singleLine = false,
+        singleLine = singleLine,
         shape = RoundedCornerShape(0.dp),
         textStyle = MaterialTheme.typography.bodyMedium,
         label = label?.let {

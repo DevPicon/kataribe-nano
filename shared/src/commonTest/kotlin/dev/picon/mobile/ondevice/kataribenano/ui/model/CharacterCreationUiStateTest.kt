@@ -77,6 +77,27 @@ class CharacterCreationUiStateTest {
     }
 
     @Test
+    fun characterNameIsTrimmedToMaxLength() {
+        val longName = "A".repeat(45)
+        val state = CharacterCreationUiState().withName(longName)
+        assertEquals(40, state.characterName.length)
+    }
+
+    @Test
+    fun characterNameExactlyAtMaxLengthIsAccepted() {
+        val name = "A".repeat(40)
+        val state = CharacterCreationUiState().withName(name)
+        assertEquals(40, state.characterName.length)
+        assertEquals(name, state.characterName)
+    }
+
+    @Test
+    fun characterNameBelowMaxLengthIsAcceptedUnchanged() {
+        val state = CharacterCreationUiState().withName("Mira")
+        assertEquals("Mira", state.characterName)
+    }
+
+    @Test
     fun createCharacterWithoutRollsReturnsValidationMessage() {
         val state = CharacterCreationUiState()
             .withName("Kest")

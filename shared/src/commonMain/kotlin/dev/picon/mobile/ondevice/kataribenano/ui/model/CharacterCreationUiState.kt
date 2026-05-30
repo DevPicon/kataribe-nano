@@ -8,6 +8,8 @@ import dev.picon.mobile.ondevice.kataribenano.character.model.PlayerCharacter
 import dev.picon.mobile.ondevice.kataribenano.dice.engine.DiceEngine
 import dev.picon.mobile.ondevice.kataribenano.dice.model.AttributeRollResult
 
+private const val MAX_NAME_LENGTH = 40
+
 data class CharacterCreationUiState(
     val characterName: String = "",
     val selectedClass: CharacterClass? = null,
@@ -29,7 +31,7 @@ data class CharacterCreationUiState(
             rolledStats.isComplete()
 
     fun withName(name: String): CharacterCreationUiState = copy(
-        characterName = name,
+        characterName = name.take(MAX_NAME_LENGTH),
         createdCharacter = null,
         validationMessage = null,
     )

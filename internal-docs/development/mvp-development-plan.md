@@ -1875,6 +1875,61 @@ Mock Setup Flow from the production UI entirely.
 **Implementation commit**: `refactor(ui): use card-driven main navigation`
 **Documentation commit**: `docs: mark Task 024 completed`
 
+---
+
+### Task 024A — Header Safe Area Cleanup and iOS Top Spacing Fix
+
+**Status: Completed**
+
+**Goal**: Remove the visible route/status badge from the primary app header
+and fix excessive top blank space on iOS introduced when `Scaffold` was added
+in Task 024.
+
+**Root cause of iOS double gap**:
+Android's `MainActivity` calls `enableEdgeToEdge()`, which extends the Compose
+view behind the status bar so Scaffold's `paddingValues.top` is the single
+source of top inset. On iOS, `ContentView.swift` used
+`.ignoresSafeArea(.all, edges: .bottom)`, which let UIKit handle the top safe
+area at the UIViewController level. After Task 024 added a `Scaffold`, Compose
+*also* applied the status bar height via `paddingValues` — resulting in a
+double top gap (UIKit offset + Scaffold offset).
+
+**Fix**:
+- `ContentView.swift`: `.ignoresSafeArea(.all, edges: .bottom)` →
+  `.ignoresSafeArea()` so the Compose view extends to all edges, mirroring
+  Android's edge-to-edge approach. Scaffold's `contentWindowInsets`
+  (`WindowInsets.safeDrawing`) now owns the single correct top inset.
+  Bottom (home indicator / keyboard) behavior is unchanged.
+
+**Header cleanup**:
+- Removed `trailingContent = { StatusBadge(label = currentScreen.displayLabel) }`
+  from `AppShellHeader`. The header now displays only the title and subtitle.
+- `StatusBadge` component is preserved in `StatusBadge.kt` and is still used
+  in `CharacterStatusCard` (READY badge after character creation).
+- `AppScreen.displayLabel` extension is preserved for the navigation tab row.
+- Design-system doc updated: `StatusBadge` is documented as a reusable
+  component not currently shown beside the main app title.
+
+**Freeze-fix review**:
+- `IosLiteRtModelManager`: all blocking suspend fns wrapped in
+  `withContext(Dispatchers.Default)` ✓
+- `IosLiteRtLocalNarrator.narrate`: wrapped in `withContext(Dispatchers.Default)` ✓
+- iOS tests: `runSuspend` (hand-rolled trampoline) replaced with `runBlocking` ✓
+- No Android/common regressions ✓
+
+**Files changed**:
+- `iosApp/iosApp/ContentView.swift` — `.ignoresSafeArea()` (safe area fix)
+- `shared/…/ui/screens/KataribeNanoAppRoot.kt` — removed route badge from header
+- `internal-docs/design/design-system.md` — StatusBadge usage note
+
+**Verification**:
+- `./gradlew :shared:compileCommonMainKotlinMetadata` — passed
+- `./gradlew :shared:testAndroidHostTest` — passed
+- `./gradlew :shared:iosSimulatorArm64Test` — passed
+
+**Implementation commit**: `fix(ui): clean header and normalize iOS top spacing`
+**Documentation commit**: `docs: mark Task 024A completed`
+
 ## Phases
 
 ### Phase 0 — Repository Baseline

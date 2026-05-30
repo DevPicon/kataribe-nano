@@ -14,7 +14,6 @@ import dev.picon.mobile.ondevice.kataribenano.narration.engine.LocalNarrator
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.NarrationOrchestrator
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
 import dev.picon.mobile.ondevice.kataribenano.ui.model.CharacterCreationUiState
-import dev.picon.mobile.ondevice.kataribenano.ui.model.MockModelSetupAction
 import dev.picon.mobile.ondevice.kataribenano.ui.model.ModelSetupUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.model.StoryUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.model.defaultStatusMessage
@@ -68,20 +67,36 @@ class KataribeNanoAppViewModel(
         _navigationState.update { it.navigateTo(destination) }
     }
 
-    fun onModelSetupAction(action: MockModelSetupAction) {
+    fun onOpenModelSheet() {
+        _navigationState.update { it.openModelSheet() }
+    }
+
+    fun onCloseModelSheet() {
+        _navigationState.update { it.closeModelSheet() }
+    }
+
+    fun onOpenCharacterSheet() {
+        _navigationState.update { it.openCharacterSheet() }
+    }
+
+    fun onCloseCharacterSheet() {
+        _navigationState.update { it.closeCharacterSheet() }
+    }
+
+    fun onCancelCharacterCreation() {
+        _characterCreationState.value = CharacterCreationUiState()
+        _navigationState.update { it.closeCharacterSheet() }
+    }
+
+    fun onScanModel() {
         viewModelScope.launch {
-            val nextState = if (modelManager != null && action == MockModelSetupAction.SCAN_DEVICE) {
-                val selectedModel = modelManager.getSelectedModel() ?: defaultModel
-                val readinessState = modelManager.checkReadinessState()
-                ModelSetupUiState.createMock(
-                    selectedModel = selectedModel,
-                    readinessState = readinessState,
-                )
-            } else {
-                _modelSetupState.value.transition(action)
-            }
-            _modelSetupState.value = nextState
-            _navigationState.update { it.withModelReadiness(nextState.readinessState) }
+            val selectedModel = modelManager?.getSelectedModel() ?: defaultModel
+            val readinessState = modelManager?.checkReadinessState() ?: ModelReadinessState.UNKNOWN
+            _modelSetupState.value = ModelSetupUiState.createMock(
+                selectedModel = selectedModel,
+                readinessState = readinessState,
+            )
+            _navigationState.update { it.withModelReadiness(readinessState) }
         }
     }
 
@@ -168,7 +183,10 @@ class KataribeNanoAppViewModel(
     fun onCreateCharacter() {
         val nextState = _characterCreationState.value.createCharacter()
         _characterCreationState.value = nextState
-        _navigationState.update { it.withCharacterAvailability(nextState.createdCharacter != null) }
+        _navigationState.update { nav ->
+            val updated = nav.withCharacterAvailability(nextState.createdCharacter != null)
+            if (nextState.createdCharacter != null) updated.closeCharacterSheet() else updated
+        }
         if (nextState.createdCharacter != null) {
             _storyState.value = StoryUiState.createMock()
         }

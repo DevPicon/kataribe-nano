@@ -85,4 +85,61 @@ class KataribeNanoNavigationStateTest {
         assertEquals(AppScreen.MAIN_MENU, nextState.currentScreen)
         assertFalse(nextState.hasCreatedCharacter)
     }
+
+    @Test
+    fun openModelSheetSetsFlag() {
+        val state = KataribeNanoNavigationState()
+        assertFalse(state.isModelSheetOpen)
+
+        val opened = state.openModelSheet()
+        assertTrue(opened.isModelSheetOpen)
+    }
+
+    @Test
+    fun closeModelSheetClearsFlag() {
+        val state = KataribeNanoNavigationState(isModelSheetOpen = true)
+        val closed = state.closeModelSheet()
+        assertFalse(closed.isModelSheetOpen)
+    }
+
+    @Test
+    fun openCharacterSheetSetsFlag() {
+        val state = KataribeNanoNavigationState()
+        assertFalse(state.isCharacterSheetOpen)
+
+        val opened = state.openCharacterSheet()
+        assertTrue(opened.isCharacterSheetOpen)
+    }
+
+    @Test
+    fun closeCharacterSheetClearsFlag() {
+        val state = KataribeNanoNavigationState(isCharacterSheetOpen = true)
+        val closed = state.closeCharacterSheet()
+        assertFalse(closed.isCharacterSheetOpen)
+    }
+
+    @Test
+    fun startGameGateRequiresBothModelReadyAndCharacter() {
+        val noModelNoCharacter = KataribeNanoNavigationState(
+            modelReadinessState = ModelReadinessState.MISSING,
+            hasCreatedCharacter = false,
+        )
+        val modelReadyNoCharacter = KataribeNanoNavigationState(
+            modelReadinessState = ModelReadinessState.READY,
+            hasCreatedCharacter = false,
+        )
+        val noModelWithCharacter = KataribeNanoNavigationState(
+            modelReadinessState = ModelReadinessState.MISSING,
+            hasCreatedCharacter = true,
+        )
+        val bothReady = KataribeNanoNavigationState(
+            modelReadinessState = ModelReadinessState.READY,
+            hasCreatedCharacter = true,
+        )
+
+        assertFalse(noModelNoCharacter.isStartGameEnabled)
+        assertFalse(modelReadyNoCharacter.isStartGameEnabled)
+        assertFalse(noModelWithCharacter.isStartGameEnabled)
+        assertTrue(bothReady.isStartGameEnabled)
+    }
 }

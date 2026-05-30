@@ -1,5 +1,6 @@
 package dev.picon.mobile.ondevice.kataribenano.ui.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,9 +16,10 @@ fun ModelStatusCard(
     modifier: Modifier = Modifier,
     modelDescriptor: LocalModelDescriptor? = null,
     description: String = modelStatusDescription(readinessState),
+    onClick: (() -> Unit)? = null,
 ) {
     TerminalCard(
-        modifier = modifier,
+        modifier = modifier.then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
         headlineContent = {
             Text(
                 text = "[MODEL STATUS]",

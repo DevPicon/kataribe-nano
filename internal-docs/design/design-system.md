@@ -347,11 +347,25 @@ Purpose:
 
 Guidelines:
 
-- StoryLog is the primary visual priority.
+- StoryLog is the primary visual priority. It fills the available vertical
+  space between the scene header and the declare action panel.
 - Free-text input remains central.
 - Quick actions support speed but do not replace typed input.
 - DiceResultCard must appear inline or near the relevant action so the player
   can see the mechanical result that drove the narration.
+- The story screen uses a compact sticky top bar (`< BACK` + title) instead
+  of the full `AppShellHeader`. The full header is only shown on Main Menu.
+- Declare Action is sticky at the bottom of the story screen (outside the
+  scrollable log area). It includes a `[DOSSIER]` button that opens a bottom
+  sheet with the character's stats, class, and loadout.
+- Active Dossier is not permanently visible in the story screen. It is
+  accessible via the DOSSIER sheet.
+- Return To Menu button is not present. Navigation back uses the `< BACK`
+  compact top bar button.
+- StoryLog auto-scrolls to the newest entry when entries are added, using
+  `LaunchedEffect(storyLog.size)` + `ScrollState.animateScrollTo(maxValue)`.
+  This uses a `Column` with `verticalScroll` in a `weight(1f)` region so the
+  log fills all available vertical space between the scene card and the input.
 
 ## Product Rules
 

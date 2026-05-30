@@ -1969,6 +1969,69 @@ the top row to be consistent with the Character Creation sheet.
 **Implementation commit**: `feat(ui): add model setup loading feedback and sheet polish`
 **Documentation commit**: `docs: mark Task 024B completed`
 
+---
+
+### Task 024C — Story Gameplay Conversational Layout Refactor
+
+**Status: Completed**
+
+**Goal**: Maximize playable vertical space in the story screen. Give the layout
+a messaging/chat feel (StoryLog fills available space, Declare Action is sticky
+at the bottom) while preserving the Arcane Console visual identity. This is a
+UI/layout-only refactor; no gameplay, resolver, or narration logic was changed.
+
+**Layout changes**:
+
+- **Outer `KataribeNanoAppRoot`**: The Scaffold content now branches by screen
+  instead of wrapping both screens in one `Column`. `AppShellHeader` is only
+  rendered for `AppScreen.MAIN_MENU`. `StoryGameplayScreen` receives
+  `fillMaxSize()` + safe-area padding directly from Scaffold.
+- **New `StoryGameplayScreen` layout**:
+  1. Compact sticky top bar — `< BACK` button + `STORY GAMEPLAY` title.
+  2. Content area (`weight(1f)`):
+     - `SceneHeaderCard` — compact (`bodySmall` text) variant of the old scene
+       card. Always visible, not scrollable.
+     - Scrollable log region (`weight(1f)` + `verticalScroll`):
+       - `StoryLog` — primary content.
+       - `DiceResultCard` — inline after log (if resolution has dice).
+       - `[PROMPT PREVIEW]` card — inline (if `latestPrompt` is set).
+  3. `DeclareActionSection` — sticky at the bottom of the screen (outside the
+     scrollable area). Contains the action input, quick action chips,
+     `[DOSSIER]` button, and `[RESOLVE ACTION]` button.
+- **Auto-scroll**: `LaunchedEffect(state.storyLog.size)` calls
+  `logScrollState.animateScrollTo(logScrollState.maxValue)` each time entries
+  are added, scrolling the log to the newest entry.
+- **Dossier bottom sheet**: Local `var isDossierOpen by remember` state in
+  `StoryGameplayScreen`. `DOSSIER` button opens a `ModalBottomSheet`
+  (`shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)`) showing the
+  character's name, class, stats, weapon, and abilities.
+- **Removed from story screen**: `[ACTIVE DOSSIER]` inline card, `RETURN TO
+  MENU` button, full `AppShellHeader` with tabs.
+
+**New private composables**:
+- `SceneHeaderCard(scene, modifier)` — compact scene display.
+- `DeclareActionSection(state, currentCharacter, ...)` — sticky bottom input.
+- `DossierSheetContent(character, onDismiss)` — dossier bottom sheet content.
+
+**Tests added**:
+- `backNavigationFromStoryGameplayGoesToMainMenu` in
+  `KataribeNanoNavigationStateTest.kt` — verifies `navigateTo(MAIN_MENU)` from
+  `STORY_GAMEPLAY` state correctly returns to main menu.
+
+**Files changed**:
+- `shared/…/ui/screens/KataribeNanoAppRoot.kt` — layout refactor
+- `shared/…/app/navigation/KataribeNanoNavigationStateTest.kt` — new test
+- `internal-docs/design/design-system.md` — Story/Gameplay screen guidelines
+- `internal-docs/development/mvp-development-plan.md` — Task 024C entry
+
+**Verification**:
+- `./gradlew :shared:compileCommonMainKotlinMetadata` — passed
+- `./gradlew :shared:testAndroidHostTest` — passed
+- `./gradlew :shared:iosSimulatorArm64Test` — passed
+
+**Implementation commit**: `refactor(ui): redesign story gameplay layout`
+**Documentation commit**: `docs: mark Task 024C completed`
+
 ## Phases
 
 ### Phase 0 — Repository Baseline

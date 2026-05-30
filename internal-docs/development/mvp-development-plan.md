@@ -1930,6 +1930,45 @@ double top gap (UIKit offset + Scaffold offset).
 **Implementation commit**: `fix(ui): clean header and normalize iOS top spacing`
 **Documentation commit**: `docs: mark Task 024A completed`
 
+---
+
+### Task 024B — Model Setup Sheet Loading Feedback and Sheet Polish
+
+**Status: Completed**
+
+**Goal**: Add visible feedback when the model is loading or verifying, slightly
+round the bottom sheet corners, and move the Model Setup sheet close action to
+the top row to be consistent with the Character Creation sheet.
+
+**Changes**:
+
+- `ModelSetupUiState`: added `isModelBusy` computed property (`true` when
+  `LOADING` or `VERIFYING`).
+- `KataribeNanoAppRoot.kt`:
+  - Both `ModalBottomSheet` calls: added
+    `shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)`.
+  - `ModelSetupSheetContent`: moved `[CLOSE]` `TerminalButton` from the
+    bottom of the column to a `Row(horizontalArrangement = Arrangement.End)`
+    at the top, matching the `CharacterCreationSheetContent` action-row
+    pattern.
+  - Added terminal spinner (`— \ | /`, 150 ms/frame via `LaunchedEffect` +
+    `delay`) displayed when `state.isModelBusy` is true. Label reads
+    `LOADING MODEL...` or `VERIFYING INTEGRITY...` in `primary` green.
+  - `LOAD MODEL` ActionChip `selected` state simplified to `state.isModelBusy`.
+- `ModelSetupUiStateTest.kt`: three new tests — `isModelBusy` true for
+  `LOADING`, `isModelBusy` true for `VERIFYING`, `canLoadModel` false during
+  `LOADING`.
+- `internal-docs/design/design-system.md`: added Bottom Sheet Conventions
+  section (corner radius, action row pattern, terminal spinner).
+
+**Verification**:
+- `./gradlew :shared:compileCommonMainKotlinMetadata` — passed
+- `./gradlew :shared:testAndroidHostTest` — passed
+- `./gradlew :shared:iosSimulatorArm64Test` — passed
+
+**Implementation commit**: `feat(ui): add model setup loading feedback and sheet polish`
+**Documentation commit**: `docs: mark Task 024B completed`
+
 ## Phases
 
 ### Phase 0 — Repository Baseline

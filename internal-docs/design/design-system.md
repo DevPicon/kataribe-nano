@@ -264,6 +264,40 @@ Guidelines:
 - Show whether the local model is available before gameplay begins.
 - Support the product rule that the game cannot start until readiness is met.
 
+## Bottom Sheet Conventions
+
+### Corner Radius
+
+Both `ModalBottomSheet` instances (Model Setup and Character Creation) use
+`RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)`. This keeps corners
+slightly rounded and consistent with the squared-edge visual language, while
+still distinguishing the sheet from a flat surface.
+
+Use 8.dp as the standard top-corner radius for all bottom sheets in the MVP.
+Do not use the Material3 default of 28.dp, which rounds too aggressively for
+the terminal aesthetic.
+
+### Sheet Action Row
+
+Place primary and dismiss actions in a `Row` at the **top** of the sheet
+content column, before any other UI elements. This mirrors a compact
+command-bar pattern and makes dismiss reachable without scrolling.
+
+- Character Creation sheet: `[CANCEL]` (secondary, left) / `[CREATE]`
+  (primary, right, disabled until valid)
+- Model Setup sheet: `[CLOSE]` (secondary, trailing/right)
+
+### Terminal Loading Spinner
+
+When the model is busy (LOADING or VERIFYING state), display an animated
+terminal spinner inline near the status message. The spinner cycles through
+the characters `— \ | /` at approximately 150 ms per frame using
+`LaunchedEffect` + `delay`. Show a short label next to the spinner frame
+character, for example `\ LOADING MODEL...` or `| VERIFYING INTEGRITY...`.
+
+Use `MaterialTheme.colorScheme.primary` (phosphor green) for the spinner text
+to make the active state visually distinct from the static status message.
+
 ## Screen Guidelines
 
 ### Main Menu

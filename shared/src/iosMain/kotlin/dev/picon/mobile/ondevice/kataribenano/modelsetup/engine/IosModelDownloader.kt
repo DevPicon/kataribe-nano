@@ -47,6 +47,14 @@ internal class IosModelDownloader(
         val finalPath = "$modelsDirectoryPath/${descriptor.localFilename}"
         val tempPath = "$finalPath.tmp"
 
+        // Guard: if the final file is already on disk, skip the network download.
+        // Correctness validation (size, SHA-256) is delegated to runtime.prepare(), which is
+        // called separately on LOAD MODEL. Re-download is only possible after deleteModel()
+        // removes the file, restoring MISSING state.
+        if (fileManager.fileExistsAtPath(finalPath)) {
+            return
+        }
+
         if (fileManager.fileExistsAtPath(tempPath)) {
             fileManager.removeItemAtPath(tempPath, error = null)
         }

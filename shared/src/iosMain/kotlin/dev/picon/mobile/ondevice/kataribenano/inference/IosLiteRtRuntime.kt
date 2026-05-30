@@ -65,12 +65,20 @@ class IosLiteRtRuntime internal constructor(
             return readinessState
         }
 
+        val prepareMark = TimeSource.Monotonic.markNow()
         val modelPath = "$modelsDirectoryPath/${modelDescriptor.localFilename}"
+
+        // A: File existence check
+        val statMark = TimeSource.Monotonic.markNow()
         val fileStatus = statOrNull(modelPath)
+        val statMs = statMark.elapsedNow().inWholeMilliseconds
         if (fileStatus == null) {
             readinessState = ModelReadinessState.MISSING
+            log("prepare: file not found — stat ${statMs}ms")
             return readinessState
         }
+        log("prepare: file found — ${fileStatus.size}B, stat ${statMs}ms")
+
         if ((fileStatus.mode and S_IFMT) != S_IFREG) {
             readinessState = ModelReadinessState.ERROR
             throw IosLiteRtRuntimeException(
@@ -92,7 +100,9 @@ class IosLiteRtRuntime internal constructor(
 
         readinessState = ModelReadinessState.DOWNLOADED
 
+        // B: File size validation
         modelDescriptor.expectedSizeBytes?.let { expectedSize ->
+            log("prepare: size check — expected ${expectedSize}B, actual ${fileStatus.size}B")
             if (fileStatus.size != expectedSize) {
                 readinessState = ModelReadinessState.ERROR
                 throw IosLiteRtRuntimeException(
@@ -104,6 +114,7 @@ class IosLiteRtRuntime internal constructor(
             }
         }
 
+        // C: SHA-256 verification
         readinessState = ModelReadinessState.VERIFYING
         modelDescriptor.sha256?.let { expectedSha256 ->
             log("prepare: verifying SHA-256 for ${modelDescriptor.localFilename} (${fileStatus.size} bytes)")
@@ -128,14 +139,26 @@ class IosLiteRtRuntime internal constructor(
         val loadMark = TimeSource.Monotonic.markNow()
 
         try {
+            // D: Session factory creation
+            val createMark = TimeSource.Monotonic.markNow()
             val newSession = sessionFactory.create(
                 modelPath = modelPath,
                 modelDescriptor = modelDescriptor,
             )
+            val createMs = createMark.elapsedNow().inWholeMilliseconds
+            log("prepare: session created — ${createMs}ms")
+
+            // E: session.load() — bridges to Swift Engine.initialize()
+            val initMark = TimeSource.Monotonic.markNow()
             newSession.initialize()
+            val initMs = initMark.elapsedNow().inWholeMilliseconds
+            log("prepare: session.load() complete — ${initMs}ms")
+
             session = newSession
+            // F: Total prepare time
             val loadMs = loadMark.elapsedNow().inWholeMilliseconds
-            log("prepare: model READY — load took ${loadMs}ms")
+            val prepareMs = prepareMark.elapsedNow().inWholeMilliseconds
+            log("prepare: model READY — load took ${loadMs}ms, total prepare ${prepareMs}ms")
             readinessState = ModelReadinessState.READY
             return readinessState
         } catch (exception: IosLiteRtRuntimeException) {

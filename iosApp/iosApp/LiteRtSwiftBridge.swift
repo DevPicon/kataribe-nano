@@ -39,10 +39,29 @@ final class LiteRtSwiftBridgeSession: NSObject, IosLiteRtBridgeSession {
 
         Task.detached { [modelPath = self.modelPath] in
             do {
+                // Resolve a persistent cache directory in Application Support so LiteRT-LM can
+                // reuse compiled runtime artifacts (kernels, quantization tables) across launches
+                // instead of rebuilding them on every cold load. This is separate from model weight
+                // storage, which lives in <Application Support>/models/. Falls back to the system
+                // temp directory if Application Support is unavailable.
+                let cacheDir: String
+                if let appSupport = FileManager.default.urls(
+                    for: .applicationSupportDirectory, in: .userDomainMask
+                ).first {
+                    let cacheURL = appSupport.appendingPathComponent("litert-cache")
+                    try? FileManager.default.createDirectory(
+                        at: cacheURL,
+                        withIntermediateDirectories: true,
+                        attributes: nil
+                    )
+                    cacheDir = cacheURL.path
+                } else {
+                    cacheDir = NSTemporaryDirectory()
+                }
                 let config = try EngineConfig(
                     modelPath: modelPath,
                     backend: .cpu(),
-                    cacheDir: NSTemporaryDirectory()
+                    cacheDir: cacheDir
                 )
                 let eng = Engine(engineConfig: config)
                 try await eng.initialize()

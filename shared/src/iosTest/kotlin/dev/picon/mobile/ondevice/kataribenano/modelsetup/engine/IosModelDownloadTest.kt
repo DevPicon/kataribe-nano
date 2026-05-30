@@ -125,6 +125,40 @@ class IosModelDownloadTest {
     }
 
     @Test
+    fun existingModelFileSkipsDownloadSource() {
+        val modelsDir = createTempModelsDirectory("guard-existing")
+        val descriptor = testDescriptor()
+        val finalPath = "$modelsDir/${descriptor.localFilename}"
+        writeFile(finalPath, "original-content".encodeToByteArray())
+        val source = FakeIosModelDownloadSource(content = "new-content")
+        val downloader = IosModelDownloader(modelsDir, source)
+
+        downloader.download(descriptor)
+
+        assertEquals(0, source.fetchCallCount, "Source must not be contacted when final file already exists.")
+        assertEquals("original-content", readFile(finalPath), "Existing file must not be overwritten.")
+    }
+
+    @Test
+    fun downloadProceedsAfterExistingFileIsDeleted() {
+        val modelsDir = createTempModelsDirectory("guard-delete-redownload")
+        val descriptor = testDescriptor()
+        val finalPath = "$modelsDir/${descriptor.localFilename}"
+        writeFile(finalPath, "original-content".encodeToByteArray())
+        val source = FakeIosModelDownloadSource(content = "new-content")
+        val downloader = IosModelDownloader(modelsDir, source)
+
+        downloader.download(descriptor)
+        assertEquals(0, source.fetchCallCount, "Source must not be contacted while file exists.")
+
+        NSFileManager.defaultManager.removeItemAtPath(finalPath, error = null)
+
+        downloader.download(descriptor)
+        assertEquals(1, source.fetchCallCount, "Source must be contacted after file is deleted.")
+        assertEquals("new-content", readFile(finalPath), "New content must be written after re-download.")
+    }
+
+    @Test
     fun missingUrlThrowsDownloadException() {
         val modelsDir = createTempModelsDirectory("missing-url")
         val descriptor = testDescriptor(downloadUrl = null)
@@ -373,11 +407,14 @@ class IosModelDownloadTest {
         private val content: String,
         private val statusCode: Int = 200,
     ) : IosModelDownloadSource {
+        var fetchCallCount: Int = 0
+
         override fun fetchToFile(
             url: String,
             destinationPath: String,
             onProgress: (Float) -> Unit,
         ): IosDownloadResult {
+            fetchCallCount++
             if (statusCode != 200) {
                 return IosDownloadResult(
                     statusCode = statusCode,

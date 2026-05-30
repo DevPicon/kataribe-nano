@@ -268,14 +268,16 @@ Guidelines:
 
 ### Corner Radius
 
-Both `ModalBottomSheet` instances (Model Setup and Character Creation) use
-`RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)`. This keeps corners
-slightly rounded and consistent with the squared-edge visual language, while
-still distinguishing the sheet from a flat surface.
+All `ModalBottomSheet` instances use `RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)`.
+This keeps corners slightly rounded and consistent with the squared-edge visual
+language while still distinguishing the sheet from a flat surface.
 
 Use 8.dp as the standard top-corner radius for all bottom sheets in the MVP.
 Do not use the Material3 default of 28.dp, which rounds too aggressively for
 the terminal aesthetic.
+
+Current sheets: Model Setup, Character Creation (CANCEL/CREATE), Dossier
+(CLOSE), Prompt Preview (CLOSE).
 
 ### Sheet Action Row
 
@@ -351,21 +353,77 @@ Guidelines:
   space between the scene header and the declare action panel.
 - Free-text input remains central.
 - Quick actions support speed but do not replace typed input.
-- DiceResultCard must appear inline or near the relevant action so the player
-  can see the mechanical result that drove the narration.
+- DiceResultCard must appear inline near the log after each action. It is
+  **collapsible** — default collapsed after each action resolve, expanded on tap.
+  Collapse state resets each time `state.storyLog.size` changes (one state per
+  action, not persistent).
 - The story screen uses a compact sticky top bar (`< BACK` + title) instead
   of the full `AppShellHeader`. The full header is only shown on Main Menu.
 - Declare Action is sticky at the bottom of the story screen (outside the
-  scrollable log area). It includes a `[DOSSIER]` button that opens a bottom
-  sheet with the character's stats, class, and loadout.
+  scrollable log area). It includes:
+  - `[DOSSIER]` button — opens a bottom sheet with the character's stats, class,
+    and loadout.
+  - `[PROMPT]` button — opens a bottom sheet showing the current LLM prompt
+    text. If no prompt is available, an empty-state message is shown.
+  - `[RESOLVE ACTION]` button — primary action, right-aligned.
+- SceneHeaderCard is **collapsible** — default collapsed, tap to expand/collapse.
+  Scene title is always visible in the collapsed state.
 - Active Dossier is not permanently visible in the story screen. It is
   accessible via the DOSSIER sheet.
+- Prompt preview is not shown inline in the story screen. It is accessible via
+  the `[PROMPT]` sheet.
 - Return To Menu button is not present. Navigation back uses the `< BACK`
   compact top bar button.
 - StoryLog auto-scrolls to the newest entry when entries are added, using
   `LaunchedEffect(storyLog.size)` + `ScrollState.animateScrollTo(maxValue)`.
   This uses a `Column` with `verticalScroll` in a `weight(1f)` region so the
   log fills all available vertical space between the scene card and the input.
+- The outermost story screen `Column` applies `Modifier.imePadding()` to push
+  content above the software keyboard on Android and iOS.
+
+### Collapsible Cards
+
+A collapsible card uses local `remember { mutableStateOf(false) }` state.
+Tapping anywhere on the card toggles expanded/collapsed. Default is collapsed.
+
+- **Collapsed state**: shows headline and a secondary "Tap to expand" hint in
+  `labelSmall` + `onSurfaceVariant` color.
+- **Expanded state**: shows the full card body content.
+- For cards that should reset on a model event (e.g., DiceResultCard after each
+  action), use `remember(eventKey) { mutableStateOf(false) }` so the key change
+  triggers a reset to collapsed.
+
+### Prompt Preview Sheet
+
+The LLM prompt text is exposed behind a `[PROMPT]` button in the Declare Action
+row. Tapping opens a `ModalBottomSheet` (8.dp top corners) with:
+
+- A `CLOSE` button at the top.
+- The prompt text in `bodySmall` + `onSurfaceVariant` if a prompt exists.
+- An empty-state message if `latestPrompt` is blank.
+
+This sheet is informational only — no actions are taken from it.
+
+## Platform Typography
+
+Android text sizes are reduced by 2sp relative to iOS to compensate for Android
+display density and default text scaling. This is implemented with an
+`expect/actual` pattern:
+
+- `expect val platformTypographyOffsetSp: Float` in `commonMain`.
+- Android actual: `-2f`.
+- iOS actual: `0f`.
+
+`ArcaneTypography` is initialized `by lazy { }` and converts each font size
+using `(baseSize + offset).sp` float arithmetic before calling `.sp`, because
+`TextUnit.plus(TextUnit)` is not available in the Compose Multiplatform common
+source set.
+
+## Character Name
+
+Character names are limited to a maximum of 40 characters. This is enforced in
+`CharacterCreationUiState.withName()` via `.take(MAX_NAME_LENGTH)`. The name
+input field uses `singleLine = true` to prevent multi-line entry.
 
 ## Product Rules
 

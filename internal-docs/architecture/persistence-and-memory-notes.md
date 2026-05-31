@@ -75,6 +75,20 @@ vector store. Recap:
 - Grows by replacement (new events replace old ones), not by accumulation
 - Does not require a vector index or embedding
 
+**Recap schema (Task 025A):**
+
+Recap is persisted as a `RecapState` — a structured list of `RecapEntry`
+objects, not a raw string or transcript blob. Each `RecapEntry` carries:
+`id`, `summary`, `importance` (`Float` in `[0.0, 1.0]`), `sourceSceneId`,
+`sourceTurn`, `tags`, `createdAtTurn`, and `shouldPromoteToMemory`.
+
+`RecapState` also carries session-scoped metadata: `maxEntries` (default 5),
+`currentSceneId`, `lastUpdatedTurn`, and `lastUpdatedSceneId`.
+
+Task 026 must persist this schema as part of `GameSnapshot` or `GameProgress`.
+Task 026 must not invent a different shape. See `context-management.md` for the
+full field-by-field contract.
+
 Recap persistence is a prerequisite for Task 026 (recap restore on session
 resume).
 
@@ -110,7 +124,20 @@ The `RetrievalEngine` reads from the `VectorStore` and supplies bounded results
 to `NarrationOrchestrator`. Prompt assembly and narration never touch the
 `VectorStore` directly.
 
-For the full bounded context strategy, see:
+**Update-vs-insert rule (Task 025A):**
+
+When Task 029 encounters a new event involving an entity already in the vector
+store, it must update the existing `MemoryEntry` rather than inserting a
+duplicate. Stable entities matched for update include: named NPCs, named
+locations, quest/thread IDs, named factions, and plot-relevant named objects.
+A new entry is inserted only for wholly new entities, distinct occurrences that
+should remain separate, or major irreversible state transitions where the old
+and new state both carry narrative weight.
+
+MVP deduplication uses: explicit source IDs → normalized entity name →
+category + name. Text similarity matching is deferred to a later task.
+
+For the full extraction rules and update-vs-insert guidance, see:
 `internal-docs/architecture/context-management.md`
 
 ## Memory Contract Details (Task 020 / Task 020A)

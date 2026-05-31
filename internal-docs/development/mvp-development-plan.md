@@ -2262,6 +2262,78 @@ The source of truth for context handling. Covers:
 
 **Implementation commit**: `1e5b203` — `docs(architecture): define context management strategy`
 
+---
+
+### Task 025A — Context Strategy Hardening
+
+**Status: Completed**
+
+**Goal**: Harden Task 025 documentation to close the prerequisites identified
+by the Task 025 independent review before Task 026 (recap persistence) can
+safely begin. Documentation only — no code changes.
+
+**Motivation**: Task 025 independent review concluded PARTIALLY COMPLETE.
+Four gaps blocked Task 026:
+1. Recap schema undefined — Task 026 could not know what to persist.
+2. Recap age and promotion threshold undefined — Task 027 and Task 029 would
+   invent incompatible thresholds independently.
+3. Per-entry lore token budget unenforced — lore section could silently overflow
+   even with the 5-entry cap.
+4. Update-vs-insert rule missing — Task 029 would produce duplicate vector store
+   entries for recurring entities with no deduplication strategy.
+
+**What this task does NOT change**:
+- No code modifications
+- No persistence implementation
+- No summarization implementation
+- No retrieval implementation
+- No vector database changes
+- No prompt builder changes
+- No UI changes
+- No platform code changes
+
+**Deliverables**:
+
+**Updated: `internal-docs/architecture/context-management.md`**
+- Added "Recap Schema Contract" section: `RecapState` and `RecapEntry` field
+  tables, contract rules, Task 026 note.
+- Added "Recap Age and Promotion Threshold" section: promotion candidate rules
+  (2 completed scenes or 10 actions), promotion condition (`importance >= 0.7`),
+  immediate promotion rule (`importance >= 0.9`), tie-breaking order (4 rules),
+  and mid-scene recap update guidance with concrete examples.
+- Added "Per-entry lore token budget" subsection in Memory strategy: 40–80
+  token target, enforcement responsibility order (creation → retrieval →
+  assembly), deferred mechanism decision.
+- Added "Update-vs-insert rule" subsection in Future Memory Extraction: stable
+  entity list, insert-only conditions, MVP deduplication heuristic (source ID →
+  normalized name → category + name; fuzzy matching deferred).
+- Added "Budget conflict priority" subsection in Guardrails: 7-step reduction
+  order when prompt exceeds ≤2048-token target.
+- Updated Revision History.
+
+**Updated: `internal-docs/architecture/persistence-and-memory-notes.md`**
+- Added recap schema summary (RecapState / RecapEntry) to the short-term recap
+  section, with explicit Task 026 contract note.
+- Added update-vs-insert rule summary to future extraction boundaries section.
+
+**Updated: `internal-docs/architecture/prompt-assembly.md`**
+- Added "Per-Entry Lore Token Budget" subsection under the Lore Cap section:
+  40–80 token target, enforcement order, Task 028/029 deferred decision.
+
+**Verification**:
+- `git diff --check` — passed (no whitespace errors)
+- No Gradle tests required: documentation-only task
+
+**Task relationships**:
+- Task 025A addresses Task 025 independent review findings
+- Task 025A closes all prerequisites for Task 026
+- Task 026 must use the `RecapState` schema and thresholds defined here
+- Task 027 must use the recap age and promotion threshold rules defined here
+- Task 028 must define the lore per-entry enforcement mechanism
+- Task 029 must implement the update-vs-insert rule and deduplication heuristic
+
+**Implementation commit**: TBD — `docs(architecture): harden context strategy before recap persistence`
+
 ## Phases
 
 ### Phase 0 — Repository Baseline

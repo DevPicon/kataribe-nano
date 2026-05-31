@@ -209,6 +209,23 @@ small-context strategy and prevents accidental context explosion.
 The cap can be adjusted per call by setting `maxRetrievedLore` explicitly in
 `PromptBuildInput`, but the default of 5 should be sufficient for MVP narration.
 
+### Per-Entry Lore Token Budget
+
+Each retrieved lore entry should target **40–80 tokens** of assembled text.
+Prompt assembly must not blindly render arbitrarily long lore entries. If a
+lore entry exceeds this range, it should be compressed before or during prompt
+assembly.
+
+The preferred enforcement order is:
+1. `MemoryEntry` creation time (Task 029) — store concise entries.
+2. `RetrievalEngine` (Task 028) — truncate or compress before returning results.
+3. Prompt assembly — final safety cap as a last defense.
+
+The exact enforcement mechanism is decided by Task 028 and Task 029. Prompt
+assembly acts as the last line of defense in all cases.
+
+See `context-management.md` for the full per-entry budget rationale.
+
 ### Audit Note
 
 Retrieved lore is intentionally not propagated into `NarrationInput`. It is

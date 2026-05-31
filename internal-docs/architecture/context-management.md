@@ -250,6 +250,107 @@ is the job of the future memory extraction system (Task 029).
 
 ---
 
+## Recap Schema Contract
+
+Recap is stored as a structured list, not as a raw transcript or unstructured
+prose blob.
+
+### RecapState
+
+| Field | Type | Description |
+|---|---|---|
+| `entries` | `List<RecapEntry>` | Ordered list of summarized events, newest last. Capped at `maxEntries`. |
+| `maxEntries` | `Int` | Hard cap on entry count. Default: 5. |
+| `currentSceneId` | `String?` | Scene ID active when recap was last updated. |
+| `lastUpdatedTurn` | `Int?` | Turn number of the most recent recap update. |
+| `lastUpdatedSceneId` | `String?` | Scene ID of the most recent recap update. |
+
+### RecapEntry
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | `String` | Stable identifier for this entry (UUID or slug). |
+| `summary` | `String` | Summarized factual event in plain prose. |
+| `importance` | `Float` | In `[0.0, 1.0]`. Governs retention and promotion priority. |
+| `sourceSceneId` | `String?` | Scene ID where the event occurred. |
+| `sourceTurn` | `Int?` | Turn number where the event occurred. |
+| `tags` | `List<String>` | Optional classification tags (e.g. `"npc"`, `"quest"`, `"location"`). |
+| `createdAtTurn` | `Int?` | Turn when this entry was first added to recap. |
+| `shouldPromoteToMemory` | `Boolean` | When true: entry is a candidate for lore extraction at the next checkpoint. |
+
+### Contract rules
+
+- Recap is not a single unstructured blob.
+- Recap is not raw transcript.
+- Recap is not prior narration output.
+- Recap entries are summarized factual events written by the game system, not
+  by the narrator.
+- Max 5 entries enforced via `RecapState.maxEntries`.
+- `RecapEntry.importance` uses the same `[0.0, 1.0]` scale as `MemoryEntry`.
+
+### Task 026 note
+
+Task 026 (recap persistence) must persist `RecapState` as part of `GameSnapshot`
+or `GameProgress`. Task 026 must not invent a different schema shape. The exact
+Kotlin class names and field types are implementation decisions for Task 026, but
+the logical structure defined here is the contract.
+
+---
+
+## Recap Age and Promotion Threshold
+
+### When recap entries should be promoted or dropped
+
+Recap entries age out as new events accumulate. The following rules govern when
+an entry should be promoted to long-term memory, dropped, or retained.
+
+**Promotion candidates:**
+
+An entry becomes a promotion candidate when:
+- It is older than 2 completed scenes, OR
+- It is older than 10 player actions from the current turn.
+
+**Promotion condition:**
+
+A promotion candidate is extracted to the vector store as a `MemoryEntry` only
+when `importance >= 0.7`. If `importance < 0.7`, the entry may be dropped when
+recap needs to make room for newer entries.
+
+**Immediate promotion:**
+
+Entries with `importance >= 0.9` should be promoted to long-term memory
+immediately, without waiting for the 2-scene or 10-action threshold. These
+represent world-changing, irreversible events that must survive beyond recap
+lifespan.
+
+**Tie-breaking:**
+
+When recap exceeds `maxEntries`, resolve conflicts in this order:
+
+1. Keep higher importance entries first.
+2. If importance is equal, keep more recent entries first.
+3. Prefer unresolved consequences over resolved events at equal importance and
+   recency.
+4. Drop the lowest-importance, oldest, resolved events first.
+
+### Mid-scene recap updates
+
+Recap can update mid-scene when a major event occurs. Scene-boundary checkpoints
+are the default trigger, but the following events warrant immediate mid-scene
+addition:
+
+- A critical failure that changes future consequences for the player.
+- An NPC makes a meaningful promise or threat.
+- The player obtains a key item or plot-relevant object.
+- A new named location is discovered.
+- A major combat injury or victory that leaves a lasting consequence.
+
+Mid-scene additions do not replace sections F and G — those always carry the
+immediate player action and resolution result. Mid-scene recap entries record
+the durable consequence, not the per-turn detail.
+
+---
+
 ## Memory (Retrieved Lore) Strategy
 
 ### What retrieved lore is
@@ -314,6 +415,29 @@ This means a player could encounter references to events from many sessions ago
 without the prompt ever carrying the full session transcript. The retrieval
 system surfaces only what matters for this turn.
 
+### Per-entry lore token budget
+
+Each retrieved lore entry should target **40–80 tokens** of assembled text.
+Long memory entries must be compressed before prompt insertion.
+
+The 5-entry lore cap combined with a 40–80 token per-entry target produces
+a lore section of 200–400 tokens — within the section guidance of 0–300 tokens
+at typical prompt density.
+
+**Enforcement responsibility:**
+
+Prompt assembly is the last defense against oversized lore entries. The
+preferred enforcement order is:
+
+1. At `MemoryEntry` creation time — store entries that are already concise.
+2. In `RetrievalEngine` — truncate or compress entries before returning results.
+3. In prompt assembly — apply a final safety cap if entries remain too long.
+
+Task 028 (retrieval integration) and Task 029 (memory extraction) must define
+the exact enforcement mechanism. The decision is deferred to those tasks, but
+prompt assembly must not blindly render arbitrarily long lore entries regardless
+of the enforcement point chosen.
+
 ---
 
 ## Future Memory Extraction Rules (Task 029 Guidance)
@@ -372,6 +496,39 @@ would:
 
 Batch extraction at scene/checkpoint boundaries is safer and produces cleaner
 entries.
+
+### Update-vs-insert rule
+
+When the extraction engine encounters a new event involving an entity that
+already exists in the vector store, it should **update the existing entry**
+rather than inserting a duplicate.
+
+**Update the existing entry** when the new event involves a stable entity:
+- A named NPC (matched by name and category)
+- A named location (matched by name)
+- A quest or thread (matched by quest ID or thread title)
+- A named faction or organization
+- A plot-relevant named object
+
+**Insert a new entry** only when:
+- The event represents a wholly new entity not already in the vector store.
+- The event represents a distinct occurrence that should remain separate from
+  the existing entry (e.g., a second encounter with a location that reveals
+  fundamentally different information).
+- A major irreversible state transition should be preserved alongside the prior
+  state (e.g., "Lyra was an ally" and "Lyra betrayed the player" are separate
+  entries if the transition itself is narratively load-bearing).
+
+**MVP deduplication heuristic:**
+
+During MVP, use the following matching order:
+1. Explicit source IDs when available (entity key, quest ID, scene ID).
+2. Normalized title or key match (case-insensitive, trimmed entity name).
+3. Category + entity name combination (e.g., `NPC / Seraphine`).
+4. Text similarity is deferred — do not implement fuzzy matching now.
+
+When in doubt, update rather than insert. Duplicate entries dilute retrieval
+ranking and waste vector store space.
 
 ---
 
@@ -472,6 +629,29 @@ The following rules are mandatory. No implementation should break them.
   the recap budget, older events should be dropped or summarized into a single
   line. The oldest low-importance events are dropped first.
 
+### Budget conflict priority
+
+When the assembled prompt exceeds the ≤2048-token target, reduce sections in
+this order:
+
+1. **Drop lowest-relevance lore entries first.** Remove retrieved lore entries
+   with the lowest `relevanceScore` until the budget is satisfied.
+2. **Compress recap entries.** Shorten or drop the oldest, lowest-importance
+   recap entries until recap fits the budget.
+3. **Compress current scene descriptive detail.** Remove ambient scene flavor
+   while preserving actionable facts (targets, HP, active threats, spatial
+   constraints relevant to the current turn).
+4. **Compress character loadout detail.** Remove secondary loadout items while
+   preserving class, core stats, and active abilities.
+5. **Never remove the latest player action.** Section F is mandatory.
+6. **Never remove the deterministic resolution result.** Section G is mandatory.
+7. **Never remove core system rules.** Section A is mandatory.
+
+This order ensures the model always receives the minimum context required to
+narrate correctly: who the player character is (class and stats), what the
+player declared, and what the engine resolved. Long-term memory and ambient
+context yield to these invariants.
+
 ### Future failure modes to watch for
 
 - **Lore retrieval noise**: If the retrieval system is poorly tuned, it will
@@ -525,3 +705,10 @@ The following rules are mandatory. No implementation should break them.
 - **Task 025** — Initial document. Established bounded context philosophy,
   section budget, recap strategy, lore strategy, memory extraction heuristics,
   canonical assembly order, and guardrails.
+
+- **Task 025A** — Context strategy hardening. Added: recap schema contract
+  (`RecapState` / `RecapEntry`), recap age and promotion threshold rules,
+  mid-scene recap update guidance, per-entry lore token budget, enforcement
+  responsibility order, update-vs-insert rule for memory extraction, MVP
+  deduplication heuristic, and budget conflict priority (section reduction
+  order when prompt exceeds target). Closes prerequisites for Task 026.

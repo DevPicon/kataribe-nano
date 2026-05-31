@@ -2332,7 +2332,7 @@ Four gaps blocked Task 026:
 - Task 028 must define the lore per-entry enforcement mechanism
 - Task 029 must implement the update-vs-insert rule and deduplication heuristic
 
-**Implementation commit**: TBD — `docs(architecture): harden context strategy before recap persistence`
+**Implementation commit**: `b2924a3` — `docs(architecture): harden context strategy before recap persistence`
 
 ## Phases
 

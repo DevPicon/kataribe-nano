@@ -2260,7 +2260,7 @@ The source of truth for context handling. Covers:
 - Task 028 (retrieval integration) depends on Task 025 for lore budget rules
 - Task 029 (memory extraction) depends on Task 025 for importance heuristics
 
-**Implementation commit**: TBD — `docs(architecture): define context management strategy`
+**Implementation commit**: `1e5b203` — `docs(architecture): define context management strategy`
 
 ## Phases
 

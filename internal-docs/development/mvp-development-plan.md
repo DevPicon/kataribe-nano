@@ -2125,6 +2125,52 @@ platform-specific font sizing, and character name length enforcement.
 **Implementation commit**: `refactor(ui): redesign story gameplay layout`
 **Documentation commit**: `docs: mark Task 024C completed`
 
+---
+
+### Task 024D — iOS Scroll Container Fix
+
+**Status: Completed**
+
+**Goal**: Fix iOS scrolling in the Story Gameplay log and all bottom sheets by
+replacing `Column + verticalScroll` containers with `LazyColumn`. Shared Compose
+UI only — no inference, model loading, gameplay, or persistence changes.
+
+**Root cause**: `Column + verticalScroll` in Compose Multiplatform conflicts
+with iOS's native gesture recognizer system. Inside `ModalBottomSheet`, the
+sheet's swipe-to-dismiss gesture takes priority over the nested vertical scroll.
+The story log's `Column + weight(1f) + verticalScroll` layout also fails to
+scroll on iOS.
+
+**Fix**: Replace all affected scrollable containers with `LazyColumn`, which
+uses native-aware scroll handling and properly coordinates with
+`ModalBottomSheet`'s swipe-to-dismiss gesture.
+
+**Containers converted** (all in `KataribeNanoAppRoot.kt`):
+- Story Gameplay log — `LazyColumn` with keyed `item {}` blocks for `StoryLog`
+  and dice card; auto-scroll changed from `animateScrollTo(maxValue)` to
+  `animateScrollToItem(Int.MAX_VALUE)`
+- Character Creation sheet — header row, creation card, loadout panel, stats
+  panel, breakdown panel each as separate `item {}` blocks
+- Model Setup sheet — close button row, status card, lifecycle card each as
+  `item {}`
+- Dossier sheet — close button row and dossier card as `item {}`
+- Prompt Preview sheet — close button row and prompt card as `item {}`
+
+**No behavior changes**: Gameplay logic, narration, model loading, inference
+adapters, and persistence are untouched. Android layout is unaffected —
+`LazyColumn` renders identically to `Column + verticalScroll` for bounded content.
+
+**Files changed**:
+- `shared/…/ui/screens/KataribeNanoAppRoot.kt` — five containers converted
+
+**Verification**:
+- `./gradlew :shared:compileCommonMainKotlinMetadata` — passed
+- `./gradlew :shared:testAndroidHostTest` — passed
+- `./gradlew :shared:iosSimulatorArm64Test` — passed (16 tests)
+
+**Implementation commit**: `3fa1d71` — `fix(ui): use LazyColumn for iOS scroll containers`
+**Documentation commit**: TBD — `docs: mark Task 024D completed`
+
 ## Phases
 
 ### Phase 0 — Repository Baseline

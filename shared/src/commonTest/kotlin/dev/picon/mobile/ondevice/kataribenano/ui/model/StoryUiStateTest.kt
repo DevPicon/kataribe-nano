@@ -4,6 +4,10 @@ import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterClass
 import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterStats
 import dev.picon.mobile.ondevice.kataribenano.character.model.PlayerCharacter
 import dev.picon.mobile.ondevice.kataribenano.dice.engine.DiceEngine
+import dev.picon.mobile.ondevice.kataribenano.game.model.GameProgress
+import dev.picon.mobile.ondevice.kataribenano.game.model.GameSnapshot
+import dev.picon.mobile.ondevice.kataribenano.game.model.RecapEntry
+import dev.picon.mobile.ondevice.kataribenano.game.model.RecapState
 import dev.picon.mobile.ondevice.kataribenano.dice.model.AttributeRollResult
 import dev.picon.mobile.ondevice.kataribenano.dice.model.D20CheckResult
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DiceCheck
@@ -98,6 +102,100 @@ class StoryUiStateTest {
         assertEquals(StoryEntryType.NARRATION, appendedEntries[2].type)
         assertContains(appendedEntries[2].text, "Intent: I inspect the obsidian gate for hidden sigils.")
         assertContains(appendedEntries[2].text, "Outcome: success.")
+    }
+
+    @Test
+    fun completedTurnAddsRecapEntry() {
+        val state = StoryUiState.createMock()
+            .withSelectedActionType(ActionType.INSPECT)
+            .withActionInput("I inspect the obsidian gate.")
+
+        val nextState = runSuspend {
+            state.submitAction(
+                character = storyCharacter(),
+                actionResolver = DefaultActionResolver(FakeDiceEngine(15)),
+                narrationOrchestrator = narrationOrchestrator,
+            )
+        }
+
+        // Completed turn with no validation error — recap must have one new entry.
+        assertNull(nextState.validationMessage)
+        assertEquals(1, nextState.recapState.entries.size)
+    }
+
+    @Test
+    fun incompleteTurnDoesNotAddRecapEntry() {
+        val state = StoryUiState.createMock()
+            .withActionInput("I try to open the gate.")
+
+        // No character — triggers validation error.
+        val nextState = runSuspend {
+            state.submitAction(
+                character = null,
+                actionResolver = DefaultActionResolver(FakeDiceEngine(15)),
+                narrationOrchestrator = narrationOrchestrator,
+            )
+        }
+
+        assertNotNull(nextState.validationMessage)
+        assertEquals(0, nextState.recapState.entries.size)
+    }
+
+    @Test
+    fun recapStringFromStateIsUsedInNarrationPrompt() {
+        val existingEntry = RecapEntry(
+            id = "prior",
+            summary = "Mira found the vault key earlier.",
+            importance = 0.6f,
+        )
+        val state = StoryUiState.createMock().copy(
+            recapState = RecapState(entries = listOf(existingEntry)),
+        ).withSelectedActionType(ActionType.INSPECT)
+            .withActionInput("I inspect the gate.")
+
+        val nextState = runSuspend {
+            state.submitAction(
+                character = storyCharacter(),
+                actionResolver = DefaultActionResolver(FakeDiceEngine(15)),
+                narrationOrchestrator = narrationOrchestrator,
+            )
+        }
+
+        // The prompt should include the prior recap text.
+        assertContains(nextState.latestPrompt, "Mira found the vault key earlier.")
+    }
+
+    @Test
+    fun fromSnapshotRestoresRecapState() {
+        val recapState = RecapState(
+            entries = listOf(
+                RecapEntry(
+                    id = "e1",
+                    summary = "Mira crossed the bridge.",
+                    importance = 0.7f,
+                    createdAtTurn = 3,
+                ),
+            ),
+        )
+        val snapshot = GameSnapshot(
+            progress = GameProgress(currentSceneId = "bridge"),
+            recapState = recapState,
+        )
+
+        val restored = StoryUiState.fromSnapshot(snapshot)
+
+        assertEquals(recapState, restored.recapState)
+        assertEquals(1, restored.recapState.entries.size)
+        assertEquals("Mira crossed the bridge.", restored.recapState.entries.first().summary)
+    }
+
+    @Test
+    fun fromSnapshotWithEmptyStoryLogUsesDefaultLog() {
+        val snapshot = GameSnapshot()
+
+        val restored = StoryUiState.fromSnapshot(snapshot)
+
+        assertTrue(restored.storyLog.isNotEmpty())
     }
 
     @Test

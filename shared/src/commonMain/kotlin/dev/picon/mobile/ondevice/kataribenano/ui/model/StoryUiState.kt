@@ -2,6 +2,9 @@ package dev.picon.mobile.ondevice.kataribenano.ui.model
 
 import dev.picon.mobile.ondevice.kataribenano.character.model.PlayerCharacter
 import dev.picon.mobile.ondevice.kataribenano.game.engine.ActionResolver
+import dev.picon.mobile.ondevice.kataribenano.game.model.RecapEntry
+import dev.picon.mobile.ondevice.kataribenano.game.model.RecapState
+import dev.picon.mobile.ondevice.kataribenano.game.model.GameSnapshot
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.LocalNarrationException
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.NarrationOrchestrator
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionTarget
@@ -23,6 +26,7 @@ data class StoryUiState(
     val latestPrompt: String = "",
     val validationMessage: String? = null,
     val isGeneratingNarration: Boolean = false,
+    val recapState: RecapState = RecapState(),
 ) {
     val pendingAction: PlayerAction?
         get() = actionInput.trim()
@@ -74,7 +78,10 @@ data class StoryUiState(
                 recentEntries = storyLog.takeLast(6),
             )
         )
-        val recap = buildRecap()
+
+        // Use current recapState for this turn's prompt; new entry is added after narration.
+        val recap = recapState.toRecapString()
+
         val narration = try {
             narrationOrchestrator.narrate(
                 resolution = resolution,
@@ -87,6 +94,7 @@ data class StoryUiState(
                 validationMessage = exception.message ?: "Local narration is unavailable.",
             )
         }
+
         val updatedLog = storyLog +
             StoryEntry(
                 id = "action-${storyLog.size}",
@@ -101,20 +109,32 @@ data class StoryUiState(
                 text = narration.text,
             )
 
+        val turnNumber = storyLog.size
+        val recapEntry = RecapEntry(
+            id = "turn-recap-$turnNumber",
+            summary = buildTurnSummary(resolution),
+            importance = if (resolution.success) 0.5f else 0.4f,
+            sourceSceneId = scene.id,
+            sourceTurn = turnNumber,
+            createdAtTurn = turnNumber,
+        )
+        val updatedRecapState = recapState.withEntry(recapEntry)
+            .copy(currentSceneId = scene.id)
+
         return copy(
             storyLog = updatedLog,
             latestResolution = resolution,
             latestPrompt = narration.prompt,
             actionInput = "",
             validationMessage = null,
+            recapState = updatedRecapState,
         )
     }
 
-    private fun buildRecap(): String {
-        return storyLog
-            .takeLast(4)
-            .joinToString(separator = " ") { entry -> entry.text }
-            .trim()
+    private fun buildTurnSummary(resolution: SceneResolutionResult): String {
+        val outcome = if (resolution.success) "Succeeded" else "Failed"
+        val shortInput = resolution.action.rawInput.take(60).trimEnd()
+        return "${resolution.action.type.name}: $shortInput. $outcome."
     }
 
     companion object {
@@ -124,6 +144,20 @@ data class StoryUiState(
             scene = scene,
             storyLog = defaultStoryLog(scene),
         )
+
+        /**
+         * Restores story UI state from a persisted [GameSnapshot].
+         * Uses the snapshot's [GameSnapshot.recapState] for prompt continuity.
+         * Falls back to the default scene and log if the snapshot has no story data.
+         */
+        fun fromSnapshot(snapshot: GameSnapshot): StoryUiState {
+            val scene = snapshot.currentScene ?: defaultStoryScene()
+            return StoryUiState(
+                scene = scene,
+                storyLog = snapshot.storyLog.ifEmpty { defaultStoryLog(scene) },
+                recapState = snapshot.recapState,
+            )
+        }
     }
 }
 

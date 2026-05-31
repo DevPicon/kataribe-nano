@@ -84,4 +84,18 @@ data class CharacterCreationUiState(
             validationMessage = "${character.name}, ${characterClass.displayName}, is ready for deployment.",
         )
     }
+
+    companion object {
+        /**
+         * Restores character creation state from a persisted [PlayerCharacter].
+         * The restored state has [createdCharacter] set so gameplay can continue immediately.
+         * Dice roll breakdowns are not restored (they are display artifacts, not gameplay state).
+         */
+        fun fromSnapshot(character: PlayerCharacter): CharacterCreationUiState =
+            CharacterCreationUiState(
+                characterName = character.name,
+                selectedClass = character.characterClass,
+                createdCharacter = character,
+            )
+    }
 }

@@ -5,6 +5,8 @@ import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterStats
 import dev.picon.mobile.ondevice.kataribenano.character.model.PlayerCharacter
 import dev.picon.mobile.ondevice.kataribenano.game.model.GameProgress
 import dev.picon.mobile.ondevice.kataribenano.game.model.GameSnapshot
+import dev.picon.mobile.ondevice.kataribenano.game.model.RecapEntry
+import dev.picon.mobile.ondevice.kataribenano.game.model.RecapState
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.startCoroutine
@@ -81,6 +83,63 @@ class InMemoryGameSnapshotStoreTest {
         runSuspend { store.save(replacement) }
 
         assertEquals(replacement, runSuspend { store.load() })
+    }
+
+    @Test
+    fun saveLoadPreservesRecapState() {
+        val recapState = RecapState(
+            entries = listOf(
+                RecapEntry(
+                    id = "e1",
+                    summary = "Mira found the vault key.",
+                    importance = 0.7f,
+                    sourceSceneId = "library",
+                    createdAtTurn = 3,
+                ),
+            ),
+            currentSceneId = "library",
+            lastUpdatedTurn = 3,
+        )
+        val store = InMemoryGameSnapshotStore()
+        val snap = snapshot(sceneId = "library", recap = "Mira found the key.").copy(
+            recapState = recapState,
+        )
+
+        runSuspend { store.save(snap) }
+
+        assertEquals(recapState, runSuspend { store.load() }?.recapState)
+    }
+
+    @Test
+    fun overwritePreservesLatestRecapState() {
+        val store = InMemoryGameSnapshotStore()
+        val firstRecap = RecapState(
+            entries = listOf(RecapEntry(id = "r1", summary = "First event.", importance = 0.5f))
+        )
+        val secondRecap = RecapState(
+            entries = listOf(RecapEntry(id = "r2", summary = "Second event.", importance = 0.6f))
+        )
+
+        runSuspend { store.save(snapshot("scene-a", "First.").copy(recapState = firstRecap)) }
+        runSuspend { store.save(snapshot("scene-b", "Second.").copy(recapState = secondRecap)) }
+
+        val loaded = runSuspend { store.load() }
+        assertEquals(secondRecap, loaded?.recapState)
+    }
+
+    @Test
+    fun clearRemovesRecapState() {
+        val store = InMemoryGameSnapshotStore(
+            initialSnapshot = snapshot("gate", "Mira stands at the gate.").copy(
+                recapState = RecapState(
+                    entries = listOf(RecapEntry(id = "e1", summary = "Gate is sealed.", importance = 0.5f))
+                )
+            )
+        )
+
+        runSuspend { store.clear() }
+
+        assertNull(runSuspend { store.load() })
     }
 
     private fun snapshot(sceneId: String, recap: String): GameSnapshot = GameSnapshot(

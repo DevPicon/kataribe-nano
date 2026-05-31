@@ -12,6 +12,7 @@ import dev.picon.mobile.ondevice.kataribenano.story.model.StoryEntryType
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.test.assertNotNull
 
 class GameSnapshotTest {
 
@@ -117,6 +118,55 @@ class GameSnapshotTest {
         assertEquals("moonwell", snapshot.currentSceneId)
         assertEquals("The well is active again.", snapshot.recap)
         assertEquals(null, snapshot.currentScene)
+    }
+
+    @Test
+    fun snapshotHasEmptyRecapStateByDefault() {
+        val snapshot = GameSnapshot()
+
+        assertTrue(snapshot.recapState.entries.isEmpty())
+        assertEquals(5, snapshot.recapState.maxEntries)
+    }
+
+    @Test
+    fun snapshotPreservesRecapStateVerbatim() {
+        val recapState = RecapState(
+            entries = listOf(
+                RecapEntry(
+                    id = "e1",
+                    summary = "Mira defeated the bandit leader.",
+                    importance = 0.8f,
+                    sourceSceneId = "bandit-camp",
+                    createdAtTurn = 5,
+                ),
+            ),
+            currentSceneId = "bandit-camp",
+            lastUpdatedTurn = 5,
+        )
+
+        val snapshot = GameSnapshot(recapState = recapState)
+
+        assertEquals(recapState, snapshot.recapState)
+        assertEquals(1, snapshot.recapState.entries.size)
+        assertEquals("Mira defeated the bandit leader.", snapshot.recapState.entries.first().summary)
+    }
+
+    @Test
+    fun snapshotRecapStateIsIndependentFromProgressRecap() {
+        val recapEntries = listOf(
+            RecapEntry(id = "e1", summary = "The gate opened.", importance = 0.6f),
+        )
+        val snapshot = GameSnapshot(
+            progress = GameProgress(
+                currentSceneId = "sanctum",
+                recap = "Legacy string recap.",
+            ),
+            recapState = RecapState(entries = recapEntries),
+        )
+
+        assertEquals("Legacy string recap.", snapshot.recap)
+        assertNotNull(snapshot.recapState.entries.firstOrNull())
+        assertEquals("The gate opened.", snapshot.recapState.entries.first().summary)
     }
 
     private fun completeStats(): CharacterStats = CharacterStats(

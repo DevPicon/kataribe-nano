@@ -7,11 +7,15 @@ import dev.picon.mobile.ondevice.kataribenano.app.navigation.KataribeNanoNavigat
 import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterClass
 import dev.picon.mobile.ondevice.kataribenano.dice.engine.DefaultDiceEngine
 import dev.picon.mobile.ondevice.kataribenano.game.engine.DefaultActionResolver
+import dev.picon.mobile.ondevice.kataribenano.game.model.GameProgress
+import dev.picon.mobile.ondevice.kataribenano.game.model.GameSnapshot
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.engine.LocalModelManager
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.DefaultLocalModels
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.ModelReadinessState
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.LocalNarrator
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.NarrationOrchestrator
+import dev.picon.mobile.ondevice.kataribenano.persistence.GameSnapshotStore
+import dev.picon.mobile.ondevice.kataribenano.persistence.InMemoryGameSnapshotStore
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
 import dev.picon.mobile.ondevice.kataribenano.ui.model.CharacterCreationUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.model.ModelSetupUiState
@@ -26,6 +30,7 @@ import kotlinx.coroutines.launch
 class KataribeNanoAppViewModel(
     private val localNarrator: LocalNarrator,
     private val modelManager: LocalModelManager?,
+    private val snapshotStore: GameSnapshotStore = InMemoryGameSnapshotStore(),
 ) : ViewModel() {
 
     private val defaultModel = DefaultLocalModels.gemma4E2B
@@ -48,8 +53,9 @@ class KataribeNanoAppViewModel(
     val storyState: StateFlow<StoryUiState> = _storyState.asStateFlow()
 
     init {
-        if (modelManager != null) {
-            viewModelScope.launch {
+        viewModelScope.launch {
+            restoreFromSnapshot()
+            if (modelManager != null) {
                 val selectedModel = modelManager.getSelectedModel() ?: defaultModel
                 val readinessState = modelManager.checkReadinessState()
                 _modelSetupState.update {
@@ -189,6 +195,7 @@ class KataribeNanoAppViewModel(
         }
         if (nextState.createdCharacter != null) {
             _storyState.value = StoryUiState.createMock()
+            viewModelScope.launch { saveSnapshot() }
         }
     }
 
@@ -209,6 +216,40 @@ class KataribeNanoAppViewModel(
                 narrationOrchestrator = narrationOrchestrator,
             ).copy(isGeneratingNarration = false)
             _storyState.value = nextState
+            // Autosave only after a fully completed turn (no validation errors, storyLog updated).
+            if (nextState.validationMessage == null) {
+                saveSnapshot()
+            }
         }
+    }
+
+    // — Private helpers —
+
+    private suspend fun restoreFromSnapshot() {
+        val snapshot = snapshotStore.load() ?: return
+        snapshot.character?.let { character ->
+            _characterCreationState.value = CharacterCreationUiState.fromSnapshot(character)
+            _navigationState.update { it.withCharacterAvailability(true) }
+        }
+        if (snapshot.storyLog.isNotEmpty() || snapshot.recapState.entries.isNotEmpty()) {
+            _storyState.value = StoryUiState.fromSnapshot(snapshot)
+        }
+    }
+
+    private suspend fun saveSnapshot() {
+        val currentStory = _storyState.value
+        val currentRecapState = currentStory.recapState
+        val snapshot = GameSnapshot(
+            character = _characterCreationState.value.createdCharacter,
+            currentScene = currentStory.scene,
+            storyLog = currentStory.storyLog,
+            progress = GameProgress(
+                currentSceneId = currentStory.scene.id,
+                recap = currentRecapState.toRecapString(),
+            ),
+            recapState = currentRecapState,
+            modelReadinessState = _modelSetupState.value.readinessState,
+        )
+        snapshotStore.save(snapshot)
     }
 }

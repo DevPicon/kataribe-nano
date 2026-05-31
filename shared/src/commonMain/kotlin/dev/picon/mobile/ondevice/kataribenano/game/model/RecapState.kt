@@ -7,7 +7,8 @@ package dev.picon.mobile.ondevice.kataribenano.game.model
  * It is NOT the full story log and NOT raw narration output. It is a bounded,
  * curated list of summarized factual events written by the game system.
  *
- * @property entries Ordered list of recap events, newest last. Capped at [maxEntries].
+ * @property entries Ordered by importance descending, then by creation turn descending when importance ties.
+ *   Highest-importance entries appear first. Capped at [maxEntries].
  * @property maxEntries Hard cap on entry count. Default 5. Must be > 0.
  * @property currentSceneId Scene ID active when recap was last updated.
  * @property lastUpdatedTurn Turn number of the most recent recap update.
@@ -41,8 +42,8 @@ data class RecapState(
             .take(maxEntries)
         return copy(
             entries = trimmed,
-            lastUpdatedTurn = entry.createdAtTurn,
-            lastUpdatedSceneId = entry.sourceSceneId,
+            lastUpdatedTurn = entry.createdAtTurn ?: lastUpdatedTurn,
+            lastUpdatedSceneId = entry.sourceSceneId ?: lastUpdatedSceneId,
         )
     }
 

@@ -133,6 +133,26 @@ class RecapStateTest {
         assertEquals("cave-entrance", updated.lastUpdatedSceneId)
     }
 
+    @Test
+    fun withEntryPreservesLastUpdatedTurnWhenNewEntryHasNullCreatedAtTurn() {
+        val state = RecapState(lastUpdatedTurn = 3)
+        val entry = RecapEntry(id = "e1", summary = "Event with no turn.", importance = 0.5f)
+
+        val updated = state.withEntry(entry)
+
+        assertEquals(3, updated.lastUpdatedTurn)
+    }
+
+    @Test
+    fun withEntryPreservesLastUpdatedSceneIdWhenNewEntryHasNullSourceSceneId() {
+        val state = RecapState(lastUpdatedSceneId = "vault-gate")
+        val entry = RecapEntry(id = "e1", summary = "Event with no scene.", importance = 0.5f)
+
+        val updated = state.withEntry(entry)
+
+        assertEquals("vault-gate", updated.lastUpdatedSceneId)
+    }
+
     // — toRecapString —
 
     @Test

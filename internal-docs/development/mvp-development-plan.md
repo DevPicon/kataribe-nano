@@ -2169,7 +2169,7 @@ adapters, and persistence are untouched. Android layout is unaffected —
 - `./gradlew :shared:iosSimulatorArm64Test` — passed (16 tests)
 
 **Implementation commit**: `3fa1d71` — `fix(ui): use LazyColumn for iOS scroll containers`
-**Documentation commit**: TBD — `docs: mark Task 024D completed`
+**Documentation commit**: `00a6fe0` — `docs: mark Task 024D completed`
 
 ## Phases
 

@@ -2433,7 +2433,7 @@ story state. Navigation is updated to reflect restored character availability.
 - Task 028 (retrieval integration) and Task 029 (memory extraction) are unblocked
 
 **Implementation commit**: `96a12b9` — `feat(persistence): add recap persistence`
-**Documentation commit**: TBD — `docs: mark Task 026 completed`
+**Documentation commit**: `7f5a4bf` — `docs: mark Task 026 completed`
 
 ## Phases
 

@@ -2334,6 +2334,107 @@ Four gaps blocked Task 026:
 
 **Implementation commit**: `b2924a3` — `docs(architecture): harden context strategy before recap persistence`
 
+---
+
+### Task 026 — Recap Persistence
+
+**Status: Completed**
+
+**Goal**: Persist and restore the structured recap across sessions so a campaign
+can continue naturally after app backgrounding, process death, OS kill, or full
+app relaunch. This task is persistence-only — no summarization, no retrieval,
+no vector store changes.
+
+**Schema followed:** Task 025A `RecapState` / `RecapEntry` contract exactly.
+
+**Scope:** Shared/common only. No Android-specific or iOS-specific persistence.
+
+**Changes:**
+
+**New files:**
+- `shared/…/game/model/RecapEntry.kt` — structured recap entry (id, summary,
+  importance, sourceSceneId, sourceTurn, tags, createdAtTurn, shouldPromoteToMemory).
+  Importance validated in `[0.0, 1.0]`.
+- `shared/…/game/model/RecapState.kt` — structured recap container (entries,
+  maxEntries=5, currentSceneId, lastUpdatedTurn, lastUpdatedSceneId). `withEntry()`
+  adds entries and trims to `maxEntries` with importance/recency tie-breaking.
+  `toRecapString()` builds the prompt-ready recap string.
+
+**Modified: `GameSnapshot`**
+- Added `recapState: RecapState = RecapState()`.
+- `GameProgress.recap` retained for backward compat. `recapState` is the
+  authoritative structured source.
+- KDoc added explaining the `GameProgress` vs `recapState` boundary.
+
+**Modified: `CharacterCreationUiState`**
+- Added `companion object { fun fromSnapshot(character: PlayerCharacter) }` for
+  session restore. Sets `createdCharacter` from the persisted character without
+  requiring dice roll data.
+
+**Modified: `StoryUiState`**
+- Added `recapState: RecapState` field (default empty).
+- `submitAction` uses `recapState.toRecapString()` for the narration prompt and
+  adds a `RecapEntry` after each fully completed turn.
+- Recap entry summary format: `"ACTION_TYPE: raw input (max 60 chars). Succeeded/Failed."`
+- Added `fromSnapshot(GameSnapshot)` companion factory for session restore.
+
+**Modified: `KataribeNanoAppViewModel`**
+- Added `snapshotStore: GameSnapshotStore` constructor parameter (default
+  `InMemoryGameSnapshotStore()`).
+- `init` launches a coroutine that: (1) restores character + story state from
+  snapshot if one exists; (2) then checks model readiness.
+- `onCreateCharacter`: saves snapshot after character creation succeeds.
+- `onSubmitAction`: saves snapshot after a fully completed turn
+  (`validationMessage == null`). Partial/error states are not persisted.
+- Private `saveSnapshot()` builds `GameSnapshot` from current state and calls
+  `snapshotStore.save()`.
+
+**Autosave-per-turn strategy:**
+
+A snapshot is saved only after a turn reaches a fully consistent state:
+`PlayerAction → ResolutionResult → NarrationOutput → StoryLog updated →
+RecapState updated → Snapshot saved`. Intermediate states (narration pending,
+action incomplete, validation error) are never persisted.
+
+**Restore strategy:**
+
+On app startup, `restoreFromSnapshot()` in the ViewModel init loads the snapshot.
+If a character exists, `CharacterCreationUiState.fromSnapshot()` restores it.
+If storyLog or recapState is non-empty, `StoryUiState.fromSnapshot()` restores
+story state. Navigation is updated to reflect restored character availability.
+
+**Limitations:**
+- `InMemoryGameSnapshotStore` is process-scoped and does not survive process
+  death. Platform-backed persistence (file store, SQLite) is a future task.
+- Dice roll breakdown panels are not restored (display artifacts only).
+- The legacy `GameProgress.recap` string is kept in sync but is not the
+  authoritative source after Task 026.
+
+**Tests added:**
+- `RecapStateTest` (new, 14 tests): entry validation, `maxEntries` validation,
+  `withEntry` adds entry, trims to max, keeps high importance, keeps recent on
+  tie, updates metadata, `toRecapString` joins/empty.
+- `GameSnapshotTest` (3 new): default empty recapState, recapState preserved,
+  recapState independent from progress.recap.
+- `InMemoryGameSnapshotStoreTest` (3 new): save/load preserves recapState,
+  overwrite keeps latest, clear removes recapState.
+- `StoryUiStateTest` (5 new): completed turn adds recap entry, incomplete turn
+  does not, recap string in prompt, fromSnapshot restores recapState, fromSnapshot
+  with empty log uses default.
+
+**Verification:**
+- `./gradlew :shared:compileCommonMainKotlinMetadata` — passed
+- `./gradlew :shared:testAndroidHostTest` — passed (166 tests)
+
+**Task relationships:**
+- Task 026 depends on Task 025A (recap schema contract)
+- Task 027 (recap summarization) can now use `RecapState.withEntry()` and the
+  entry schema without reinventing the structure
+- Task 028 (retrieval integration) and Task 029 (memory extraction) are unblocked
+
+**Implementation commit**: `96a12b9` — `feat(persistence): add recap persistence`
+**Documentation commit**: TBD — `docs: mark Task 026 completed`
+
 ## Phases
 
 ### Phase 0 — Repository Baseline

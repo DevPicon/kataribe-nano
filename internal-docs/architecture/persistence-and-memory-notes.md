@@ -92,6 +92,29 @@ full field-by-field contract.
 Recap persistence is a prerequisite for Task 026 (recap restore on session
 resume).
 
+**Task 026 implementation note:**
+
+Task 026 adds `recapState: RecapState` to `GameSnapshot`. The `RecapState` field
+defaults to an empty state and is fully separate from `GameProgress.recap` (the
+legacy string field, retained for backward compat). The authoritative structured
+recap is `GameSnapshot.recapState`.
+
+Autosave is triggered by `KataribeNanoAppViewModel` after two events:
+1. After character creation completes (the campaign has a protagonist).
+2. After a turn fully completes — defined as: `PlayerAction` → `ResolutionResult`
+   → `NarrationOutput` → `StoryLog updated` → `RecapState updated` →
+   `Snapshot saved`. Partial or error states (narration failed, no character,
+   blank input) do not trigger a save.
+
+On resume, `KataribeNanoAppViewModel.init` calls `snapshotStore.load()`. If a
+snapshot exists, character state and story UI state (including `recapState`) are
+restored before the model readiness check runs. The campaign continues from where
+it was saved.
+
+The save and restore path is shared-only — no platform-specific persistence is
+involved in Task 026. `InMemoryGameSnapshotStore` serves as the runtime store;
+a platform file-backed store will replace it in a future task.
+
 ### Long-term memory (lore)
 
 Long-term memory entries are stored in the `VectorStore`. Each entry is a

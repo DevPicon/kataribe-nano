@@ -14,6 +14,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -324,120 +327,126 @@ private fun ModelSetupSheetContent(
     onDeleteModel: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(ArcaneTheme.spacing.large),
+    LazyColumn(
+        modifier = Modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(ArcaneTheme.spacing.large),
         verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.large),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.End,
-        ) {
-            TerminalButton(
-                onClick = onDismiss,
-                tone = TerminalButtonTone.SECONDARY,
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
             ) {
-                Text("CLOSE")
+                TerminalButton(
+                    onClick = onDismiss,
+                    tone = TerminalButtonTone.SECONDARY,
+                ) {
+                    Text("CLOSE")
+                }
             }
         }
-        ModelStatusCard(
-            readinessState = state.readinessState,
-            modelDescriptor = state.selectedModel,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        TerminalCard(
-            headlineContent = {
-                Text(
-                    text = "[MODEL LIFECYCLE]",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            },
-            supportingContent = {
-                Text(
-                    text = "Scan device, download, load, or remove the local model file.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            },
-        ) {
-            Text(
-                text = state.statusMessage,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+        item {
+            ModelStatusCard(
+                readinessState = state.readinessState,
+                modelDescriptor = state.selectedModel,
+                modifier = Modifier.fillMaxWidth(),
             )
-            if (state.isModelBusy) {
-                Spacer(modifier = Modifier.height(ArcaneTheme.spacing.small))
-                val spinnerFrames = listOf("—", "\\", "|", "/")
-                var frameIndex by remember { mutableStateOf(0) }
-                LaunchedEffect(state.readinessState) {
-                    while (true) {
-                        delay(150)
-                        frameIndex = (frameIndex + 1) % spinnerFrames.size
-                    }
-                }
-                val spinnerLabel = if (state.readinessState == ModelReadinessState.LOADING) {
-                    "LOADING MODEL..."
-                } else {
-                    "VERIFYING INTEGRITY..."
-                }
-                Text(
-                    text = "${spinnerFrames[frameIndex]} $spinnerLabel",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
-            Spacer(modifier = Modifier.height(ArcaneTheme.spacing.medium))
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
-                verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
-            ) {
-                ActionChip(
-                    label = "SCAN DEVICE",
-                    onClick = onScanModel,
-                    selected = false,
-                    enabled = state.canScanDevice,
-                )
-                ActionChip(
-                    label = "DOWNLOAD MODEL",
-                    onClick = onDownloadModel,
-                    selected = state.readinessState == ModelReadinessState.DOWNLOADING,
-                    enabled = state.canDownloadModel,
-                )
-                ActionChip(
-                    label = "LOAD MODEL",
-                    onClick = onLoadModel,
-                    selected = state.isModelBusy,
-                    enabled = state.canLoadModel,
-                )
-                ActionChip(
-                    label = "DELETE MODEL",
-                    onClick = onDeleteModel,
-                    selected = false,
-                    enabled = state.canDeleteModel,
-                )
-            }
-            if (state.readinessState == ModelReadinessState.DOWNLOADING) {
-                Spacer(modifier = Modifier.height(ArcaneTheme.spacing.small))
-                val progress = state.downloadProgress
-                if (progress != null) {
-                    LinearProgressIndicator(
-                        progress = { progress },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+        }
+        item {
+            TerminalCard(
+                headlineContent = {
                     Text(
-                        text = "${(progress * 100).toInt()}%",
-                        style = MaterialTheme.typography.bodySmall,
+                        text = "[MODEL LIFECYCLE]",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                },
+                supportingContent = {
+                    Text(
+                        text = "Scan device, download, load, or remove the local model file.",
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                } else {
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                },
+            ) {
+                Text(
+                    text = state.statusMessage,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                if (state.isModelBusy) {
+                    Spacer(modifier = Modifier.height(ArcaneTheme.spacing.small))
+                    val spinnerFrames = listOf("—", "\\", "|", "/")
+                    var frameIndex by remember { mutableStateOf(0) }
+                    LaunchedEffect(state.readinessState) {
+                        while (true) {
+                            delay(150)
+                            frameIndex = (frameIndex + 1) % spinnerFrames.size
+                        }
+                    }
+                    val spinnerLabel = if (state.readinessState == ModelReadinessState.LOADING) {
+                        "LOADING MODEL..."
+                    } else {
+                        "VERIFYING INTEGRITY..."
+                    }
+                    Text(
+                        text = "${spinnerFrames[frameIndex]} $spinnerLabel",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                Spacer(modifier = Modifier.height(ArcaneTheme.spacing.medium))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
+                    verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
+                ) {
+                    ActionChip(
+                        label = "SCAN DEVICE",
+                        onClick = onScanModel,
+                        selected = false,
+                        enabled = state.canScanDevice,
+                    )
+                    ActionChip(
+                        label = "DOWNLOAD MODEL",
+                        onClick = onDownloadModel,
+                        selected = state.readinessState == ModelReadinessState.DOWNLOADING,
+                        enabled = state.canDownloadModel,
+                    )
+                    ActionChip(
+                        label = "LOAD MODEL",
+                        onClick = onLoadModel,
+                        selected = state.isModelBusy,
+                        enabled = state.canLoadModel,
+                    )
+                    ActionChip(
+                        label = "DELETE MODEL",
+                        onClick = onDeleteModel,
+                        selected = false,
+                        enabled = state.canDeleteModel,
+                    )
+                }
+                if (state.readinessState == ModelReadinessState.DOWNLOADING) {
+                    Spacer(modifier = Modifier.height(ArcaneTheme.spacing.small))
+                    val progress = state.downloadProgress
+                    if (progress != null) {
+                        LinearProgressIndicator(
+                            progress = { progress },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Text(
+                            text = "${(progress * 100).toInt()}%",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    } else {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    }
                 }
             }
         }
-        Spacer(modifier = Modifier.height(ArcaneTheme.spacing.medium))
+        item {
+            Spacer(modifier = Modifier.height(ArcaneTheme.spacing.medium))
+        }
     }
 }
 
@@ -451,87 +460,97 @@ private fun CharacterCreationSheetContent(
     onCreateCharacter: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(ArcaneTheme.spacing.large),
+    LazyColumn(
+        modifier = Modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(ArcaneTheme.spacing.large),
         verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.large),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TerminalButton(
-                onClick = onCancel,
-                tone = TerminalButtonTone.SECONDARY,
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("CANCEL")
-            }
-            TerminalButton(
-                onClick = onCreateCharacter,
-                enabled = state.canCreateCharacter,
-            ) {
-                Text("CREATE")
+                TerminalButton(
+                    onClick = onCancel,
+                    tone = TerminalButtonTone.SECONDARY,
+                ) {
+                    Text("CANCEL")
+                }
+                TerminalButton(
+                    onClick = onCreateCharacter,
+                    enabled = state.canCreateCharacter,
+                ) {
+                    Text("CREATE")
+                }
             }
         }
-        TerminalCard(
-            headlineContent = {
-                Text(
-                    text = "[CHARACTER CREATION]",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            },
-            supportingContent = {
-                Text(
-                    text = state.validationMessage
-                        ?: "Select one class, roll six classic stats, inspect the preset loadout, and seal a valid dossier.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            },
-        ) {
-            TerminalInput(
-                value = state.characterName,
-                onValueChange = onNameChange,
-                label = "Character Name",
-                placeholder = "Name the next operator of the archive.",
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            ClassSelectionGrid(
-                classes = CharacterClass.entries,
-                selectedClass = state.selectedClass,
-                onClassSelected = onClassSelected,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            TerminalButton(
-                onClick = onRollStats,
-                tone = TerminalButtonTone.SECONDARY,
+        item {
+            TerminalCard(
+                headlineContent = {
+                    Text(
+                        text = "[CHARACTER CREATION]",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                },
+                supportingContent = {
+                    Text(
+                        text = state.validationMessage
+                            ?: "Select one class, roll six classic stats, inspect the preset loadout, and seal a valid dossier.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
             ) {
-                Text("ROLL STATS")
+                TerminalInput(
+                    value = state.characterName,
+                    onValueChange = onNameChange,
+                    label = "Character Name",
+                    placeholder = "Name the next operator of the archive.",
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                ClassSelectionGrid(
+                    classes = CharacterClass.entries,
+                    selectedClass = state.selectedClass,
+                    onClassSelected = onClassSelected,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                TerminalButton(
+                    onClick = onRollStats,
+                    tone = TerminalButtonTone.SECONDARY,
+                ) {
+                    Text("ROLL STATS")
+                }
             }
         }
-        CharacterLoadoutPanel(
-            loadout = state.selectedLoadout,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        CharacterStatsPanel(
-            stats = state.rolledStats,
-            supportingText = if (state.rolledStats.isComplete()) {
-                "Final attribute scores are ready for character assembly."
-            } else {
-                "Roll stats to generate Strength, Dexterity, Constitution, Intelligence, Wisdom, and Charisma."
-            },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        AttributeRollBreakdownPanel(
-            rolls = state.statRolls,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(modifier = Modifier.height(ArcaneTheme.spacing.medium))
+        item {
+            CharacterLoadoutPanel(
+                loadout = state.selectedLoadout,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        item {
+            CharacterStatsPanel(
+                stats = state.rolledStats,
+                supportingText = if (state.rolledStats.isComplete()) {
+                    "Final attribute scores are ready for character assembly."
+                } else {
+                    "Roll stats to generate Strength, Dexterity, Constitution, Intelligence, Wisdom, and Charisma."
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        item {
+            AttributeRollBreakdownPanel(
+                rolls = state.statRolls,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        item {
+            Spacer(modifier = Modifier.height(ArcaneTheme.spacing.medium))
+        }
     }
 }
 
@@ -580,23 +599,27 @@ private fun StoryGameplayScreen(
             verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.medium),
         ) {
             SceneHeaderCard(scene = state.scene, modifier = Modifier.fillMaxWidth())
-            val logScrollState = rememberScrollState()
+            val logListState = rememberLazyListState()
             LaunchedEffect(state.storyLog.size) {
-                logScrollState.animateScrollTo(logScrollState.maxValue)
+                logListState.animateScrollToItem(Int.MAX_VALUE)
             }
             var isDiceExpanded by remember(state.storyLog.size) { mutableStateOf(false) }
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(logScrollState),
+            val resolution = state.latestResolution
+            val diceResolution = resolution?.diceResolution
+            LazyColumn(
+                state = logListState,
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(bottom = ArcaneTheme.spacing.small),
                 verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.medium),
             ) {
-                StoryLog(
-                    entries = state.storyLog,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                state.latestResolution?.let { resolution ->
-                    resolution.diceResolution?.let { diceResolution ->
+                item(key = "storyLog") {
+                    StoryLog(
+                        entries = state.storyLog,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                if (resolution != null && diceResolution != null) {
+                    item(key = "dice") {
                         if (isDiceExpanded) {
                             DiceResultCard(
                                 formula = "1d20 ${modifierLabel(diceResolution.roll.modifier)}",
@@ -642,7 +665,6 @@ private fun StoryGameplayScreen(
                         }
                     }
                 }
-                Spacer(modifier = Modifier.height(ArcaneTheme.spacing.small))
             }
         }
         DeclareActionSection(
@@ -821,71 +843,75 @@ private fun DossierSheetContent(
     character: PlayerCharacter?,
     onDismiss: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(ArcaneTheme.spacing.large),
+    LazyColumn(
+        modifier = Modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(ArcaneTheme.spacing.large),
         verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.large),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.End,
-        ) {
-            TerminalButton(
-                onClick = onDismiss,
-                tone = TerminalButtonTone.SECONDARY,
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
             ) {
-                Text("CLOSE")
+                TerminalButton(
+                    onClick = onDismiss,
+                    tone = TerminalButtonTone.SECONDARY,
+                ) {
+                    Text("CLOSE")
+                }
             }
         }
-        if (character == null) {
-            Text(
-                text = "No operator on record.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        } else {
-            TerminalCard(
-                headlineContent = {
-                    Text(
-                        text = "[ACTIVE DOSSIER]",
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                },
-                supportingContent = {
-                    Text(
-                        text = "${character.name} the ${character.characterClass?.displayName ?: "Wanderer"}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                },
-            ) {
-                val stats = character.stats
+        item {
+            if (character == null) {
                 Text(
-                    text = "STR: ${stats.strength ?: "—"} · DEX: ${stats.dexterity ?: "—"} · CON: ${stats.constitution ?: "—"}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = "INT: ${stats.intelligence ?: "—"} · WIS: ${stats.wisdom ?: "—"} · CHA: ${stats.charisma ?: "—"}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = "Weapon: ${character.loadout.startingWeapon}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = "Abilities: ${character.loadout.startingAbilities.joinToString()}",
+                    text = "No operator on record.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            } else {
+                TerminalCard(
+                    headlineContent = {
+                        Text(
+                            text = "[ACTIVE DOSSIER]",
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    },
+                    supportingContent = {
+                        Text(
+                            text = "${character.name} the ${character.characterClass?.displayName ?: "Wanderer"}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    },
+                ) {
+                    val stats = character.stats
+                    Text(
+                        text = "STR: ${stats.strength ?: "—"} · DEX: ${stats.dexterity ?: "—"} · CON: ${stats.constitution ?: "—"}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = "INT: ${stats.intelligence ?: "—"} · WIS: ${stats.wisdom ?: "—"} · CHA: ${stats.charisma ?: "—"}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = "Weapon: ${character.loadout.startingWeapon}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = "Abilities: ${character.loadout.startingAbilities.joinToString()}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
-        Spacer(modifier = Modifier.height(ArcaneTheme.spacing.medium))
+        item {
+            Spacer(modifier = Modifier.height(ArcaneTheme.spacing.medium))
+        }
     }
 }
 
@@ -894,55 +920,59 @@ private fun PromptPreviewSheetContent(
     prompt: String,
     onDismiss: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(ArcaneTheme.spacing.large),
+    LazyColumn(
+        modifier = Modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(ArcaneTheme.spacing.large),
         verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.large),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.End,
-        ) {
-            TerminalButton(
-                onClick = onDismiss,
-                tone = TerminalButtonTone.SECONDARY,
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
             ) {
-                Text("CLOSE")
+                TerminalButton(
+                    onClick = onDismiss,
+                    tone = TerminalButtonTone.SECONDARY,
+                ) {
+                    Text("CLOSE")
+                }
             }
         }
-        TerminalCard(
-            headlineContent = {
-                Text(
-                    text = "[PROMPT PREVIEW]",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            },
-            supportingContent = {
-                Text(
-                    text = "Default prompt builder format: MARKDOWN_SECTIONS",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            },
-        ) {
-            if (prompt.isBlank()) {
-                Text(
-                    text = "No prompt generated yet. Resolve an action to see the narrator prompt.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            } else {
-                Text(
-                    text = prompt,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
+        item {
+            TerminalCard(
+                headlineContent = {
+                    Text(
+                        text = "[PROMPT PREVIEW]",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                },
+                supportingContent = {
+                    Text(
+                        text = "Default prompt builder format: MARKDOWN_SECTIONS",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+            ) {
+                if (prompt.isBlank()) {
+                    Text(
+                        text = "No prompt generated yet. Resolve an action to see the narrator prompt.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    Text(
+                        text = prompt,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
             }
         }
-        Spacer(modifier = Modifier.height(ArcaneTheme.spacing.medium))
+        item {
+            Spacer(modifier = Modifier.height(ArcaneTheme.spacing.medium))
+        }
     }
 }
 

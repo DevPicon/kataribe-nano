@@ -295,6 +295,36 @@ or `GameProgress`. Task 026 must not invent a different schema shape. The exact
 Kotlin class names and field types are implementation decisions for Task 026, but
 the logical structure defined here is the contract.
 
+### Task 026A: Recap admission limitation
+
+Task 026 creates a `RecapEntry` for **every completed turn**, regardless of
+narrative significance. Importance is assigned heuristically: `0.5f` for a
+successful action, `0.4f` for a failure. There is no meaningfulness filter —
+low-significance turns ("I wait and listen.") produce the same entry rate as
+high-significance turns.
+
+This is a known limitation of the MVP implementation. Task 027 must address it
+by introducing a recap admission filter before entries are written, so that only
+turns with meaningful narrative consequences generate recap entries.
+
+Until Task 027 ships, the recap will accumulate at a rate of one entry per
+completed turn, bounded by `RecapState.maxEntries = 5`. High-volume turn
+sequences will displace earlier (possibly more significant) entries if importance
+scores are equal.
+
+### Task 026A: shouldPromoteToMemory limitation
+
+`RecapEntry.shouldPromoteToMemory` is defined in the schema contract but is
+**always set to `false`** by Task 026. No promotion logic is implemented yet.
+
+Task 029 (memory extraction) must not rely on `shouldPromoteToMemory` being
+pre-computed. Task 029 is responsible for applying the promotion threshold rules
+defined in "Recap Age and Promotion Threshold" below, without reading
+`shouldPromoteToMemory` as a pre-set signal.
+
+`shouldPromoteToMemory` may be removed or repurposed in a future task once
+Task 029 defines its own extraction heuristics.
+
 ---
 
 ## Recap Age and Promotion Threshold
@@ -712,3 +742,12 @@ context yield to these invariants.
   responsibility order, update-vs-insert rule for memory extraction, MVP
   deduplication heuristic, and budget conflict priority (section reduction
   order when prompt exceeds target). Closes prerequisites for Task 026.
+
+- **Task 026A** — Recap persistence hardening. Fixed `RecapState.entries`
+  KDoc (was "newest last"; correct order is importance DESC, then turn DESC).
+  Fixed null regression in `RecapState.withEntry()` — `lastUpdatedTurn` and
+  `lastUpdatedSceneId` now preserve existing values when the new entry has null
+  `createdAtTurn` or `sourceSceneId`. Added ViewModel-level autosave/restore
+  tests. Documented recap admission limitation (every completed turn creates an
+  entry; Task 027 must add filtering). Documented `shouldPromoteToMemory`
+  limitation (always false in Task 026; Task 029 must not rely on it).

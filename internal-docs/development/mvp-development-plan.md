@@ -2435,6 +2435,48 @@ story state. Navigation is updated to reflect restored character availability.
 **Implementation commit**: `96a12b9` — `feat(persistence): add recap persistence`
 **Documentation commit**: `7f5a4bf` — `docs: mark Task 026 completed`
 
+---
+
+### Task 026A — Recap Persistence Hardening
+
+**Status**: Completed
+
+**Context**: An independent review of Task 026 found it PARTIALLY COMPLETE.
+Four bugs and gaps required fixes before Task 027 could begin:
+
+1. `RecapState.entries` KDoc incorrectly stated "newest last." Actual order is
+   importance descending, then creation turn descending. Fixed in KDoc.
+
+2. `RecapState.withEntry()` had a null regression: `lastUpdatedTurn` and
+   `lastUpdatedSceneId` were set directly from the new entry's fields, which
+   could overwrite existing non-null metadata with null if the entry had no
+   `createdAtTurn` or `sourceSceneId`. Fixed with `?: lastUpdatedTurn` and
+   `?: lastUpdatedSceneId` guards. Two new tests cover this.
+
+3. No ViewModel-level tests for autosave and restore behavior. Added five tests
+   in `androidHostTest` (`KataribeNanoAppViewModelTest`): character creation
+   saves snapshot, incomplete action does not save, completed turn saves with
+   updated `recapState`, init restores character from snapshot, init restores
+   `recapState` from snapshot. Added `kotlinx-coroutines-test:1.9.0` as an
+   `androidHostTest` dependency.
+
+4. `shouldPromoteToMemory` is always `false` in Task 026. Documented that
+   Task 029 must not rely on it as a precomputed signal.
+
+**Documentation changes** (`context-management.md`):
+- Added "Task 026A: Recap admission limitation" subsection under the recap
+  schema contract: every completed turn creates an entry regardless of
+  narrative significance; Task 027 must add an admission filter.
+- Added "Task 026A: shouldPromoteToMemory limitation" subsection: always false
+  in Task 026; Task 029 is responsible for applying promotion thresholds.
+- Added Task 026A entry to Revision History.
+
+**Dependencies**:
+- Task 026A depends on Task 026 (recap persistence implementation)
+- Task 027 (recap summarization) must implement the admission filter described
+  in the Task 026A admission limitation note
+- Task 029 (memory extraction) must not rely on `shouldPromoteToMemory`
+
 ## Phases
 
 ### Phase 0 — Repository Baseline

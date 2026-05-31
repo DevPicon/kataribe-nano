@@ -14,6 +14,47 @@ The engine resolves outcomes.
 
 The prompt builder packages already-resolved facts for narration.
 
+## Bounded Context Strategy
+
+Prompt assembly enforces the bounded context philosophy defined in
+`internal-docs/architecture/context-management.md`. That document is the
+authoritative source for:
+
+- Why full transcripts must never be sent to the model
+- The canonical context assembly order
+- Per-section token budget guidance
+- The distinction between recap (short-term) and retrieved lore (long-term)
+- Hard guardrails against context explosion
+
+The prompt builders in this layer format and arrange the sections; the
+context-management document defines which sections exist and why.
+
+**Recap vs. lore distinction:**
+
+The `shortRecap` section in `PromptBuildInput` carries recent summarized events
+(short-term continuity). The `retrievedLore` section carries relevance-surfaced
+long-term memory entries. These are distinct sources with distinct roles and
+must not be conflated. Retrieved lore supplements recap; it does not replace it.
+
+**Canonical assembly order:**
+
+```
+1. SYSTEM RULES
+2. CHARACTER STATE
+3. CURRENT SCENE
+4. SHORT RECAP
+5. RETRIEVED LORE
+6. PLAYER ACTION
+7. RESOLUTION RESULT
+8. OUTPUT FORMAT RULES
+```
+
+Prompt builders should follow this ordering. See `context-management.md` for the
+rationale and trade-offs for each position.
+
+**Target prompt size:** ≤2048 tokens assembled input, leaving the remainder of
+Gemma 4 E2B's 4096-token window for model output.
+
 ## Design Decision
 
 Kataribe Nano should support multiple prompt assembly formats through a simple
@@ -176,3 +217,14 @@ consumed during prompt assembly and surfaces only in the assembled prompt string
 record of retrieval decisions. If traceability becomes a concrete requirement,
 the retrieval decision should be logged outside the narration pipeline rather
 than expanding `NarrationInput`.
+
+## Context Management Reference (Task 025)
+
+For the full bounded context strategy — including section budget tables, recap
+rules, lore rules, importance heuristics, assembly order rationale, and
+guardrails — see:
+
+`internal-docs/architecture/context-management.md`
+
+That document governs what fills each prompt section. This document governs how
+sections are formatted and assembled into prompt text.

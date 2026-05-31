@@ -1,0 +1,527 @@
+# Context Management Strategy
+
+## Purpose
+
+This document defines the context management strategy for Kataribe Nano.
+
+It is the authoritative source for how prompt context is assembled, bounded,
+and maintained across an RPG session without passing full story transcripts into
+the local LLM.
+
+This document was established in Task 025.
+
+---
+
+## Why Context Management Matters Here
+
+### The on-device constraint
+
+Kataribe Nano runs inference locally on Gemma 4 E2B — a 2-billion-parameter
+model. The default context window is 4096 tokens (input + output combined). On
+a mobile device with no cloud backend, every token has a direct cost:
+
+- **Latency cost**: larger prompts take longer to process on CPU-only inference
+  (~15–60 seconds per narration already observed on Android hardware).
+- **Memory cost**: the KV cache for the active context sits in RAM, which is
+  limited and shared with the OS and other processes.
+- **Quality cost**: small on-device models degrade under long, noisy, or
+  repetitive input. A well-curated short prompt consistently outperforms a
+  bloated long one for models in the 1–7B range.
+
+### Why "just send everything" fails
+
+A naive approach would accumulate every narration output, every dice roll, and
+every player action into an ever-growing transcript and append it to each new
+prompt. This pattern fails for Kataribe Nano because:
+
+1. **Token exhaustion**: A 30-action session generates thousands of tokens of
+   transcript. Once the transcript exceeds the context window, the model starts
+   losing early context, making it unable to reason about facts it saw earlier.
+
+2. **Prompt drift**: Each new narration is influenced by old narration text. Old
+   narrations may contain model-invented details (hallucinations), creative
+   liberties, or contradictions that compound over time. Sending old narrations
+   as "context" trains the model on its own errors.
+
+3. **Repetition and stagnation**: Narration models given long transcripts tend
+   to begin echoing their own previous outputs, producing repetitive phrasing
+   and storytelling that feels stale.
+
+4. **Token waste on low-signal content**: Most transcript lines are low-signal
+   ("You swing your sword. The guard staggers."). Only a small fraction carry
+   facts the narrator actually needs for the next scene.
+
+5. **Latency increase**: Every extra token in the prompt adds inference time.
+   On a mobile CPU this is non-trivial — a prompt twice as long takes noticeably
+   longer to process, degrading the player experience.
+
+6. **Hallucination amplification**: When old narration text is treated as
+   authoritative, the model can anchor on invented details from previous outputs
+   and propagate them, producing increasingly divergent fiction.
+
+The conclusion is architectural: the system must curate what reaches the prompt,
+not accumulate it.
+
+---
+
+## Bounded Context Philosophy
+
+Kataribe Nano does **not** send the full story transcript to the model.
+
+Instead, narration uses **bounded context**: a small, intentionally curated set
+of facts assembled fresh for each narration call.
+
+The core rule:
+
+> **Prompt context must remain intentionally small and curated. Each narration
+> call assembles only what is needed for that turn, from authoritative sources,
+> not from prior model outputs.**
+
+The prompt is not a transcript viewer. It is a briefing document.
+
+### The seven context sections
+
+Every narration prompt is assembled from these sections, in order:
+
+**A. System Rules**
+The stable instruction layer. What the model is, what it does, what it must
+not do. Fixed across all turns. Does not change based on story state.
+
+**B. Character State**
+Who the player character is right now. Class, stats, loadout. Derived from
+the shared character model, not from narration text. Always current.
+
+**C. Current Scene**
+The active scene: title, description, relevant targets or adversaries.
+Authoritative from the game engine. Not narration-generated.
+
+**D. Short Recap**
+A summarized account of 3–5 recent meaningful events. Written by the recap
+system (not the narrator), updated at session boundaries and key moments.
+Short-term narrative continuity.
+
+**E. Retrieved Lore**
+0–5 long-term memories surfaced by the retrieval engine for this turn.
+Relevance-ordered. Each entry summarizes a past fact (a named NPC, a promise
+made, a discovered location). Comes from the vector store, not the transcript.
+
+**F. Player Action**
+The player's declared action this turn: structured action type and raw input
+text. Raw input must be preserved verbatim. This is always the most recent
+authoritative statement from the player.
+
+**G. Resolution Result**
+The engine's deterministic outcome for this action: roll total, difficulty
+class, success or failure. The model narrates this result — it does not
+override or re-decide it.
+
+**H. Output Format Rules**
+Instructions for how the model should respond: length, tone, what to avoid,
+what to include. Placed last so it is the most recent instruction in context.
+
+---
+
+## Context Budget
+
+The assembled prompt should target **≤2048 tokens** for the input, leaving
+the remainder of the 4096-token window for the model's output.
+
+At current prompt density, narration responses should use 100–350 tokens.
+This leaves comfortable room for future prompt growth without hitting the
+context ceiling.
+
+### Section budget guidance (first-pass MVP)
+
+| Section | Token target | Notes |
+|---|---|---|
+| System rules | 100–150 | Fixed per session; rarely changes |
+| Character state | 80–180 | Name, class, 6 stats, key loadout items |
+| Current scene | 100–200 | Title + description + relevant targets |
+| Short recap | 150–350 | 3–5 events, summarized prose |
+| Retrieved lore | 0–300 | 0–5 entries, ~60 tokens each max |
+| Player action | 30–100 | Type label + raw input |
+| Resolution result | 60–120 | Roll total, DC, success/failure |
+| Output format rules | 40–80 | Response length and tone guidance |
+| **Total target** | **560–1480** | Well within 2048 ceiling |
+
+These are guidance ranges, not hard per-section limits. The binding constraint
+is the total assembled prompt size. Individual sections can grow slightly if the
+total stays within budget.
+
+### What must never appear in the prompt
+
+- Full story transcript or narration history
+- Previous narration text as "context"
+- Every dice roll from the session
+- Every failed action attempt
+- Redundant or duplicated facts
+- Raw system or debug log output
+- UI state or model readiness messages
+- Temporary or transient interaction details that carry no narrative weight
+
+### Justification
+
+The character state section uses live engine data, not transcript-derived
+character history, because the engine is authoritative. A narrator does not need
+to read 20 past narrations to know the character's current STR score — it is
+always provided directly.
+
+The short recap replaces full transcript because 3–5 summarized events give the
+model enough narrative continuity without requiring it to process thousands of
+tokens of prior output. The model does not benefit from reading its own prior
+outputs in full.
+
+Retrieved lore replaces encyclopedia-style world-dumps because only facts
+relevant to the current turn should be present. A named NPC from 4 hours ago
+does not need to appear in every prompt — only in prompts where it is relevant.
+
+The player action and resolution result are always present because they are the
+subject of the current narration. Omitting them would leave the model without
+the most important inputs.
+
+---
+
+## Recap Strategy
+
+### What recap is
+
+Recap is **short-term narrative continuity**. It answers: "what has recently
+happened that the narrator needs to know?"
+
+Recap is written by the system, not by the model. It is not model output
+accumulated into context.
+
+### What counts as recap-worthy
+
+An event should enter the recap if it:
+
+- Represents a meaningful success or failure (not a trivial swing that missed)
+- Introduces a named character, faction, or significant object
+- Changes the state of a quest, goal, or relationship
+- Reveals a discovery: a new location, secret, lore, or hidden mechanic
+- Leaves an unresolved consequence that will matter in future turns
+- Marks a major transition: entering a new area, starting a fight, finishing
+  a negotiation
+
+**Examples of recap-worthy events:**
+
+- "The player defeated the bandit leader after a close fight (two rounds, near
+  KO)."
+- "Lyra the herbalist revealed the ruins are haunted by the cult's first
+  victims."
+- "The party accepted the mayor's quest: recover the stolen seal before dawn."
+- "The player's lockpick attempt failed — the vault is still sealed."
+- "The player found the underground passage behind the eastern wall."
+
+**Examples of events that should NOT enter recap:**
+
+- "The player attacked the training dummy." (trivial, no consequence)
+- "The player inspected the empty barrel." (no discovery)
+- "The player said 'I look around.'" (ambient, low-signal)
+- "The player rolled a 7, failed, rolled again." (repeated failure with no
+  narrative outcome)
+- "The player returned to the main menu." (UI/system event)
+
+### When recap is updated
+
+Recap should be updated at the end of a scene or session, not after every
+action. Candidates for recap updates:
+
+- After a scene ends (victory, defeat, escape, discovery)
+- After a key NPC interaction with lasting consequence
+- After a major location change
+- At a save/checkpoint boundary
+
+Within a scene, the recap from before the scene began remains stable. The
+current turn's player action and resolution result are included directly in
+sections F and G — they do not need to be recapped mid-scene.
+
+### Recap ≠ memory
+
+Recap serves short-term continuity. It ages out.
+
+An event that was recap-worthy in the last 3 turns should eventually be
+compressed or dropped as newer events become more relevant. Recap should not
+grow without bound.
+
+Events that should persist beyond recap (because they carry long-term narrative
+weight) should be extracted into named memory entries in the vector store. This
+is the job of the future memory extraction system (Task 029).
+
+---
+
+## Memory (Retrieved Lore) Strategy
+
+### What retrieved lore is
+
+Retrieved lore is **long-term important memory**. It answers: "what
+do we know from earlier in the campaign that is specifically relevant to this
+turn?"
+
+Unlike recap, lore persists across sessions. Unlike the transcript, lore is
+curated: only events deemed sufficiently important are stored as memory entries.
+
+### Recap vs. lore: the distinction
+
+| | Recap | Retrieved Lore |
+|---|---|---|
+| Time horizon | Recent turns (short-term) | Any past session (long-term) |
+| Mechanism | Written by system at key moments | Extracted to vector store by future Task 029 |
+| Retrieval | Always included (when non-empty) | Retrieved by relevance to current turn |
+| Format | Summarized prose narrative | Discrete named memory entries |
+| Replaces transcript? | Yes, for recent history | Yes, for distant history |
+
+**Example:**
+
+The player met a witch named Seraphine in Session 1. By Session 5, Seraphine
+should NOT be in recap — she is not a recent event. She SHOULD exist as a lore
+memory entry: "Seraphine the witch at Ashwood Crossing — bargained for the
+player's name, may appear again." When the player encounters something related
+to Seraphine (a mention, a rune she taught, a threat she made), that memory
+entry is retrieved and included in the prompt. Otherwise it is absent.
+
+This keeps the prompt relevant without forcing the model to process the entire
+session history on every turn.
+
+### Retrieval budget philosophy
+
+The lore cap is 5 entries by default (enforced via `PromptBuildInput.maxRetrievedLore`
+in the shared prompt assembly layer). This cap exists because:
+
+1. Five entries at ~60 tokens each represents 300 tokens — a reasonable slice
+   of the 2048-token budget without crowding other sections.
+2. More than 5 retrieved entries rarely improves narration quality for small
+   models. The model cannot effectively attend to dozens of retrieved facts
+   within a 2048-token window.
+3. The retrieval ranking (by `RetrievedMemory.relevanceScore`) ensures that if
+   10 entries are retrieved but only 5 survive the cap, the 5 most relevant
+   ones are kept.
+
+The cap can be lowered for specific call sites if context is very tight. It
+should not be raised above 5 without measuring the effect on narration quality
+and prompt size.
+
+### Retrieved lore supplements recap
+
+Retrieved lore does not replace recap. It fills a different time horizon. The
+expected flow is:
+
+1. Recent events → short recap (in prompt always)
+2. Distant but relevant events → retrieved lore (in prompt when retrieved)
+3. Distant irrelevant events → not in prompt (stays in vector store)
+
+This means a player could encounter references to events from many sessions ago
+without the prompt ever carrying the full session transcript. The retrieval
+system surfaces only what matters for this turn.
+
+---
+
+## Future Memory Extraction Rules (Task 029 Guidance)
+
+When the memory extraction engine is implemented, it should evaluate each
+narration outcome against the following criteria to decide whether to store a
+memory entry.
+
+### What SHOULD become a memory entry
+
+- Named NPCs: full name, role, last known state, any promise or threat made
+- Promises and obligations: made by or to the player character
+- Active quests and objectives
+- Important discovered locations: name, what was found, any linked entity
+- Discoveries and secrets: revealed lore, hidden passages, plot twists
+- Unresolved mysteries and consequences
+- Meaningful betrayals and alliances
+- Significant inventory changes: unique or plot-relevant items acquired or lost
+- Significant loadout or ability changes
+- Meaningful failures with lasting consequence (not every failed roll)
+- Meaningful victories that change the world state
+
+### What should NOT become a memory entry
+
+- Every narration line (most narration is flavor, not fact)
+- Transient description details ("the room smelled of mildew")
+- Duplicate facts already in the vector store
+- Low-signal flavor text with no lasting consequence
+- Repeated failed actions with no new outcome
+- UI or system events
+- Model-generated text that contradicts established engine facts
+
+### Importance heuristics (0.0 – 1.0)
+
+| Importance | Description | Examples |
+|---|---|---|
+| 0.9–1.0 | World-changing, irreversible, high player impact | Killing a major NPC, completing the central quest, breaking an important alliance |
+| 0.7–0.89 | Significant story beat, will likely affect future turns | Named NPC introduced, quest accepted, location discovered, promise made |
+| 0.5–0.69 | Relevant context, moderate future use | Minor NPC mentioned, temporary alliance, location described but not fully explored |
+| 0.3–0.49 | Background detail, may be relevant in specific situations | Ambient lore, uncertain facts, low-confidence recollections |
+| 0.1–0.29 | Low signal, unlikely to retrieve | Trivial observations, filler details |
+| 0.0–0.09 | Do not store | Ephemeral content, duplicate, contradictory |
+
+The extraction engine should prefer over-including at importance 0.5+ and
+aggressively exclude below 0.3. When in doubt, store and let retrieval ranking
+handle selection.
+
+### Extraction timing
+
+Memory extraction should happen **after** a scene ends or at a session
+checkpoint, not inline with every action. Running extraction after every action
+would:
+- Add latency to the action resolution loop
+- Risk storing model hallucinations from fresh narration
+- Create duplicate entries for events revisited in subsequent narration
+
+Batch extraction at scene/checkpoint boundaries is safer and produces cleaner
+entries.
+
+---
+
+## Canonical Context Assembly Order
+
+The canonical order for context sections within an assembled prompt is:
+
+```
+1. SYSTEM RULES
+2. CHARACTER STATE
+3. CURRENT SCENE
+4. SHORT RECAP
+5. RETRIEVED LORE
+6. PLAYER ACTION
+7. RESOLUTION RESULT
+8. OUTPUT FORMAT RULES
+```
+
+### Rationale for this ordering
+
+**Why system rules first**: The model should read its persona and behavioral
+constraints before any story content. This reduces the risk of the model
+ignoring instructions that appear late in a long prompt.
+
+**Why character state and scene before recap**: These provide the stable
+grounding facts (who, where) before the model encounters narrative content
+(what happened). A reader needs to know who and where before understanding
+what.
+
+**Why recap before retrieved lore**: Recap covers recent events; lore covers
+distant ones. Ordering recent before distant mirrors natural narrative
+comprehension: recent events are the bridge from past to present action.
+
+**Why player action and resolution result last (before output rules)**: The most
+recent, most action-relevant information should appear closest to the point where
+the model begins generating. Small models with limited attention tend to weight
+recent context more heavily. Placing the player's declared action and the
+engine's resolution immediately before the output instructions ensures these
+are the freshest facts at generation time.
+
+**Why output format rules at the very end**: Output instructions are the final
+signal before generation. Placing them last maximizes the chance the model
+follows them. Burying output rules mid-prompt leads to poorer instruction
+following in small models.
+
+### Trade-offs
+
+This ordering is not universally optimal across all models or prompt formats.
+Some models respond better to task instructions at the very start (before
+all context), then context, then a restatement of the task at the end. If
+narration quality degrades with a specific prompt format (XML, JSON), the
+assembly order can be adjusted per `PromptFormat` without changing this
+canonical specification — callers should consult this document and the
+`PromptBuilder` implementations.
+
+The canonical order above is the MVP default for `MARKDOWN_SECTIONS`.
+
+---
+
+## Guardrails
+
+The following rules are mandatory. No implementation should break them.
+
+### Hard limits
+
+- **Never exceed the lore cap.** The maximum retrieved lore entries in any
+  prompt is bounded by `PromptBuildInput.maxRetrievedLore` (default 5). This
+  value may be lowered but must not be raised above 5 without explicit
+  measurement and documentation of the quality/latency trade-off.
+
+- **Never send raw transcript.** The story log displayed in the UI is a UI
+  concern. It must not be serialized into the prompt as-is. Narration outputs
+  must never be fed back as context.
+
+- **Never send raw narration outputs as facts.** Prior narrator responses are
+  not authoritative. The engine is authoritative. If a prior narration
+  contradicts the engine state, the engine state wins.
+
+- **Avoid duplicated facts.** If the current scene already includes a fact
+  (e.g., "the enemy has 10 HP remaining"), the recap and lore sections must not
+  repeat it. Duplication wastes tokens and creates contradiction risk.
+
+- **Preserve deterministic resolution.** The engine's success/failure verdict
+  must appear in the prompt exactly as resolved. No prompt assembly step may
+  soften, reframe, or omit the resolution result.
+
+- **Preserve player wording.** The player's raw action input must appear in the
+  prompt verbatim. Paraphrasing or normalizing player input is forbidden — it
+  removes player agency and degrades the narrator's ability to reflect the
+  player's intent accurately.
+
+- **Prefer compression over accumulation.** When context grows, compress.
+  Summarize recap events rather than appending more events. Drop old lore that
+  is no longer relevant rather than adding new lore on top of it.
+
+- **Summarize, do not append.** Recap must be a compressed summary, not a
+  growing list. When a session generates more recap-worthy events than fit
+  the recap budget, older events should be dropped or summarized into a single
+  line. The oldest low-importance events are dropped first.
+
+### Future failure modes to watch for
+
+- **Lore retrieval noise**: If the retrieval system is poorly tuned, it will
+  surface low-relevance entries that consume token budget without helping
+  narration. Monitor retrieved entry relevance scores and enforce a minimum
+  score threshold before including entries.
+
+- **Recap inflation**: If recap update logic is too permissive, the recap
+  section will grow until it crowds out other sections. Recap should be bounded
+  to 3–5 events, replacing older entries rather than appending.
+
+- **Engine/narrator contradiction**: If narration hallucinates mechanical facts
+  (invented dice rolls, invented success outcomes), those facts must not
+  propagate into the next turn's context. Only engine-resolved facts belong in
+  sections A–G.
+
+- **Model anchoring on lore artifacts**: If old lore entries reference entities
+  no longer relevant to the current story arc, the model may hallucinate
+  connections between them and the current scene. Old lore should be pruned from
+  the vector store or downweighted when its relevance score drops below the
+  retrieval threshold.
+
+---
+
+## Relationship to Other Documents
+
+| Document | Relationship |
+|---|---|
+| `prompt-assembly.md` | Defines prompt format strategy (Markdown/XML/JSON). This document governs what goes into each section. |
+| `persistence-and-memory-notes.md` | Defines what is persisted and how recap and lore are stored separately from full gameplay state. |
+| `model-management.md` | Defines the default model (Gemma 4 E2B, 4096 token context). Informs the 2048-token prompt budget. |
+| `litert-lm-integration.md` | Defines platform inference boundaries. Context management feeds into the prompt that inference consumes. |
+
+---
+
+## Future Tasks Enabled by This Document
+
+| Task | Description |
+|---|---|
+| Task 026 | Recap persistence — store and restore recap across sessions |
+| Task 027 | Recap summarization — automatically compress the recap at scene boundaries |
+| Task 028 | Retrieval integration — wire `RetrievalEngine` into `NarrationOrchestrator` |
+| Task 029 | Memory extraction — identify recap-worthy events and store them as `MemoryEntry` objects |
+| Task 030 | Context quality measurement — evaluate prompt relevance and narration coherence |
+| Phase 9 | Cross-platform context tuning — compare Android and iOS narration quality under identical bounded prompts |
+
+---
+
+## Revision History
+
+- **Task 025** — Initial document. Established bounded context philosophy,
+  section budget, recap strategy, lore strategy, memory extraction heuristics,
+  canonical assembly order, and guardrails.

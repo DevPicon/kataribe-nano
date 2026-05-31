@@ -56,6 +56,63 @@ The MVP should support multiple deterministic prompt formats through a simple
 factory, with Markdown sections as the default. Format experimentation must not
 change what state is persisted or require full transcript storage.
 
+## Recap and Memory Persistence Boundary (Task 025)
+
+The persistence layer must separate recap from memory. These are structurally
+distinct concerns with different persistence needs, update frequencies, and
+lifetimes.
+
+### Short-term recap
+
+Recap is a summarized prose record of recent meaningful events. It is stored
+as part of `GameSnapshot` (or an equivalent session-scoped record), not in the
+vector store. Recap:
+
+- Is written by the game system, not by the narrator
+- Is persisted at scene/session checkpoints
+- Is restored into prompt assembly on session resume
+- Is bounded: 3–5 recent events, not the full story log
+- Grows by replacement (new events replace old ones), not by accumulation
+- Does not require a vector index or embedding
+
+Recap persistence is a prerequisite for Task 026 (recap restore on session
+resume).
+
+### Long-term memory (lore)
+
+Long-term memory entries are stored in the `VectorStore`. Each entry is a
+`MemoryEntry` — a named, typed, importance-weighted fact extracted from a past
+event. Memory:
+
+- Is created by the future memory extraction engine (Task 029)
+- Is retrieved per-turn by the `RetrievalEngine` using relevance scoring
+- Persists indefinitely across sessions until explicitly pruned
+- Is bounded in prompt context by the lore cap (≤5 entries per turn)
+- Is separate from the recap system
+
+### The full story log
+
+The full story log shown in the UI (every action, every narration line) is a UI
+display concern only. It is NOT part of the narration context. It must NOT be
+written to the vector store, passed to the narrator, or serialized as prompt
+input.
+
+If the story log is persisted at all, it is persisted as a display-only record
+(for UI restore) and never used as a narration source.
+
+### Future extraction and retrieval boundaries
+
+The memory extraction engine (Task 029) reads game engine output (deterministic
+facts) and writes `MemoryEntry` objects to the `VectorStore`. It must NOT read
+or extract from prior narration outputs. Narration text is not authoritative.
+
+The `RetrievalEngine` reads from the `VectorStore` and supplies bounded results
+to `NarrationOrchestrator`. Prompt assembly and narration never touch the
+`VectorStore` directly.
+
+For the full bounded context strategy, see:
+`internal-docs/architecture/context-management.md`
+
 ## Memory Contract Details (Task 020 / Task 020A)
 
 ### MemoryEntry

@@ -2171,6 +2171,97 @@ adapters, and persistence are untouched. Android layout is unaffected —
 **Implementation commit**: `3fa1d71` — `fix(ui): use LazyColumn for iOS scroll containers`
 **Documentation commit**: `00a6fe0` — `docs: mark Task 024D completed`
 
+---
+
+### Task 025 — Context Management Strategy
+
+**Status: Completed**
+
+**Goal**: Define a concrete, scalable context-management strategy for growing
+RPG sessions without passing full story transcripts into the LLM. This task is
+documentation-first. No code changes.
+
+**Motivation**: As sessions grow, naively accumulating narration history into
+the prompt causes context explosion, latency increase, prompt drift, repetitive
+storytelling, and hallucination amplification. Gemma 4 E2B has a 4096-token
+context window (input + output), which cannot accommodate full session
+transcripts. This task establishes the bounded context philosophy before
+retrieval, recap persistence, or memory extraction are implemented.
+
+**Deliverables**:
+
+**New document: `internal-docs/architecture/context-management.md`**
+
+The source of truth for context handling. Covers:
+
+1. Why "just send everything" fails for on-device 2B models — token exhaustion,
+   prompt drift, repetition, latency, hallucination amplification.
+2. Bounded context philosophy — the core rule that prompt context must be
+   intentionally small and curated. Defines seven sections (A–H) and their roles.
+3. Context budget — ≤2048 tokens assembled input (leaving ≥2048 for model
+   output within the 4096-token window). Per-section guidance table.
+4. Recap strategy — what counts as recap-worthy, update timing, what to
+   exclude, and why recap ≠ memory.
+5. Memory (lore) strategy — retrieved lore purpose, recap vs. lore distinction,
+   retrieval budget philosophy, why the lore cap exists (5 entries default),
+   why lore supplements recap rather than replacing it.
+6. Future memory extraction rules (Task 029 guidance) — what should/should not
+   become a `MemoryEntry`, importance heuristics (0.0–1.0 scale), extraction
+   timing guidance.
+7. Canonical context assembly order (1–8) with rationale for each position.
+8. Guardrails — hard rules against transcript accumulation, narration reuse,
+   lore-cap violation, fact duplication, player wording alteration.
+9. Future failure modes to watch for.
+10. Traceability to related documents and future tasks (026–030, Phase 9).
+
+**Updated: `internal-docs/architecture/prompt-assembly.md`**
+- Added "Bounded Context Strategy" section referencing `context-management.md`
+- Added recap vs. lore distinction
+- Added canonical assembly order reference
+- Added 2048-token prompt size target
+- Added "Context Management Reference (Task 025)" footer
+
+**Updated: `internal-docs/architecture/persistence-and-memory-notes.md`**
+- Added "Recap and Memory Persistence Boundary (Task 025)" section
+- Clarified that recap is session-scoped, not in the vector store
+- Clarified that the full story log is UI-only and must never reach the narrator
+- Clarified extraction and retrieval boundaries for Task 029
+
+**Key decisions made**:
+
+- Prompt target: ≤2048 tokens input (conservatively well within 4096-token
+  Gemma 4 E2B context window)
+- Lore cap: 5 entries (already enforced in code; confirmed as correct here)
+- Recap budget: 3–5 events, summarized prose, not raw transcript
+- Assembly order: system → character → scene → recap → lore → action →
+  resolution → output rules
+- Recap update trigger: end of scene / session checkpoint, not per-action
+- Memory extraction: batch at scene boundaries, not inline
+- Importance scale: 0.0–1.0 with guidance table for extraction heuristics
+
+**What this task does NOT change**:
+- No code modifications
+- No prompt builder changes
+- No gameplay logic changes
+- No persistence changes
+- No UI changes
+- No LiteRT runtime changes
+
+**Verification**:
+- Document exists: `internal-docs/architecture/context-management.md`
+- `prompt-assembly.md` cross-references `context-management.md`
+- `persistence-and-memory-notes.md` clarifies recap vs. memory persistence
+
+**Task relationships**:
+- Task 025 depends on: Task 009 (prompt builder), Task 017A (orchestrator),
+  Task 020 / 020A (RAG contracts)
+- Task 026 (recap persistence) depends on Task 025 for the recap strategy
+- Task 027 (recap summarization) depends on Task 025 for update rules
+- Task 028 (retrieval integration) depends on Task 025 for lore budget rules
+- Task 029 (memory extraction) depends on Task 025 for importance heuristics
+
+**Implementation commit**: TBD — `docs(architecture): define context management strategy`
+
 ## Phases
 
 ### Phase 0 — Repository Baseline

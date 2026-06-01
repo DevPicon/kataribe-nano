@@ -319,8 +319,10 @@ See `internal-docs/testing/memory-quality-validation.md`.
 
 ## File-Backed Vector Store (Task 034 complete)
 
-`FileBackedVectorStore` replaces `InMemoryVectorStore` as the persistent runtime store.
-It implements `VectorStore` with the same keyword-based scoring and filter logic.
+`FileBackedVectorStore` is available as an injectable `VectorStore` implementation.
+The production default in `KataribeNanoAppViewModel` remains `InMemoryVectorStore()`
+until a platform file adapter is wired in a future task. `FileBackedVectorStore`
+implements `VectorStore` with the same keyword-based scoring and filter logic.
 
 ### Serialization
 
@@ -352,6 +354,22 @@ test isolation. A platform file-backed implementation will be wired in a future 
 `FileBackedVectorStore` loads from persistence on the first operation that requires
 the data (`ensureLoaded()`). Malformed or missing JSON results in an empty in-memory
 store — no crash, no data loss.
+
+**Corrupt snapshot behavior:** If any single `MemoryEntry` in the snapshot fails
+validation during deserialization (for example, an `importance` value outside
+`0.0..1.0`), the entire snapshot is discarded and the store initializes empty.
+Entry-level quarantine is not implemented. One invalid record causes total snapshot
+loss for that session.
+
+**Multi-instance stale cache:** Two `FileBackedVectorStore` instances sharing the
+same `VectorStorePersistence` do not observe each other's writes after initialization.
+Each instance keeps an independent in-memory cache loaded at first access. Use one
+store instance per owner.
+
+**`read()` contract:** `VectorStorePersistence.read()` must return `null` for the
+missing-content case (first run, after delete). Platform adapters must not return `""`
+for absent files — an empty string is treated as malformed JSON and results in a silent
+empty-store initialization.
 
 ### Upsert semantics
 

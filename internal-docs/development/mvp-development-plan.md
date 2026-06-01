@@ -3118,6 +3118,70 @@ scenario G.
 
 ---
 
+### Task 034A — File-Backed Vector Store Review Fixes
+
+**Status:** Completed
+
+**Context:** Independent review of Task 034 returned PARTIAL. Core design was
+acceptable, but four required fixes were identified before Task 035 could proceed.
+
+**Fixes delivered:**
+
+**R1 — Documentation false claim corrected:**
+`persistence-and-memory-notes.md` incorrectly stated that `FileBackedVectorStore`
+"replaces" `InMemoryVectorStore` as the runtime store. Corrected to: available as
+an injectable implementation; production default remains `InMemoryVectorStore()`.
+
+**R2 — Test fake moved out of production code:**
+`InMemoryFilePersistence` was living in `commonMain`. Moved to `commonTest`.
+The class is only used in test suites and must not ship in the production artifact.
+
+**R3 — Embedding roundtrip test strengthened:**
+Scenario H now uses integer-valued floats (`(index+1).toFloat()` → 1.0, 2.0, ...
+16.0) to avoid binary precision ambiguity. Asserts three specific float literals
+appear verbatim in the raw JSON, confirms embedding list is non-empty, and verifies
+the restored store successfully loads and retrieves the entry after recreation.
+
+**R4 — Corrupt snapshot behavior documented:**
+`FileBackedVectorStore` KDoc and `persistence-and-memory-notes.md` now state
+explicitly: if any single `MemoryEntry` fails validation during deserialization
+(e.g., importance out of range), the entire snapshot is discarded. Entry-level
+quarantine is not implemented.
+
+**N3 — clear() operation ordering hardened:**
+`clear()` previously called `_items.clear()` and set `_loaded = true` before
+`persistence.delete()`. If `delete()` threw, `_loaded` was permanently true with
+empty `_items`, orphaning old persistence data. Fixed ordering: `persistence.delete()`
+first, then `_items.clear()` and `_loaded = true`. Added scenario I
+(`clearDoesNotOrphanPersistedDataIfDeleteFails`) verifying old data remains
+recoverable via a new store instance when delete fails.
+
+**N4 — VectorStorePersistence.read() contract clarified:**
+Interface KDoc now specifies: `read()` must return `null` for absent content, not
+`""`. An empty string is treated as malformed JSON and silently initializes an empty
+store. Platform adapters must honor this contract. Added scenario J
+(`emptyStringFromReadInitializesEmpty`) to verify this path does not crash.
+
+**N2 — Multi-instance stale cache limitation documented:**
+`FileBackedVectorStore` KDoc and `persistence-and-memory-notes.md` now state
+explicitly: two instances sharing the same `VectorStorePersistence` do not observe
+each other's writes after initialization.
+
+**Tests added:**
+- Scenario I: `clearDoesNotOrphanPersistedDataIfDeleteFails`
+- Scenario J: `emptyStringFromReadInitializesEmpty`
+- Scenario H strengthened (see R3 above)
+
+**Verification:**
+- `./gradlew :shared:compileCommonMainKotlinMetadata` — BUILD SUCCESSFUL
+- `./gradlew :shared:testAndroidHostTest` — BUILD SUCCESSFUL
+
+**Dependencies:**
+- Task 034A depends on Task 034
+- Task 035 is now unblocked
+
+---
+
 ### Task 035 — Real Embedding Strategy
 
 **Status:** Planned

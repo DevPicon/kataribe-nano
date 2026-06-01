@@ -22,7 +22,14 @@ import kotlinx.serialization.json.Json
  * ```
  *
  * If the persisted content is missing or malformed, the store initializes empty and
- * continues without error.
+ * continues without error. Note: if any single [MemoryEntry] in the snapshot fails
+ * validation (for example, an importance value outside 0.0..1.0), the entire snapshot
+ * is discarded and the store initializes empty. Entry-level quarantine is not
+ * implemented — one corrupt record causes total snapshot loss for that session.
+ *
+ * **Multi-instance isolation:** Two [FileBackedVectorStore] instances sharing the same
+ * [VectorStorePersistence] do not observe each other's writes after initialization.
+ * Each instance keeps its own in-memory cache. Use one store instance per owner.
  *
  * **Thread safety:** Same constraints as [InMemoryVectorStore] — safe for a single
  * coroutine write path; requires a Mutex if concurrent write paths are introduced.
@@ -66,9 +73,11 @@ class FileBackedVectorStore(
     }
 
     override suspend fun clear() {
+        // Delete from persistence first. If delete() throws, _items and _loaded are
+        // unchanged, leaving the store in a consistent state with old data still accessible.
+        persistence.delete()
         _items.clear()
         _loaded = true
-        persistence.delete()
     }
 
     // --- Load / persist ---

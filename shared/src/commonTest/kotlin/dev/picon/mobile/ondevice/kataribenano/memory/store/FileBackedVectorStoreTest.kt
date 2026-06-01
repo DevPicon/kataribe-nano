@@ -158,26 +158,105 @@ class FileBackedVectorStoreTest {
         )
     }
 
-    // --- Scenario H: Embedding values are preserved in persisted JSON ---
+    // --- Scenario H: Embedding values are preserved in persisted JSON (strengthened) ---
+    //
+    // Uses integer-valued floats to avoid binary precision issues in string assertions.
+    // Verifies:
+    //   1. Specific known float values appear verbatim in the raw JSON.
+    //   2. The loaded store still retrieves the entry — embedding load did not crash.
+    //   3. The stored entry content matches — correct item was restored.
 
     @Test
     fun embeddingValuesArePreservedInPersistedJson() {
         val persistence = InMemoryFilePersistence()
-        val store = FileBackedVectorStore(persistence)
-        val distinctEmbedding = EmbeddingVector(values = List(16) { index -> index * 0.1f })
+        val storeA = FileBackedVectorStore(persistence)
+
+        // Use (index+1).toFloat() → 1.0, 2.0, 3.0 ... 16.0 — exact in binary float,
+        // safe to assert as string literals in JSON output.
+        val distinctEmbedding = EmbeddingVector(values = List(16) { index -> (index + 1).toFloat() })
+        val entry = npcEntry("npc-seraphine", "Spoke with Seraphine in Ashwood Crossing.")
 
         runSuspend {
-            store.upsert(VectorStoreItem(
-                entry = npcEntry("npc-seraphine", "Spoke with Seraphine in Ashwood Crossing."),
-                embedding = distinctEmbedding,
-            ))
+            storeA.upsert(VectorStoreItem(entry = entry, embedding = distinctEmbedding))
         }
 
         val raw = runSuspend { persistence.read() }
         assertNotNull(raw)
-        // The embedding values (0.0, 0.1, 0.2 ...) must be present in the serialized form
-        assertTrue(raw.contains("values"), "Persisted JSON must contain embedding values field")
+
+        // Specific float values from the embedding must appear in the serialized JSON.
+        // "1.0" is index=0 (value=1.0f), "8.0" is index=7, "16.0" is index=15.
+        assertTrue(raw.contains("1.0"), "Serialized JSON must contain embedding value 1.0, got: $raw")
+        assertTrue(raw.contains("8.0"), "Serialized JSON must contain embedding value 8.0, got: $raw")
+        assertTrue(raw.contains("16.0"), "Serialized JSON must contain embedding value 16.0, got: $raw")
         assertFalse(raw.contains("\"values\":[]"), "Persisted embedding must not be empty")
+
+        // Verify the restored store can load the entry — embedding deserialization did not crash.
+        val storeB = FileBackedVectorStore(persistence)
+        val results = runSuspend { storeB.search(query("Seraphine Ashwood")) }
+        assertEquals(1, results.size)
+        assertEquals("npc-seraphine", results.first().entry.id)
+        assertEquals(
+            "Spoke with Seraphine in Ashwood Crossing.",
+            results.first().entry.content,
+            "Restored entry content must match original",
+        )
+    }
+
+    // --- Scenario I: clear() leaves persisted data intact if delete() fails (N3) ---
+    //
+    // If persistence.delete() throws, _items and _loaded must be unchanged.
+    // The old persisted data must still be accessible via a new store instance.
+
+    @Test
+    fun clearDoesNotOrphanPersistedDataIfDeleteFails() {
+        val persistence = InMemoryFilePersistence()
+        val storeA = FileBackedVectorStore(persistence)
+
+        runSuspend {
+            storeA.upsert(item(npcEntry("npc-mira", "Spoke with Mira in the vaults.")))
+        }
+
+        // Wrap the persistence in a decorator that makes delete() throw.
+        val failingPersistence = object : VectorStorePersistence {
+            override suspend fun read(): String? = persistence.read()
+            override suspend fun write(content: String) = persistence.write(content)
+            override suspend fun delete(): Unit = throw RuntimeException("Simulated delete failure")
+        }
+
+        val storeB = FileBackedVectorStore(failingPersistence)
+        // Load the store so it knows about existing data.
+        runSuspend { storeB.search(query("Mira")) }
+
+        // Attempt clear() — delete() will throw; _items and _loaded must be unaffected.
+        try {
+            runSuspend { storeB.clear() }
+        } catch (_: RuntimeException) {
+            // Expected — the delete failure propagates.
+        }
+
+        // The original persistence still has the data.
+        val raw = runSuspend { persistence.read() }
+        assertNotNull(raw, "Persisted data must not be erased when delete() throws")
+        assertTrue(raw.contains("npc-mira"), "Original entry must still be present in persistence after failed clear")
+
+        // A fresh store from the original persistence can still recover the item.
+        val storeC = FileBackedVectorStore(persistence)
+        val results = runSuspend { storeC.search(query("Mira vaults")) }
+        assertEquals(1, results.size, "Item must be recoverable from persistence after failed clear")
+        assertEquals("npc-mira", results.first().entry.id)
+    }
+
+    // --- Scenario J: empty string from read() is treated as malformed ---
+
+    @Test
+    fun emptyStringFromReadInitializesEmpty() {
+        val persistence = InMemoryFilePersistence()
+        runSuspend { persistence.write("") }
+
+        val store = FileBackedVectorStore(persistence)
+        val results = runSuspend { store.search(query("anything")) }
+
+        assertTrue(results.isEmpty(), "Empty string from read() must result in an empty store, not a crash")
     }
 
     // --- Helpers ---

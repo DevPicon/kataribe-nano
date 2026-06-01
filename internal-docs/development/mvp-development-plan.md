@@ -3401,10 +3401,10 @@ algorithms.
 - `memory/model/RetrievalExplanation.kt` — data class carrying `entryId`,
   `keywordScore`, `semanticScore`, `finalScore`, and `mode`.
 - `DebugBuild.kt` (commonMain `expect object`) + `DebugBuild.android.kt` and
-  `DebugBuild.ios.kt` (`actual object`, both set `enabled = true`). Single
-  gate for all debug UI and clipboard surfaces. Build flag
-  `-Xexpect-actual-classes` added to `shared/build.gradle.kts` to suppress
-  the beta compiler warning.
+  `DebugBuild.ios.kt` (`actual object`). Single gate for all debug UI and
+  clipboard surfaces. Build flag `-Xexpect-actual-classes` added to
+  `shared/build.gradle.kts`. Note: both actuals initially hardcoded `enabled = true`;
+  corrected to injectable runtime gate in Task 037A.
 
 **Extended models:**
 
@@ -3454,6 +3454,74 @@ that passes the `score > 0f` filter. No changes to scoring logic or thresholds.
 **Verification:**
 - `./gradlew :shared:compileCommonMainKotlinMetadata` → BUILD SUCCESSFUL
 - `./gradlew :shared:testAndroidHostTest` → BUILD SUCCESSFUL
+
+### Task 037A — Release-Safe Debug Observability Gate
+
+**Status:** Completed. Commits: `fix(debug): make retrieval observability release-safe`,
+`docs: mark Task 037A completed`.
+
+**Context:** Independent architectural review of Task 037 found five required fixes (R1–R5).
+All five addressed here.
+
+**R1 — DebugBuild release-safe:**
+
+Both platform actuals now use an injectable runtime gate (default `false`) instead of
+hardcoding `true`.
+
+- `DebugBuild.android.kt`: `actual val enabled: Boolean get() = _enabled` with
+  `fun init(debugEnabled: Boolean)`. Called from `MainActivity.onCreate` using
+  `ApplicationInfo.FLAG_DEBUGGABLE` (no BuildConfig generation required — `FLAG_DEBUGGABLE`
+  is set by the Android build system in debug builds and cleared in release builds).
+
+- `DebugBuild.ios.kt`: same injectable pattern. `MainViewController` now accepts
+  `debugEnabled: Boolean = false` and calls `DebugBuild.init(debugEnabled)` before
+  `ComposeUIViewController` runs. Swift call site uses `#if DEBUG` to pass the correct value.
+  Return type changed to `UIViewController` (block body replaces expression body).
+
+**R2 — PromptPreviewSheetContent layout:**
+
+`horizontalArrangement` in the header Row is now conditional:
+`if (onCopyPrompt != null) Arrangement.SpaceBetween else Arrangement.End`.
+When `onCopyPrompt` is null (debug disabled), the single CLOSE button is right-aligned
+rather than left-aligned.
+
+**R3 — `-Xexpect-actual-classes` scoped to all KMP targets:**
+
+Moved `freeCompilerArgs.add("-Xexpect-actual-classes")` from
+`androidLibrary { compilerOptions { } }` (Android-only) to the top-level
+`kotlin { compilerOptions { } }` block, which covers all KMP compilations including
+iOS targets.
+
+Note: `buildFeatures { buildConfig = true }` is NOT supported inside the
+`androidLibrary { }` DSL of `com.android.kotlin.multiplatform.library` 9.0.1.
+The injectable gate approach eliminates the need for `BuildConfig` in the shared module.
+
+**R4 — SEMANTIC_FALLBACK_KEYWORD test:**
+
+Added test H to `RetrievalExplanationTest`: stores a 16-dim embedding, queries with
+a 64-dim embedding (DeterministicEmbeddingStrategy output). Asserts `mode ==
+SEMANTIC_FALLBACK_KEYWORD`, `semanticScore == 0f`, and
+`finalScore == keywordScore × KEYWORD_WEIGHT`.
+
+**R5 — StoryUiState lore propagation test:**
+
+Added `lastRetrievedLoreIsPopulatedFromNarrationOutput` to `StoryUiStateTest`.
+Uses a `FakeRetrievalEngine` returning a known `RetrievedMemory` list injected via
+`NarrationOrchestrator`. Asserts `nextState.lastRetrievedLore` equals the fake
+engine's response, proving the assignment in `submitAction()` is load-bearing.
+
+**Test G updated:**
+
+Renamed and rewrote to `explanationIsHiddenByGateWhenDebugBuildDisabled`. In test
+environments the injectable gate is not initialized (defaults to `false`), so the
+UI conditional must produce `null`. Test now asserts: (1) gate returns `null`, and
+(2) the store still computes a non-null explanation — the gate is the suppressor,
+not its absence.
+
+**Verification:**
+- `./gradlew :shared:compileCommonMainKotlinMetadata` → BUILD SUCCESSFUL
+- `./gradlew :shared:testAndroidHostTest` → 529 tests, BUILD SUCCESSFUL
+- `./gradlew :androidApp:assembleRelease` → BUILD SUCCESSFUL
 
 ### Task 027A — Recap Summary Grammar Fix
 

@@ -3382,6 +3382,79 @@ Cleanup and hardening only — no behavior or threshold changes.
 - `./gradlew :shared:compileCommonMainKotlinMetadata` → BUILD SUCCESSFUL
 - `./gradlew :shared:testAndroidHostTest` → BUILD SUCCESSFUL
 
+### Task 037 — Retrieval Observability (DEBUG ONLY)
+
+**Status:** Completed. Commits: `feat(memory): add retrieval observability`,
+`docs: mark Task 037 completed`.
+
+**Goal:** Add DEBUG-ONLY instrumentation that exposes how the retrieval engine
+scored each retrieved entry — keyword score, semantic score, final score, and
+retrieval mode — without altering any retrieval behavior, thresholds, or
+algorithms.
+
+**New models:**
+
+- `memory/model/RetrievalMode.kt` — enum with three values: `HYBRID`
+  (query embedding present, dimensions match), `KEYWORD_ONLY` (no query
+  embedding), `SEMANTIC_FALLBACK_KEYWORD` (embedding present but dimensions
+  mismatch → semantic degraded to 0).
+- `memory/model/RetrievalExplanation.kt` — data class carrying `entryId`,
+  `keywordScore`, `semanticScore`, `finalScore`, and `mode`.
+- `DebugBuild.kt` (commonMain `expect object`) + `DebugBuild.android.kt` and
+  `DebugBuild.ios.kt` (`actual object`, both set `enabled = true`). Single
+  gate for all debug UI and clipboard surfaces. Build flag
+  `-Xexpect-actual-classes` added to `shared/build.gradle.kts` to suppress
+  the beta compiler warning.
+
+**Extended models:**
+
+- `memory/model/RetrievedMemory` — new field `explanation: RetrievalExplanation? = null`.
+- `narration/model/NarrationOutput` — new field `retrievedLore: List<RetrievedMemory> = emptyList()`.
+- `ui/model/StoryUiState` — new field `lastRetrievedLore: List<RetrievedMemory> = emptyList()`.
+
+**Store changes (both `InMemoryVectorStore` and `FileBackedVectorStore`):**
+
+`search()` in both stores now tracks `semScore`, `kwScore`, and `mode`
+separately and attaches a `RetrievalExplanation` to every `RetrievedMemory`
+that passes the `score > 0f` filter. No changes to scoring logic or thresholds.
+
+**Orchestrator and ViewModel changes:**
+
+- `NarrationOrchestrator.narrate()` carries `retrievedLore` into `NarrationOutput` via
+  `output.copy(prompt = prompt, retrievedLore = retrievedLore)`.
+- `StoryUiState.submitAction()` assigns `narration.retrievedLore` to `lastRetrievedLore`.
+- `KataribeNanoAppViewModel` exposes `val lastRetrievalDebug: StateFlow<List<RetrievalExplanation>>`.
+  Updated in `onSubmitAction()` by extracting non-null explanations from `nextState.lastRetrievedLore`.
+
+**DEBUG-ONLY UI (all gated by `DebugBuild.enabled`):**
+
+- `App.kt` collects `lastRetrievalDebug` from the ViewModel and passes it to `KataribeNanoAppRoot`.
+- `KataribeNanoAppRoot` accepts `lastRetrievalDebug: List<RetrievalExplanation>` and threads it
+  to `StoryGameplayScreen`.
+- `StoryGameplayScreen` — "LORE" button opens `LoreDebugSheetContent`; "COPY LOG" button copies
+  the full story log to clipboard. Both buttons hidden when `DebugBuild.enabled = false`.
+- `PromptPreviewSheetContent` — "COPY PROMPT" button copies the prompt string to clipboard when
+  `DebugBuild.enabled = true`.
+- `LoreDebugSheetContent` — new sheet showing retrieved lore entries with per-entry mode and scores.
+  "COPY LORE" clipboard button included. Clipboard uses `LocalClipboardManager`
+  (deprecated in favor of `LocalClipboard`; acceptable for debug-only tooling).
+
+**Tests (A–G in `RetrievalExplanationTest`):**
+
+- A: `explanation` is non-null when query embedding is present (`InMemoryVectorStore`).
+- B: `mode == HYBRID` when dimensions match.
+- C: `mode == KEYWORD_ONLY` when no embedding provided.
+- D: `explanation.semanticScore` matches `CosineSimilarity.compute()`, `explanation.finalScore`
+  matches the hybrid formula, and `relevanceScore == explanation.finalScore`.
+- E: `FileBackedVectorStore` produces identical explanation shape to `InMemoryVectorStore`.
+- F: Zero-score items are excluded from results; explanation is not reachable.
+- G: `if (DebugBuild.enabled)` conditional guard is valid — explanation is accessible when
+  `enabled = true` (both platform actuals).
+
+**Verification:**
+- `./gradlew :shared:compileCommonMainKotlinMetadata` → BUILD SUCCESSFUL
+- `./gradlew :shared:testAndroidHostTest` → BUILD SUCCESSFUL
+
 ### Task 027A — Recap Summary Grammar Fix
 
 **Status:** Complete

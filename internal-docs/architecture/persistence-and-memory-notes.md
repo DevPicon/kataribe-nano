@@ -191,6 +191,24 @@ The `RetrievalEngine` reads from the `VectorStore` and supplies bounded results
 to `NarrationOrchestrator`. Prompt assembly and narration never touch the
 `VectorStore` directly.
 
+**Task 030A hardening (EmbeddingStrategy boundary):**
+
+`EmbeddingStrategy` is a shared interface in `memory/engine/`. `FakeEmbeddingStrategy`
+implements it. `KataribeNanoAppViewModel` accepts `embeddingStrategy: EmbeddingStrategy`
+as a constructor param (default: `FakeEmbeddingStrategy`). The memory extraction engine
+is also injectable (`memoryExtractionEngine: MemoryExtractionEngine`) for test isolation.
+
+`storeMemories()` is wrapped in `try/catch(Exception)`. If extraction or upsert throws,
+the memory write is skipped silently; the completed turn, narration, and snapshot save
+are unaffected. Memory write failure is non-fatal.
+
+`InMemoryVectorStore` uses a plain `MutableMap`. Thread-safe for the current
+single-coroutine ViewModel write path. Requires a `Mutex` if concurrent write paths
+are introduced.
+
+`DeterministicRetrievalEngine.MINIMUM_SCORE = 0.1f` is calibrated for keyword scoring
+only. Must be recalibrated when cosine similarity / semantic embeddings are introduced.
+
 **Update-vs-insert rule (Task 025A):**
 
 When Task 029 encounters a new event involving an entity already in the vector

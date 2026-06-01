@@ -2752,6 +2752,56 @@ zero-entry turns gracefully. Target-aware action creation is a future task.
 - Future: real embedding model (semantic retrieval, synonym resolution)
 - Future: target-aware action creation (ViewModel memory storage from gameplay)
 
+### Task 030A — Memory Pipeline Hardening
+
+**Status:** Complete
+
+**Goal:** Harden the memory pipeline injection seams and failure safety before
+real embeddings are introduced. No behavior changes; no new features.
+
+**New files:**
+- `memory/engine/EmbeddingStrategy.kt`: shared interface with `computeFor(text: String): EmbeddingVector`.
+  Enables future real embedding models to be injected without editing call sites.
+
+**Changed files:**
+- `memory/engine/FakeEmbeddingStrategy.kt`: now implements `EmbeddingStrategy`.
+- `KataribeNanoAppViewModel.kt`: added `embeddingStrategy: EmbeddingStrategy = FakeEmbeddingStrategy`
+  and `memoryExtractionEngine: MemoryExtractionEngine = DeterministicMemoryExtractionEngine()`
+  constructor parameters. `storeMemories()` uses the injected strategy and is wrapped in
+  `try/catch(Exception)` — extraction or upsert failures are non-fatal; the completed
+  turn, narration, and snapshot save are unaffected.
+- `memory/store/InMemoryVectorStore.kt`: added KDoc documenting thread-safety assumption
+  (single-coroutine write path) and `TODO` for future file-backed persistence.
+- `memory/engine/DeterministicRetrievalEngine.kt`: added calibration note to `MINIMUM_SCORE`
+  comment — value is keyword-only; must be recalibrated when real embeddings land.
+
+**Failure behavior:**
+If `memoryExtractionEngine.extract()` or `vectorStore.upsertAll()` throws any `Exception`,
+the exception is caught silently. The turn remains complete, narration is visible, and the
+snapshot is saved normally. A logging hook should be added when a logging framework exists.
+
+**Tests added:**
+- `EmbeddingStrategyTest` (4 tests in `commonTest`): interface conformance, custom strategy
+  can replace default, determinism unchanged, different inputs produce different vectors.
+- `KataribeNanoAppViewModelTest` (4 new tests in `androidHostTest`):
+  - `embeddingStrategyIsCalledWhenEntriesAreProduced`: injects a recording strategy and
+    an always-extracting engine; verifies the strategy is invoked once per entry.
+  - `memoryExtractionFailureDoesNotCrashTurn`: injects a throwing extraction engine;
+    verifies turn completes and no validation error surfaces.
+  - `vectorStoreFailureDoesNotCrashTurn`: injects a throwing store and an always-extracting
+    engine; verifies turn completes and no validation error surfaces.
+  - `memoryWriteFailureDoesNotPreventSnapshotSave`: injects a throwing extraction engine;
+    verifies snapshot is saved despite the memory failure.
+
+**Verification:**
+- `./gradlew :shared:compileCommonMainKotlinMetadata` → BUILD SUCCESSFUL
+- `./gradlew :shared:testAndroidHostTest` → 270 tests, BUILD SUCCESSFUL
+
+**Dependencies:**
+- Task 030A depends on Task 030 (memory storage pipeline)
+- Future: replace `FakeEmbeddingStrategy` with real embedding model via `EmbeddingStrategy`
+- Future: add structured logging for memory write failures
+
 ### Task 027A — Recap Summary Grammar Fix
 
 **Status:** Complete

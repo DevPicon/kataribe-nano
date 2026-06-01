@@ -955,3 +955,35 @@ context yield to these invariants.
   **Process-scope limitation:**
   `InMemoryVectorStore` is cleared on app relaunch. Memories do not survive
   sessions. Cross-session persistence (file-backed store) is a future task.
+
+- **Task 030A** — Memory pipeline hardening. Small seam improvements before real
+  embeddings are introduced. No behavior changes.
+
+  **EmbeddingStrategy interface:**
+  `EmbeddingStrategy` (`memory/engine/EmbeddingStrategy.kt`) is a new shared
+  interface with a single method `computeFor(text: String): EmbeddingVector`.
+  `FakeEmbeddingStrategy` now implements this interface. `KataribeNanoAppViewModel`
+  accepts `embeddingStrategy: EmbeddingStrategy = FakeEmbeddingStrategy` as a
+  constructor parameter. A future real embedding model can be injected without
+  modifying call sites.
+
+  **Failure-safe memory write:**
+  `storeMemories()` is now wrapped in a `try/catch(Exception)`. If extraction or
+  `vectorStore.upsertAll()` throws, the exception is swallowed: the completed turn
+  and narration remain visible, snapshot save still runs, and the memory write
+  failure does not reach the UI as a validation error. Non-fatal for MVP; a logging
+  hook should be added when a logging framework is introduced.
+
+  **Thread-safety note (`InMemoryVectorStore`):**
+  Uses a plain `MutableMap` — safe for the current single-`viewModelScope.launch`
+  write path. If concurrent write paths are added, protect with a `Mutex` or a
+  thread-safe data structure.
+
+  **`MINIMUM_SCORE` calibration note:**
+  `DeterministicRetrievalEngine.MINIMUM_SCORE = 0.1f` is calibrated for
+  keyword-based scoring only. Cosine similarity uses a different scale; this
+  constant must be recalibrated when real embeddings are introduced.
+
+  **Injection seams added to ViewModel:**
+  `memoryExtractionEngine: MemoryExtractionEngine = DeterministicMemoryExtractionEngine()`
+  is now also injectable for test isolation (failure safety tests require it).

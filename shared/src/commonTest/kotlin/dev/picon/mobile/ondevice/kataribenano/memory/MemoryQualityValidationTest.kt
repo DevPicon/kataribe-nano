@@ -272,7 +272,24 @@ class MemoryQualityValidationTest {
 
     @Test
     fun scenarioF_promptDoesNotInjectUnrelatedLore() {
-        storeMemoriesFor(attackResolution("Armored Skeleton", success = true))
+        // Use a different scene for the stored combat memory. "Armored Skeleton in Iron Keep"
+        // shares "iron" and "keep" tokens with the Commander Vael query (which also appends
+        // the Iron Keep scene title), producing a spurious keyword match. A distinct scene
+        // has zero token overlap with the Commander Vael query.
+        val skeletonResolution = SceneResolutionResult(
+            scene = Scene.create(
+                id = "dungeon-depths",
+                title = "Dungeon Depths",
+                description = "Dark tunnels beneath the keep.",
+            ),
+            action = PlayerAction.create(
+                type = ActionType.ATTACK,
+                rawInput = "Attack Armored Skeleton.",
+                target = creatureTarget("Armored Skeleton"),
+            ),
+            success = true,
+        )
+        storeMemoriesFor(skeletonResolution)
 
         val output = runSuspend {
             orchestrator.narrate(
@@ -281,17 +298,15 @@ class MemoryQualityValidationTest {
             )
         }
 
-        // "Armored Skeleton" must not appear in a TALK prompt about "Commander Vael".
-        // (The query builder uses action rawInput + target + scene title.)
         val prompt = output.prompt
-        val hasLoreSection = prompt.contains("Retrieved Lore")
-        if (hasLoreSection) {
-            // If lore is injected, it must be about Commander Vael, not Armored Skeleton.
-            assertFalse(
-                prompt.contains("Armored Skeleton") && !prompt.contains("Commander Vael"),
-                "Injected lore must be relevant to the current action, not about unrelated entities.",
-            )
-        }
+        assertFalse(
+            prompt.contains("Armored Skeleton"),
+            "Unrelated combat memory must not appear in a TALK prompt about a different entity.",
+        )
+        assertFalse(
+            prompt.contains("Retrieved Lore"),
+            "No retrieved lore section should appear when no relevant memory exists for the current action.",
+        )
     }
 
     // --- Memory Content Quality ---

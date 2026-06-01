@@ -190,6 +190,21 @@ listed tags. An empty tag list in the query means no tag filter is applied.
 The store does not generate embeddings; a future `EmbeddingService` will bridge
 raw entry text to `EmbeddingVector` values before calling `VectorStore.upsert`.
 
+### RetrievalEngine role in MVP (Task 028)
+
+Task 028 wires `RetrievalEngine` into `NarrationOrchestrator` as a constructor
+dependency. The default implementation is `NoOpRetrievalEngine`, which always
+returns an empty list. This keeps the retrieval pipeline end-to-end connected
+without requiring a vector store or embedding service during the MVP phase.
+
+The retrieval call is non-blocking and failure-safe: if `retrieve()` throws or
+returns empty, narration proceeds with `retrievedLore = emptyList()`. Retrieval
+is treated as optional enrichment, not a hard dependency.
+
+Real semantic retrieval (embeddings, vector similarity search) is deferred to
+Task 029+. The pipeline shape is already established — only the scoring
+algorithm and store backend need to be added.
+
 ### RetrievalEngine vs VectorStore
 
 `VectorStore` is the low-level persistence and search contract.

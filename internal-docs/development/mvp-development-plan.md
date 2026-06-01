@@ -2547,6 +2547,74 @@ Updated `KataribeNanoAppViewModelTest`:
 - Task 028 (retrieval integration) is unblocked
 - Task 029 (memory extraction) is unblocked; must not use `shouldPromoteToMemory`
 
+### Task 028 — Retrieval Integration
+
+**Status:** Complete
+
+**Goal:** Wire `RetrievalEngine` into `NarrationOrchestrator` so the retrieved
+lore section is live end-to-end. Infrastructure/wiring only — no real vector DB,
+no embeddings, no semantic search, no platform code.
+
+**Retrieval flow implemented:**
+```
+NarrationOrchestrator
+→ buildMemoryQuery(resolution)   — deterministic, from rawInput + target + scene title
+→ RetrievalEngine.retrieve(query) — try/catch fallback to emptyList() on exception
+→ PromptBuildInput.retrievedLore
+→ PromptBuilder (Markdown / XML / JSON)
+→ Narration
+```
+
+**New file:**
+- `memory/engine/NoOpRetrievalEngine.kt`: default `RetrievalEngine` for MVP;
+  always returns `emptyList()`. Keeps the pipeline wired without requiring a
+  vector store or embedding service.
+
+**Changed files:**
+- `NarrationOrchestrator`: added `retrievalEngine: RetrievalEngine` constructor
+  param (default: `NoOpRetrievalEngine`); removed `retrievedLore` parameter from
+  `narrate()` (orchestrator now retrieves internally); added `buildMemoryQuery()`
+  — joins rawInput, named target (if any), and scene title into a query string.
+- `MarkdownPromptBuilder`, `XmlPromptBuilder`, `JsonPromptBuilder`: fixed section
+  ordering to match the canonical order from `context-management.md` — Short Recap
+  and Retrieved Lore now appear before Player Action (previously they appeared after).
+
+**MemoryQuery strategy:**
+- Query text = `"${action.rawInput} [target.displayName] ${scene.title}"` (trimmed)
+- `maxResults = 5` (matches the lore cap)
+- No tags, no category filter at MVP
+- Intentionally simple — no prompt engineering, no heuristics, no NLP
+- Trade-off: keyword-based text produces no meaningful matches against an embedding
+  store; retrieval remains effectively no-op until semantic search is added (Task 029+)
+
+**Failure fallback:**
+- `try { retrieve(query) } catch(e: Exception) { emptyList() }`
+- A thrown exception, timeout, or engine unavailability never breaks narration
+- Narration proceeds with empty lore; no Retrieved Lore section appears in prompt
+
+**Tests added:**
+- `NoOpRetrievalEngineTest` (3 tests): empty result for typical query, blank query,
+  query with tags/categories
+- `NarrationOrchestratorTest` (6 new tests): retrieval engine called before narration;
+  retrieved lore from engine reaches prompt; empty retrieval produces no lore section;
+  retrieval exception does not break narration; query includes rawInput and scene title;
+  query is deterministic for same resolution
+
+**Verification:**
+- `./gradlew :shared:compileCommonMainKotlinMetadata` → BUILD SUCCESSFUL
+- `./gradlew :shared:testAndroidHostTest` → BUILD SUCCESSFUL
+
+**Remaining limitations:**
+- `NoOpRetrievalEngine` always returns empty — no real lore surfaces until Task 029+
+- Query is keyword-based only — meaningful against keyword search only, not embeddings
+- No minimum relevance score filtering (no lore to filter yet)
+- No platform-specific retrieval implementation
+
+**Dependencies:**
+- Task 028 depends on Tasks 020, 020A (prompt assembly infrastructure)
+- Task 029 (memory extraction) is the next step: populates the vector store with
+  `MemoryEntry` objects so retrieval has something to return
+
 ### Task 027A — Recap Summary Grammar Fix
 
 **Status:** Complete

@@ -865,3 +865,16 @@ context yield to these invariants.
   summaries per action type. Documented admission filtering, deterministic
   compression, and chronological rendering rationale. Closes transcript-lite
   risk introduced by Task 026.
+
+- **Task 028** — Retrieval integration. Wired `RetrievalEngine` into
+  `NarrationOrchestrator` as a constructor dependency (default:
+  `NoOpRetrievalEngine`). The orchestrator now calls `retrieve()` before every
+  narration call, builds a deterministic `MemoryQuery` from the player's raw
+  input, named target (if any), and current scene title, and passes the result
+  to `PromptBuildInput.retrievedLore`. Retrieval is isolated as optional
+  enrichment: a thrown exception or empty result falls back to `emptyList()`
+  and narration proceeds normally. Fixed canonical section ordering in all three
+  prompt builders (Markdown, XML, JSON) — Short Recap and Retrieved Lore now
+  appear before Player Action, matching the ordering specified in this document.
+  No real vector search or embedding generation is implemented; `NoOpRetrievalEngine`
+  returns an empty list. Real semantic retrieval is deferred to Task 029+.

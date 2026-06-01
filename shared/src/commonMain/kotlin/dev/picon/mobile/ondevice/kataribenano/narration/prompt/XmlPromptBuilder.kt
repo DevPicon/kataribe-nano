@@ -12,12 +12,12 @@ class XmlPromptBuilder : PromptBuilder {
             appendXmlSection("system_rules", content.systemRules)
             appendXmlSection("character_state", content.characterState)
             appendXmlSection("current_scene", content.currentScene)
-            appendXmlSection("player_action", content.playerAction)
-            appendXmlSection("resolved_dice_result_data", content.resolvedDiceResultData)
             appendXmlSection("short_recap", content.shortRecap)
             if (content.retrievedLore.isNotBlank()) {
                 appendXmlSection("retrieved_lore", content.retrievedLore)
             }
+            appendXmlSection("player_action", content.playerAction)
+            appendXmlSection("resolved_dice_result_data", content.resolvedDiceResultData)
             appendXmlSection("output_rules", content.outputRules)
             append("</prompt>")
         }

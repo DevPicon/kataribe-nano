@@ -1,7 +1,9 @@
 package dev.picon.mobile.ondevice.kataribenano.narration.engine
 
 import dev.picon.mobile.ondevice.kataribenano.character.model.PlayerCharacter
-import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievedMemory
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.NoOpRetrievalEngine
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.RetrievalEngine
+import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryQuery
 import dev.picon.mobile.ondevice.kataribenano.narration.model.NarrationInput
 import dev.picon.mobile.ondevice.kataribenano.narration.model.NarrationOutput
 import dev.picon.mobile.ondevice.kataribenano.narration.model.PromptBuildInput
@@ -11,6 +13,7 @@ import dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionResult
 
 class NarrationOrchestrator(
     private val narrator: LocalNarrator,
+    private val retrievalEngine: RetrievalEngine = NoOpRetrievalEngine(),
     private val promptBuilderFactory: PromptBuilderFactory = PromptBuilderFactory(),
     private val defaultPromptFormat: PromptFormat = PromptFormat.DEFAULT,
 ) {
@@ -18,9 +21,15 @@ class NarrationOrchestrator(
         resolution: SceneResolutionResult,
         character: PlayerCharacter? = null,
         recap: String = "",
-        retrievedLore: List<RetrievedMemory> = emptyList(),
         promptFormat: PromptFormat = defaultPromptFormat,
     ): NarrationOutput {
+        // Retrieval is optional enrichment — a failure or empty result must not block narration.
+        val retrievedLore = try {
+            retrievalEngine.retrieve(buildMemoryQuery(resolution))
+        } catch (e: Exception) {
+            emptyList()
+        }
+
         val prompt = promptBuilderFactory.create(promptFormat).build(
             PromptBuildInput(
                 resolution = resolution,
@@ -43,5 +52,35 @@ class NarrationOrchestrator(
         val output = narrator.narrate(narrationInput)
 
         return output.copy(prompt = prompt)
+    }
+
+    /**
+     * Constructs a [MemoryQuery] from the current turn's resolution context.
+     *
+     * The query text joins the player's raw input, the named target (if any), and the current
+     * scene title. This is intentionally simple — no prompt engineering, no embeddings, no NLP.
+     * A real semantic retrieval system (Task 029+) will replace this with embedding-based search,
+     * but the query shape here is already compatible with the [MemoryQuery] contract.
+     *
+     * Trade-off: keyword-based query text will produce no meaningful matches against an embedding
+     * store, so retrieval remains effectively no-op until semantic search is implemented. The
+     * pipeline is wired end-to-end; the scoring algorithm is deferred.
+     */
+    private fun buildMemoryQuery(resolution: SceneResolutionResult): MemoryQuery {
+        val queryText = buildString {
+            append(resolution.action.rawInput)
+            resolution.action.target?.let { target ->
+                append(" ")
+                append(target.displayName)
+            }
+            resolution.scene?.title?.let { title ->
+                append(" ")
+                append(title)
+            }
+        }.trim()
+        return MemoryQuery(
+            text = queryText.ifBlank { resolution.scene?.title ?: "" },
+            maxResults = 5,
+        )
     }
 }

@@ -11,12 +11,12 @@ class MarkdownPromptBuilder : PromptBuilder {
             appendSection("System Rules", content.systemRules)
             appendSection("Character State", content.characterState)
             appendSection("Current Scene", content.currentScene)
-            appendSection("Player Action", content.playerAction)
-            appendSection("Resolved Dice/Result Data", content.resolvedDiceResultData)
             appendSection("Short Recap", content.shortRecap)
             if (content.retrievedLore.isNotBlank()) {
                 appendSection("Retrieved Lore", content.retrievedLore)
             }
+            appendSection("Player Action", content.playerAction)
+            appendSection("Resolved Dice/Result Data", content.resolvedDiceResultData)
             appendSection("Output Rules", content.outputRules)
         }.trim()
     }

@@ -6,7 +6,10 @@ import dev.picon.mobile.ondevice.kataribenano.character.model.PlayerCharacter
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DiceRoll
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DiceRollResult
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DieRoll
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.NoOpRetrievalEngine
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.RetrievalEngine
 import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryEntry
+import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryQuery
 import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievedMemory
 import dev.picon.mobile.ondevice.kataribenano.narration.model.NarrationInput
 import dev.picon.mobile.ondevice.kataribenano.narration.model.NarrationOutput
@@ -156,8 +159,27 @@ class NarrationOrchestratorTest {
         assertContains(output.prompt, "## Output Rules")
     }
 
+    // --- Retrieval integration tests ---
+
     @Test
-    fun retrievedLorePassedToOrchestratorReachesGeneratedPrompt() {
+    fun retrievalEngineIsCalledBeforeNarration() {
+        val engine = RecordingRetrievalEngine()
+        val narrator = RecordingLocalNarrator()
+
+        runSuspend {
+            NarrationOrchestrator(narrator = narrator, retrievalEngine = engine).narrate(
+                resolution = successfulResolution(),
+                character = rogue(),
+                recap = recap(),
+            )
+        }
+
+        assertEquals(1, engine.callCount, "Retrieval engine must be called exactly once per narrate() call.")
+        assertNotNull(narrator.lastInput, "Narration must proceed after retrieval.")
+    }
+
+    @Test
+    fun retrievedLoreFromEngineReachesPrompt() {
         val narrator = RecordingLocalNarrator()
         val lore = listOf(
             RetrievedMemory(
@@ -168,13 +190,13 @@ class NarrationOrchestratorTest {
                 relevanceScore = 0.88f,
             ),
         )
+        val engine = RecordingRetrievalEngine(response = lore)
 
         runSuspend {
-            NarrationOrchestrator(narrator = narrator).narrate(
+            NarrationOrchestrator(narrator = narrator, retrievalEngine = engine).narrate(
                 resolution = successfulResolution(),
                 character = rogue(),
                 recap = recap(),
-                retrievedLore = lore,
             )
         }
 
@@ -184,11 +206,11 @@ class NarrationOrchestratorTest {
     }
 
     @Test
-    fun noLorePathRemainsBackwardCompatible() {
+    fun emptyRetrievalProducesNoLoreSection() {
         val narrator = RecordingLocalNarrator()
 
         runSuspend {
-            NarrationOrchestrator(narrator = narrator).narrate(
+            NarrationOrchestrator(narrator = narrator, retrievalEngine = NoOpRetrievalEngine()).narrate(
                 resolution = successfulResolution(),
                 character = rogue(),
                 recap = recap(),
@@ -196,9 +218,71 @@ class NarrationOrchestratorTest {
         }
 
         val input = assertNotNull(narrator.lastInput)
-        assertFalse(input.prompt.contains("Retrieved Lore"),
-            "Prompt must not contain a Retrieved Lore section when no lore is provided.")
+        assertFalse(
+            input.prompt.contains("Retrieved Lore"),
+            "Prompt must not contain a Retrieved Lore section when no lore is provided.",
+        )
     }
+
+    @Test
+    fun retrievalExceptionDoesNotBreakNarration() {
+        val narrator = RecordingLocalNarrator()
+
+        val output = runSuspend {
+            NarrationOrchestrator(narrator = narrator, retrievalEngine = ThrowingRetrievalEngine()).narrate(
+                resolution = successfulResolution(),
+                character = rogue(),
+                recap = recap(),
+            )
+        }
+
+        assertNotNull(narrator.lastInput, "Narration must proceed even when retrieval throws.")
+        assertTrue(output.text.isNotBlank(), "Narration output must not be blank after retrieval failure.")
+        assertFalse(
+            narrator.lastInput!!.prompt.contains("Retrieved Lore"),
+            "Prompt must not contain a Retrieved Lore section when retrieval failed.",
+        )
+    }
+
+    @Test
+    fun orchestratorQueryIncludesRawInputAndSceneTitle() {
+        val engine = RecordingRetrievalEngine()
+
+        runSuspend {
+            NarrationOrchestrator(narrator = RecordingLocalNarrator(), retrievalEngine = engine).narrate(
+                resolution = successfulResolution(rawInput = "Slip past the guard and hug the wall"),
+                character = rogue(),
+                recap = recap(),
+            )
+        }
+
+        val query = assertNotNull(engine.lastQuery)
+        assertContains(query.text, "Slip past the guard and hug the wall")
+        assertContains(query.text, "North Gate")
+    }
+
+    @Test
+    fun orchestratorQueryIsDeterministicForSameResolution() {
+        val engine1 = RecordingRetrievalEngine()
+        val engine2 = RecordingRetrievalEngine()
+        val resolution = successfulResolution()
+
+        runSuspend {
+            NarrationOrchestrator(narrator = RecordingLocalNarrator(), retrievalEngine = engine1).narrate(
+                resolution = resolution, character = rogue(), recap = recap(),
+            )
+        }
+        runSuspend {
+            NarrationOrchestrator(narrator = RecordingLocalNarrator(), retrievalEngine = engine2).narrate(
+                resolution = resolution, character = rogue(), recap = recap(),
+            )
+        }
+
+        assertEquals(engine1.lastQuery?.text, engine2.lastQuery?.text,
+            "The same resolution must always produce the same query text.")
+    }
+
+    // --- Helpers ---
 
     private class RecordingLocalNarrator : LocalNarrator {
         var lastInput: NarrationInput? = null
@@ -206,6 +290,25 @@ class NarrationOrchestratorTest {
         override suspend fun narrate(input: NarrationInput): NarrationOutput {
             lastInput = input
             return NarrationOutput(text = "recorded")
+        }
+    }
+
+    private class RecordingRetrievalEngine(
+        private val response: List<RetrievedMemory> = emptyList(),
+    ) : RetrievalEngine {
+        var lastQuery: MemoryQuery? = null
+        var callCount = 0
+
+        override suspend fun retrieve(query: MemoryQuery): List<RetrievedMemory> {
+            lastQuery = query
+            callCount++
+            return response
+        }
+    }
+
+    private class ThrowingRetrievalEngine : RetrievalEngine {
+        override suspend fun retrieve(query: MemoryQuery): List<RetrievedMemory> {
+            throw RuntimeException("Retrieval unavailable")
         }
     }
 

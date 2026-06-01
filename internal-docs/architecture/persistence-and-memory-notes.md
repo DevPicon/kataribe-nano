@@ -276,3 +276,43 @@ assembly. It may wrap a `VectorStore` and apply additional filtering, re-ranking
 importance weighting, or result-count caps on top of raw similarity results.
 Prompt assembly and the narration orchestrator depend only on `RetrievalEngine`,
 never directly on `VectorStore`.
+
+## Memory Quality Validation Phase (Task 033)
+
+Before implementing real embeddings or persistent vector storage, the quality of what
+is stored and retrieved must be understood systematically. Task 033 establishes a
+validation framework and documents the baseline behavior of the deterministic pipeline.
+
+**What was validated (see `MemoryQualityValidationTest.kt`):**
+
+- NPC continuity: memory from turn 1 is retrievable and injected into the prompt on turn 2.
+- Object/place discovery: inspected targets store WORLD_LORE entries retrievable by keyword.
+- Combat continuity: attack outcomes (both success and failure) are stored and retrievable.
+- Noise rejection: SNEAK and targetless CUSTOM actions produce no entries.
+- Update vs. duplicate: same entity name → same ID → upsert replaces, not duplicates.
+- Irrelevant retrieval rejection: unrelated queries do not surface unrelated lore.
+- Content quality: conciseness (≤200 chars), no dice notation, no transcript echo, correct
+  category, valid importance range, meaningful tags, sourceSceneId propagated.
+- Keyword limitation: synonym queries ("witch") do not retrieve verbatim entries ("Seraphine").
+
+**Why real vector persistence is deferred until quality is validated:**
+Introducing a file-backed or platform-native store before the extraction and retrieval
+quality is understood risks hardening a poor-quality data model. The `InMemoryVectorStore`
+provides a clean reset per process, making it easy to iterate on the extraction rules and
+the entry schema without legacy data complications. Once quality is verified, persistence
+can be added without changes to the extraction or retrieval logic.
+
+**Storage contract requirements for future vector persistence (Task 034):**
+The file-backed store must persist:
+- `MemoryEntry` (id, content, tags, category, importance, sourceSceneId, timestamp)
+- `EmbeddingVector` (values: List<Float>) — even if placeholder while FakeEmbeddingStrategy
+  is in use, so the schema is ready when real embeddings arrive
+- `VectorStoreItem` metadata (entry + embedding as a unit)
+- Update/overwrite behavior keyed by `MemoryEntry.id` (upsert semantics)
+
+The storage format must support replacing `EmbeddingVector` values in-place when the
+embedding strategy is upgraded from `FakeEmbeddingStrategy` to a real on-device model
+without requiring a full data migration of `MemoryEntry` content.
+
+**Full validation checklist and known limitations:**
+See `internal-docs/testing/memory-quality-validation.md`.

@@ -1079,3 +1079,56 @@ context yield to these invariants.
   intent partially or inconsistently. The improvement is probabilistic: better input
   context should shift outputs toward dialogue, detail, and consequence — but is not
   a guarantee. Evaluating actual narration quality requires on-device testing.
+
+- **Task 033** — Memory quality validation. Establishes a systematic framework for
+  understanding what the deterministic pipeline stores, what it retrieves, and what
+  must be in place before replacing the placeholder components with real embeddings
+  and file-backed storage.
+
+  **What was validated:**
+  Six gameplay scenarios were tested end-to-end: NPC continuity, object/place
+  discovery, combat continuity, noise rejection, entry update vs. duplicate, and
+  irrelevant retrieval rejection. All scenarios passed with the current keyword-based
+  pipeline.
+
+  **Memory content quality criteria (all verified):**
+  - Content is concise (≤ 200 characters per entry).
+  - Content contains no dice notation, no transcript echo, no narration preamble.
+  - `sourceSceneId` is propagated from the resolution scene to every entry.
+  - Importance is always in [0.0, 1.0].
+  - Category is correct per action type: TALK → NPC, ATTACK → EVENT,
+    INSPECT-PLACE → WORLD_LORE.
+  - Tags are meaningful: TALK has "npc","dialogue"; ATTACK has "combat".
+
+  **What constitutes a useful vs. noisy memory:**
+  - Useful: a concise, named, importance-weighted fact derived from a deterministic
+    engine outcome ("Spoke with X in Y.", "Defeated X in Y.", "Examined X in Y.").
+  - Noisy: a verbatim transcript of player input, a narration excerpt, a fact without
+    a named entity, or an entry produced by SNEAK/CUSTOM (actions with no named outcome).
+  - Gate: actions without a resolved `ActionTarget` produce no memory entries.
+    The extraction engine requires named targets for all non-CUSTOM, non-SNEAK types.
+
+  **How retrieved lore should be judged:**
+  - Relevant: entity name in query overlaps with entity name in stored entry content.
+  - Irrelevant: zero keyword overlap after tokenization (length ≥ 3, stopword-filtered).
+  - The `DeterministicRetrievalEngine.MINIMUM_SCORE = 0.1f` gate ensures zero-overlap
+    entries are excluded even if the keyword store assigns them a tiny score.
+  - Retrieved lore injected into the prompt must name a specific entity the current
+    action is about — not a generic scene description or unrelated character.
+
+  **Documented keyword retrieval limitations:**
+  - Synonym queries fail: "witch" does not retrieve a stored entry about "Seraphine".
+    Entity name must appear verbatim in both stored content and query text.
+  - Keyword retrieval is literal and case-insensitive. No stemming or fuzzy matching.
+  - FakeEmbeddingStrategy produces no semantic information — all similarity is zero.
+    `InMemoryVectorStore` ignores embedding values during search.
+  - Memory is process-scoped. All entries are lost on app relaunch.
+
+  **Validation checklist and full failure mode catalog:**
+  See `internal-docs/testing/memory-quality-validation.md`.
+
+  **Criteria before real embeddings (Tasks 035–036):**
+  Quality assertions validated, keyword limitations documented, deduplication verified,
+  and the `VectorStoreItem` storage contract (entry + embedding as a unit) is stable.
+  File-backed persistence (Task 034) must be complete before embedding replacement
+  so that fake embeddings can be swapped for real ones without data migration.

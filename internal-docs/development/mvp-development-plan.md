@@ -2933,6 +2933,159 @@ tokens — well within the 2048-token input target.
 - Future: evaluate on-device narration quality with Gemma 4 E2B to confirm improvement
 - Future: add per-action-type narration length hints if small models still over-truncate
 
+### Task 033 — Memory Quality Validation
+
+**Status:** Complete
+
+**Context:** Tasks 026–032 established a fully functional RAG pipeline: extraction,
+storage, retrieval, and prompt injection all work end-to-end. However, the quality of
+what is stored and retrieved had not been systematically validated. Before introducing
+real embeddings or file-backed persistence, the current deterministic pipeline must be
+understood — what it gets right, what it gets wrong, and what gaps semantic search must
+fill.
+
+**Approach:**
+Testing + documentation only. No new production code. No real embeddings, no vector DB,
+no UI changes.
+
+**New test file:**
+
+- `shared/src/commonTest/.../memory/MemoryQualityValidationTest.kt` — 30 tests across
+  six scenario categories:
+
+  **A. NPC Continuity:** memory from turn 1 is retrievable and injected as `Retrieved Lore`
+  in the prompt on turn 2 follow-up.
+
+  **B. Object/Place Discovery:** successfully inspecting a named PLACE stores a WORLD_LORE
+  entry; OBJECT stores WORLD_LORE. Failed inspect produces no entry.
+
+  **C. Combat Continuity:** both attack victory and failure are stored as EVENT entries and
+  retrievable. Assembled prompt includes the creature name on subsequent turns.
+
+  **D. Noise Rejection:** SNEAK and targetless CUSTOM actions produce no entries (even
+  repeated 5× or with a named target). Store remains empty.
+
+  **E. Entry Update vs. Duplicate:** same NPC talked to 3× → exactly 1 entry. Two
+  distinct NPCs → two distinct entries with distinct IDs.
+
+  **F. Irrelevant Retrieval Rejection:** object memory does not surface on NPC query.
+  Prompt injection is relevance-gated.
+
+  **Content quality:** conciseness (≤200 chars), no dice notation, no transcript echo,
+  no narration preamble, correct `sourceSceneId`, valid importance, correct category per
+  action type, meaningful tags.
+
+  **Known limitation tests:** synonym query ("witch") fails to match verbatim stored
+  entry ("Seraphine") — documented as an expected limitation. Verbatim name retrieves
+  correctly. Case-insensitive retrieval works.
+
+**New documentation:**
+
+- `internal-docs/testing/memory-quality-validation.md` — purpose, pipeline description,
+  six test scenarios with status, content quality table, manual validation checklist,
+  expected prompt behavior, known limitations, failure mode catalog, criteria before
+  implementing real embeddings.
+
+**Architecture doc updates:**
+- `persistence-and-memory-notes.md`: memory quality validation phase, why real vector
+  persistence is deferred, storage contract requirements for Task 034.
+- `context-management.md`: Task 033 findings, quality criteria, retrieved lore judgment
+  guide, documented limitations, criteria before Tasks 035–036.
+
+**Memory quality findings summary:**
+- Keyword-based extraction + retrieval is sufficient for MVP named-entity lore continuity.
+- Synonym failure is the primary limitation blocking more natural player queries.
+- No memory spam, no duplicate lore, no transcript bleed-through observed.
+- Content quality (conciseness, category, tags, sourceSceneId) meets expectations.
+- FakeEmbeddingStrategy placeholder is functionally correct for keyword MVP.
+
+**Known limitations (documented):**
+1. Synonym queries fail — "witch" ≠ "Seraphine" in keyword retrieval.
+2. Verbatim name required — partial name may not retrieve if tokenized differently.
+3. FakeEmbeddingStrategy encodes no semantics.
+4. Memory is process-scoped — lost on relaunch.
+5. No cross-session persistence.
+6. Importance weighting amplifies keyword matches but cannot compensate for zero overlap.
+
+**Verification:**
+- `./gradlew :shared:compileCommonMainKotlinMetadata` → BUILD SUCCESSFUL
+- `./gradlew :shared:testAndroidHostTest` → BUILD SUCCESSFUL (all tests pass)
+
+**Dependencies:**
+- Task 033 depends on Tasks 026–032 (full RAG pipeline operational)
+- Task 034 (File-Backed Memory Store) should follow — preserve VectorStoreItem schema
+- Task 035 (Real Embedding Strategy) requires Task 034 first
+- Task 036 (Semantic Vector Retrieval) requires Task 035
+
+---
+
+### Task 034 — File-Backed Memory Store
+
+**Status:** Planned
+
+**Goal:** Persist `MemoryEntry` + `EmbeddingVector` (as `VectorStoreItem`) locally
+across process death, so memories survive app relaunch.
+
+**Design constraints (from Task 033 findings):**
+- Store must be keyed by `MemoryEntry.id` (upsert semantics — same entity overwrites).
+- `EmbeddingVector` must be stored alongside `MemoryEntry` even while `FakeEmbeddingStrategy`
+  is in use, so the schema is ready for real embeddings without a migration.
+- Replacing fake embeddings with real ones must be possible by re-indexing existing
+  `MemoryEntry.content` values through the new strategy — no full schema migration.
+- The production `VectorStore` interface must not change. Only the implementation
+  (`InMemoryVectorStore`) is replaced or supplemented.
+- Storage format: platform-neutral preferred (JSON or binary). KMP shared code only —
+  no platform-specific persistence in this task.
+
+**Dependencies:**
+- Task 034 depends on Task 033 (storage contract validated)
+- Task 034 is a prerequisite for Task 035 (real embeddings need persistent store)
+
+---
+
+### Task 035 — Real Embedding Strategy
+
+**Status:** Planned
+
+**Goal:** Replace `FakeEmbeddingStrategy` with a real on-device embedding model,
+enabling meaningful `EmbeddingVector` values for semantic similarity search.
+
+**Design constraints:**
+- Must implement `EmbeddingStrategy` interface (already stable from Task 030A).
+- Must be injectable into `KataribeNanoAppViewModel` without changing the ViewModel API.
+- Candidate: LiteRT embedding model (same inference stack as narration model).
+- Must produce stable vectors: same input text → same output vector.
+- Must not block the main thread — embedding is `suspend` or computed off-thread.
+- `DeterministicRetrievalEngine.MINIMUM_SCORE` must be recalibrated for cosine
+  similarity range after this task (see calibration note in source code).
+
+**Dependencies:**
+- Task 035 depends on Task 034 (persistent store ready for real embeddings)
+- Task 035 is a prerequisite for Task 036 (semantic retrieval)
+
+---
+
+### Task 036 — Semantic Vector Retrieval
+
+**Status:** Planned
+
+**Goal:** Replace keyword-based scoring in `InMemoryVectorStore` (or its file-backed
+successor) with cosine similarity search on real embedding vectors, enabling synonym-
+aware and context-aware lore retrieval.
+
+**Design constraints:**
+- The `VectorStore` and `RetrievalEngine` interfaces must not change.
+- Scoring change is localized to the store or retrieval engine implementation.
+- `DeterministicRetrievalEngine.MINIMUM_SCORE` must be recalibrated for cosine
+  similarity scale after this task.
+- The synonym limitation documented in Task 033 is the primary motivation:
+  "witch" should retrieve "Seraphine" when their embedding vectors are similar.
+- No LLM call involved — embedding similarity is pure computation on pre-stored vectors.
+
+**Dependencies:**
+- Task 036 depends on Task 035 (real embeddings must be available)
+- Task 036 depends on Task 034 (persistent store holds real embedding vectors)
+
 ### Task 027A — Recap Summary Grammar Fix
 
 **Status:** Complete

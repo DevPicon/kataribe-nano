@@ -3326,7 +3326,7 @@ is preserved — not replaced.
   `MINIMUM_SCORE` raised from `0.1f` to `0.25f`.
 - `InMemoryVectorStore`, `FileBackedVectorStore` — both apply hybrid formula when
   `queryEmbedding` is non-null: `finalScore = semScore × 0.7 + kwScore × 0.3`.
-  `SEMANTIC_WEIGHT = 0.7f`, `KEYWORD_WEIGHT = 0.3f` as private companion constants.
+  Weights sourced from `HybridScoringWeights` (Task 036A).
 
 **Tests added:**
 - `CosineSimilarityTest` (11 tests, groups A–F): identical, orthogonal, zero, mismatch,
@@ -3334,7 +3334,7 @@ is preserved — not replaced.
 - `DeterministicRetrievalEngineTest` (5 new tests, groups G–K): semantic enables
   sub-threshold keyword retrieval, dimension mismatch reduces to keyword-only, hybrid
   ranking, threshold exclusion, determinism, query embedding computed once.
-- `FileBackedVectorStoreTest` (1 new test, group L): hybrid scoring parity between
+- `FileBackedVectorStoreTest` (1 new test, Scenario O): hybrid scoring parity between
   `InMemoryVectorStore` and `FileBackedVectorStore`.
 
 **Verification:**
@@ -3344,6 +3344,43 @@ is preserved — not replaced.
 **Dependencies:**
 - Task 036 depends on Task 035 (real embeddings must be available)
 - Task 036 depends on Task 034 (persistent store holds real embedding vectors)
+
+### Task 036A — Hybrid Retrieval Hardening
+
+**Status:** Completed. Commits: `fix(memory): harden hybrid retrieval architecture`,
+`docs: mark Task 036A completed`.
+
+**Goal:** Address all blocking findings from the Task 036 independent architectural review.
+Cleanup and hardening only — no behavior or threshold changes.
+
+**Changes (R1–R4 required, N1–N3 optional):**
+
+- **R1** — `InMemoryVectorStore` KDoc updated: removed false claim that embeddings are ignored;
+  accurately describes keyword-only (null embedding) and hybrid (non-null embedding) scoring
+  paths, including dimension-mismatch degradation.
+- **R2** — Stale `MINIMUM_SCORE = 0.1f` references removed from two architecture docs.
+  `persistence-and-memory-notes.md` Task 030A section: framed as past history, pointing to
+  Task 036. `context-management.md` Task 035 section: updated to reflect recalibration is
+  complete and explains the threshold change.
+- **R3** — Duplicate "Scenario L" label in `FileBackedVectorStoreTest` resolved. Task 036
+  semantic parity scenario relabeled "Scenario O".
+- **R4** — `HybridScoringWeights.kt` created as a single `internal object` in `memory/store/`.
+  Both `InMemoryVectorStore` and `FileBackedVectorStore` now reference
+  `HybridScoringWeights.SEMANTIC_WEIGHT` and `HybridScoringWeights.KEYWORD_WEIGHT` directly.
+  Local companion object constants removed from both stores.
+- **N1** — Test D comment in `DeterministicRetrievalEngineTest` updated with correct hybrid
+  arithmetic (`finalScore = 0f × 0.7 + 0.09 × 0.3 = 0.027 < 0.25`).
+- **N2** — New test `negativeCosineSimilarityDoesNotPenalizeBelowKeywordOnlyScore` added to
+  `DeterministicRetrievalEngineTest`. Stores an item with an antipodal embedding; asserts
+  score equals pure keyword contribution (`0.3f`), validating `coerceAtLeast(0f)` at
+  retrieval integration level.
+- **N3** — Semantic parity test (`semanticRetrievalParityWithInMemoryVectorStore`) extended
+  with an expected-score assertion computed via `CosineSimilarity.compute()` and
+  `HybridScoringWeights` constants. Verifies formula correctness, not just store parity.
+
+**Verification:**
+- `./gradlew :shared:compileCommonMainKotlinMetadata` → BUILD SUCCESSFUL
+- `./gradlew :shared:testAndroidHostTest` → BUILD SUCCESSFUL
 
 ### Task 027A — Recap Summary Grammar Fix
 

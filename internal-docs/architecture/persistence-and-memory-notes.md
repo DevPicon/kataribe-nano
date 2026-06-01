@@ -211,8 +211,8 @@ are unaffected. Memory write failure is non-fatal.
 single-coroutine ViewModel write path. Requires a `Mutex` if concurrent write paths
 are introduced.
 
-`DeterministicRetrievalEngine.MINIMUM_SCORE = 0.1f` is calibrated for keyword scoring
-only. Must be recalibrated when cosine similarity / semantic embeddings are introduced.
+`DeterministicRetrievalEngine.MINIMUM_SCORE` was `0.1f` under keyword-only scoring.
+Task 036 raised it to `0.25f` for hybrid scoring — see the Hybrid Retrieval section below.
 
 **Update-vs-insert rule (Task 025A):**
 

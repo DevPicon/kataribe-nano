@@ -1155,7 +1155,7 @@ context yield to these invariants.
   **What did NOT change:**
   - Retrieval scoring is still keyword-based. `DeterministicRetrievalEngine` still
     uses token overlap, not cosine similarity. Retrieved lore behavior is unchanged.
-  - `MINIMUM_SCORE = 0.1f` still applies. No recalibration yet.
+  - `MINIMUM_SCORE` was recalibrated to `0.25f` in Task 036 for hybrid scoring.
   - The runtime `vectorStore` default is still `InMemoryVectorStore()`.
 
   **This is NOT semantic search.** Token overlap is still verbatim: "Seraphine" and
@@ -1167,11 +1167,14 @@ context yield to these invariants.
   discarded and the store initializes empty. This is the re-index boundary for
   embedding strategy upgrades. No auto-migration is performed.
 
-  **`MINIMUM_SCORE` recalibration note:**
-  `DeterministicRetrievalEngine.MINIMUM_SCORE = 0.1f` is still calibrated for
-  keyword scoring. It must be recalibrated when cosine similarity is introduced in
-  Task 036 — cosine similarity operates on a [-1, +1] scale, not a keyword overlap
-  count scale.
+  **`MINIMUM_SCORE` recalibration (completed in Task 036):**
+  `DeterministicRetrievalEngine.MINIMUM_SCORE` was raised from `0.1f` to `0.25f`
+  when hybrid scoring was introduced. The higher threshold reflects the change in
+  score scale: the hybrid formula combines a `[0, 1]` semantic component (weight 0.7)
+  with an importance-weighted keyword component (weight 0.3). Under pure keyword
+  scoring, a threshold of `0.1f` was appropriate. Under hybrid scoring, `0.25f`
+  ensures that single-token matches at typical importance require semantic support to
+  surface, while multi-token matches remain reachable via keyword contribution alone.
 
 - **Task 035A** — Embedding strategy review fixes. Closes all PARTIAL findings from
   the Task 035 independent review before Task 036 begins.

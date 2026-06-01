@@ -377,8 +377,58 @@ Writes are keyed by `MemoryEntry.id`. Upserting the same ID replaces the prior e
 and its embedding. This matches `InMemoryVectorStore` behavior. Retrieval parity between
 both stores is verified by `FileBackedVectorStoreTest` scenario G.
 
+### Upsert semantics and dimension metadata
+
+The serialized snapshot schema (Task 035) is:
+
+```json
+{ "version": 1, "items": [...], "embeddingDimensions": 64 }
+```
+
+`embeddingDimensions` records the dimension count of the embedding strategy that wrote
+the snapshot. On load, if the stored value differs from `expectedEmbeddingDimensions`
+(both non-null), the snapshot is discarded and the store initializes empty. `null`
+in either field means "unknown" and is treated as compatible (backward compat).
+
+This is a deliberate re-index boundary. No automatic migration or re-embedding is
+performed. The caller must re-populate the store after upgrading the embedding strategy.
+
 ### ViewModel integration
 
 `KataribeNanoAppViewModel` continues to accept `vectorStore: VectorStore` as a constructor
 parameter with `InMemoryVectorStore()` as the default. Callers (Android app, iOS app) can
-substitute `FileBackedVectorStore` when wiring platform-level persistence in a future task.
+substitute `FileBackedVectorStore(persistence, expectedEmbeddingDimensions = DeterministicEmbeddingStrategy.DIMENSIONS)`
+when wiring platform-level persistence in a future task.
+
+## Embedding Strategy (Task 035 complete)
+
+### DeterministicEmbeddingStrategy
+
+`DeterministicEmbeddingStrategy` is the production default embedding strategy,
+replacing `FakeEmbeddingStrategy` as the ViewModel default in Task 035.
+
+**Algorithm:**
+1. Tokenize input (lowercase, min-length 3, stopwords removed — same rules as retrieval).
+2. For each token, compute a per-dimension float contribution via integer hashing.
+3. Sum all token contributions into a 64-dimensional accumulator.
+4. L2-normalize to unit magnitude.
+
+Texts sharing tokens produce vectors with partial alignment. Their cosine similarity is
+higher than unrelated texts. This prepares the pipeline for Task 036 semantic retrieval.
+
+**This is NOT semantic search.** "Seraphine" and "the witch" remain unrelated vectors.
+Synonym resolution requires real on-device embeddings, deferred to Task 036+.
+
+**Dimension:** 64. Accessible as `DeterministicEmbeddingStrategy.DIMENSIONS`.
+
+**Why FakeEmbeddingStrategy still exists:** Test injection. Tests that need a
+predictable, non-normalizing, 16-dimensional placeholder still use it. It must not
+be removed without updating all injection sites.
+
+### Embedding dimension compatibility
+
+When wiring `FileBackedVectorStore` for a platform, pass
+`expectedEmbeddingDimensions = DeterministicEmbeddingStrategy.DIMENSIONS` so that
+dimension mismatches (e.g., from a prior session using fake embeddings) are detected
+at load time and the store is safely re-initialized rather than serving vectors of
+the wrong shape to future cosine similarity search.

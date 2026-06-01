@@ -3182,25 +3182,64 @@ each other's writes after initialization.
 
 ---
 
-### Task 035 — Real Embedding Strategy
+### Task 035 — Real Embedding Strategy (Deterministic MVP)
 
-**Status:** Planned
+**Status:** Completed
 
-**Goal:** Replace `FakeEmbeddingStrategy` with a real on-device embedding model,
-enabling meaningful `EmbeddingVector` values for semantic similarity search.
+**Goal:** Replace `FakeEmbeddingStrategy` with a deterministic, production-ready
+embedding strategy seam that is architecturally prepared for Task 036 semantic
+retrieval, while remaining fully offline, shared/commonMain-safe, and testable.
 
-**Design constraints:**
-- Must implement `EmbeddingStrategy` interface (already stable from Task 030A).
-- Must be injectable into `KataribeNanoAppViewModel` without changing the ViewModel API.
-- Candidate: LiteRT embedding model (same inference stack as narration model).
-- Must produce stable vectors: same input text → same output vector.
-- Must not block the main thread — embedding is `suspend` or computed off-thread.
-- `DeterministicRetrievalEngine.MINIMUM_SCORE` must be recalibrated for cosine
-  similarity range after this task (see calibration note in source code).
+**Implementation:**
+
+`DeterministicEmbeddingStrategy` is the production default replacing `FakeEmbeddingStrategy`
+in `KataribeNanoAppViewModel`. It produces stable 64-dimensional float vectors using
+token-based hashing and L2 normalization.
+
+**Algorithm:**
+1. Tokenize input (same stopword list + min-length-3 rules as retrieval scoring).
+2. For each token, compute a deterministic contribution per dimension via integer hashing.
+3. Sum all token contributions into a 64-dimensional accumulator.
+4. L2-normalize to unit magnitude.
+
+Texts sharing tokens have partially aligned vectors (higher cosine similarity than
+unrelated texts). This is NOT semantic search — "Seraphine" and "the witch" remain
+unrelated. Synonym resolution is Task 036.
+
+**Embedding dimension metadata (`FileBackedVectorStore`):**
+`FileBackedVectorStore` now accepts `expectedEmbeddingDimensions: Int? = null`.
+`VectorStoreSnapshot` persists `embeddingDimensions: Int?`. On load, a dimension
+mismatch (both non-null, different values) discards the snapshot and initializes empty.
+`null` persisted dimension = backward-compatible (pre-Task 035 snapshots).
+
+**What changed:**
+- `FakeEmbeddingStrategy` (16-dim) → `DeterministicEmbeddingStrategy` (64-dim) as ViewModel default.
+- `VectorStoreSnapshot` schema gains `embeddingDimensions` field.
+- `FileBackedVectorStore` gains `expectedEmbeddingDimensions` constructor parameter.
+
+**What did NOT change:**
+- Retrieval scoring is still keyword-based (`DeterministicRetrievalEngine`).
+- `MINIMUM_SCORE = 0.1f` still applies. Recalibration is Task 036.
+- `vectorStore` default in ViewModel is still `InMemoryVectorStore()`.
+- `FakeEmbeddingStrategy` remains for test injection.
+- No LiteRT, no model runtime, no platform code added.
+
+**Tests:**
+- `DeterministicEmbeddingStrategyTest` (12 tests): determinism, 64-dim output, blank
+  input, case insensitivity, unit magnitude normalization, token overlap similarity,
+  no NaN/Infinity for any input.
+- `FileBackedVectorStoreTest` scenarios K/L/M: dimension mismatch clears snapshot,
+  null persisted dimension restores (backward compat), matching dimensions restore.
+- `KataribeNanoAppViewModelTest`: default strategy produces 64-dim vectors;
+  `FakeEmbeddingStrategy` still injectable producing 16-dim vectors.
+
+**Verification:**
+- `./gradlew :shared:compileCommonMainKotlinMetadata` — BUILD SUCCESSFUL
+- `./gradlew :shared:testAndroidHostTest` — BUILD SUCCESSFUL
 
 **Dependencies:**
-- Task 035 depends on Task 034 (persistent store ready for real embeddings)
-- Task 035 is a prerequisite for Task 036 (semantic retrieval)
+- Task 035 depends on Task 034 / 034A (persistent store, dimension metadata seam)
+- Task 036 (semantic vector retrieval) is now unblocked
 
 ---
 

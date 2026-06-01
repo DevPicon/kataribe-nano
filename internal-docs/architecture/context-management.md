@@ -1132,3 +1132,43 @@ context yield to these invariants.
   and the `VectorStoreItem` storage contract (entry + embedding as a unit) is stable.
   File-backed persistence (Task 034) must be complete before embedding replacement
   so that fake embeddings can be swapped for real ones without data migration.
+
+- **Task 034 / 034A** — File-backed vector store and review fixes.
+  `FileBackedVectorStore` persists `VectorStoreItem` (entry + embedding) to JSON via
+  a `VectorStorePersistence` abstraction. Cross-session memory is now structurally
+  possible; platform file adapters are wired in a later task. `InMemoryVectorStore`
+  remains the runtime default. `VectorStoreSnapshot` carries an `embeddingDimensions`
+  field (added in Task 035) for detecting strategy changes at load time.
+
+- **Task 035** — Deterministic embedding strategy (production default).
+
+  `DeterministicEmbeddingStrategy` replaces `FakeEmbeddingStrategy` as the
+  `KataribeNanoAppViewModel` default.
+
+  **What changed:**
+  - Embedding vectors are now 64-dimensional (up from 16).
+  - Tokens are hashed individually, summed, then L2-normalized to unit magnitude.
+  - Texts sharing tokens produce vectors with partial alignment — cosine similarity
+    will be higher for related texts than unrelated ones once Task 036 wires it.
+  - `FakeEmbeddingStrategy` remains injectable for test isolation.
+
+  **What did NOT change:**
+  - Retrieval scoring is still keyword-based. `DeterministicRetrievalEngine` still
+    uses token overlap, not cosine similarity. Retrieved lore behavior is unchanged.
+  - `MINIMUM_SCORE = 0.1f` still applies. No recalibration yet.
+  - The runtime `vectorStore` default is still `InMemoryVectorStore()`.
+
+  **This is NOT semantic search.** Token overlap is still verbatim: "Seraphine" and
+  "the witch" produce unrelated vectors. Semantic retrieval is Task 036.
+
+  **Embedding dimension compatibility:**
+  `FileBackedVectorStore` accepts an `expectedEmbeddingDimensions: Int?` parameter.
+  When persisted dimension differs from expected (both non-null), the snapshot is
+  discarded and the store initializes empty. This is the re-index boundary for
+  embedding strategy upgrades. No auto-migration is performed.
+
+  **`MINIMUM_SCORE` recalibration note:**
+  `DeterministicRetrievalEngine.MINIMUM_SCORE = 0.1f` is still calibrated for
+  keyword scoring. It must be recalibrated when cosine similarity is introduced in
+  Task 036 — cosine similarity operates on a [-1, +1] scale, not a keyword overlap
+  count scale.

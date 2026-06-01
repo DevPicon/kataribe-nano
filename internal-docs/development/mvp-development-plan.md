@@ -2547,6 +2547,31 @@ Updated `KataribeNanoAppViewModelTest`:
 - Task 028 (retrieval integration) is unblocked
 - Task 029 (memory extraction) is unblocked; must not use `shouldPromoteToMemory`
 
+### Task 027A — Recap Summary Grammar Fix
+
+**Status:** Complete
+
+**Context:** Independent review of Task 027 found one required fix.
+`buildTurnSummary()` produced `"Spell failed"` for `CAST_SPELL` failure — a
+noun-first phrase. When lowercased as a second or later fragment in the
+Oxford-comma compression, it produced grammatically incorrect output:
+`"Attacked the adversary and spell failed."`.
+
+**Fix:**
+- `StoryUiState.buildTurnSummary()`: changed `CAST_SPELL` failure branch from
+  `"Spell failed"` to `"Failed to cast the spell"` — matches the verb-first
+  pattern of all other failure branches (ATTACK, USE_ITEM, SNEAK).
+
+**Test added:**
+- `StoryUiStateTest.castSpellFailureRecapIsVerbFirst`: uses a pre-existing
+  ATTACK entry (turn 1) and a CAST_SPELL failure (DC=13, roll=9) to verify the
+  compressed recap string contains `"failed to cast the spell"` and does not
+  contain `"Spell failed"`.
+
+**Verification:**
+- `./gradlew :shared:compileCommonMainKotlinMetadata` → BUILD SUCCESSFUL
+- `./gradlew :shared:testAndroidHostTest` → BUILD SUCCESSFUL
+
 ## Phases
 
 ### Phase 0 — Repository Baseline

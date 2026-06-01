@@ -317,12 +317,12 @@ without requiring a full data migration of `MemoryEntry` content.
 **Full validation checklist and known limitations:**
 See `internal-docs/testing/memory-quality-validation.md`.
 
-## File-Backed Vector Store (Task 034 complete)
+## File-Backed Vector Store (Task 034 complete, wired in Task 038)
 
-`FileBackedVectorStore` is available as an injectable `VectorStore` implementation.
-The production default in `KataribeNanoAppViewModel` remains `InMemoryVectorStore()`
-until a platform file adapter is wired in a future task. `FileBackedVectorStore`
-implements `VectorStore` with the same keyword-based scoring and filter logic.
+`FileBackedVectorStore` is the production `VectorStore` implementation as of Task 038.
+`KataribeNanoAppViewModel` uses it by default, backed by `PlatformVectorStorePersistence`.
+`FileBackedVectorStore` implements `VectorStore` with the same keyword-based and hybrid
+scoring logic as `InMemoryVectorStore`.
 
 ### Serialization
 
@@ -515,3 +515,93 @@ Items stored with 16-dim `FakeEmbeddingStrategy` embeddings produce a dimension 
 against the 64-dim query embedding. `CosineSimilarity` returns `0f` for dimension
 mismatch, so the formula degrades gracefully to `0.3 × kwScore`. This preserves
 existing test behavior without changes to test helper embeddings.
+
+## Platform Vector Store Persistence (Task 038 complete)
+
+### Goal
+
+Replace `InMemoryVectorStore()` (process-scoped, lost on app relaunch) with
+`FileBackedVectorStore(PlatformVectorStorePersistence(), DeterministicEmbeddingStrategy.DIMENSIONS)`
+as the production default in `KataribeNanoAppViewModel`. Memories now survive app restarts.
+
+### Architecture
+
+```
+KataribeNanoAppViewModel
+    → FileBackedVectorStore(
+          persistence = PlatformVectorStorePersistence(),
+          expectedEmbeddingDimensions = DeterministicEmbeddingStrategy.DIMENSIONS (64)
+      )
+```
+
+`PlatformVectorStorePersistence` is a KMP `expect class` with platform actuals:
+
+- **Android** (`androidMain`): writes to `context.filesDir/kataribe_vector_store.json`.
+  Requires `PlatformVectorStorePersistence.init(context)` to be called from
+  `MainActivity.onCreate` before `setContent {}`. If not initialized, all operations
+  are safe no-ops (read returns null, write/delete do nothing — no crash).
+
+- **iOS** (`iosMain`): writes to `NSApplicationSupportDirectory/kataribe_vector_store.json`.
+  Self-contained — `NSFileManager.defaultManager` is always available without explicit
+  initialization. All file I/O is wrapped in try/catch for fail-safe behavior.
+
+### Storage locations
+
+| Platform | Path |
+|---|---|
+| Android | `context.filesDir/kataribe_vector_store.json` — internal app storage, never user-visible, never external |
+| iOS | `NSApplicationSupportDirectory/kataribe_vector_store.json` — sandboxed Application Support, never iCloud-synced by default |
+
+### Why not ObjectBox / sqlite-vec / Room / SQLDelight
+
+The extraction and retrieval quality is validated and the data model is stable (Task 033).
+The dataset size at MVP is small (< few hundred memories per session). A JSON file with
+linear scan retrieval is:
+- Zero additional dependencies
+- No migration surface
+- Trivially inspectable for debugging
+- Already tested through `FileBackedVectorStore` and `VectorStorePersistence` contracts
+- Replaceable without changing the `VectorStore` or `RetrievalEngine` interface
+
+ANN indexes (HNSW, IVF) and embedded DBs (ObjectBox, sqlite-vec) add significant
+complexity and binary size for a dataset that doesn't need them. They are deferred until
+the MVP proves the game loop is worth optimizing.
+
+### Limitations (intentional MVP scope)
+
+- **Linear scan**: every search reads all entries from the in-memory cache. No index.
+  Acceptable for < few thousand entries; revisit if the store grows larger.
+- **JSON snapshot**: the entire store is written as one JSON file on every upsert.
+  No delta writes, no write-ahead log. Acceptable for infrequent writes (once per turn).
+- **No ANN**: retrieval is exact hybrid scoring, not approximate nearest-neighbor.
+- **No multi-process synchronization**: one store instance per process. Two instances
+  sharing the same file produce stale reads after initialization (documented in Task 034).
+- **Corrupt snapshot = empty store**: if any single `MemoryEntry` fails validation on
+  load, the entire snapshot is discarded. Entry-level quarantine is not implemented.
+
+### Bootstrap initialization
+
+**Android:** `MainActivity.onCreate` calls `PlatformVectorStorePersistence.init(this)`
+before `setContent {}` and before `DebugBuild.init(...)`. The Android actual stores
+`context.filesDir` as a `File` reference (safe — no Context memory leak).
+
+**iOS:** No explicit initialization. `MainViewController` already calls `DebugBuild.init(debugEnabled)`;
+no persistence init call is needed for iOS.
+
+### Embedding dimension guard
+
+`FileBackedVectorStore` is constructed with `expectedEmbeddingDimensions = 64`
+(= `DeterministicEmbeddingStrategy.DIMENSIONS`). If a snapshot was written by a prior
+session using `FakeEmbeddingStrategy` (16-dim), the dimension mismatch is detected at
+load and the snapshot is silently discarded — the store starts empty for that session.
+No automatic re-embedding is performed. This is the intended behavior when the embedding
+strategy changes.
+
+### Snapshot format (unchanged from Task 034/035)
+
+```json
+{ "version": 1, "items": [...VectorStoreItem...], "embeddingDimensions": 64 }
+```
+
+Pre-existing snapshots with `embeddingDimensions: null` are compatible (treated as
+"unknown" → no mismatch detected → items loaded normally).

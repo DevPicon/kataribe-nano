@@ -3523,6 +3523,63 @@ not its absence.
 - `./gradlew :shared:testAndroidHostTest` → 529 tests, BUILD SUCCESSFUL
 - `./gradlew :androidApp:assembleRelease` → BUILD SUCCESSFUL
 
+### Task 038 — Wire FileBackedVectorStore into Production Runtime
+
+**Status:** Completed. Commits: `feat(memory): wire FileBackedVectorStore into production runtime`,
+`docs: mark Task 038 completed`.
+
+**Goal:** Replace `InMemoryVectorStore()` (process-scoped) with `FileBackedVectorStore`
+backed by `PlatformVectorStorePersistence` as the production default in
+`KataribeNanoAppViewModel`. Memories now persist across app restarts.
+
+**New files:**
+
+- `memory/store/PlatformVectorStorePersistence.kt` (commonMain `expect class`) — declares
+  the `VectorStorePersistence` contract; no constructor params.
+- `memory/store/PlatformVectorStorePersistence.android.kt` (androidMain actual) — uses
+  `context.filesDir/kataribe_vector_store.json`. Requires `init(context: Context)` from
+  `MainActivity.onCreate`. Safe no-op if not initialized.
+- `memory/store/PlatformVectorStorePersistence.ios.kt` (iosMain actual) — uses
+  `NSApplicationSupportDirectory/kataribe_vector_store.json` via `NSFileManager.defaultManager`.
+  Self-contained; no explicit initialization needed.
+
+**Modified files:**
+
+- `KataribeNanoAppViewModel.kt` — default `vectorStore` changed from `InMemoryVectorStore()`
+  to `FileBackedVectorStore(PlatformVectorStorePersistence(), DeterministicEmbeddingStrategy.DIMENSIONS)`.
+- `androidApp/MainActivity.kt` — added `PlatformVectorStorePersistence.init(this)` before
+  `DebugBuild.init(...)` and `enableEdgeToEdge()`.
+
+**Storage locations:**
+- Android: `context.filesDir/kataribe_vector_store.json` — internal, never external, never user-visible
+- iOS: `NSApplicationSupportDirectory/kataribe_vector_store.json` — sandboxed, never iCloud-synced by default
+
+**Why JSON file persistence instead of ObjectBox/sqlite-vec:**
+Dataset is small (< few hundred memories per session in MVP). Zero additional dependencies,
+trivially inspectable, already tested through existing `FileBackedVectorStore` contracts.
+ANN indexes deferred until the game loop is proven and the dataset size justifies them.
+
+**Limitations (intentional MVP scope):**
+- Linear scan retrieval (no index)
+- Full snapshot rewrite on every upsert
+- No multi-process synchronization
+- Corrupt snapshot → empty store (no entry-level quarantine)
+- Intended for datasets < few thousand memories
+
+**Tests added (A–H) in `PlatformVectorStorePersistenceTest`:**
+- A: persistence survives store recreation (InMemoryFilePersistence proxy)
+- B/C: `PlatformVectorStorePersistence` is fail-safe regardless of initialization state
+- D: existing snapshot loads after restart
+- E: dimension mismatch discards snapshot and starts empty
+- F: deletion clears persisted data
+- G: shared persistence propagates writes between store instances (ViewModel default contract)
+- H: hybrid retrieval score identical before and after restart
+
+**Verification:**
+- `./gradlew :shared:compileCommonMainKotlinMetadata` → BUILD SUCCESSFUL
+- `./gradlew :shared:testAndroidHostTest` → 536 tests, BUILD SUCCESSFUL
+- `./gradlew :androidApp:assembleRelease` → BUILD SUCCESSFUL
+
 ### Task 027A — Recap Summary Grammar Fix
 
 **Status:** Complete

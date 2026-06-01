@@ -3,7 +3,11 @@
 package dev.picon.mobile.ondevice.kataribenano.memory.store
 
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.usePinned
 import platform.Foundation.NSApplicationSupportDirectory
+import platform.Foundation.NSData
+import platform.Foundation.dataWithBytes
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSString
 import platform.Foundation.NSUTF8StringEncoding
@@ -29,13 +33,13 @@ actual class PlatformVectorStorePersistence actual constructor() : VectorStorePe
     actual override suspend fun write(content: String) {
         val path = storeFilePath() ?: return
         try {
-            @Suppress("CAST_NEVER_SUCCEEDS")
-            (content as NSString).writeToFile(
-                path = path,
-                atomically = true,
-                encoding = NSUTF8StringEncoding,
-                error = null,
-            )
+            val bytes = content.encodeToByteArray()
+            bytes.usePinned { pinned ->
+                NSData.dataWithBytes(
+                    bytes = pinned.addressOf(0),
+                    length = bytes.size.toULong(),
+                ).writeToFile(path = path, atomically = true)
+            }
         } catch (_: Exception) { }
     }
 

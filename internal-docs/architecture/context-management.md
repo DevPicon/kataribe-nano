@@ -987,3 +987,39 @@ context yield to these invariants.
   **Injection seams added to ViewModel:**
   `memoryExtractionEngine: MemoryExtractionEngine = DeterministicMemoryExtractionEngine()`
   is now also injectable for test isolation (failure safety tests require it).
+
+- **Task 031** — Target-aware action resolution for real memory generation. Closes
+  the ViewModel target gap: `StoryUiState.submitAction()` now resolves an
+  `ActionTarget` from the current scene before dispatching to the action resolver.
+
+  **Root cause fixed:**
+  `StoryUiState.pendingAction` creates `PlayerAction` without a target. All
+  extraction rules (`DeterministicMemoryExtractionEngine`) require a named target.
+  Result: the memory pipeline was fully wired but produced zero entries in normal
+  gameplay. Task 031 adds a resolution step inside `submitAction()` that attaches a
+  target when the player's input names a known scene entity.
+
+  **`TargetResolver` interface (`story/engine/TargetResolver.kt`):**
+  Pure, deterministic contract: `fun resolveTarget(rawInput, actionType, scene): ActionTarget?`.
+  No IO, no coroutines, no semantic lookups. A null result is always valid.
+
+  **`SceneTargetResolver` (`story/engine/SceneTargetResolver.kt`):**
+  MVP implementation using token overlap against `Scene.suggestedTargets`.
+  Both the input and each candidate's `displayName` are lowercased, split on
+  non-alphanumeric runs, filtered to tokens of length ≥ 3, and intersected.
+  The candidate with the highest overlap count wins; ties break by declaration order.
+  Returns null when overlap is zero. No synonym resolution, fuzzy matching, or
+  semantic embeddings — intentionally deferred.
+
+  **Integration in `StoryUiState.submitAction()`:**
+  Accepts `targetResolver: TargetResolver = SceneTargetResolver()` as a parameter.
+  Before calling `actionResolver.resolve()`, attaches a target when the resolved
+  action has none: `targetResolver.resolveTarget(rawInput, type, scene)`. If the
+  resolver returns null the action proceeds unmodified (graceful zero-entry path).
+
+  **End-to-end result:**
+  A player action like "Talk to the custodian about the vault." now resolves
+  "Whispering custodian" (NPC) from the default scene's `suggestedTargets`, attaches
+  it to the `PlayerAction`, and the extraction engine produces a `MemoryEntry` that
+  is stored in the `VectorStore`. On the next turn, the retrieval engine surfaces that
+  memory as "Retrieved Lore" in the narration prompt.

@@ -2802,6 +2802,61 @@ snapshot is saved normally. A logging hook should be added when a logging framew
 - Future: replace `FakeEmbeddingStrategy` with real embedding model via `EmbeddingStrategy`
 - Future: add structured logging for memory write failures
 
+### Task 031 — Target-Aware Action Resolution for Real Memory Generation
+
+**Status:** Complete
+
+**Context:** Task 030 wired the full memory extraction → storage → retrieval pipeline,
+but `StoryUiState.pendingAction` created `PlayerAction` without a target. All
+`DeterministicMemoryExtractionEngine` rules require a named target, so no memories were
+stored in normal ViewModel gameplay — only in tests that manually constructed `PlayerAction`
+with an explicit target. Task 031 closes this gap with a deterministic, MVP-grade resolver.
+
+**New files:**
+
+- `shared/src/commonMain/.../story/engine/TargetResolver.kt` — interface:
+  `fun resolveTarget(rawInput: String, actionType: ActionType, scene: Scene): ActionTarget?`.
+  Pure computation, no IO, deterministic.
+
+- `shared/src/commonMain/.../story/engine/SceneTargetResolver.kt` — MVP implementation.
+  Tokenizes both input and each `Scene.suggestedTargets[i].displayName` (lowercase,
+  alphanumeric runs, length ≥ 3). Returns the candidate with the highest overlap count;
+  null when overlap is zero. Tie-breaks by declaration order.
+
+**Modified files:**
+
+- `shared/src/commonMain/.../ui/model/StoryUiState.kt`:
+  `submitAction()` accepts `targetResolver: TargetResolver = SceneTargetResolver()`.
+  Before calling `actionResolver.resolve()`, attaches a scene-matched target to the
+  `PlayerAction` when the resolver returns non-null.
+
+**Tests added:**
+
+- `shared/src/commonTest/.../story/engine/SceneTargetResolverTest.kt` — 11 unit tests:
+  NPC/CREATURE/OBJECT/PLACE resolution, unknown entity returns null, ambiguous input
+  resolves highest-overlap target deterministically, empty scene, blank input, partial
+  token match ("custodian" → "Whispering custodian"), case-insensitive, all-short-tokens
+  returns null.
+
+- `KataribeNanoAppViewModelTest.kt` — 2 end-to-end tests (no fake extraction engines):
+  - `talkTurnWithNamedTargetStoresNpcMemory`: verifies TALK + named entity → memory stored
+  - `laterTurnRetrievesLoreFromPreviousMemory`: verifies stored memory surfaces as
+    "Retrieved Lore" in the narration prompt on the next turn
+
+- Updated `completedTurnWithoutNamedTargetStoresNoMemory`: changed input from
+  `"Attack the custodian."` (now resolves a target) to `"Strike with all my might!"`
+  (no scene entity overlap) to preserve the graceful zero-entry path coverage.
+
+**Verification:**
+- `./gradlew :shared:compileCommonMainKotlinMetadata` → BUILD SUCCESSFUL
+- `./gradlew :shared:testAndroidHostTest` → BUILD SUCCESSFUL (all tests pass)
+
+**Dependencies:**
+- Task 031 depends on Task 030A (EmbeddingStrategy + MemoryExtractionEngine injection)
+- Task 031 depends on Task 030 (memory extraction engine, vector store)
+- Future: replace token overlap with semantic target resolution using real embeddings
+- Future: allow players to select targets explicitly via UI gesture
+
 ### Task 027A — Recap Summary Grammar Fix
 
 **Status:** Complete

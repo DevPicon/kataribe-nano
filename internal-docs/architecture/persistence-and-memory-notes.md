@@ -180,12 +180,17 @@ the entity name matches verbatim. "Talk to the witch" does not retrieve "Spoke
 with Seraphine." Named references ("Talk to Seraphine") do retrieve correctly.
 This is the expected MVP behavior, validated by `MemoryStorageIntegrationTest`.
 
-**ViewModel limitation (Task 030):** `KataribeNanoAppViewModel.pendingAction`
-creates `PlayerAction` objects without an explicit target. Since all extraction
-rules require a named target, no memories are stored through the current ViewModel
-action flow. Full memory storage requires target-aware action creation (future
-task). The extraction → storage pipeline is correctly wired and handles the
-zero-entry case gracefully.
+**Target resolution (Task 031):** `StoryUiState.submitAction()` now resolves an
+`ActionTarget` from the current scene's `suggestedTargets` before dispatching to the
+action resolver. `SceneTargetResolver` uses token overlap (length ≥ 3, case-insensitive)
+to match the player's raw input against named scene entities. When a match is found,
+the `PlayerAction` is updated with the resolved target and the extraction engine produces
+a `MemoryEntry`. When no match is found, the action proceeds without a target and the
+extraction returns empty (graceful zero-entry path, unchanged behavior).
+
+The ViewModel target gap from Task 030 is closed. Normal gameplay — talking to a named
+NPC, attacking a named creature, or inspecting a named object — now stores memories and
+surfaces them as "Retrieved Lore" on subsequent turns via the RAG pipeline.
 
 The `RetrievalEngine` reads from the `VectorStore` and supplies bounded results
 to `NarrationOrchestrator`. Prompt assembly and narration never touch the

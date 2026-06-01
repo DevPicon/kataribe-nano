@@ -183,6 +183,40 @@ class StoryUiStateTest {
     }
 
     @Test
+    fun castSpellFailureRecapIsVerbFirst() {
+        // CAST_SPELL with DC=13 and roll=9 → failure. The recap summary must be verb-first
+        // so that when it follows another entry in the compressed string it is grammatically
+        // correct: "Attacked the adversary and failed to cast the spell."
+        val state = StoryUiState.createMock().copy(
+            recapState = RecapState(
+                entries = listOf(
+                    RecapEntry(
+                        id = "prior",
+                        summary = "Attacked the adversary",
+                        importance = 0.5f,
+                        createdAtTurn = 1,
+                    ),
+                ),
+            ),
+        ).withSelectedActionType(ActionType.CAST_SPELL)
+            .withActionInput("I cast a fire bolt at the gate.")
+
+        val nextState = runSuspend {
+            state.submitAction(
+                character = storyCharacter(),
+                actionResolver = DefaultActionResolver(FakeDiceEngine(9)),
+                narrationOrchestrator = narrationOrchestrator,
+            )
+        }
+
+        // CAST_SPELL DC=13, roll=9+modifier. Spell fails.
+        // The new recap should contain "failed to cast the spell" (verb-first, not "spell failed").
+        val recapString = nextState.recapState.toRecapString()
+        assertContains(recapString, "failed to cast the spell")
+        assertFalse(recapString.contains("Spell failed"), "Recap must not use noun-first 'Spell failed'")
+    }
+
+    @Test
     fun incompleteTurnDoesNotAddRecapEntry() {
         val state = StoryUiState.createMock()
             .withActionInput("I try to open the gate.")

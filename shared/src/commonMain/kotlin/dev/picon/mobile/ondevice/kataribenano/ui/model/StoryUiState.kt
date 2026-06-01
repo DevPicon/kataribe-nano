@@ -155,7 +155,7 @@ data class StoryUiState(
                 if (resolution.success) "Used $subject" else "Failed to use $subject"
             }
             ActionType.CAST_SPELL -> {
-                if (resolution.success) "Cast a spell" else "Spell failed"
+                if (resolution.success) "Cast a spell" else "Failed to cast the spell"
             }
             ActionType.SNEAK -> {
                 if (resolution.success) "Moved stealthily" else "Failed to sneak"

@@ -8,7 +8,7 @@ import kotlin.math.sqrt
  * float vectors from input text.
  *
  * **Algorithm:**
- * 1. Tokenize the input text (lowercase, min length 3, stopwords removed).
+ * 1. Tokenize via [MemoryTokenizer.tokenize] (lowercase, min length 3, stopwords removed).
  * 2. For each token, compute a deterministic float contribution per dimension using
  *    integer hashing (same mixing function as [FakeEmbeddingStrategy], applied per-token).
  * 3. Sum all token contributions into a 64-dimensional accumulator.
@@ -21,6 +21,17 @@ import kotlin.math.sqrt
  * **This is NOT semantic search.** Token overlap is literal and verbatim: "Seraphine"
  * and "the witch" produce unrelated vectors even if they refer to the same entity.
  * Synonym resolution requires real embeddings, deferred to Task 036+.
+ *
+ * **Token deduplication (bag-of-words):** [MemoryTokenizer.tokenize] returns a [Set].
+ * Duplicate tokens are collapsed — "Seraphine Seraphine" tokenizes identically to
+ * "Seraphine". Term frequency does not increase embedding weight. Token order also does
+ * not affect the resulting vector. This is intentional for deterministic MVP behavior.
+ *
+ * **Forward compatibility:** Changing the tokenization rules (e.g., switching from Set
+ * to Bag, altering stopwords, or changing the minimum length) will produce different
+ * vector values for the same text, invalidating persisted [FileBackedVectorStore]
+ * snapshots even when [DIMENSIONS] remains 64. Such a change requires a strategy version
+ * bump or a store invalidation step.
  *
  * Blank input or all-stopword input produces a zero vector (all 0.0f), which is stable
  * and deterministic but scores zero under cosine similarity.
@@ -57,22 +68,9 @@ class DeterministicEmbeddingStrategy : EmbeddingStrategy {
         }
     }
 
-    private fun tokenize(text: String): Set<String> =
-        text.lowercase()
-            .split(Regex("[^a-z0-9]+"))
-            .filter { it.length >= 3 && it !in STOPWORDS }
-            .toSet()
+    private fun tokenize(text: String): Set<String> = MemoryTokenizer.tokenize(text)
 
     companion object {
         const val DIMENSIONS = 64
-
-        private val STOPWORDS = setOf(
-            "the", "and", "was", "are", "for", "has", "had", "its",
-            "but", "not", "this", "with", "from", "have", "that",
-            "into", "will", "been", "were", "did", "can", "said",
-            "also", "than", "then", "them", "they", "their",
-            "she", "him", "his", "her", "our", "who", "one",
-            "out", "all", "there", "when", "about",
-        )
     }
 }

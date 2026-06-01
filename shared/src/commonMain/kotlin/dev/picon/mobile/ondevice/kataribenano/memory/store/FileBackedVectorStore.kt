@@ -1,5 +1,6 @@
 package dev.picon.mobile.ondevice.kataribenano.memory.store
 
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.MemoryTokenizer
 import dev.picon.mobile.ondevice.kataribenano.memory.engine.VectorStore
 import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryEntry
 import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryQuery
@@ -146,11 +147,7 @@ class FileBackedVectorStore(
         return true
     }
 
-    private fun tokenize(text: String): Set<String> =
-        text.lowercase()
-            .split(Regex("[^a-z0-9]+"))
-            .filter { it.length >= 3 && it !in STOPWORDS }
-            .toSet()
+    private fun tokenize(text: String): Set<String> = MemoryTokenizer.tokenize(text)
 
     // --- Serialization ---
 
@@ -163,14 +160,5 @@ class FileBackedVectorStore(
 
     companion object {
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
-
-        private val STOPWORDS = setOf(
-            "the", "and", "was", "are", "for", "has", "had", "its",
-            "but", "not", "this", "with", "from", "have", "that",
-            "into", "will", "been", "were", "did", "can", "said",
-            "also", "than", "then", "them", "they", "their",
-            "she", "him", "his", "her", "our", "who", "one",
-            "out", "all", "there", "when", "about",
-        )
     }
 }

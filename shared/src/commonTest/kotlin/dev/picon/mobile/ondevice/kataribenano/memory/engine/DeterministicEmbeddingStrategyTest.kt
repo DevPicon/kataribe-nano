@@ -32,6 +32,25 @@ class DeterministicEmbeddingStrategyTest {
         assertEquals(first, second)
     }
 
+    @Test
+    fun allStopwordsInputProducesZeroVector() {
+        val vector = strategy.computeFor("the and was are for has had its but not")
+        assertEquals(64, vector.dimensions, "All-stopwords input must produce a 64-dimensional vector")
+        assertTrue(vector.values.all { it == 0f }, "All-stopwords input must produce all-zero values")
+        assertTrue(vector.values.all { it.isFinite() }, "All-stopwords values must be finite (no NaN, no Infinity)")
+    }
+
+    @Test
+    fun duplicateTokensProduceSameVectorAsSingleToken() {
+        val single = strategy.computeFor("seraphine")
+        val repeated = strategy.computeFor("seraphine seraphine seraphine")
+        assertEquals(
+            single,
+            repeated,
+            "Duplicate tokens are deduplicated (Set semantics) — term frequency does not affect the vector",
+        )
+    }
+
     // --- Dimensionality ---
 
     @Test
@@ -73,15 +92,6 @@ class DeterministicEmbeddingStrategyTest {
             kotlin.math.abs(magnitudeSq - 1f) < 1e-5f,
             "Non-empty input must produce a unit-magnitude vector, got magnitude² = $magnitudeSq",
         )
-    }
-
-    @Test
-    fun normalizationIsStableAcrossCalls() {
-        val first = strategy.computeFor("Defeated Giant Rat in the Dark Cellar.")
-        val second = strategy.computeFor("Defeated Giant Rat in the Dark Cellar.")
-        val mag1 = first.values.fold(0f) { s, v -> s + v * v }
-        val mag2 = second.values.fold(0f) { s, v -> s + v * v }
-        assertEquals(mag1, mag2)
     }
 
     // --- Token overlap produces partial similarity ---

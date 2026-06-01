@@ -311,6 +311,54 @@ class FileBackedVectorStoreTest {
         assertEquals("npc-seraphine", results.first().entry.id)
     }
 
+    // --- Scenario N: dimension mismatch discard followed by upsert writes new dimension ---
+    //
+    // After a dimension mismatch causes empty initialization, the stale snapshot survives
+    // in persistence until the next persist() call. A subsequent upsert must overwrite it
+    // with the correct dimension, so a new store instance sees only the new data.
+
+    @Test
+    fun dimensionMismatchDiscardThenUpsertWritesNewDimension() {
+        val persistence = InMemoryFilePersistence()
+
+        // Write a 16-dim snapshot.
+        val store16 = FileBackedVectorStore(persistence, expectedEmbeddingDimensions = 16)
+        runSuspend {
+            store16.upsert(VectorStoreItem(
+                entry = npcEntry("npc-old", "Old Harlan from the 16-dim era."),
+                embedding = EmbeddingVector(values = List(16) { 1.0f }),
+            ))
+        }
+
+        // Open with 64-dim expectation — snapshot is discarded, store starts empty.
+        val store64 = FileBackedVectorStore(persistence, expectedEmbeddingDimensions = 64)
+        val emptyResults = runSuspend { store64.search(query("Harlan")) }
+        assertTrue(emptyResults.isEmpty(), "Dimension mismatch must produce empty store before upsert")
+
+        // Upsert a new item — this must overwrite the stale 16-dim snapshot.
+        runSuspend {
+            store64.upsert(VectorStoreItem(
+                entry = npcEntry("npc-new", "Seraphine from the 64-dim era."),
+                embedding = EmbeddingVector(values = List(64) { 1.0f }),
+            ))
+        }
+
+        // A fresh store64 must find only the new item.
+        val store64B = FileBackedVectorStore(persistence, expectedEmbeddingDimensions = 64)
+        val results = runSuspend { store64B.search(query("Seraphine")) }
+
+        assertEquals(1, results.size, "New store must find only the newly upserted item")
+        assertEquals("npc-new", results.first().entry.id)
+
+        val absentResults = runSuspend { store64B.search(query("Harlan")) }
+        assertTrue(absentResults.isEmpty(), "Old item from 16-dim era must be absent after upsert overwrites snapshot")
+
+        // Persisted JSON must record embeddingDimensions = 64.
+        val raw = runSuspend { persistence.read() }
+        assertNotNull(raw)
+        assertTrue(raw.contains("\"embeddingDimensions\":64"), "Snapshot must record the new dimension=64, got: $raw")
+    }
+
     // --- Scenario M: matching dimensions restore correctly ---
 
     @Test

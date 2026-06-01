@@ -16,7 +16,6 @@ import dev.picon.mobile.ondevice.kataribenano.memory.engine.DeterministicMemoryE
 import dev.picon.mobile.ondevice.kataribenano.memory.engine.DeterministicRetrievalEngine
 import dev.picon.mobile.ondevice.kataribenano.memory.engine.DeterministicEmbeddingStrategy
 import dev.picon.mobile.ondevice.kataribenano.memory.engine.EmbeddingStrategy
-import dev.picon.mobile.ondevice.kataribenano.memory.engine.FakeEmbeddingStrategy
 import dev.picon.mobile.ondevice.kataribenano.memory.engine.MemoryExtractionEngine
 import dev.picon.mobile.ondevice.kataribenano.memory.engine.VectorStore
 import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryExtractionRequest

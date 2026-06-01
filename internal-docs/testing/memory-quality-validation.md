@@ -120,6 +120,67 @@ Implemented in `MemoryQualityValidationTest.kt`.
 
 ---
 
+## Gameplay Memory Validation Harness (Task 039A)
+
+A separate end-to-end harness exercises the full pipeline under simulated gameplay
+conditions, including app-restart simulation and multi-turn sequences. Unlike unit
+tests, the harness validates behavior through the real `KataribeNanoAppViewModel`
+with `FileBackedVectorStore(InMemoryFilePersistence)` as the persistence layer.
+
+**Location:** `shared/src/androidHostTest/.../memory/scenario/`
+
+**Key types:**
+- `MemoryValidationScenario` — named scenario with a list of steps and expectations
+- `MemoryValidationStep` — either `SubmitAction(type, text)` or `RestartApp`
+- `MemoryValidationExpectation` — assertion on final VM state
+- `MemoryValidationScenarioRunner` — executes a scenario, evaluates expectations
+- `MemoryValidationResult` — pass/fail with descriptive failure messages
+
+**How restart simulation works:**
+- `RestartApp` creates a new `FileBackedVectorStore(same InMemoryFilePersistence)` and
+  a new `KataribeNanoAppViewModel(same InMemoryGameSnapshotStore)`.
+- The new VM's `init` block calls `restoreFromSnapshot()`, restoring the character.
+- The new store lazy-loads memories from the shared `InMemoryFilePersistence` on first
+  operation, simulating process death and relaunch with persisted state intact.
+
+**Retrieval query design note:**
+`NarrationOrchestrator.buildMemoryQuery` always appends the scene title to the query
+text. Stored memories always include the scene name in their content. This means any
+prior memory from the same scene shares scene-title keyword overlap with any subsequent
+retrieval query — custodian memory stored in "Vault Antechamber" will score above zero
+on any later query that also includes "Vault Antechamber". Scenario assertions account
+for this: isolation assertions only hold when no prior memory of the target entity exists.
+
+### Harness Scenarios (A–H)
+
+| Scenario | Name | Actions | Key Assertion |
+|---|---|---|---|
+| A | NPC continuity after restart | TALK custodian → RESTART → TALK custodian | `LoreContains("custodian")`, `PromptContains("Retrieved Lore")` |
+| B | Object discovery continuity | INSPECT sigil floor → TALK about sigils | `LoreDoesNotContain("custodian")` |
+| C | Combat memory continuity | ATTACK custodian → TALK about custodian | `LoreContains("custodian")`, `PromptContains("Retrieved Lore")` |
+| D | Attack + inspect pipeline stability | ATTACK custodian → INSPECT sigil floor | `NoValidationError` |
+| E | No duplicate lore on repeated target | TALK custodian × 2 → TALK query | `NoDuplicateLoreContent` |
+| F | Targetless actions do not pollute store | CUSTOM "Look around" × 3 | `MemoryCountAtMost(0)` |
+| G | Retrieval debug populated after RAG hit | TALK custodian → TALK query | `DebugNotEmpty` |
+| H | Memory survives two restarts | TALK → RESTART → TALK → RESTART → TALK | `LoreContains("custodian")` |
+
+**What the harness validates:**
+- Cross-session memory persistence via `FileBackedVectorStore`
+- Upsert deduplication (same entity → same ID → no duplicates)
+- Targetless actions produce zero memory entries
+- `lastRetrievalDebug` is populated when retrieval returns results
+- Pipeline stability (no validation errors or crashes) across all action types
+
+**What the harness does NOT validate:**
+- Dice outcomes — `DefaultDiceEngine` is non-deterministic; INSPECT/USE_ITEM/CAST_SPELL
+  scenarios use loose assertions that do not depend on dice success
+- Real embedding similarity — `DeterministicEmbeddingStrategy` is token-hash-based, not
+  semantic; synonym queries are not covered
+- iOS persistence — `InMemoryFilePersistence` is used; real `NSFileManager` behavior
+  is exercised by `PlatformVectorStorePersistenceTest`
+
+---
+
 ## Memory Content Quality Assertions
 
 All assertions validated in `MemoryQualityValidationTest.kt`:

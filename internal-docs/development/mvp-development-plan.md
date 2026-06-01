@@ -3580,6 +3580,59 @@ ANN indexes deferred until the game loop is proven and the dataset size justifie
 - `./gradlew :shared:testAndroidHostTest` → 536 tests, BUILD SUCCESSFUL
 - `./gradlew :androidApp:assembleRelease` → BUILD SUCCESSFUL
 
+### Task 039A — Deterministic Gameplay Memory Validation Harness
+
+**Status:** Completed. Commits: `test(memory): add deterministic gameplay memory harness`,
+`docs: add gameplay memory validation harness`.
+
+**Goal:** Create an end-to-end scenario harness that exercises the full
+`KataribeNanoAppViewModel` → `FileBackedVectorStore` → `DeterministicRetrievalEngine`
+pipeline under simulated gameplay conditions, including app-restart simulation. Validates
+cross-session memory persistence, deduplication, targetless-action noise rejection, and
+retrieval pipeline stability.
+
+**New files (all in `shared/src/androidHostTest/.../memory/scenario/`):**
+
+- `MemoryValidationScenario.kt` — scenario model: `MemoryValidationStep` (SubmitAction,
+  RestartApp), `MemoryValidationExpectation` (PromptContains, LoreContains, etc.),
+  `MemoryValidationScenario`, `MemoryValidationResult`
+- `MemoryValidationScenarioRunner.kt` — runner; boots `KataribeNanoAppViewModel` with
+  `FileBackedVectorStore(InMemoryFilePersistence)`, executes steps, evaluates expectations
+- `MemoryValidationScenarioRunnerTest.kt` — 8 scenarios (A–H)
+
+**Harness scenarios:**
+
+| Scenario | Test name | Key assertion |
+|---|---|---|
+| A | `npcContinuityAfterRestart` | `LoreContains("custodian")` after RESTART |
+| B | `objectDiscoveryContinuity` | `LoreDoesNotContain("custodian")` when no custodian action |
+| C | `combatMemoryContinuity` | `LoreContains("custodian")` after ATTACK |
+| D | `attackFollowedByInspectCompletesWithoutError` | `NoValidationError` (pipeline stability) |
+| E | `duplicateTargetDoesNotCreateDuplicateLore` | `NoDuplicateLoreContent` |
+| F | `targetlessActionsDoNotSpamMemory` | `MemoryCountAtMost(0)` after 3 CUSTOM turns |
+| G | `retrievalDebugIsPopulated` | `DebugNotEmpty` after RAG hit |
+| H | `memorySurvivesTwoRestarts` | `LoreContains("custodian")` after 2 RESTARTs |
+
+**Design notes:**
+
+- Restart simulation: `RestartApp` creates a new `FileBackedVectorStore(same InMemoryFilePersistence)`
+  and a new `KataribeNanoAppViewModel(same InMemoryGameSnapshotStore)`. The new VM's `init`
+  restores character from the snapshot store. The new store lazy-loads memories from the
+  shared persistence on first operation.
+- Scenario D uses `NoValidationError` instead of `LoreDoesNotContain("custodian")` because
+  `NarrationOrchestrator.buildMemoryQuery` always appends the scene title to the query. Any
+  memory created in "Vault Antechamber" shares scene-title keyword overlap with all subsequent
+  queries in the same scene. Isolation assertions only hold when no prior memory of the entity
+  exists (see scenario B, where no custodian action was taken).
+- Dice-dependent actions (INSPECT) use loose assertions to avoid dependency on
+  non-deterministic `DefaultDiceEngine` outcomes.
+
+**Verification:**
+- `./gradlew :shared:compileCommonMainKotlinMetadata` → BUILD SUCCESSFUL
+- `./gradlew :shared:testAndroidHostTest` → 410 tests, BUILD SUCCESSFUL
+
+---
+
 ### Task 027A — Recap Summary Grammar Fix
 
 **Status:** Complete

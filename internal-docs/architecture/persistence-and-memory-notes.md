@@ -141,11 +141,20 @@ input.
 If the story log is persisted at all, it is persisted as a display-only record
 (for UI restore) and never used as a narration source.
 
-### Future extraction and retrieval boundaries
+### Extraction and retrieval boundaries (Task 029 complete)
 
-The memory extraction engine (Task 029) reads game engine output (deterministic
-facts) and writes `MemoryEntry` objects to the `VectorStore`. It must NOT read
-or extract from prior narration outputs. Narration text is not authoritative.
+The memory extraction engine reads game engine output (deterministic facts) and
+must NOT read or extract from prior narration outputs. Narration text is not
+authoritative.
+
+`DeterministicMemoryExtractionEngine` (Task 029) is implemented: it produces
+`List<MemoryEntry>` from a `MemoryExtractionRequest` using rule-based extraction.
+It is pure computation — no IO, no coroutines, no embeddings, no NLP.
+
+**Current limitation:** extraction output is not yet wired to `VectorStore`.
+`VectorStore.upsert()` requires a `VectorStoreItem` with a pre-computed
+`EmbeddingVector`; no embedding service exists yet. Storage integration is
+deferred to Task 030+.
 
 The `RetrievalEngine` reads from the `VectorStore` and supplies bounded results
 to `NarrationOrchestrator`. Prompt assembly and narration never touch the

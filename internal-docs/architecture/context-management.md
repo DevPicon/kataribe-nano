@@ -878,3 +878,33 @@ context yield to these invariants.
   appear before Player Action, matching the ordering specified in this document.
   No real vector search or embedding generation is implemented; `NoOpRetrievalEngine`
   returns an empty list. Real semantic retrieval is deferred to Task 029+.
+
+- **Task 029** — Deterministic memory extraction. Implemented
+  `MemoryExtractionEngine` interface and `DeterministicMemoryExtractionEngine`
+  (pure computation, no IO, no coroutines). Extraction produces `List<MemoryEntry>`
+  from a `MemoryExtractionRequest` using the rule table below. No embeddings,
+  no vector database, no NLP. Storage integration is future work — the engine
+  output is not yet written to `VectorStore` (blocked on embedding service).
+
+  **Implemented extraction rules:**
+
+  | ActionType | Target | Success required | Category | Importance |
+  |---|---|---|---|---|
+  | TALK | NPC (named) | No | NPC | 0.7 |
+  | ATTACK (success) | CREATURE or NPC (named) | Yes | EVENT | 0.7 |
+  | ATTACK (failure) | CREATURE or NPC (named) | No | EVENT | 0.5 |
+  | INSPECT | PLACE (named) | Yes | WORLD_LORE | 0.7 |
+  | INSPECT | OBJECT (named) | Yes | WORLD_LORE | 0.5 |
+  | INSPECT | NPC (named) | Yes | NPC | 0.5 |
+  | USE_ITEM | OBJECT (named) | Yes | EVENT | 0.5 |
+  | CAST_SPELL | Any named target | Yes | EVENT | 0.5 |
+  | SNEAK | — | — | (no entry) | — |
+  | CUSTOM | — | — | (no entry) | — |
+  | blank rawInput | — | — | (no entry) | — |
+
+  ID generation: `"${category.name.lowercase()}-${normalizedDisplayName}"`.
+  Normalization: lowercase → non-alphanumeric → `-` → split/filter/join → take(40).
+  Stable entity names always map to the same ID, enabling future upsert.
+
+  Unsupported in MVP: quest detection, faction relationships, promise/oath detection,
+  trap activation, inventory changes. Deferred to Task 030+.

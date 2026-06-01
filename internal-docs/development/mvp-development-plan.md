@@ -2615,6 +2615,71 @@ NarrationOrchestrator
 - Task 029 (memory extraction) is the next step: populates the vector store with
   `MemoryEntry` objects so retrieval has something to return
 
+### Task 029 — Memory Extraction
+
+**Status:** Complete
+
+**Goal:** Implement deterministic memory extraction from completed gameplay events.
+Pure computation — no embeddings, no vector database, no NLP, no LLM, no platform
+code. Shared/common only. The extraction engine produces a `List<MemoryEntry>` from
+a resolved `SceneResolutionResult`; storage integration is future work.
+
+**New types:**
+- `memory/model/MemoryExtractionRequest.kt`: request data class — `resolution`,
+  `character?`, `recapState`, `turnNumber?`
+- `memory/engine/MemoryExtractionEngine.kt`: interface — `fun extract(request): List<MemoryEntry>`
+- `memory/engine/DeterministicMemoryExtractionEngine.kt`: rule-based implementation;
+  no suspending, no IO
+
+**Extraction rules:**
+
+| ActionType | Target | Success required | Category | Importance | Content |
+|---|---|---|---|---|---|
+| TALK | NPC (named) | No | NPC | 0.7 | "Spoke with [name] in [scene]." |
+| ATTACK | CREATURE or NPC (named) | Success=true | EVENT | 0.7 | "Defeated [name] in [scene]." |
+| ATTACK | CREATURE or NPC (named) | Success=false | EVENT | 0.5 | "Failed to defeat [name] in [scene]." |
+| INSPECT | PLACE (named) | Yes | WORLD_LORE | 0.7 | "Examined [name] in [scene]." |
+| INSPECT | OBJECT (named) | Yes | WORLD_LORE | 0.5 | "Inspected [name] in [scene]." |
+| INSPECT | NPC (named) | Yes | NPC | 0.5 | "Observed [name] in [scene]." |
+| USE_ITEM | OBJECT (named) | Yes | EVENT | 0.5 | "Used [name] in [scene]." |
+| CAST_SPELL | Any named target | Yes | EVENT | 0.5 | "Cast a spell on [name] in [scene]." |
+| SNEAK | — | — | (no entry) | — | — |
+| CUSTOM | — | — | (no entry) | — | — |
+| (blank rawInput) | — | — | (no entry) | — | — |
+
+**ID generation:**
+- `"${category.name.lowercase()}-${normalizeId(displayName)}"`
+- Normalization: lowercase → non-alphanumeric → `-` → split on `-` → filter empty → join → take(40)
+- Same NPC/entity consistently maps to the same ID across turns (enables future upsert)
+
+**Scene title fallback:**
+- `resolution.scene?.title ?: "an unknown location"`
+
+**Unsupported categories (documented limitations):**
+- Quest detection, faction relationships, promise/oath detection, trap activation,
+  inventory changes — not representable from current domain model output alone.
+  Deferred to Task 030+.
+
+**Why extraction is not wired to VectorStore:**
+- `VectorStore.upsert()` requires a `VectorStoreItem` which pairs `MemoryEntry` with a
+  pre-computed `EmbeddingVector`. No embedding service exists yet. Wiring extraction
+  output to storage is future work. The extraction engine is correct in isolation.
+
+**Tests added:**
+- `DeterministicMemoryExtractionEngineTest` (26 tests): covers TALK, ATTACK, INSPECT,
+  USE_ITEM, CAST_SPELL, SNEAK, CUSTOM, blank input, null scene fallback, ID normalization,
+  sourceSceneId propagation, importance values, tags, categories.
+
+**Verification:**
+- `./gradlew :shared:compileCommonMainKotlinMetadata` → BUILD SUCCESSFUL
+- `./gradlew :shared:testAndroidHostTest` → 227 tests, BUILD SUCCESSFUL
+
+**Dependencies:**
+- Task 029 depends on Tasks 020, 020A (MemoryEntry, MemoryCategory)
+- Task 029 depends on Tasks 025, 025A (RecapState shape)
+- Task 030 (storage integration) is next: wire `DeterministicMemoryExtractionEngine`
+  output to a `VectorStore` once an embedding service exists
+
 ### Task 027A — Recap Summary Grammar Fix
 
 **Status:** Complete

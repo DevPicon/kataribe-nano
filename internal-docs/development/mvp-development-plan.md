@@ -3580,6 +3580,27 @@ ANN indexes deferred until the game loop is proven and the dataset size justifie
 - `./gradlew :shared:testAndroidHostTest` → 536 tests, BUILD SUCCESSFUL
 - `./gradlew :androidApp:assembleRelease` → BUILD SUCCESSFUL
 
+### Task 038A — iOS PlatformVectorStorePersistence Compile Fix
+
+**Status:** Completed. Commit: `fix(memory): opt in to iOS Foundation interop`.
+
+**Failure:** `./gradlew :shared:embedAndSignAppleFrameworkForXcode` (from Xcode build)
+failed because `PlatformVectorStorePersistence.ios.kt` calls NSString/NSFileManager
+Foundation APIs that require `@kotlinx.cinterop.ExperimentalForeignApi` opt-in.
+
+**Fix:** Added `@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)` at the
+top of `shared/src/iosMain/.../memory/store/PlatformVectorStorePersistence.ios.kt`,
+before the package declaration. File-level opt-in is appropriate because the entire
+file is Foundation interop — annotating individual call sites would be redundant.
+
+**Verification:**
+- `./gradlew :shared:compileKotlinIosArm64` → BUILD SUCCESSFUL (no ExperimentalForeignApi errors)
+- `./gradlew :shared:compileCommonMainKotlinMetadata` → BUILD SUCCESSFUL
+- `./gradlew :shared:testAndroidHostTest` → BUILD SUCCESSFUL
+- `./gradlew :androidApp:assembleRelease` → BUILD SUCCESSFUL
+
+---
+
 ### Task 039A — Deterministic Gameplay Memory Validation Harness
 
 **Status:** Completed. Commits: `test(memory): add deterministic gameplay memory harness`,

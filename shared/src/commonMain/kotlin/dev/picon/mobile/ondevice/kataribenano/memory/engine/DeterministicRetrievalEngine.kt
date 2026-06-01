@@ -4,38 +4,55 @@ import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryQuery
 import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievedMemory
 
 /**
- * Keyword-based [RetrievalEngine] for MVP architecture validation.
+ * Hybrid [RetrievalEngine] combining cosine similarity and keyword scoring.
  *
- * Wraps a [VectorStore] and adds a minimum score threshold so that entries with
- * no meaningful keyword overlap are excluded from retrieval results. Without the
- * threshold, entries that barely pass the zero-score cutoff in the store could
- * still surface as low-quality lore.
+ * For each retrieval call, this engine:
+ * 1. Computes a 64-dimensional query embedding once via [embeddingStrategy].
+ * 2. Passes the embedding to the [VectorStore] via [MemoryQuery.queryEmbedding].
+ * 3. The store applies hybrid scoring: `(cosine × 0.7) + (keyword × 0.3)`.
+ * 4. Results below [MINIMUM_SCORE] are excluded.
  *
- * Scoring is performed by the underlying [VectorStore] (keyword overlap ×
- * importance). This engine applies a minimum relevance gate and delegates
- * result ordering and capping to the store.
+ * **Hybrid formula:**
+ * ```
+ * finalScore = (semanticScore × 0.7) + (keywordScore × 0.3)
+ * ```
+ * - `semanticScore` = cosine similarity between query and stored entry embeddings, clamped to [0, 1].
+ *   Negative cosine is treated as 0 — no penalty for low semantic alignment.
+ * - `keywordScore` = importance-weighted token overlap (same formula as before Task 036).
+ *   Keyword score is NOT multiplied by importance again — importance is already in the keyword formula.
  *
- * This is NOT semantic retrieval. The same entity name must appear in both the
- * query and the memory content for a match to occur. Synonym resolution,
- * embedding-based similarity, and re-ranking models are deferred to a future
- * task once a real embedding service is available.
+ * **Threshold calibration (Task 036):**
+ * Raised from 0.1 (keyword-only) to 0.25 for hybrid scoring.
+ * At threshold:
+ * - A semantic-only score of ≥ 0.36 (cosine ≥ 0.36, no keyword overlap) surfaces an entry.
+ * - A keyword-only contribution of ≥ 0.25/0.3 ≈ 0.833 (roughly two token overlaps at
+ *   importance 0.5, or one overlap at importance 0.9) surfaces an entry without semantic help.
+ * - In practice, stored items use DeterministicEmbeddingStrategy (64-dim). Items stored with
+ *   16-dim placeholder embeddings produce dimension-mismatch → semantic = 0, so their effective
+ *   threshold reduces to 0.3 × keywordScore ≥ 0.25 → keywordScore ≥ 0.833.
+ *
+ * **This is NOT true semantic search.** DeterministicEmbeddingStrategy embeds via token hashing,
+ * not language understanding. Synonym resolution ("witch" ↔ "Seraphine") remains unsupported.
+ * Real on-device embeddings are deferred to a later task.
  */
 class DeterministicRetrievalEngine(
     private val store: VectorStore,
+    private val embeddingStrategy: EmbeddingStrategy = DeterministicEmbeddingStrategy(),
 ) : RetrievalEngine {
 
     override suspend fun retrieve(query: MemoryQuery): List<RetrievedMemory> {
-        return store.search(query).filter { it.relevanceScore >= MINIMUM_SCORE }
+        val queryEmbedding = embeddingStrategy.computeFor(query.text)
+        val enrichedQuery = query.copy(queryEmbedding = queryEmbedding)
+        return store.search(enrichedQuery).filter { it.relevanceScore >= MINIMUM_SCORE }
     }
 
     companion object {
-        // Entries must score at least this high to surface as retrieved lore.
-        // With importance ≥ 0.5 and one token match (score = 1.0 × importance ≥ 0.5),
-        // any single meaningful word overlap passes this gate.
-        //
-        // CALIBRATION NOTE: This value is tuned for keyword-based scoring only.
-        // Cosine similarity scores (−1..1) or normalized semantic scores (0..1) use
-        // a fundamentally different scale. Recalibrate when real embeddings land.
-        const val MINIMUM_SCORE = 0.1f
+        // Calibrated for hybrid scoring: (semantic × 0.7) + (keyword × 0.3).
+        // Raised from 0.1 (keyword-only tuning) to 0.25.
+        // With dimension mismatch (16-dim stored vs 64-dim query), semantic = 0 and the
+        // effective gate is 0.3 × keywordScore ≥ 0.25 → two meaningful token overlaps at
+        // importance ≥ 0.5 (keywordScore ≥ 0.833) pass the gate. Single-token matches at
+        // typical importance no longer pass without semantic support.
+        const val MINIMUM_SCORE = 0.25f
     }
 }

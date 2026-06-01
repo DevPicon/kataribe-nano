@@ -1,5 +1,6 @@
 package dev.picon.mobile.ondevice.kataribenano.memory.store
 
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.CosineSimilarity
 import dev.picon.mobile.ondevice.kataribenano.memory.engine.MemoryTokenizer
 import dev.picon.mobile.ondevice.kataribenano.memory.engine.VectorStore
 import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryEntry
@@ -47,10 +48,17 @@ class InMemoryVectorStore : VectorStore {
     }
 
     override suspend fun search(query: MemoryQuery): List<RetrievedMemory> {
+        val queryEmbedding = query.queryEmbedding
         return _items.values
             .filter { matchesFilters(query, it.entry) }
             .mapNotNull { item ->
-                val score = keywordScore(query.text, item.entry)
+                val score = if (queryEmbedding != null) {
+                    val semScore = CosineSimilarity.compute(queryEmbedding, item.embedding).coerceAtLeast(0f)
+                    val kwScore = keywordScore(query.text, item.entry)
+                    semScore * SEMANTIC_WEIGHT + kwScore * KEYWORD_WEIGHT
+                } else {
+                    keywordScore(query.text, item.entry)
+                }
                 if (score > 0f) RetrievedMemory(entry = item.entry, relevanceScore = score)
                 else null
             }
@@ -89,4 +97,9 @@ class InMemoryVectorStore : VectorStore {
     }
 
     private fun tokenize(text: String): Set<String> = MemoryTokenizer.tokenize(text)
+
+    companion object {
+        private const val SEMANTIC_WEIGHT = 0.7f
+        private const val KEYWORD_WEIGHT = 0.3f
+    }
 }

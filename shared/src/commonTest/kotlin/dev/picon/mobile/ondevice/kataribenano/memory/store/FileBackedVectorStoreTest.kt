@@ -1,5 +1,7 @@
 package dev.picon.mobile.ondevice.kataribenano.memory.store
 
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.DeterministicEmbeddingStrategy
+import dev.picon.mobile.ondevice.kataribenano.memory.store.InMemoryVectorStore
 import dev.picon.mobile.ondevice.kataribenano.memory.model.EmbeddingVector
 import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryCategory
 import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryEntry
@@ -378,6 +380,51 @@ class FileBackedVectorStoreTest {
 
         assertEquals(1, results.size, "Matching dimensions must restore persisted content")
         assertEquals("npc-seraphine", results.first().entry.id)
+    }
+
+    // --- Scenario L: semantic retrieval parity with InMemoryVectorStore ---
+    //
+    // When both stores hold identical items and receive the same query embedding,
+    // they must produce identical result order and relevance scores.
+
+    @Test
+    fun semanticRetrievalParityWithInMemoryVectorStore() {
+        val persistence = InMemoryFilePersistence()
+        val fileStore = FileBackedVectorStore(persistence)
+        val memStore = InMemoryVectorStore()
+        val strategy = DeterministicEmbeddingStrategy()
+
+        val entries = listOf(
+            npcEntry("npc-vael", "Spoke with Commander Vael in Iron Keep."),
+            eventEntry("event-skeleton", "Defeated Armored Skeleton in Dungeon Depths."),
+            worldLoreEntry("lore-altar", "Examined the Ancient Altar in Ruined Sanctum."),
+        )
+        val items = entries.map { entry ->
+            VectorStoreItem(entry = entry, embedding = strategy.computeFor(entry.content))
+        }
+
+        runSuspend {
+            fileStore.upsertAll(items)
+            memStore.upsertAll(items)
+        }
+
+        val queryText = "Commander Vael Iron Keep"
+        val queryEmbedding = strategy.computeFor(queryText)
+        val enrichedQuery = MemoryQuery(text = queryText, queryEmbedding = queryEmbedding)
+
+        val fileResults = runSuspend { fileStore.search(enrichedQuery) }
+        val memResults = runSuspend { memStore.search(enrichedQuery) }
+
+        assertEquals(
+            memResults.map { it.entry.id },
+            fileResults.map { it.entry.id },
+            "FileBackedVectorStore result order must match InMemoryVectorStore under hybrid scoring",
+        )
+        assertEquals(
+            memResults.map { it.relevanceScore },
+            fileResults.map { it.relevanceScore },
+            "FileBackedVectorStore relevance scores must match InMemoryVectorStore under hybrid scoring",
+        )
     }
 
     // --- Helpers ---

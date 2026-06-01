@@ -4,8 +4,11 @@ package dev.picon.mobile.ondevice.kataribenano.memory.model
  * Describes a retrieval query submitted to [dev.picon.mobile.ondevice.kataribenano.memory.engine.RetrievalEngine]
  * or [dev.picon.mobile.ondevice.kataribenano.memory.engine.VectorStore].
  *
- * @property text The natural-language query string. A future implementation will embed this text
- *   before performing similarity search.
+ * @property text The natural-language query string. Used for keyword-based scoring.
+ * @property queryEmbedding Pre-computed embedding vector for the query text. When present, the store
+ *   applies hybrid scoring: `(cosine(queryEmbedding, item.embedding) × 0.7) + (keywordScore × 0.3)`.
+ *   When null, falls back to pure keyword scoring. Set by [dev.picon.mobile.ondevice.kataribenano.memory.engine.DeterministicRetrievalEngine]
+ *   before passing to the store — callers should not set this directly.
  * @property tags Optional tag filter. Uses OR semantics: an entry matches if it contains at
  *   least one of the listed tags. An empty list means no tag filtering is applied.
  * @property categories Optional category filter. An entry matches if its [MemoryEntry.category]
@@ -18,4 +21,5 @@ data class MemoryQuery(
     val tags: List<String> = emptyList(),
     val categories: List<MemoryCategory> = emptyList(),
     val maxResults: Int = 5,
+    val queryEmbedding: EmbeddingVector? = null,
 )

@@ -908,3 +908,50 @@ context yield to these invariants.
 
   Unsupported in MVP: quest detection, faction relationships, promise/oath detection,
   trap activation, inventory changes. Deferred to Task 030+.
+
+- **Task 030** — Deterministic memory storage and retrieval. Completed the full
+  RAG pipeline for architecture validation without embeddings or semantic search.
+
+  **New components:**
+  - `FakeEmbeddingStrategy` — deterministic hash-based placeholder that produces
+    a stable 16-dimensional `EmbeddingVector` from text. Satisfies the
+    `VectorStoreItem` contract. Carries no semantic information. Replace with a
+    real embedding model when semantic retrieval is introduced.
+  - `InMemoryVectorStore` — process-scoped `VectorStore` implementation. Storage
+    survives process lifetime only; no persistence across app relaunch. Search
+    uses keyword-based scoring (ignores embedding values). Scoring:
+    `(wordOverlap + tagOverlap × 0.5) × entry.importance`. Results sorted
+    by score DESC, capped at `maxResults`. Hard filters for tags and categories
+    applied before scoring.
+  - `DeterministicRetrievalEngine` — `RetrievalEngine` implementation wrapping
+    `InMemoryVectorStore`. Applies a minimum score threshold of 0.1f so that
+    zero-overlap entries never surface as retrieved lore.
+
+  **Wiring in ViewModel:**
+  `KataribeNanoAppViewModel` creates `InMemoryVectorStore`, passes it to
+  `DeterministicRetrievalEngine`, which is injected into `NarrationOrchestrator`.
+  After each completed turn, `storeMemories()` calls `DeterministicMemoryExtractionEngine.extract()` then `vectorStore.upsertAll()`. Narration now
+  calls the retrieval engine before prompt assembly; lore appears in prompts when
+  the stored entity name appears verbatim in the query.
+
+  **Retrieval scoring strategy:**
+  ```
+  queryTokens  = tokenize(query.text) − stopwords (length ≥ 3)
+  contentTokens = tokenize(entry.content) − stopwords
+  tagTokens    = tokenize(entry.tags joined)
+
+  rawScore     = |queryTokens ∩ contentTokens| + |queryTokens ∩ tagTokens| × 0.5
+  finalScore   = rawScore × entry.importance
+  ```
+  Minimum threshold: `finalScore ≥ 0.1`. With `importance ≥ 0.5`, a single
+  meaningful token match scores `≥ 0.5 × 1 = 0.5 > 0.1`.
+
+  **Keyword retrieval limitation (documented):**
+  Entity names must appear verbatim in both the stored memory content and the
+  query text. Synonym resolution (e.g., "the witch" matching "Seraphine"),
+  embedding-based similarity, and re-ranking are deferred. The architecture is
+  fully wired; only the scoring algorithm changes when semantic retrieval lands.
+
+  **Process-scope limitation:**
+  `InMemoryVectorStore` is cleared on app relaunch. Memories do not survive
+  sessions. Cross-session persistence (file-backed store) is a future task.

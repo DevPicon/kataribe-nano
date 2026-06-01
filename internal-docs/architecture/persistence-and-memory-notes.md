@@ -151,10 +151,41 @@ authoritative.
 `List<MemoryEntry>` from a `MemoryExtractionRequest` using rule-based extraction.
 It is pure computation — no IO, no coroutines, no embeddings, no NLP.
 
-**Current limitation:** extraction output is not yet wired to `VectorStore`.
-`VectorStore.upsert()` requires a `VectorStoreItem` with a pre-computed
-`EmbeddingVector`; no embedding service exists yet. Storage integration is
-deferred to Task 030+.
+**Task 030 — Extraction → storage → retrieval pipeline (complete):**
+
+The full RAG pipeline is now wired end-to-end for architecture validation:
+
+```
+PlayerAction → SceneResolutionResult
+→ DeterministicMemoryExtractionEngine.extract()    [pure computation]
+→ FakeEmbeddingStrategy.computeFor(entry.content)  [placeholder only]
+→ InMemoryVectorStore.upsertAll()                  [process-scoped storage]
+→ DeterministicRetrievalEngine.retrieve(query)     [keyword-based]
+→ NarrationOrchestrator → PromptBuildInput.retrievedLore
+→ Assembled prompt (Retrieved Lore section)
+```
+
+`FakeEmbeddingStrategy` produces a deterministic 16-dimensional float array
+from a text hash. The values carry no semantic information and are ignored by
+`InMemoryVectorStore` during search. Replace with a real embedding model when
+semantic retrieval is introduced.
+
+`InMemoryVectorStore` is process-scoped: storage survives only for the process
+lifetime and is lost on app relaunch. A file-backed or platform-native store is
+a future task. Search is keyword-based: entity names must appear verbatim in the
+query to match stored memories (synonym resolution is not supported).
+
+**Keyword retrieval limitation:** the current system retrieves memories only when
+the entity name matches verbatim. "Talk to the witch" does not retrieve "Spoke
+with Seraphine." Named references ("Talk to Seraphine") do retrieve correctly.
+This is the expected MVP behavior, validated by `MemoryStorageIntegrationTest`.
+
+**ViewModel limitation (Task 030):** `KataribeNanoAppViewModel.pendingAction`
+creates `PlayerAction` objects without an explicit target. Since all extraction
+rules require a named target, no memories are stored through the current ViewModel
+action flow. Full memory storage requires target-aware action creation (future
+task). The extraction → storage pipeline is correctly wired and handles the
+zero-entry case gracefully.
 
 The `RetrievalEngine` reads from the `VectorStore` and supplies bounded results
 to `NarrationOrchestrator`. Prompt assembly and narration never touch the

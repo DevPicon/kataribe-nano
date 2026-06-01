@@ -2677,8 +2677,80 @@ a resolved `SceneResolutionResult`; storage integration is future work.
 **Dependencies:**
 - Task 029 depends on Tasks 020, 020A (MemoryEntry, MemoryCategory)
 - Task 029 depends on Tasks 025, 025A (RecapState shape)
-- Task 030 (storage integration) is next: wire `DeterministicMemoryExtractionEngine`
-  output to a `VectorStore` once an embedding service exists
+
+### Task 030 — Memory Storage Integration (Fake VectorStore MVP)
+
+**Status:** Complete
+
+**Goal:** Complete the full RAG pipeline for architecture validation without
+embeddings or semantic search. Deterministic in-memory storage and retrieval so
+retrieved lore finally appears in prompts. Not real vector search.
+
+**New files:**
+- `memory/engine/FakeEmbeddingStrategy.kt`: deterministic hash-based placeholder
+  producing a 16-dimensional `EmbeddingVector`. Same text → same vector. No ML,
+  no inference. Satisfies `VectorStoreItem` contract; values are ignored by the
+  `InMemoryVectorStore` during search.
+- `memory/store/InMemoryVectorStore.kt`: `VectorStore` implementation. Process-
+  scoped. Keyword-based scoring: `(wordOverlap + tagOverlap × 0.5) × importance`.
+  Hard tag/category filters applied before scoring. Thread-safe enough for single
+  viewModelScope coroutine context.
+- `memory/engine/DeterministicRetrievalEngine.kt`: `RetrievalEngine` wrapping
+  `InMemoryVectorStore`. Applies minimum score threshold of 0.1f to exclude
+  zero-overlap entries.
+
+**Changed files:**
+- `KataribeNanoAppViewModel`: added `vectorStore: VectorStore = InMemoryVectorStore()`
+  constructor parameter; wires `DeterministicRetrievalEngine(store = vectorStore)`
+  into `NarrationOrchestrator`; adds `storeMemories()` — called after each
+  completed turn, extracts entries via `DeterministicMemoryExtractionEngine` and
+  stores them via `vectorStore.upsertAll()`.
+
+**Scoring strategy:**
+```
+rawScore  = sharedWords(query, content) + 0.5 × tagOverlap
+finalScore = rawScore × entry.importance
+```
+Stopwords removed (length ≥ 3, explicit blocklist). Minimum threshold: 0.1f.
+
+**Retrieval limitation (documented):**
+Entity names must appear verbatim in both the stored memory and the query. The
+`NarrationOrchestrator` query text includes `rawInput + target.displayName +
+scene.title`. Named entity references retrieve correctly ("Ask Seraphine…" →
+matches "Spoke with Seraphine"). Synonyms ("the witch") do not match. This gap
+is by design and will be closed by real semantic retrieval (future task).
+
+**ViewModel limitation (documented):**
+`pendingAction` creates `PlayerAction` without a target. All extraction rules
+require a named target. No memories are stored through the current ViewModel
+action flow. The extraction → storage pipeline is correctly wired and handles
+zero-entry turns gracefully. Target-aware action creation is a future task.
+
+**Tests added:**
+- `InMemoryVectorStoreTest` (14 tests): upsert, update by ID, upsertAll, clear,
+  delete, keyword scoring, score ordering, maxResults cap, tag/category hard
+  filters, determinism, importance weighting, FakeEmbeddingStrategy determinism
+  and dimensions.
+- `DeterministicRetrievalEngineTest` (9 tests): relevant retrieval, unrelated
+  exclusion, score ordering, minimum threshold, determinism, maxResults, duplicate
+  prevention, empty store, blank query.
+- `MemoryStorageIntegrationTest` (8 tests): full extraction → storage → retrieval
+  → prompt flow at domain level. Validates lore in prompt, unrelated memory not
+  injected, duplicate upsert prevention, SNEAK produces no memory, empty store
+  produces no lore section.
+- `KataribeNanoAppViewModelTest` (2 new tests): action without target stores no
+  memory (zero-entry graceful handling); SNEAK stores no memory.
+
+**Verification:**
+- `./gradlew :shared:compileCommonMainKotlinMetadata` → BUILD SUCCESSFUL
+- `./gradlew :shared:testAndroidHostTest` → 266 tests, BUILD SUCCESSFUL
+
+**Dependencies:**
+- Task 030 depends on Task 029 (extraction engine)
+- Task 030 depends on Task 028 (RetrievalEngine wired into NarrationOrchestrator)
+- Future: file-backed VectorStore (cross-session memory)
+- Future: real embedding model (semantic retrieval, synonym resolution)
+- Future: target-aware action creation (ViewModel memory storage from gameplay)
 
 ### Task 027A — Recap Summary Grammar Fix
 

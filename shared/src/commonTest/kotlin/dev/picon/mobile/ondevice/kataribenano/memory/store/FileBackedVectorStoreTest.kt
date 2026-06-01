@@ -1,5 +1,6 @@
 package dev.picon.mobile.ondevice.kataribenano.memory.store
 
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.CosineSimilarity
 import dev.picon.mobile.ondevice.kataribenano.memory.engine.DeterministicEmbeddingStrategy
 import dev.picon.mobile.ondevice.kataribenano.memory.store.InMemoryVectorStore
 import dev.picon.mobile.ondevice.kataribenano.memory.model.EmbeddingVector
@@ -382,10 +383,11 @@ class FileBackedVectorStoreTest {
         assertEquals("npc-seraphine", results.first().entry.id)
     }
 
-    // --- Scenario L: semantic retrieval parity with InMemoryVectorStore ---
+    // --- Scenario O: semantic retrieval parity with InMemoryVectorStore ---
     //
     // When both stores hold identical items and receive the same query embedding,
     // they must produce identical result order and relevance scores.
+    // Also verifies the hybrid formula against independently computed expected scores.
 
     @Test
     fun semanticRetrievalParityWithInMemoryVectorStore() {
@@ -424,6 +426,23 @@ class FileBackedVectorStoreTest {
             memResults.map { it.relevanceScore },
             fileResults.map { it.relevanceScore },
             "FileBackedVectorStore relevance scores must match InMemoryVectorStore under hybrid scoring",
+        )
+
+        // N3: verify the top result's score against an independently computed expected value.
+        // "Commander Vael Iron Keep" vs "Spoke with Commander Vael in Iron Keep."
+        // Word overlap: {commander, vael, iron, keep} → 4 tokens. Tag overlap: 0.
+        // kwScore = 4.0 × 0.7 (importance) = 2.8
+        // semScore = CosineSimilarity.compute(queryEmbedding, vaelEmbed) — computed directly.
+        // This validates the hybrid formula, not just store parity.
+        val vaelItem = items.first { it.entry.id == "npc-vael" }
+        val semScore = CosineSimilarity.compute(queryEmbedding, vaelItem.embedding).coerceAtLeast(0f)
+        val expectedScore = semScore * HybridScoringWeights.SEMANTIC_WEIGHT + 2.8f * HybridScoringWeights.KEYWORD_WEIGHT
+        assertTrue(
+            kotlin.math.abs(memResults.first().relevanceScore - expectedScore) < 1e-5f,
+            "Top result score must match hybrid formula: " +
+                "semScore($semScore) × ${HybridScoringWeights.SEMANTIC_WEIGHT} + " +
+                "kwScore(2.8) × ${HybridScoringWeights.KEYWORD_WEIGHT} = $expectedScore, " +
+                "got ${memResults.first().relevanceScore}",
         )
     }
 

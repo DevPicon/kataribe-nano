@@ -72,7 +72,7 @@ class FileBackedVectorStore(
                 val score = if (queryEmbedding != null) {
                     val semScore = CosineSimilarity.compute(queryEmbedding, item.embedding).coerceAtLeast(0f)
                     val kwScore = keywordScore(query.text, item.entry)
-                    semScore * SEMANTIC_WEIGHT + kwScore * KEYWORD_WEIGHT
+                    semScore * HybridScoringWeights.SEMANTIC_WEIGHT + kwScore * HybridScoringWeights.KEYWORD_WEIGHT
                 } else {
                     keywordScore(query.text, item.entry)
                 }
@@ -168,7 +168,5 @@ class FileBackedVectorStore(
 
     companion object {
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
-        private const val SEMANTIC_WEIGHT = 0.7f
-        private const val KEYWORD_WEIGHT = 0.3f
     }
 }

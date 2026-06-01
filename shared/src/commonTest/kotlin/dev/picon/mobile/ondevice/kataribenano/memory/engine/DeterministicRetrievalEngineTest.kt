@@ -13,6 +13,7 @@ import kotlin.coroutines.startCoroutine
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class DeterministicRetrievalEngineTest {
@@ -58,7 +59,9 @@ class DeterministicRetrievalEngineTest {
 
     @Test
     fun minimumThresholdExcludesVeryLowScores() {
-        // importance = 0.09. A single token overlap gives rawScore = 1.0, weighted = 0.09 < 0.1 threshold.
+        // importance = 0.09f. "shimmer" produces 1 token overlap with the content.
+        // Stored embedding is 16-dim (fakeEmbed), query embedding is 64-dim → dimension mismatch →
+        // semantic = 0f. Hybrid formula: finalScore = 0f × 0.7 + (1.0 × 0.09) × 0.3 = 0.027 < 0.25.
         val lowImportanceEntry = MemoryEntry(
             id = "low-importance",
             content = "Shimmer detected near the chamber.",
@@ -70,10 +73,9 @@ class DeterministicRetrievalEngineTest {
             store.upsert(VectorStoreItem(entry = lowImportanceEntry, embedding = fakeEmbed()))
         }
 
-        // "shimmer" → 1 token overlap, rawScore = 1.0, weighted = 1.0 × 0.09 = 0.09 < MINIMUM_SCORE
         val results = runSuspend { engine.retrieve(query("shimmer")) }
 
-        assertTrue(results.isEmpty(), "Entry with relevanceScore < 0.1 must be excluded by threshold.")
+        assertTrue(results.isEmpty(), "Entry with finalScore 0.027 must be excluded by threshold 0.25.")
     }
 
     @Test
@@ -228,6 +230,45 @@ class DeterministicRetrievalEngineTest {
         runSuspend { countingEngine.retrieve(query("Commander Vael")) }
 
         assertEquals(1, callCount, "computeFor must be called exactly once per retrieve() invocation")
+    }
+
+    // --- L: Negative cosine does not penalize below keyword-only contribution ---
+    //
+    // coerceAtLeast(0f) must floor semScore to 0 when the stored embedding is antipodal
+    // to the query embedding. The item must still surface via its keyword contribution
+    // and must score exactly kwScore × KEYWORD_WEIGHT (0.3f), not lower.
+
+    @Test
+    fun negativeCosineSimilarityDoesNotPenalizeBelowKeywordOnlyScore() {
+        val content = "Spoke with Whispering Custodian in the vault."
+        // Negate the real embedding to produce an antipodal vector (cosine ≈ negative).
+        val antipodalEmbed = EmbeddingVector(
+            values = embeddingStrategy.computeFor(content).values.map { -it },
+        )
+        val entry = MemoryEntry(
+            id = "npc-antipodal",
+            content = content,
+            tags = emptyList(),
+            category = MemoryCategory.NPC,
+            importance = 1.0f,
+        )
+        runSuspend {
+            store.upsert(VectorStoreItem(entry = entry, embedding = antipodalEmbed))
+        }
+
+        // Query "custodian": 1 token overlap, importance = 1.0f → kwScore = 1.0.
+        // Query embedding (computeFor("custodian")) is positive w.r.t. "custodian" direction.
+        // Antipodal stored embedding → cosine < 0 → coerceAtLeast(0f) → semScore = 0f.
+        // Expected finalScore = 0f × 0.7 + 1.0f × 0.3 = 0.3f ≥ MINIMUM_SCORE (0.25f) → returned.
+        val results = runSuspend { semanticEngine.retrieve(query("custodian")) }
+
+        val result = results.firstOrNull { it.entry.id == "npc-antipodal" }
+        assertNotNull(result, "Entry with antipodal embedding must still be retrieved via keyword overlap")
+        assertTrue(result.relevanceScore >= 0f, "Negative cosine must not produce a penalty; score must be ≥ 0f")
+        assertTrue(
+            kotlin.math.abs(result.relevanceScore - 0.3f) < 1e-5f,
+            "Score must equal pure keyword contribution (0.3f) when cosine is negative, got ${result.relevanceScore}",
+        )
     }
 
     // --- Helpers ---

@@ -15,16 +15,21 @@ import dev.picon.mobile.ondevice.kataribenano.memory.model.VectorStoreItem
  * app relaunch. This implementation is intended for MVP validation of the full
  * RAG pipeline before a file-backed or platform-native store is introduced.
  *
- * Search uses keyword-based scoring rather than vector cosine similarity. The
- * [dev.picon.mobile.ondevice.kataribenano.memory.model.EmbeddingVector] values
- * stored alongside each entry are accepted but ignored during search. This allows
- * the [dev.picon.mobile.ondevice.kataribenano.memory.engine.FakeEmbeddingStrategy]
- * placeholder to satisfy the contract without affecting retrieval quality.
+ * **Scoring — two paths depending on [MemoryQuery.queryEmbedding]:**
  *
- * Scoring: shared significant tokens between query and entry content, plus a
- * 0.5× bonus per matching tag token. Importance-weighted: final score =
- * keyword_score × entry.importance. Entries with no token overlap score zero
- * and are excluded from results.
+ * - When `queryEmbedding` is **null**: pure keyword scoring.
+ *   `score = keywordScore(query, entry)` where keyword score is importance-weighted
+ *   token overlap (content + 0.5× tag bonus) against the query text.
+ *
+ * - When `queryEmbedding` is **non-null**: hybrid scoring via [HybridScoringWeights].
+ *   `score = semScore × 0.7 + kwScore × 0.3`
+ *   where `semScore = CosineSimilarity.compute(queryEmbedding, item.embedding).coerceAtLeast(0f)`.
+ *   If stored and query embeddings have mismatched dimensions, [CosineSimilarity] returns `0f`
+ *   and the result degrades to `kwScore × 0.3` (keyword-only contribution).
+ *
+ * Entries with a combined score of `0f` are excluded from results. The
+ * [dev.picon.mobile.ondevice.kataribenano.memory.engine.DeterministicRetrievalEngine]
+ * applies an additional minimum-score threshold on top of what the store returns.
  *
  * **Thread safety:** This store uses a plain [MutableMap] with no synchronization.
  * It is safe for the current ViewModel write path where all [upsert]/[upsertAll]
@@ -55,7 +60,7 @@ class InMemoryVectorStore : VectorStore {
                 val score = if (queryEmbedding != null) {
                     val semScore = CosineSimilarity.compute(queryEmbedding, item.embedding).coerceAtLeast(0f)
                     val kwScore = keywordScore(query.text, item.entry)
-                    semScore * SEMANTIC_WEIGHT + kwScore * KEYWORD_WEIGHT
+                    semScore * HybridScoringWeights.SEMANTIC_WEIGHT + kwScore * HybridScoringWeights.KEYWORD_WEIGHT
                 } else {
                     keywordScore(query.text, item.entry)
                 }
@@ -98,8 +103,4 @@ class InMemoryVectorStore : VectorStore {
 
     private fun tokenize(text: String): Set<String> = MemoryTokenizer.tokenize(text)
 
-    companion object {
-        private const val SEMANTIC_WEIGHT = 0.7f
-        private const val KEYWORD_WEIGHT = 0.3f
-    }
 }

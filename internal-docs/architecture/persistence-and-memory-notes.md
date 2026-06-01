@@ -464,3 +464,54 @@ divergence between components.
 Task 036 (semantic retrieval) must not introduce independent tokenization. Any query
 tokenization during cosine similarity lookup must also use `MemoryTokenizer.tokenize()`
 to ensure scoring vocabulary matches embedding vocabulary.
+
+## Hybrid Retrieval (Task 036 complete)
+
+`DeterministicRetrievalEngine` now applies a hybrid scoring formula combining cosine
+similarity (weight 0.7) and keyword overlap (weight 0.3).
+
+### CosineSimilarity
+
+`CosineSimilarity` is an `internal object` in `memory/engine/CosineSimilarity.kt`.
+
+```
+CosineSimilarity.compute(left, right): Float
+```
+
+- Returns `0f` for dimension mismatch, zero vectors, NaN inputs, or Infinity inputs.
+- Result is clamped to `[-1f, 1f]`.
+- Negative cosine is allowed (opposite vectors produce `-1f`).
+
+### Query embedding flow
+
+1. `DeterministicRetrievalEngine.retrieve(query)` computes a 64-dim query embedding
+   once via the injected `EmbeddingStrategy`.
+2. The embedding is copied into `MemoryQuery.queryEmbedding` (a new nullable field,
+   default `null`).
+3. Both `InMemoryVectorStore` and `FileBackedVectorStore` check for a non-null
+   `queryEmbedding` and apply the hybrid formula; `null` falls back to keyword-only.
+
+### Hybrid formula
+
+```
+finalScore = (semScore × 0.7) + (kwScore × 0.3)
+```
+
+- `semScore = CosineSimilarity.compute(queryEmbedding, itemEmbedding).coerceAtLeast(0f)`
+- `kwScore` = importance-weighted token overlap (unchanged from pre-036).
+
+### MINIMUM_SCORE recalibration
+
+`DeterministicRetrievalEngine.MINIMUM_SCORE` raised from `0.1f` to `0.25f`.
+
+Effective thresholds:
+- Semantic-only path (no keyword overlap): cosine ≥ 0.36 (since 0.7 × 0.36 ≈ 0.25).
+- Keyword-only path (dimension mismatch → semantic = 0): `0.3 × kwScore ≥ 0.25`
+  → kwScore ≥ 0.833 → ~2 token overlaps at importance ≥ 0.5.
+
+### Backward compatibility
+
+Items stored with 16-dim `FakeEmbeddingStrategy` embeddings produce a dimension mismatch
+against the 64-dim query embedding. `CosineSimilarity` returns `0f` for dimension
+mismatch, so the formula degrades gracefully to `0.3 × kwScore`. This preserves
+existing test behavior without changes to test helper embeddings.

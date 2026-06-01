@@ -3305,22 +3305,41 @@ semantics so Task 036 authors can reason about token weighting.
 
 ---
 
-### Task 036 — Semantic Vector Retrieval
+### Task 036 — Hybrid Semantic Retrieval
 
-**Status:** Planned
+**Status:** Completed. Commits: `feat(memory): add hybrid semantic retrieval`,
+`docs: mark Task 036 completed`.
 
-**Goal:** Replace keyword-based scoring in `InMemoryVectorStore` (or its file-backed
-successor) with cosine similarity search on real embedding vectors, enabling synonym-
-aware and context-aware lore retrieval.
+**Goal:** Add hybrid retrieval combining cosine similarity (weight 0.7) with keyword
+scoring (weight 0.3), using `DeterministicEmbeddingStrategy` (64-dim). Keyword retrieval
+is preserved — not replaced.
 
-**Design constraints:**
-- The `VectorStore` and `RetrievalEngine` interfaces must not change.
-- Scoring change is localized to the store or retrieval engine implementation.
-- `DeterministicRetrievalEngine.MINIMUM_SCORE` must be recalibrated for cosine
-  similarity scale after this task.
-- The synonym limitation documented in Task 033 is the primary motivation:
-  "witch" should retrieve "Seraphine" when their embedding vectors are similar.
-- No LLM call involved — embedding similarity is pure computation on pre-stored vectors.
+**Implementation:**
+
+- `CosineSimilarity.kt` — new `internal object` in `memory/engine/`. Handles zero
+  vectors, dimension mismatch, NaN, Infinity. Returns `0f` for all unsafe inputs;
+  result clamped to `[-1f, 1f]`.
+- `MemoryQuery.queryEmbedding: EmbeddingVector? = null` — new nullable field. `null`
+  means keyword-only (backward compat). Set by engine before passing to store.
+- `DeterministicRetrievalEngine` — now accepts injectable `EmbeddingStrategy` (default:
+  `DeterministicEmbeddingStrategy`). Computes query embedding once per `retrieve()` call.
+  `MINIMUM_SCORE` raised from `0.1f` to `0.25f`.
+- `InMemoryVectorStore`, `FileBackedVectorStore` — both apply hybrid formula when
+  `queryEmbedding` is non-null: `finalScore = semScore × 0.7 + kwScore × 0.3`.
+  `SEMANTIC_WEIGHT = 0.7f`, `KEYWORD_WEIGHT = 0.3f` as private companion constants.
+
+**Tests added:**
+- `CosineSimilarityTest` (11 tests, groups A–F): identical, orthogonal, zero, mismatch,
+  opposite, NaN/Infinity cases.
+- `DeterministicRetrievalEngineTest` (5 new tests, groups G–K): semantic enables
+  sub-threshold keyword retrieval, dimension mismatch reduces to keyword-only, hybrid
+  ranking, threshold exclusion, determinism, query embedding computed once.
+- `FileBackedVectorStoreTest` (1 new test, group L): hybrid scoring parity between
+  `InMemoryVectorStore` and `FileBackedVectorStore`.
+
+**Verification:**
+- `./gradlew :shared:compileCommonMainKotlinMetadata` → BUILD SUCCESSFUL
+- `./gradlew :shared:testAndroidHostTest` → BUILD SUCCESSFUL
 
 **Dependencies:**
 - Task 036 depends on Task 035 (real embeddings must be available)

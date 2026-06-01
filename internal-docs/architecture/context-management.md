@@ -1196,3 +1196,41 @@ context yield to these invariants.
     all-stopword input, no NaN, no Infinity.
   - `duplicateTokensProduceSameVectorAsSingleToken` test added: locks in Set semantics.
   - Unused `FakeEmbeddingStrategy` import removed from `KataribeNanoAppViewModel.kt`.
+
+- **Task 036** — Hybrid semantic retrieval.
+
+  `DeterministicRetrievalEngine` now computes a query embedding once per `retrieve()` call
+  and passes it to the store via `MemoryQuery.queryEmbedding`. Both `InMemoryVectorStore`
+  and `FileBackedVectorStore` apply a hybrid scoring formula when `queryEmbedding` is non-null.
+
+  **Hybrid formula:**
+  ```
+  finalScore = (semanticScore × 0.7) + (keywordScore × 0.3)
+  ```
+  - `semanticScore` = `CosineSimilarity.compute(queryEmbedding, itemEmbedding).coerceAtLeast(0f)`
+    (negative cosine treated as 0 — no penalty for low semantic alignment).
+  - `keywordScore` = importance-weighted token overlap (unchanged from pre-036 formula).
+
+  **What changed:**
+  - `CosineSimilarity.kt` added as an `internal object` in `memory/engine/`. Handles zero
+    vectors, dimension mismatches, NaN, and Infinity — returns `0f` for all unsafe inputs.
+    Result is clamped to `[-1, 1]`.
+  - `MemoryQuery` gains `queryEmbedding: EmbeddingVector? = null`. `null` means keyword-only
+    (backward-compatible: stores without embedding fall back to the old formula).
+  - `DeterministicRetrievalEngine` accepts an injectable `EmbeddingStrategy` (default:
+    `DeterministicEmbeddingStrategy`). Computes `queryEmbedding` once, copies into query,
+    delegates to store.
+  - `DeterministicRetrievalEngine.MINIMUM_SCORE` raised from `0.1f` to `0.25f` (calibrated
+    for hybrid scoring). Effective gate with dimension mismatch (16-dim stored vs 64-dim query):
+    `0.3 × keywordScore ≥ 0.25` → `keywordScore ≥ 0.833` → ~2 token overlaps at importance ≥ 0.5.
+
+  **Backward compatibility:**
+  Items stored with 16-dim placeholder embeddings produce a dimension mismatch against 64-dim
+  query embeddings → `CosineSimilarity` returns `0f` → `finalScore = 0.3 × keywordScore`.
+  Single-token matches at typical importance no longer pass the threshold without semantic
+  support. Tests that use `FakeEmbeddingStrategy` (16-dim stored) are analytically verified
+  to pass.
+
+  **This is still NOT true semantic search.** `DeterministicEmbeddingStrategy` uses token
+  hashing, not language understanding. "Witch" and "Seraphine" remain unrelated vectors.
+  Real on-device embeddings are deferred to a later task.

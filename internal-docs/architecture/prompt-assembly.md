@@ -46,7 +46,8 @@ must not be conflated. Retrieved lore supplements recap; it does not replace it.
 5. RETRIEVED LORE
 6. PLAYER ACTION
 7. RESOLUTION RESULT
-8. OUTPUT FORMAT RULES
+8. NARRATIVE INTENT
+9. OUTPUT FORMAT RULES
 ```
 
 Prompt builders should follow this ordering. See `context-management.md` for the
@@ -234,6 +235,39 @@ consumed during prompt assembly and surfaces only in the assembled prompt string
 record of retrieval decisions. If traceability becomes a concrete requirement,
 the retrieval decision should be logged outside the narration pipeline rather
 than expanding `NarrationInput`.
+
+## Narrative Intent Section (Task 032)
+
+Task 032 adds a Narrative Intent section to all three prompt formats, placed between
+Resolved Dice/Result Data and Output Rules.
+
+**Purpose:** Provide action-specific narrative guidance so the model produces
+dialogue, sensory detail, and consequence rather than mechanical success/failure reports.
+
+**`NarrativeIntentBuilder` (`narration/prompt/NarrativeIntentBuilder.kt`):**
+Internal to the prompt package. Pure, deterministic, no IO. Accepts a
+`SceneResolutionResult`, reads `action.type`, `action.target?.displayName`, and
+`success`. Produces one concise guidance string per action type (TALK, INSPECT, ATTACK,
+CAST_SPELL, USE_ITEM, SNEAK, CUSTOM) with distinct success and failure variants.
+
+**Token budget:** 40–120 tokens. Named targets are embedded by name for specificity.
+Full worst-case assembled prompt is estimated at ~820 tokens — within the 2048 target.
+
+**Design rationale — why not another LLM call:**
+A second inference call would double latency and power consumption on-device, violate
+the single-model architecture, and make the system non-viable for Gemma 4 E2B in
+real-time gameplay. Deterministic intent enrichment achieves the goal (richer model
+input) without these costs.
+
+**Format support:**
+- Markdown: `## Narrative Intent`
+- XML: `<narrative_intent>`
+- JSON: `"narrative_intent":`
+
+**Limitations for small models (Gemma 4 E2B):**
+Intent guidance is instructional, not prescriptive. A small model may follow it
+partially or inconsistently. Improvement is probabilistic: better context tends to
+shift outputs toward richer narration but is not a guarantee.
 
 ## Context Management Reference (Task 025)
 

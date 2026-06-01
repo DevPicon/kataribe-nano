@@ -1023,3 +1023,59 @@ context yield to these invariants.
   it to the `PlayerAction`, and the extraction engine produces a `MemoryEntry` that
   is stored in the `VectorStore`. On the next turn, the retrieval engine surfaces that
   memory as "Retrieved Lore" in the narration prompt.
+
+- **Task 032** — Narrative intent enrichment for meaningful story advancement.
+
+  **Problem addressed:**
+  Narration quality was mechanically correct but narratively weak. The model received
+  mechanical facts (success/failure, dice, summary) but no guidance on what kind of
+  narrative response was appropriate. Outputs like "resolved successfully" or
+  "inspection succeeded" were technically valid but gave the player no new information.
+
+  **Design philosophy:**
+  Move from "mechanical resolution only" to "mechanical resolution + narrative intent"
+  without adding a second LLM call, chain-of-thought prompting, semantic planning, or
+  agent workflows. The goal is richer information going into the existing single-model
+  inference call, not more inference calls.
+
+  **New prompt section — Narrative Intent:**
+  Added between Resolved Dice/Result Data and Output Rules. The canonical assembly order
+  is now:
+  ```
+  System Rules → Character State → Current Scene → Short Recap → Retrieved Lore
+  → Player Action → Resolved Dice/Result Data → Narrative Intent → Output Rules
+  ```
+  Target budget: 40–120 tokens per turn.
+
+  **`NarrativeIntentBuilder` (`narration/prompt/NarrativeIntentBuilder.kt`):**
+  A pure, deterministic internal object. Input: `SceneResolutionResult` (gives
+  `ActionType`, `ActionTarget`, `success`). Output: a concise narrative guidance string.
+  No IO, no randomness, no LLM call. Action-specific rules:
+  - TALK: encourage in-character dialogue, personality, and forward motion.
+  - INSPECT: encourage sensory details, hidden clues, environmental storytelling.
+  - ATTACK: encourage cinematic consequence and enemy reaction.
+  - CAST_SPELL: encourage magical effect with sensory detail.
+  - USE_ITEM: encourage interaction outcome and environmental change.
+  - SNEAK: encourage tension, uncertainty, and stealth atmosphere.
+  - CUSTOM: encourage interpreting player intent and meaningful advancement.
+  Success and failure each produce distinct guidance. Named targets are embedded in
+  the intent string for additional specificity.
+
+  **Strengthened Output Rules (`PromptBuildInput.DEFAULT_OUTPUT_RULES`):**
+  Replaced "Reflect the resolved action and mechanical summary." with:
+  - "Reflect the resolved mechanics but always move the story world forward."
+  - "Avoid narrations that only state success or failure."
+  - "Successful actions should reveal, change, escalate, or meaningfully progress the situation."
+  - "NPC interactions should include dialogue or personality when appropriate."
+  - "Environmental actions should reveal details or consequences."
+  - "Keep narration concise but meaningful."
+
+  **Prompt budget impact:**
+  Narrative Intent adds 40–120 tokens per turn. Full worst-case prompt with all sections
+  (5 lore entries) is estimated at ~820 tokens — well within the 2048-token input target.
+
+  **Limitations for small on-device models (Gemma 4 E2B):**
+  Narrative guidance is instructional, not prescriptive. A small model may follow the
+  intent partially or inconsistently. The improvement is probabilistic: better input
+  context should shift outputs toward dialogue, detail, and consequence — but is not
+  a guarantee. Evaluating actual narration quality requires on-device testing.

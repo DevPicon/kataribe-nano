@@ -2857,6 +2857,82 @@ with an explicit target. Task 031 closes this gap with a deterministic, MVP-grad
 - Future: replace token overlap with semantic target resolution using real embeddings
 - Future: allow players to select targets explicitly via UI gesture
 
+### Task 032 — Narrative Intent Enrichment for Meaningful Story Advancement
+
+**Status:** Complete
+
+**Context:** The RAG pipeline (Tasks 026–031) was fully functional, but narration
+quality remained mechanically correct and narratively weak. The model received
+success/failure facts and dice data but no guidance on what narrative form was
+expected. Outputs like "resolved successfully" were technically valid but gave the
+player no new information or story advancement.
+
+**Design decision — deterministic enrichment, no second LLM call:**
+Adding a second inference pass would double latency and power consumption on-device,
+violate the single-model architecture, and exceed Gemma 4 E2B's practical constraints
+for real-time gameplay. Deterministic intent enrichment achieves richer model input
+without additional inference cost.
+
+**New file:**
+
+- `shared/src/commonMain/.../narration/prompt/NarrativeIntentBuilder.kt` — internal
+  singleton object. Pure, deterministic, no IO. Reads `ActionType`, `ActionTarget`, and
+  `success` from `SceneResolutionResult`. Produces action-specific guidance strings:
+  - TALK: in-character dialogue, personality, forward motion.
+  - INSPECT: sensory detail, hidden clue, environmental consequence.
+  - ATTACK: physical impact, cinematic consequence, enemy reaction.
+  - CAST_SPELL: magical effect with sensory detail, target reaction.
+  - USE_ITEM: interaction outcome, environmental change.
+  - SNEAK: tension, careful movement, revealing moment on failure.
+  - CUSTOM: interpret player intent, advance world meaningfully.
+  Named targets are embedded in the intent string for grounding. Token budget: 40–120.
+
+**Modified files:**
+
+- `narration/prompt/PromptSectionContent.kt`: added `narrativeIntent: String` field;
+  `toPromptSectionContent()` calls `NarrativeIntentBuilder.build(resolution)`.
+
+- `narration/prompt/MarkdownPromptBuilder.kt`: adds `## Narrative Intent` section
+  between `Resolved Dice/Result Data` and `Output Rules`.
+
+- `narration/prompt/XmlPromptBuilder.kt`: adds `<narrative_intent>` in same position.
+
+- `narration/prompt/JsonPromptBuilder.kt`: adds `"narrative_intent":` in same position.
+
+- `narration/model/PromptBuildInput.kt`: `DEFAULT_OUTPUT_RULES` updated. Replaced
+  "Reflect the resolved action and mechanical summary." with five stronger rules:
+  move the story world forward, avoid success-only narration, reveal/escalate on
+  success, NPC dialogue/personality, environmental consequences.
+
+**Tests added:**
+
+- `shared/src/commonTest/.../narration/prompt/NarrativeIntentBuilderTest.kt` — 13 tests:
+  TALK success encourages dialogue/forward motion; INSPECT success encourages discovery;
+  ATTACK success encourages cinematic consequence; CUSTOM success avoids "resolved
+  successfully"; target name embedded when present; valid output without named target;
+  determinism; token budget ≤ 120 for all ActionType × success combinations;
+  Narrative Intent section present in all three prompt formats; canonical ordering
+  (after dice data, before output rules); output rules encourage story advancement;
+  old mechanical output rule replaced.
+
+- `narration/prompt/PromptBuilderTest.kt` updated: `eachFormatIncludesAllRequiredSections`
+  now checks for Narrative Intent marker in all formats; new `markdownSectionsFollowCanonicalOrder`
+  test verifies section ordering.
+
+**Prompt budget impact:**
+Narrative Intent adds 40–120 tokens. Full worst-case prompt (5 lore entries) is ~820
+tokens — well within the 2048-token input target.
+
+**Verification:**
+- `./gradlew :shared:compileCommonMainKotlinMetadata` → BUILD SUCCESSFUL
+- `./gradlew :shared:testAndroidHostTest` → BUILD SUCCESSFUL (all tests pass)
+
+**Dependencies:**
+- Task 032 depends on Task 031 (target-aware action resolution provides named targets)
+- Task 032 depends on Task 009 (prompt assembly architecture)
+- Future: evaluate on-device narration quality with Gemma 4 E2B to confirm improvement
+- Future: add per-action-type narration length hints if small models still over-truncate
+
 ### Task 027A — Recap Summary Grammar Fix
 
 **Status:** Complete

@@ -8,6 +8,8 @@ import dev.picon.mobile.ondevice.kataribenano.game.model.RecapEntry
 import dev.picon.mobile.ondevice.kataribenano.game.model.RecapState
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.LocalNarrationException
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.NarrationOrchestrator
+import dev.picon.mobile.ondevice.kataribenano.story.engine.SceneTargetResolver
+import dev.picon.mobile.ondevice.kataribenano.story.engine.TargetResolver
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionTarget
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionTargetType
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
@@ -65,16 +67,25 @@ data class StoryUiState(
         character: PlayerCharacter?,
         actionResolver: ActionResolver,
         narrationOrchestrator: NarrationOrchestrator,
+        targetResolver: TargetResolver = SceneTargetResolver(),
     ): StoryUiState {
         val resolvedAction = pendingAction
             ?: return copy(validationMessage = "Enter an action before resolving the scene.")
         val playerCharacter = character
             ?: return copy(validationMessage = "Create a character before entering story gameplay.")
 
+        // Attach a target from the scene when the player's input names a known entity.
+        val actionWithTarget = if (resolvedAction.target == null) {
+            val target = targetResolver.resolveTarget(resolvedAction.rawInput, resolvedAction.type, scene)
+            if (target != null) resolvedAction.copy(target = target) else resolvedAction
+        } else {
+            resolvedAction
+        }
+
         val resolution = actionResolver.resolve(
             SceneResolutionRequest(
                 scene = scene,
-                action = resolvedAction,
+                action = actionWithTarget,
                 character = playerCharacter,
                 recentEntries = storyLog.takeLast(6),
             )

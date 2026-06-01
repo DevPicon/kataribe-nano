@@ -139,10 +139,9 @@ class KataribeNanoAppViewModelTest {
 
     @Test
     fun completedTurnWithoutNamedTargetStoresNoMemory() = runTest {
-        // The ViewModel creates actions without explicit targets. The extraction engine
-        // requires a named target for all action types. This test verifies that the
-        // extraction → storage pipeline handles the zero-entry case gracefully and that
-        // turns complete without error even when no memory is produced.
+        // Input that names no scene entity → SceneTargetResolver returns null → extraction
+        // produces no entries → vector store stays empty. Verifies the zero-entry path
+        // completes gracefully without a validation error.
         val store = InMemoryGameSnapshotStore()
         val vectorStore = InMemoryVectorStore()
         val vm = KataribeNanoAppViewModel(
@@ -156,11 +155,11 @@ class KataribeNanoAppViewModelTest {
         advanceUntilIdle()
 
         vm.onQuickActionSelected(ActionType.ATTACK)
-        vm.onPendingActionChange("Attack the custodian.")
+        vm.onPendingActionChange("Strike with all my might!")
         vm.onSubmitAction()
         advanceUntilIdle()
 
-        val results = vectorStore.search(MemoryQuery(text = "custodian attack"))
+        val results = vectorStore.search(MemoryQuery(text = "strike might"))
         assertTrue(results.isEmpty(), "Without a named target, no memory entry is produced.")
         assertNull(vm.storyState.value.validationMessage, "Turn must complete without a validation error.")
     }
@@ -186,6 +185,71 @@ class KataribeNanoAppViewModelTest {
 
         val results = vectorStore.search(MemoryQuery(text = "custodian sneak"))
         assertTrue(results.isEmpty(), "SNEAK action must not store any memory.")
+    }
+
+    // --- Target-aware memory generation (Task 031) ---
+
+    @Test
+    fun talkTurnWithNamedTargetStoresNpcMemory() = runTest {
+        // Verifies the full pipeline: target resolution → extraction → memory stored.
+        // Default scene has "Whispering custodian" (NPC) in suggestedTargets.
+        // "custodian" token overlaps with "Whispering custodian" → target resolved.
+        // DeterministicMemoryExtractionEngine.extractTalk() produces a memory entry.
+        val vectorStore = InMemoryVectorStore()
+        val vm = KataribeNanoAppViewModel(
+            localNarrator = FakeLocalNarrator(),
+            modelManager = null,
+            snapshotStore = InMemoryGameSnapshotStore(),
+            vectorStore = vectorStore,
+        )
+
+        buildCharacter(vm)
+        advanceUntilIdle()
+
+        vm.onQuickActionSelected(ActionType.TALK)
+        vm.onPendingActionChange("Talk to the custodian about the vault.")
+        vm.onSubmitAction()
+        advanceUntilIdle()
+
+        val results = vectorStore.search(MemoryQuery(text = "custodian"))
+        assertFalse(results.isEmpty(), "TALK with resolved NPC target must store a memory entry.")
+        assertContains(results.first().entry.content, "custodian", ignoreCase = true)
+        assertNull(vm.storyState.value.validationMessage)
+    }
+
+    @Test
+    fun laterTurnRetrievesLoreFromPreviousMemory() = runTest {
+        // Verifies the full RAG pipeline: store memory → retrieve on next turn → prompt includes lore.
+        // No fake extraction engines or fake vector stores — full real pipeline.
+        val vectorStore = InMemoryVectorStore()
+        val vm = KataribeNanoAppViewModel(
+            localNarrator = FakeLocalNarrator(),
+            modelManager = null,
+            snapshotStore = InMemoryGameSnapshotStore(),
+            vectorStore = vectorStore,
+        )
+
+        buildCharacter(vm)
+        advanceUntilIdle()
+
+        // Turn 1: TALK to the custodian — stores NPC memory.
+        vm.onQuickActionSelected(ActionType.TALK)
+        vm.onPendingActionChange("Talk to the custodian about the vault.")
+        vm.onSubmitAction()
+        advanceUntilIdle()
+
+        // Turn 2: mention custodian again — retrieval engine should surface prior memory.
+        vm.onQuickActionSelected(ActionType.TALK)
+        vm.onPendingActionChange("Ask the custodian about the sigils.")
+        vm.onSubmitAction()
+        advanceUntilIdle()
+
+        assertNull(vm.storyState.value.validationMessage)
+        assertContains(
+            vm.storyState.value.latestPrompt,
+            "Retrieved Lore",
+            message = "Prior NPC memory must appear in the prompt as retrieved lore on subsequent turns.",
+        )
     }
 
     // --- EmbeddingStrategy injection ---

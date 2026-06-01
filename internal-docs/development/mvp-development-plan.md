@@ -3717,6 +3717,97 @@ retrieval pipeline stability.
 
 ---
 
+### Task 040A — Real Device Runtime Observability and Story Gameplay Polish
+
+**Status:** Completed. Commits: `fix(gameplay): improve runtime observability and action controls`,
+`docs: mark Task 040A completed`.
+
+**Goal:** Improve real-device debugging and story gameplay usability: add LiteRT blank-response
+observability, fix Story Log auto-scroll, and polish the Declare Action button layout.
+
+#### 1. LiteRT blank-response observability
+
+**Root cause of observability gap:** The iOS Swift bridge silently returned an empty string on
+both `sendMessage` failure and empty response — `catch { result = "" }` with no logging. The
+Kotlin narrators logged completion but did not distinguish blank from non-blank responses,
+so the user saw "The local narrator returned an empty response." with no diagnostic information.
+
+**Swift bridge logging** (`iosApp/iosApp/LiteRtSwiftBridge.swift`):
+- Added `Date()` start timestamp in `generate(prompt:)`.
+- Logs prompt char count before `sendMessage`.
+- Logs error + elapsed ms in `catch` block.
+- Logs empty-response condition + elapsed ms after semaphore.wait().
+- Logs success (response char count + elapsed ms) otherwise.
+
+Minimum log lines emitted:
+```
+[LiteRT] generate start — prompt <N> chars
+[LiteRT] generate success — response <N> chars in <MS>ms   (success path)
+[LiteRT] generate end — empty response in <MS>ms           (blank path)
+[LiteRT] generate failed — <error> in <MS>ms               (exception path)
+```
+
+**Kotlin narrator logging** (`IosLiteRtLocalNarrator.kt`, `AndroidLiteRtLocalNarrator.kt`):
+- Both narrators now capture the raw response before `.ifBlank {}`, log a dedicated
+  `narrate: blank response — prompt <N> chars in <MS>ms` line when blank, then proceed
+  with the existing user-facing fallback message unchanged.
+
+No inference behavior changed. No retries, no prompt trimming, no model reload.
+
+#### 2. Story Log auto-scroll fix
+
+**Root cause:** The Story Log `LazyColumn` had only 1–2 items: `item("storyLog")` containing
+all story entries inside a single `StoryLog` composable (a flat `Column`), and `item("dice")`
+when a dice resolution was present. `animateScrollToItem(Int.MAX_VALUE)` clamps to the last
+item index — scrolling to the dice card (item 1) when present, or staying at the top of item 0
+when absent. Since the newest story entries are at the bottom of item 0, the scroll landed at the
+wrong position.
+
+**Fix:** Replaced the `LazyColumn` + `rememberLazyListState()` with a `Column(Modifier.verticalScroll(logScrollState))` + `rememberScrollState()`. `logScrollState.animateScrollTo(Int.MAX_VALUE)` scrolls to the true bottom of all content regardless of how many story entries exist. The dice card appears below the story log in the same column and is also fully scrollable. Content was not lazy before (StoryLog rendered all entries eagerly), so this change has no performance regression.
+
+**Files changed:** `shared/src/commonMain/.../ui/screens/KataribeNanoAppRoot.kt`
+
+**Platform note:** `rememberScrollState` + `verticalScroll` behave identically on Android and iOS
+via Compose Multiplatform. No platform-specific workaround required.
+
+#### 3. Declare Action button layout
+
+**Status after Task 039B:** Debug buttons (LORE, COPY LOG) already separated into a conditional
+row above the primary row. No further structural changes required.
+
+**PROMPT button:** Always visible (not debug-gated). Kept in the primary gameplay row alongside
+DOSSIER. No change to gating behavior.
+
+**Send > label rename:** Changed "RESOLVE ACTION" → "Send >" in `DeclareActionSection`. Shorter,
+less likely to overflow on narrow screens, clearer immediate meaning.
+
+**Layout summary (post-040A):**
+```
+[Debug row — DebugBuild.enabled only]
+  LORE   COPY LOG
+
+[Primary row — always visible]
+  DOSSIER   PROMPT   ···   Send >
+```
+
+#### Verification
+
+- `./gradlew :shared:compileCommonMainKotlinMetadata` → BUILD SUCCESSFUL
+- `./gradlew :shared:testAndroidHostTest` → BUILD SUCCESSFUL
+- `./gradlew :shared:compileKotlinIosArm64` → BUILD SUCCESSFUL
+- `./gradlew :androidApp:assembleRelease` → BUILD SUCCESSFUL
+
+#### Manual validation items (require real device)
+
+- [ ] LiteRT empty response: trigger a blank response and confirm `[LiteRT] generate end — empty response` appears in console.
+- [ ] LiteRT failure: confirm `[LiteRT] generate failed — <error>` with error description appears when inference crashes.
+- [ ] Story Log: after several turns, new narration entries scroll into view automatically.
+- [ ] Story Log: user can manually scroll up to read older entries.
+- [ ] Send > button: always visible in both debug and release builds.
+- [ ] Debug row (LORE / COPY LOG): visible in debug build, absent in release build.
+
+---
+
 ### Task 027A — Recap Summary Grammar Fix
 
 **Status:** Complete

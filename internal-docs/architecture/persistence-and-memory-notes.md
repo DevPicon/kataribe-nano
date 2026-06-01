@@ -64,16 +64,20 @@ lifetimes.
 
 ### Short-term recap
 
-Recap is a summarized prose record of recent meaningful events. It is stored
-as part of `GameSnapshot` (or an equivalent session-scoped record), not in the
-vector store. Recap:
+Recap is a summarized prose record of **meaningful** recent events. It is
+stored as part of `GameSnapshot` (or an equivalent session-scoped record), not
+in the vector store. Recap:
 
 - Is written by the game system, not by the narrator
 - Is persisted at scene/session checkpoints
 - Is restored into prompt assembly on session resume
-- Is bounded: 3–5 recent events, not the full story log
+- Is bounded: 3–5 recent **meaningful** events, not the full story log
 - Grows by replacement (new events replace old ones), not by accumulation
 - Does not require a vector index or embedding
+- Is filtered before entry: low-signal actions (inspect, look, wait) do not
+  enter recap unless they produce a meaningful outcome (Task 027)
+- Is rendered chronologically for prompt assembly, even though internal storage
+  is ordered by importance for retention priority (Task 027)
 
 **Recap schema (Task 025A):**
 

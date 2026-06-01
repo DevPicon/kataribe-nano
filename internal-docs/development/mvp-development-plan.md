@@ -2477,6 +2477,76 @@ Four bugs and gaps required fixes before Task 027 could begin:
   in the Task 026A admission limitation note
 - Task 029 (memory extraction) must not rely on `shouldPromoteToMemory`
 
+---
+
+### Task 027 — Recap Summarization
+
+**Status**: Completed
+
+**Context**: Task 026 created one `RecapEntry` per completed turn without any
+admission filtering. Task 026A explicitly documented this as a transcript-lite
+risk and required Task 027 to implement filtering. Task 027 closes this gap.
+
+**What Task 027 is NOT:**
+
+Task 027 is not only compression. It implements two distinct concerns:
+1. Admission filtering — deciding which turns enter recap at all
+2. Summarization — compressing admitted entries into natural prose for the prompt
+
+**Changes:**
+
+New file `RecapAdmissionFilter.kt`:
+- Stateless object with `shouldAdmit(SceneResolutionResult): Boolean`
+- Default exclusion set: `{INSPECT}` — excluded from recap unless the outcome
+  is meaningful (DC ≥ 14 success, or success on a named target)
+- Always-admitted types: ATTACK, TALK, CAST_SPELL, USE_ITEM, SNEAK, CUSTOM
+- Failures of excluded types are never admitted
+- All rules deterministic — no NLP, no embeddings, no model inference
+
+Updated `RecapState.toRecapString()`:
+- Changed from simple space-join to chronological compression
+- Entries sorted by `createdAtTurn` ascending for rendering (storage order
+  remains importance-descending for retention priority)
+- Compression format: "Event.", "Event and event.", "Event, event, and event."
+- Target: 80–180 tokens for the full recap section
+- No LLM, no second inference call
+
+Updated `StoryUiState.submitAction()`:
+- Uses `RecapAdmissionFilter.shouldAdmit(resolution)` before creating `RecapEntry`
+- Filtered turns update `currentSceneId` but do not add entries
+
+Updated `StoryUiState.buildTurnSummary()`:
+- Generates concise verb-phrase summaries per action type:
+  ATTACK → "Attacked [target]", TALK → "Spoke with [target]", etc.
+- CUSTOM falls back to first 50 characters of raw player input
+
+Updated `KataribeNanoAppViewModelTest`:
+- `completedTurnSavesSnapshotWithUpdatedRecapState` changed from INSPECT to
+  ATTACK to reflect that INSPECT is now filtered by default
+
+**New tests** (25 total, spread across 3 files):
+- `RecapAdmissionFilterTest` (12 tests): admission filter for all action types
+- `RecapStateTest` (4 new): single-entry, two-entry "and", Oxford-comma,
+  chronological rendering regardless of storage order, trailing-period strip
+- `StoryUiStateTest` (2 new + 1 renamed): meaningful turn adds entry,
+  trivial inspect does not, prompt receives chronological recap
+
+**Documentation updated:**
+- `context-management.md`: added Recap Admission Filtering section, Deterministic
+  Recap Compression section, Chronological Rendering section, Task 027 revision
+  history entry
+- `persistence-and-memory-notes.md`: updated short-term recap description to
+  reflect filtering and chronological rendering
+
+**Verification:**
+- `./gradlew :shared:compileCommonMainKotlinMetadata` → BUILD SUCCESSFUL
+- `./gradlew :shared:testAndroidHostTest` → 191 tests, BUILD SUCCESSFUL
+
+**Dependencies:**
+- Task 027 depends on Task 026A (recap persistence + schema)
+- Task 028 (retrieval integration) is unblocked
+- Task 029 (memory extraction) is unblocked; must not use `shouldPromoteToMemory`
+
 ## Phases
 
 ### Phase 0 — Repository Baseline

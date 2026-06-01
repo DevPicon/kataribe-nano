@@ -3062,7 +3062,7 @@ system — the fix also required changing the test fixture.
 
 ### Task 034 — File-Backed Memory Store
 
-**Status:** Planned
+**Status:** Completed
 
 **Goal:** Persist `MemoryEntry` + `EmbeddingVector` (as `VectorStoreItem`) locally
 across process death, so memories survive app relaunch.
@@ -3077,6 +3077,40 @@ across process death, so memories survive app relaunch.
   (`InMemoryVectorStore`) is replaced or supplemented.
 - Storage format: platform-neutral preferred (JSON or binary). KMP shared code only —
   no platform-specific persistence in this task.
+
+**Implementation:**
+
+`FileBackedVectorStore` implements `VectorStore` with lazy loading and JSON persistence
+via a `VectorStorePersistence` abstraction. The serialization format is:
+
+```json
+{ "version": 1, "items": [ ...VectorStoreItem... ] }
+```
+
+`VectorStorePersistence` is a shared interface with three operations: `read()`, `write()`,
+`delete()`. `InMemoryFilePersistence` is a test fake backed by a `String?` variable.
+
+`kotlinx.serialization` was added to the project (plugin `org.jetbrains.kotlin.plugin.serialization`,
+library `kotlinx-serialization-json:1.8.1`). `MemoryCategory`, `EmbeddingVector`, `MemoryEntry`,
+and `VectorStoreItem` are annotated with `@Serializable`.
+
+Scoring and filtering logic is duplicated verbatim from `InMemoryVectorStore` — no shared
+abstraction, intentional. Retrieval parity is verified by `FileBackedVectorStoreTest`
+scenario G.
+
+**Tests (`FileBackedVectorStoreTest.kt`):**
+- A: `persistedItemsAreRestoredAfterRecreation` — upsert in store A, search in store B
+- B: `upsertOverwriteSurvivesRecreation` — same ID written twice; store B sees latest only
+- C: `clearSurvivesRecreation` — cleared store A → store B sees empty
+- D: `deleteSurvivesRecreation` — deleted one of two; store B sees only remaining
+- E: `malformedJsonInitializesEmpty` — corrupt JSON → empty store, no crash
+- F: `serializedJsonIncludesVersionField` — raw JSON contains `"version":1`
+- G: `retrievalParityWithInMemoryVectorStore` — identical results and scores vs in-memory
+- H: `embeddingValuesArePreservedInPersistedJson` — embedding values appear in JSON
+
+**Verification:**
+- `./gradlew :shared:compileCommonMainKotlinMetadata` — BUILD SUCCESSFUL
+- `./gradlew :shared:testAndroidHostTest` — BUILD SUCCESSFUL
 
 **Dependencies:**
 - Task 034 depends on Task 033 (storage contract validated)

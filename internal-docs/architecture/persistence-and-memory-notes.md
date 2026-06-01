@@ -316,3 +316,51 @@ without requiring a full data migration of `MemoryEntry` content.
 
 **Full validation checklist and known limitations:**
 See `internal-docs/testing/memory-quality-validation.md`.
+
+## File-Backed Vector Store (Task 034 complete)
+
+`FileBackedVectorStore` replaces `InMemoryVectorStore` as the persistent runtime store.
+It implements `VectorStore` with the same keyword-based scoring and filter logic.
+
+### Serialization
+
+`kotlinx.serialization` is used for JSON persistence. All four memory model types
+are annotated with `@Serializable`: `MemoryCategory`, `EmbeddingVector`, `MemoryEntry`,
+`VectorStoreItem`.
+
+The serialized schema is:
+
+```json
+{ "version": 1, "items": [ ...VectorStoreItem... ] }
+```
+
+`VectorStoreSnapshot` is a file-private class inside `FileBackedVectorStore`. It is
+not part of the public API. The `version` field enables future migrations.
+
+### VectorStorePersistence abstraction
+
+`VectorStorePersistence` is a shared interface with three suspend operations:
+- `read(): String?` — returns the raw JSON string, or null if nothing is stored
+- `write(content: String)` — writes the raw JSON string
+- `delete()` — removes all persisted data
+
+`InMemoryFilePersistence` implements this interface using a `String?` variable for
+test isolation. A platform file-backed implementation will be wired in a future task.
+
+### Lazy loading
+
+`FileBackedVectorStore` loads from persistence on the first operation that requires
+the data (`ensureLoaded()`). Malformed or missing JSON results in an empty in-memory
+store — no crash, no data loss.
+
+### Upsert semantics
+
+Writes are keyed by `MemoryEntry.id`. Upserting the same ID replaces the prior entry
+and its embedding. This matches `InMemoryVectorStore` behavior. Retrieval parity between
+both stores is verified by `FileBackedVectorStoreTest` scenario G.
+
+### ViewModel integration
+
+`KataribeNanoAppViewModel` continues to accept `vectorStore: VectorStore` as a constructor
+parameter with `InMemoryVectorStore()` as the default. Callers (Android app, iOS app) can
+substitute `FileBackedVectorStore` when wiring platform-level persistence in a future task.

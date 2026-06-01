@@ -105,10 +105,11 @@ class StoryUiStateTest {
     }
 
     @Test
-    fun completedTurnAddsRecapEntry() {
+    fun completedMeaningfulTurnAddsRecapEntry() {
+        // ATTACK is an always-admitted action type.
         val state = StoryUiState.createMock()
-            .withSelectedActionType(ActionType.INSPECT)
-            .withActionInput("I inspect the obsidian gate.")
+            .withSelectedActionType(ActionType.ATTACK)
+            .withActionInput("Strike the custodian.")
 
         val nextState = runSuspend {
             state.submitAction(
@@ -118,9 +119,67 @@ class StoryUiStateTest {
             )
         }
 
-        // Completed turn with no validation error — recap must have one new entry.
         assertNull(nextState.validationMessage)
         assertEquals(1, nextState.recapState.entries.size)
+    }
+
+    @Test
+    fun trivialInspectWithLowDcDoesNotEnterRecap() {
+        // INSPECT with DC=11 and no named target is excluded by RecapAdmissionFilter.
+        val state = StoryUiState.createMock()
+            .withSelectedActionType(ActionType.INSPECT)
+            .withActionInput("I look at the wall.")
+
+        val nextState = runSuspend {
+            state.submitAction(
+                character = storyCharacter(),
+                actionResolver = DefaultActionResolver(FakeDiceEngine(15)),
+                narrationOrchestrator = narrationOrchestrator,
+            )
+        }
+
+        assertNull(nextState.validationMessage)
+        assertEquals(0, nextState.recapState.entries.size)
+    }
+
+    @Test
+    fun promptReceivesChronologicalRecap() {
+        // Two pre-existing entries: olderEntry at turn 1, newerEntry at turn 5.
+        // Stored in importance order (newerEntry with 0.8f listed first).
+        // The prompt should render them chronologically: older before newer.
+        val olderEntry = RecapEntry(
+            id = "older",
+            summary = "Found the vault key",
+            importance = 0.5f,
+            createdAtTurn = 1,
+        )
+        val newerEntry = RecapEntry(
+            id = "newer",
+            summary = "Defeated the guard",
+            importance = 0.8f,
+            createdAtTurn = 5,
+        )
+        val state = StoryUiState.createMock().copy(
+            recapState = RecapState(entries = listOf(newerEntry, olderEntry)),
+        ).withSelectedActionType(ActionType.ATTACK)
+            .withActionInput("Strike the sigil.")
+
+        val nextState = runSuspend {
+            state.submitAction(
+                character = storyCharacter(),
+                actionResolver = DefaultActionResolver(FakeDiceEngine(15)),
+                narrationOrchestrator = narrationOrchestrator,
+            )
+        }
+
+        // The recap for this turn is chronological: "Found the vault key and defeated the guard."
+        // "defeated" is lowercased because it follows "and" in the two-entry format.
+        val promptText = nextState.latestPrompt
+        assertContains(promptText, "Found the vault key")
+        assertContains(promptText, "defeated the guard")
+        val olderPos = promptText.indexOf("Found the vault key")
+        val newerPos = promptText.indexOf("defeated the guard")
+        assertTrue(olderPos < newerPos)
     }
 
     @Test

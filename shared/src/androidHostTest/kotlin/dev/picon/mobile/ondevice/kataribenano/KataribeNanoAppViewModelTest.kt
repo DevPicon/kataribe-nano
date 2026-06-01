@@ -72,8 +72,8 @@ class KataribeNanoAppViewModelTest {
         buildCharacter(vm)
         advanceUntilIdle()
 
-        vm.onQuickActionSelected(ActionType.INSPECT)
-        vm.onPendingActionChange("I inspect the gate for runes.")
+        vm.onQuickActionSelected(ActionType.ATTACK)
+        vm.onPendingActionChange("Strike the custodian.")
         vm.onSubmitAction()
         advanceUntilIdle()
 

@@ -156,19 +156,69 @@ class RecapStateTest {
     // — toRecapString —
 
     @Test
-    fun toRecapStringJoinsEntrySummaries() {
-        val state = RecapState(
-            entries = listOf(
-                RecapEntry(id = "e1", summary = "Mira found the key.", importance = 0.7f),
-                RecapEntry(id = "e2", summary = "The vault opened.", importance = 0.6f),
-            )
-        )
-
-        assertEquals("Mira found the key. The vault opened.", state.toRecapString())
+    fun toRecapStringReturnsEmptyStringWhenNoEntries() {
+        assertEquals("", RecapState().toRecapString())
     }
 
     @Test
-    fun toRecapStringReturnsEmptyStringWhenNoEntries() {
-        assertEquals("", RecapState().toRecapString())
+    fun toRecapStringSingleEntryEndsWithPeriod() {
+        val state = RecapState(
+            entries = listOf(
+                RecapEntry(id = "e1", summary = "Defeated the bandit", importance = 0.7f),
+            )
+        )
+
+        assertEquals("Defeated the bandit.", state.toRecapString())
+    }
+
+    @Test
+    fun toRecapStringTwoEntriesUsesAnd() {
+        val state = RecapState(
+            entries = listOf(
+                RecapEntry(id = "e1", summary = "Mira found the key", importance = 0.7f, createdAtTurn = 1),
+                RecapEntry(id = "e2", summary = "The vault opened", importance = 0.6f, createdAtTurn = 2),
+            )
+        )
+
+        assertEquals("Mira found the key and the vault opened.", state.toRecapString())
+    }
+
+    @Test
+    fun toRecapStringMultipleEntriesUsesOxfordComma() {
+        val state = RecapState(
+            entries = listOf(
+                RecapEntry(id = "e1", summary = "Defeated the bandit", importance = 0.7f, createdAtTurn = 1),
+                RecapEntry(id = "e2", summary = "Found the sigil", importance = 0.6f, createdAtTurn = 2),
+                RecapEntry(id = "e3", summary = "Escaped the vault", importance = 0.5f, createdAtTurn = 3),
+            )
+        )
+
+        assertEquals("Defeated the bandit, found the sigil, and escaped the vault.", state.toRecapString())
+    }
+
+    @Test
+    fun toRecapStringRendersChronologicallyRegardlessOfStorageOrder() {
+        // Stored in importance order: newerEntry (0.8f) before olderEntry (0.5f).
+        // Rendering must output olderEntry first (turn 1 before turn 5).
+        val state = RecapState(
+            entries = listOf(
+                RecapEntry(id = "newer", summary = "Found the sigil", importance = 0.8f, createdAtTurn = 5),
+                RecapEntry(id = "older", summary = "Defeated the bandit", importance = 0.5f, createdAtTurn = 1),
+            )
+        )
+
+        assertEquals("Defeated the bandit and found the sigil.", state.toRecapString())
+    }
+
+    @Test
+    fun toRecapStringStripsTrailingPeriodFromSummary() {
+        val state = RecapState(
+            entries = listOf(
+                RecapEntry(id = "e1", summary = "Mira found the key.", importance = 0.7f),
+            )
+        )
+
+        // Trailing period is stripped before the terminal period is added, avoiding double period.
+        assertEquals("Mira found the key.", state.toRecapString())
     }
 }

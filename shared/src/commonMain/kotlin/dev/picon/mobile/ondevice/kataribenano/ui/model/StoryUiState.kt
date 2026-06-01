@@ -2,9 +2,10 @@ package dev.picon.mobile.ondevice.kataribenano.ui.model
 
 import dev.picon.mobile.ondevice.kataribenano.character.model.PlayerCharacter
 import dev.picon.mobile.ondevice.kataribenano.game.engine.ActionResolver
+import dev.picon.mobile.ondevice.kataribenano.game.model.GameSnapshot
+import dev.picon.mobile.ondevice.kataribenano.game.model.RecapAdmissionFilter
 import dev.picon.mobile.ondevice.kataribenano.game.model.RecapEntry
 import dev.picon.mobile.ondevice.kataribenano.game.model.RecapState
-import dev.picon.mobile.ondevice.kataribenano.game.model.GameSnapshot
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.LocalNarrationException
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.NarrationOrchestrator
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionTarget
@@ -110,16 +111,19 @@ data class StoryUiState(
             )
 
         val turnNumber = storyLog.size
-        val recapEntry = RecapEntry(
-            id = "turn-recap-$turnNumber",
-            summary = buildTurnSummary(resolution),
-            importance = if (resolution.success) 0.5f else 0.4f,
-            sourceSceneId = scene.id,
-            sourceTurn = turnNumber,
-            createdAtTurn = turnNumber,
-        )
-        val updatedRecapState = recapState.withEntry(recapEntry)
-            .copy(currentSceneId = scene.id)
+        val updatedRecapState = if (RecapAdmissionFilter.shouldAdmit(resolution)) {
+            val recapEntry = RecapEntry(
+                id = "turn-recap-$turnNumber",
+                summary = buildTurnSummary(resolution),
+                importance = if (resolution.success) 0.5f else 0.4f,
+                sourceSceneId = scene.id,
+                sourceTurn = turnNumber,
+                createdAtTurn = turnNumber,
+            )
+            recapState.withEntry(recapEntry).copy(currentSceneId = scene.id)
+        } else {
+            recapState.copy(currentSceneId = scene.id)
+        }
 
         return copy(
             storyLog = updatedLog,
@@ -132,9 +136,32 @@ data class StoryUiState(
     }
 
     private fun buildTurnSummary(resolution: SceneResolutionResult): String {
-        val outcome = if (resolution.success) "Succeeded" else "Failed"
-        val shortInput = resolution.action.rawInput.take(60).trimEnd()
-        return "${resolution.action.type.name}: $shortInput. $outcome."
+        val target = resolution.action.target?.displayName
+        return when (resolution.action.type) {
+            ActionType.ATTACK -> {
+                val subject = target ?: "the adversary"
+                if (resolution.success) "Attacked $subject" else "Failed to defeat $subject"
+            }
+            ActionType.INSPECT -> {
+                val subject = target ?: "the area"
+                "Examined $subject"
+            }
+            ActionType.TALK -> {
+                val subject = target ?: "an NPC"
+                "Spoke with $subject"
+            }
+            ActionType.USE_ITEM -> {
+                val subject = target ?: "an item"
+                if (resolution.success) "Used $subject" else "Failed to use $subject"
+            }
+            ActionType.CAST_SPELL -> {
+                if (resolution.success) "Cast a spell" else "Spell failed"
+            }
+            ActionType.SNEAK -> {
+                if (resolution.success) "Moved stealthily" else "Failed to sneak"
+            }
+            ActionType.CUSTOM -> resolution.action.rawInput.take(50).trimEnd()
+        }
     }
 
     companion object {

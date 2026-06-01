@@ -15,6 +15,11 @@ import dev.picon.mobile.ondevice.kataribenano.dice.model.DiceRoll
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DiceRollResult
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DieRoll
 import dev.picon.mobile.ondevice.kataribenano.game.engine.DefaultActionResolver
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.RetrievalEngine
+import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryCategory
+import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryEntry
+import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryQuery
+import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievedMemory
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.FakeLocalNarrator
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.NarrationOrchestrator
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
@@ -292,6 +297,37 @@ class StoryUiStateTest {
     }
 
     @Test
+    fun lastRetrievedLoreIsPopulatedFromNarrationOutput() {
+        val knownEntry = MemoryEntry(
+            id = "lore-vael",
+            content = "Commander Vael guards the Iron Keep.",
+            tags = emptyList(),
+            category = MemoryCategory.NPC,
+            importance = 0.8f,
+        )
+        val knownLore = listOf(RetrievedMemory(entry = knownEntry, relevanceScore = 0.9f))
+        val orchestratorWithLore = NarrationOrchestrator(
+            narrator = FakeLocalNarrator(),
+            retrievalEngine = FakeRetrievalEngine(knownLore),
+        )
+
+        val state = StoryUiState.createMock()
+            .withSelectedActionType(ActionType.ATTACK)
+            .withActionInput("Strike the custodian.")
+
+        val nextState = runSuspend {
+            state.submitAction(
+                character = storyCharacter(),
+                actionResolver = DefaultActionResolver(FakeDiceEngine(15)),
+                narrationOrchestrator = orchestratorWithLore,
+            )
+        }
+
+        assertEquals(knownLore, nextState.lastRetrievedLore,
+            "lastRetrievedLore must carry the RetrievedMemory list from NarrationOutput.retrievedLore")
+    }
+
+    @Test
     fun submitCustomActionSkipsDiceButStillAppendsNarration() {
         val state = StoryUiState.createMock()
             .withSelectedActionType(ActionType.CUSTOM)
@@ -327,6 +363,12 @@ class StoryUiStateTest {
                 ),
             ),
         )
+    }
+
+    private class FakeRetrievalEngine(
+        private val items: List<RetrievedMemory>,
+    ) : RetrievalEngine {
+        override suspend fun retrieve(query: MemoryQuery): List<RetrievedMemory> = items
     }
 
     private class FakeDiceEngine(

@@ -986,7 +986,7 @@ private fun PromptPreviewSheetContent(
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = if (onCopyPrompt != null) Arrangement.SpaceBetween else Arrangement.End,
             ) {
                 if (onCopyPrompt != null) {
                     TerminalButton(

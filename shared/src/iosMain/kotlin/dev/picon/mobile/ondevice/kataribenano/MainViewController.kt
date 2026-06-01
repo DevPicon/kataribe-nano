@@ -7,21 +7,29 @@ import dev.picon.mobile.ondevice.kataribenano.inference.IosLiteRtRuntime
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.engine.IosLiteRtModelManager
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.DefaultLocalModels
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.IosLiteRtLocalNarrator
+import platform.UIKit.UIViewController
 
 // bridgeFactory: Swift-provided implementation of IosLiteRtBridgeFactory that wraps the
 // LiteRT-LM Swift API. Pass null to fall back to the bridge-unavailable placeholder.
-fun MainViewController(bridgeFactory: IosLiteRtBridgeFactory? = null) = ComposeUIViewController {
-    val runtime = remember {
-        IosLiteRtRuntime.create(
-            modelDescriptor = DefaultLocalModels.gemma4E2B,
-            bridgeFactory = bridgeFactory,
+// debugEnabled: pass true only from a #if DEBUG Swift call site to expose debug UI.
+fun MainViewController(
+    bridgeFactory: IosLiteRtBridgeFactory? = null,
+    debugEnabled: Boolean = false,
+): UIViewController {
+    DebugBuild.init(debugEnabled)
+    return ComposeUIViewController {
+        val runtime = remember {
+            IosLiteRtRuntime.create(
+                modelDescriptor = DefaultLocalModels.gemma4E2B,
+                bridgeFactory = bridgeFactory,
+            )
+        }
+        val modelManager = remember(runtime) { IosLiteRtModelManager(runtime) }
+        val narrator = remember(runtime) { IosLiteRtLocalNarrator(runtime) }
+
+        App(
+            localNarrator = narrator,
+            modelManager = modelManager,
         )
     }
-    val modelManager = remember(runtime) { IosLiteRtModelManager(runtime) }
-    val narrator = remember(runtime) { IosLiteRtLocalNarrator(runtime) }
-
-    App(
-        localNarrator = narrator,
-        modelManager = modelManager,
-    )
 }

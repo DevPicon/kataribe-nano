@@ -84,18 +84,28 @@ final class LiteRtSwiftBridgeSession: NSObject, IosLiteRtBridgeSession {
         guard let conv = conversation else { return "" }
         var result = ""
         let semaphore = DispatchSemaphore(value: 0)
+        let start = Date()
+        print("[LiteRT] generate start — prompt \(prompt.count) chars")
 
         Task.detached {
             do {
                 let response = try await conv.sendMessage(Message(prompt))
                 result = response.toString
             } catch {
+                let ms = Int(Date().timeIntervalSince(start) * 1000)
+                print("[LiteRT] generate failed — \(error) in \(ms)ms")
                 result = ""
             }
             semaphore.signal()
         }
 
         semaphore.wait()
+        let ms = Int(Date().timeIntervalSince(start) * 1000)
+        if result.isEmpty {
+            print("[LiteRT] generate end — empty response in \(ms)ms")
+        } else {
+            print("[LiteRT] generate success — response \(result.count) chars in \(ms)ms")
+        }
         return result
     }
 

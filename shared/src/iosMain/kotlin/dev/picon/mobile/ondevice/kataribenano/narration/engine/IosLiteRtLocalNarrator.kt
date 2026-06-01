@@ -17,10 +17,12 @@ class IosLiteRtLocalNarrator(
         log("narrate: start — prompt ${input.prompt.length} chars")
         val narrateMark = TimeSource.Monotonic.markNow()
         try {
-            val text = runtime.generate(input.prompt).ifBlank {
-                "The local narrator returned an empty response."
-            }
+            val raw = runtime.generate(input.prompt)
             val narrateMs = narrateMark.elapsedNow().inWholeMilliseconds
+            if (raw.isBlank()) {
+                log("narrate: blank response — prompt ${input.prompt.length} chars in ${narrateMs}ms")
+            }
+            val text = raw.ifBlank { "The local narrator returned an empty response." }
             log("narrate: complete — ${text.length} chars output in ${narrateMs}ms total")
             NarrationOutput(text = text)
         } catch (exception: IosLiteRtRuntime.IosLiteRtRuntimeException) {

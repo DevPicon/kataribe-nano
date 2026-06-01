@@ -608,69 +608,66 @@ private fun StoryGameplayScreen(
             verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.medium),
         ) {
             SceneHeaderCard(scene = state.scene, modifier = Modifier.fillMaxWidth())
-            val logListState = rememberLazyListState()
+            val logScrollState = rememberScrollState()
             LaunchedEffect(state.storyLog.size) {
-                logListState.animateScrollToItem(Int.MAX_VALUE)
+                logScrollState.animateScrollTo(Int.MAX_VALUE)
             }
             var isDiceExpanded by remember(state.storyLog.size) { mutableStateOf(false) }
             val resolution = state.latestResolution
             val diceResolution = resolution?.diceResolution
-            LazyColumn(
-                state = logListState,
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(bottom = ArcaneTheme.spacing.small),
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(logScrollState)
+                    .padding(bottom = ArcaneTheme.spacing.small),
                 verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.medium),
             ) {
-                item(key = "storyLog") {
-                    StoryLog(
-                        entries = state.storyLog,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
+                StoryLog(
+                    entries = state.storyLog,
+                    modifier = Modifier.fillMaxWidth(),
+                )
                 if (resolution != null && diceResolution != null) {
-                    item(key = "dice") {
-                        if (isDiceExpanded) {
-                            DiceResultCard(
-                                formula = "1d20 ${modifierLabel(diceResolution.roll.modifier)}",
-                                result = diceResolution,
-                                outcomeLabel = if (resolution.success) "Success" else "Failure",
-                                difficultyClass = resolution.difficultyClass,
-                                success = resolution.success,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { isDiceExpanded = false },
+                    if (isDiceExpanded) {
+                        DiceResultCard(
+                            formula = "1d20 ${modifierLabel(diceResolution.roll.modifier)}",
+                            result = diceResolution,
+                            outcomeLabel = if (resolution.success) "Success" else "Failure",
+                            difficultyClass = resolution.difficultyClass,
+                            success = resolution.success,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { isDiceExpanded = false },
+                        )
+                    } else {
+                        TerminalCard(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { isDiceExpanded = true },
+                            headlineContent = {
+                                Text(
+                                    text = "[ROLL RESOLUTION]",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            },
+                            trailingContent = {
+                                StatusBadge(
+                                    label = if (resolution.success) "SUCCESS" else "FAILURE",
+                                    tone = if (resolution.success) BadgeTone.READY else BadgeTone.ERROR,
+                                )
+                            },
+                        ) {
+                            val dcText = resolution.difficultyClass?.let { dc -> " vs DC $dc" } ?: ""
+                            Text(
+                                text = "${diceResolution.total}$dcText",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.primaryContainer,
                             )
-                        } else {
-                            TerminalCard(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { isDiceExpanded = true },
-                                headlineContent = {
-                                    Text(
-                                        text = "[ROLL RESOLUTION]",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = MaterialTheme.colorScheme.primary,
-                                    )
-                                },
-                                trailingContent = {
-                                    StatusBadge(
-                                        label = if (resolution.success) "SUCCESS" else "FAILURE",
-                                        tone = if (resolution.success) BadgeTone.READY else BadgeTone.ERROR,
-                                    )
-                                },
-                            ) {
-                                val dcText = resolution.difficultyClass?.let { dc -> " vs DC $dc" } ?: ""
-                                Text(
-                                    text = "${diceResolution.total}$dcText",
-                                    style = MaterialTheme.typography.titleLarge,
-                                    color = MaterialTheme.colorScheme.primaryContainer,
-                                )
-                                Text(
-                                    text = "Tap to expand",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
+                            Text(
+                                text = "Tap to expand",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
                     }
                 }
@@ -898,7 +895,7 @@ private fun DeclareActionSection(
                     onClick = onSubmitAction,
                     enabled = state.canSubmitAction && currentCharacter != null && !state.isGeneratingNarration,
                 ) {
-                    Text("RESOLVE ACTION")
+                    Text("Send >")
                 }
             }
         }

@@ -21,7 +21,8 @@ import dev.picon.mobile.ondevice.kataribenano.memory.engine.VectorStore
 import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryExtractionRequest
 import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievalExplanation
 import dev.picon.mobile.ondevice.kataribenano.memory.model.VectorStoreItem
-import dev.picon.mobile.ondevice.kataribenano.memory.store.InMemoryVectorStore
+import dev.picon.mobile.ondevice.kataribenano.memory.store.FileBackedVectorStore
+import dev.picon.mobile.ondevice.kataribenano.memory.store.PlatformVectorStorePersistence
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.LocalNarrator
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.NarrationOrchestrator
 import dev.picon.mobile.ondevice.kataribenano.persistence.GameSnapshotStore
@@ -42,7 +43,10 @@ class KataribeNanoAppViewModel(
     private val localNarrator: LocalNarrator,
     private val modelManager: LocalModelManager?,
     private val snapshotStore: GameSnapshotStore = InMemoryGameSnapshotStore(),
-    private val vectorStore: VectorStore = InMemoryVectorStore(),
+    private val vectorStore: VectorStore = FileBackedVectorStore(
+        persistence = PlatformVectorStorePersistence(),
+        expectedEmbeddingDimensions = DeterministicEmbeddingStrategy.DIMENSIONS,
+    ),
     private val embeddingStrategy: EmbeddingStrategy = DeterministicEmbeddingStrategy(),
     private val memoryExtractionEngine: MemoryExtractionEngine = DeterministicMemoryExtractionEngine(),
 ) : ViewModel() {

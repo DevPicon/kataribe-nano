@@ -14,7 +14,9 @@ import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.DefaultLocalModel
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.ModelReadinessState
 import dev.picon.mobile.ondevice.kataribenano.memory.engine.DeterministicMemoryExtractionEngine
 import dev.picon.mobile.ondevice.kataribenano.memory.engine.DeterministicRetrievalEngine
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.EmbeddingStrategy
 import dev.picon.mobile.ondevice.kataribenano.memory.engine.FakeEmbeddingStrategy
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.MemoryExtractionEngine
 import dev.picon.mobile.ondevice.kataribenano.memory.engine.VectorStore
 import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryExtractionRequest
 import dev.picon.mobile.ondevice.kataribenano.memory.model.VectorStoreItem
@@ -40,12 +42,13 @@ class KataribeNanoAppViewModel(
     private val modelManager: LocalModelManager?,
     private val snapshotStore: GameSnapshotStore = InMemoryGameSnapshotStore(),
     private val vectorStore: VectorStore = InMemoryVectorStore(),
+    private val embeddingStrategy: EmbeddingStrategy = FakeEmbeddingStrategy,
+    private val memoryExtractionEngine: MemoryExtractionEngine = DeterministicMemoryExtractionEngine(),
 ) : ViewModel() {
 
     private val defaultModel = DefaultLocalModels.gemma4E2B
     private val diceEngine = DefaultDiceEngine()
     private val actionResolver = DefaultActionResolver(diceEngine)
-    private val memoryExtractionEngine = DeterministicMemoryExtractionEngine()
     private val narrationOrchestrator = NarrationOrchestrator(
         narrator = localNarrator,
         retrievalEngine = DeterministicRetrievalEngine(store = vectorStore),
@@ -240,21 +243,27 @@ class KataribeNanoAppViewModel(
     // — Private helpers —
 
     private suspend fun storeMemories(resolution: SceneResolutionResult, state: StoryUiState) {
-        val entries = memoryExtractionEngine.extract(
-            MemoryExtractionRequest(
-                resolution = resolution,
-                character = _characterCreationState.value.createdCharacter,
-                recapState = state.recapState,
-            ),
-        )
-        if (entries.isNotEmpty()) {
-            val items = entries.map { entry ->
-                VectorStoreItem(
-                    entry = entry,
-                    embedding = FakeEmbeddingStrategy.computeFor(entry.content),
-                )
+        try {
+            val entries = memoryExtractionEngine.extract(
+                MemoryExtractionRequest(
+                    resolution = resolution,
+                    character = _characterCreationState.value.createdCharacter,
+                    recapState = state.recapState,
+                ),
+            )
+            if (entries.isNotEmpty()) {
+                val items = entries.map { entry ->
+                    VectorStoreItem(
+                        entry = entry,
+                        embedding = embeddingStrategy.computeFor(entry.content),
+                    )
+                }
+                vectorStore.upsertAll(items)
             }
-            vectorStore.upsertAll(items)
+        } catch (e: Exception) {
+            // Memory write failure is non-fatal. The turn has already completed and
+            // narration is visible. Snapshot save proceeds on the caller side.
+            // TODO: log memory write failure when a logging framework is introduced.
         }
     }
 

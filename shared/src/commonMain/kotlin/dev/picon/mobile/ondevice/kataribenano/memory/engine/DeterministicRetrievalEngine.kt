@@ -32,6 +32,10 @@ class DeterministicRetrievalEngine(
         // Entries must score at least this high to surface as retrieved lore.
         // With importance ≥ 0.5 and one token match (score = 1.0 × importance ≥ 0.5),
         // any single meaningful word overlap passes this gate.
+        //
+        // CALIBRATION NOTE: This value is tuned for keyword-based scoring only.
+        // Cosine similarity scores (−1..1) or normalized semantic scores (0..1) use
+        // a fundamentally different scale. Recalibrate when real embeddings land.
         const val MINIMUM_SCORE = 0.1f
     }
 }

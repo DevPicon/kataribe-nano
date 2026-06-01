@@ -23,6 +23,15 @@ import dev.picon.mobile.ondevice.kataribenano.memory.model.VectorStoreItem
  * 0.5× bonus per matching tag token. Importance-weighted: final score =
  * keyword_score × entry.importance. Entries with no token overlap score zero
  * and are excluded from results.
+ *
+ * **Thread safety:** This store uses a plain [MutableMap] with no synchronization.
+ * It is safe for the current ViewModel write path where all [upsert]/[upsertAll]
+ * calls originate from a single `viewModelScope.launch` coroutine. If concurrent
+ * write paths are added (e.g., background indexing or multi-scope access), protect
+ * with a `Mutex` or replace the storage with a thread-safe data structure.
+ *
+ * TODO: Replace with a file-backed or platform-native store for cross-session
+ * memory persistence (future task).
  */
 class InMemoryVectorStore : VectorStore {
 

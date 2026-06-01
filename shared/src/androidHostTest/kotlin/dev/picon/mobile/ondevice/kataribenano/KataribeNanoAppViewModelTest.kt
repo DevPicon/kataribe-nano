@@ -7,7 +7,17 @@ import dev.picon.mobile.ondevice.kataribenano.game.model.GameProgress
 import dev.picon.mobile.ondevice.kataribenano.game.model.GameSnapshot
 import dev.picon.mobile.ondevice.kataribenano.game.model.RecapEntry
 import dev.picon.mobile.ondevice.kataribenano.game.model.RecapState
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.EmbeddingStrategy
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.FakeEmbeddingStrategy
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.MemoryExtractionEngine
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.VectorStore
+import dev.picon.mobile.ondevice.kataribenano.memory.model.EmbeddingVector
+import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryCategory
+import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryEntry
+import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryExtractionRequest
 import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryQuery
+import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievedMemory
+import dev.picon.mobile.ondevice.kataribenano.memory.model.VectorStoreItem
 import dev.picon.mobile.ondevice.kataribenano.memory.store.InMemoryVectorStore
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.FakeLocalNarrator
 import dev.picon.mobile.ondevice.kataribenano.persistence.GameSnapshotStore
@@ -176,6 +186,146 @@ class KataribeNanoAppViewModelTest {
 
         val results = vectorStore.search(MemoryQuery(text = "custodian sneak"))
         assertTrue(results.isEmpty(), "SNEAK action must not store any memory.")
+    }
+
+    // --- EmbeddingStrategy injection ---
+
+    @Test
+    fun embeddingStrategyIsCalledWhenEntriesAreProduced() = runTest {
+        var callCount = 0
+        val recordingStrategy = object : EmbeddingStrategy {
+            override fun computeFor(text: String): EmbeddingVector {
+                callCount++
+                return FakeEmbeddingStrategy.computeFor(text)
+            }
+        }
+        // Use an always-extracting engine to bypass the documented ViewModel target gap
+        // (pendingAction creates PlayerAction without a named target — normal extraction
+        // always returns empty). This test proves the injected strategy is called when
+        // the extraction engine produces entries.
+        val alwaysExtractingEngine = object : MemoryExtractionEngine {
+            override fun extract(request: MemoryExtractionRequest): List<MemoryEntry> = listOf(
+                MemoryEntry(
+                    id = "test-entry",
+                    content = "Spoke with the custodian.",
+                    category = MemoryCategory.GENERAL,
+                    importance = 0.5f,
+                ),
+            )
+        }
+        val vm = KataribeNanoAppViewModel(
+            localNarrator = FakeLocalNarrator(),
+            modelManager = null,
+            snapshotStore = InMemoryGameSnapshotStore(),
+            embeddingStrategy = recordingStrategy,
+            memoryExtractionEngine = alwaysExtractingEngine,
+        )
+
+        buildCharacter(vm)
+        advanceUntilIdle()
+
+        vm.onQuickActionSelected(ActionType.ATTACK)
+        vm.onPendingActionChange("Strike the custodian.")
+        vm.onSubmitAction()
+        advanceUntilIdle()
+
+        assertEquals(1, callCount, "EmbeddingStrategy.computeFor must be called once per extracted entry.")
+        assertNull(vm.storyState.value.validationMessage, "Turn must complete without a validation error.")
+    }
+
+    // --- Failure safety ---
+
+    @Test
+    fun memoryExtractionFailureDoesNotCrashTurn() = runTest {
+        val throwingEngine = object : MemoryExtractionEngine {
+            override fun extract(request: MemoryExtractionRequest): List<MemoryEntry> {
+                throw RuntimeException("Simulated extraction failure")
+            }
+        }
+        val vm = KataribeNanoAppViewModel(
+            localNarrator = FakeLocalNarrator(),
+            modelManager = null,
+            snapshotStore = InMemoryGameSnapshotStore(),
+            memoryExtractionEngine = throwingEngine,
+        )
+
+        buildCharacter(vm)
+        advanceUntilIdle()
+
+        vm.onQuickActionSelected(ActionType.ATTACK)
+        vm.onPendingActionChange("Strike the custodian.")
+        vm.onSubmitAction()
+        advanceUntilIdle()
+
+        assertNull(vm.storyState.value.validationMessage, "Extraction failure must not surface as a validation error.")
+        assertTrue(vm.storyState.value.storyLog.isNotEmpty(), "Story log must be updated after a completed turn.")
+    }
+
+    @Test
+    fun vectorStoreFailureDoesNotCrashTurn() = runTest {
+        val throwingStore = object : VectorStore {
+            override suspend fun upsert(item: VectorStoreItem) = Unit
+            override suspend fun upsertAll(items: List<VectorStoreItem>) {
+                throw RuntimeException("Simulated upsert failure")
+            }
+            override suspend fun search(query: MemoryQuery): List<RetrievedMemory> = emptyList()
+            override suspend fun delete(id: String) = Unit
+            override suspend fun clear() = Unit
+        }
+        val alwaysExtractingEngine = object : MemoryExtractionEngine {
+            override fun extract(request: MemoryExtractionRequest): List<MemoryEntry> = listOf(
+                MemoryEntry(
+                    id = "test-entry",
+                    content = "Spoke with the custodian.",
+                    category = MemoryCategory.GENERAL,
+                    importance = 0.5f,
+                ),
+            )
+        }
+        val vm = KataribeNanoAppViewModel(
+            localNarrator = FakeLocalNarrator(),
+            modelManager = null,
+            snapshotStore = InMemoryGameSnapshotStore(),
+            vectorStore = throwingStore,
+            memoryExtractionEngine = alwaysExtractingEngine,
+        )
+
+        buildCharacter(vm)
+        advanceUntilIdle()
+
+        vm.onQuickActionSelected(ActionType.ATTACK)
+        vm.onPendingActionChange("Strike the custodian.")
+        vm.onSubmitAction()
+        advanceUntilIdle()
+
+        assertNull(vm.storyState.value.validationMessage, "Vector store failure must not surface as a validation error.")
+        assertTrue(vm.storyState.value.storyLog.isNotEmpty(), "Story log must be updated after a completed turn.")
+    }
+
+    @Test
+    fun memoryWriteFailureDoesNotPreventSnapshotSave() = runTest {
+        val snapshotStore = InMemoryGameSnapshotStore()
+        val throwingEngine = object : MemoryExtractionEngine {
+            override fun extract(request: MemoryExtractionRequest): List<MemoryEntry> {
+                throw RuntimeException("Simulated extraction failure")
+            }
+        }
+        val vm = KataribeNanoAppViewModel(
+            localNarrator = FakeLocalNarrator(),
+            modelManager = null,
+            snapshotStore = snapshotStore,
+            memoryExtractionEngine = throwingEngine,
+        )
+
+        buildCharacter(vm)
+        advanceUntilIdle()
+
+        vm.onQuickActionSelected(ActionType.ATTACK)
+        vm.onPendingActionChange("Strike the custodian.")
+        vm.onSubmitAction()
+        advanceUntilIdle()
+
+        assertTrue(snapshotStore.hasSnapshot(), "Snapshot must be saved even when memory extraction fails.")
     }
 
     private fun viewModel(store: GameSnapshotStore): KataribeNanoAppViewModel =

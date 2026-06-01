@@ -17,11 +17,11 @@ import dev.picon.mobile.ondevice.kataribenano.memory.model.EmbeddingVector
  * Replace with a real embedding model (e.g., LiteRT embedding) when semantic
  * retrieval is introduced in a future task.
  */
-object FakeEmbeddingStrategy {
+object FakeEmbeddingStrategy : EmbeddingStrategy {
 
     private const val DIMENSIONS = 16
 
-    fun computeFor(text: String): EmbeddingVector {
+    override fun computeFor(text: String): EmbeddingVector {
         val hash = text.lowercase().trim().hashCode()
         val values = (0 until DIMENSIONS).map { i ->
             val mixed = hash xor (i * 1664525 + 1013904223)

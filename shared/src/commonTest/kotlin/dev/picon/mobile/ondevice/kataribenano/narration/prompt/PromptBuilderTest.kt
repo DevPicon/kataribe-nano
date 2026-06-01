@@ -115,6 +115,16 @@ class PromptBuilderTest {
         PromptFormat.JSON_BLOCK to JsonPromptBuilder(),
     )
 
+    @Test
+    fun markdownSectionsFollowCanonicalOrder() {
+        val prompt = MarkdownPromptBuilder().build(promptBuildInput())
+        val diceIndex = prompt.indexOf("## Resolved Dice/Result Data")
+        val intentIndex = prompt.indexOf("## Narrative Intent")
+        val rulesIndex = prompt.indexOf("## Output Rules")
+        assertTrue(diceIndex < intentIndex, "Narrative Intent must follow Resolved Dice/Result Data.")
+        assertTrue(intentIndex < rulesIndex, "Output Rules must follow Narrative Intent.")
+    }
+
     private fun requiredMarkersFor(format: PromptFormat): List<String> = when (format) {
         PromptFormat.MARKDOWN_SECTIONS -> listOf(
             "## System Rules",
@@ -122,6 +132,7 @@ class PromptBuilderTest {
             "## Current Scene",
             "## Player Action",
             "## Resolved Dice/Result Data",
+            "## Narrative Intent",
             "## Short Recap",
             "## Output Rules",
         )
@@ -131,6 +142,7 @@ class PromptBuilderTest {
             "<current_scene>",
             "<player_action>",
             "<resolved_dice_result_data>",
+            "<narrative_intent>",
             "<short_recap>",
             "<output_rules>",
         )
@@ -140,6 +152,7 @@ class PromptBuilderTest {
             "\"current_scene\":",
             "\"player_action\":",
             "\"resolved_dice_result_data\":",
+            "\"narrative_intent\":",
             "\"short_recap\":",
             "\"output_rules\":",
         )

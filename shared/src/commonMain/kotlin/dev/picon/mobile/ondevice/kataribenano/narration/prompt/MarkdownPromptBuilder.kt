@@ -17,6 +17,7 @@ class MarkdownPromptBuilder : PromptBuilder {
             }
             appendSection("Player Action", content.playerAction)
             appendSection("Resolved Dice/Result Data", content.resolvedDiceResultData)
+            appendSection("Narrative Intent", content.narrativeIntent)
             appendSection("Output Rules", content.outputRules)
         }.trim()
     }

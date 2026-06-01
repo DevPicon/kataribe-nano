@@ -18,6 +18,7 @@ class XmlPromptBuilder : PromptBuilder {
             }
             appendXmlSection("player_action", content.playerAction)
             appendXmlSection("resolved_dice_result_data", content.resolvedDiceResultData)
+            appendXmlSection("narrative_intent", content.narrativeIntent)
             appendXmlSection("output_rules", content.outputRules)
             append("</prompt>")
         }

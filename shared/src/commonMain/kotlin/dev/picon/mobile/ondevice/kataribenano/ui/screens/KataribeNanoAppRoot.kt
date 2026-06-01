@@ -847,49 +847,59 @@ private fun DeclareActionSection(
                 color = MaterialTheme.colorScheme.secondary,
             )
         }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+        Column(
+            verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
         ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
-            ) {
-                TerminalButton(
-                    onClick = onOpenDossier,
-                    tone = TerminalButtonTone.SECONDARY,
-                    enabled = currentCharacter != null,
+            if (onOpenLoreDebug != null || onCopyStoryLog != null) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
                 ) {
-                    Text("DOSSIER")
-                }
-                TerminalButton(
-                    onClick = onOpenPromptPreview,
-                    tone = TerminalButtonTone.SECONDARY,
-                ) {
-                    Text("PROMPT")
-                }
-                if (onOpenLoreDebug != null) {
-                    TerminalButton(
-                        onClick = onOpenLoreDebug,
-                        tone = TerminalButtonTone.SECONDARY,
-                    ) {
-                        Text("LORE")
+                    if (onOpenLoreDebug != null) {
+                        TerminalButton(
+                            onClick = onOpenLoreDebug,
+                            tone = TerminalButtonTone.SECONDARY,
+                        ) {
+                            Text("LORE")
+                        }
                     }
-                }
-                if (onCopyStoryLog != null) {
-                    TerminalButton(
-                        onClick = onCopyStoryLog,
-                        tone = TerminalButtonTone.SECONDARY,
-                    ) {
-                        Text("COPY LOG")
+                    if (onCopyStoryLog != null) {
+                        TerminalButton(
+                            onClick = onCopyStoryLog,
+                            tone = TerminalButtonTone.SECONDARY,
+                        ) {
+                            Text("COPY LOG")
+                        }
                     }
                 }
             }
-            TerminalButton(
-                onClick = onSubmitAction,
-                enabled = state.canSubmitAction && currentCharacter != null && !state.isGeneratingNarration,
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("RESOLVE ACTION")
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
+                ) {
+                    TerminalButton(
+                        onClick = onOpenDossier,
+                        tone = TerminalButtonTone.SECONDARY,
+                        enabled = currentCharacter != null,
+                    ) {
+                        Text("DOSSIER")
+                    }
+                    TerminalButton(
+                        onClick = onOpenPromptPreview,
+                        tone = TerminalButtonTone.SECONDARY,
+                    ) {
+                        Text("PROMPT")
+                    }
+                }
+                TerminalButton(
+                    onClick = onSubmitAction,
+                    enabled = state.canSubmitAction && currentCharacter != null && !state.isGeneratingNarration,
+                ) {
+                    Text("RESOLVE ACTION")
+                }
             }
         }
     }

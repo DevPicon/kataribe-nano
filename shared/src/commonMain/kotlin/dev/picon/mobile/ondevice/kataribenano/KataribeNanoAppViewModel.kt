@@ -14,6 +14,7 @@ import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.DefaultLocalModel
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.ModelReadinessState
 import dev.picon.mobile.ondevice.kataribenano.memory.engine.DeterministicMemoryExtractionEngine
 import dev.picon.mobile.ondevice.kataribenano.memory.engine.DeterministicRetrievalEngine
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.DeterministicEmbeddingStrategy
 import dev.picon.mobile.ondevice.kataribenano.memory.engine.EmbeddingStrategy
 import dev.picon.mobile.ondevice.kataribenano.memory.engine.FakeEmbeddingStrategy
 import dev.picon.mobile.ondevice.kataribenano.memory.engine.MemoryExtractionEngine
@@ -42,7 +43,7 @@ class KataribeNanoAppViewModel(
     private val modelManager: LocalModelManager?,
     private val snapshotStore: GameSnapshotStore = InMemoryGameSnapshotStore(),
     private val vectorStore: VectorStore = InMemoryVectorStore(),
-    private val embeddingStrategy: EmbeddingStrategy = FakeEmbeddingStrategy,
+    private val embeddingStrategy: EmbeddingStrategy = DeterministicEmbeddingStrategy(),
     private val memoryExtractionEngine: MemoryExtractionEngine = DeterministicMemoryExtractionEngine(),
 ) : ViewModel() {
 

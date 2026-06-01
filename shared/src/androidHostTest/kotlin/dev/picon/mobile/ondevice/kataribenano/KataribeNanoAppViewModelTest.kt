@@ -7,6 +7,7 @@ import dev.picon.mobile.ondevice.kataribenano.game.model.GameProgress
 import dev.picon.mobile.ondevice.kataribenano.game.model.GameSnapshot
 import dev.picon.mobile.ondevice.kataribenano.game.model.RecapEntry
 import dev.picon.mobile.ondevice.kataribenano.game.model.RecapState
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.DeterministicEmbeddingStrategy
 import dev.picon.mobile.ondevice.kataribenano.memory.engine.EmbeddingStrategy
 import dev.picon.mobile.ondevice.kataribenano.memory.engine.FakeEmbeddingStrategy
 import dev.picon.mobile.ondevice.kataribenano.memory.engine.MemoryExtractionEngine
@@ -390,6 +391,98 @@ class KataribeNanoAppViewModelTest {
         advanceUntilIdle()
 
         assertTrue(snapshotStore.hasSnapshot(), "Snapshot must be saved even when memory extraction fails.")
+    }
+
+    // --- Embedding strategy defaults and injectability ---
+
+    @Test
+    fun defaultEmbeddingStrategyProduces64DimensionalVectors() = runTest {
+        val receivedItems = mutableListOf<VectorStoreItem>()
+        val recordingStore = object : VectorStore {
+            override suspend fun upsert(item: VectorStoreItem) { receivedItems.add(item) }
+            override suspend fun upsertAll(items: List<VectorStoreItem>) { receivedItems.addAll(items) }
+            override suspend fun search(query: MemoryQuery): List<RetrievedMemory> = emptyList()
+            override suspend fun delete(id: String) = Unit
+            override suspend fun clear() = Unit
+        }
+        val alwaysExtractingEngine = object : MemoryExtractionEngine {
+            override fun extract(request: MemoryExtractionRequest): List<MemoryEntry> = listOf(
+                MemoryEntry(
+                    id = "test-entry",
+                    content = "Spoke with the custodian.",
+                    category = MemoryCategory.GENERAL,
+                    importance = 0.5f,
+                ),
+            )
+        }
+        val vm = KataribeNanoAppViewModel(
+            localNarrator = FakeLocalNarrator(),
+            modelManager = null,
+            snapshotStore = InMemoryGameSnapshotStore(),
+            vectorStore = recordingStore,
+            memoryExtractionEngine = alwaysExtractingEngine,
+            // embeddingStrategy is default (DeterministicEmbeddingStrategy)
+        )
+
+        buildCharacter(vm)
+        advanceUntilIdle()
+
+        vm.onQuickActionSelected(ActionType.ATTACK)
+        vm.onPendingActionChange("Strike the custodian.")
+        vm.onSubmitAction()
+        advanceUntilIdle()
+
+        assertEquals(1, receivedItems.size, "Exactly one entry must be stored")
+        assertEquals(
+            DeterministicEmbeddingStrategy.DIMENSIONS,
+            receivedItems.first().embedding.dimensions,
+            "Default embedding strategy must produce ${DeterministicEmbeddingStrategy.DIMENSIONS}-dimensional vectors",
+        )
+    }
+
+    @Test
+    fun fakeEmbeddingStrategyIsStillInjectable() = runTest {
+        val receivedItems = mutableListOf<VectorStoreItem>()
+        val recordingStore = object : VectorStore {
+            override suspend fun upsert(item: VectorStoreItem) { receivedItems.add(item) }
+            override suspend fun upsertAll(items: List<VectorStoreItem>) { receivedItems.addAll(items) }
+            override suspend fun search(query: MemoryQuery): List<RetrievedMemory> = emptyList()
+            override suspend fun delete(id: String) = Unit
+            override suspend fun clear() = Unit
+        }
+        val alwaysExtractingEngine = object : MemoryExtractionEngine {
+            override fun extract(request: MemoryExtractionRequest): List<MemoryEntry> = listOf(
+                MemoryEntry(
+                    id = "test-entry",
+                    content = "Spoke with the custodian.",
+                    category = MemoryCategory.GENERAL,
+                    importance = 0.5f,
+                ),
+            )
+        }
+        val vm = KataribeNanoAppViewModel(
+            localNarrator = FakeLocalNarrator(),
+            modelManager = null,
+            snapshotStore = InMemoryGameSnapshotStore(),
+            vectorStore = recordingStore,
+            embeddingStrategy = FakeEmbeddingStrategy,
+            memoryExtractionEngine = alwaysExtractingEngine,
+        )
+
+        buildCharacter(vm)
+        advanceUntilIdle()
+
+        vm.onQuickActionSelected(ActionType.ATTACK)
+        vm.onPendingActionChange("Strike the custodian.")
+        vm.onSubmitAction()
+        advanceUntilIdle()
+
+        assertEquals(1, receivedItems.size)
+        assertEquals(
+            16,
+            receivedItems.first().embedding.dimensions,
+            "FakeEmbeddingStrategy must still be injectable and produce 16-dimensional vectors",
+        )
     }
 
     private fun viewModel(store: GameSnapshotStore): KataribeNanoAppViewModel =

@@ -31,11 +31,19 @@ import kotlinx.serialization.json.Json
  * [VectorStorePersistence] do not observe each other's writes after initialization.
  * Each instance keeps its own in-memory cache. Use one store instance per owner.
  *
+ * **Embedding dimension compatibility:** If [expectedEmbeddingDimensions] is provided
+ * and the persisted snapshot records a different (non-null) dimension, the snapshot is
+ * discarded and the store initializes empty. This is intentional MVP behavior — changing
+ * the embedding strategy is treated as an incompatible state boundary. No migration or
+ * automatic re-indexing is performed. The caller is responsible for re-populating the
+ * store after a strategy upgrade.
+ *
  * **Thread safety:** Same constraints as [InMemoryVectorStore] — safe for a single
  * coroutine write path; requires a Mutex if concurrent write paths are introduced.
  */
 class FileBackedVectorStore(
     private val persistence: VectorStorePersistence,
+    private val expectedEmbeddingDimensions: Int? = null,
 ) : VectorStore {
 
     private val _items = mutableMapOf<String, VectorStoreItem>()
@@ -88,7 +96,12 @@ class FileBackedVectorStore(
         if (raw != null) {
             try {
                 val snapshot = json.decodeFromString<VectorStoreSnapshot>(raw)
-                snapshot.items.forEach { _items[it.entry.id] = it }
+                if (isDimensionMismatch(snapshot.embeddingDimensions)) {
+                    // Embedding strategy changed — persisted vectors are incompatible.
+                    // Start empty; the snapshot is NOT overwritten until the next persist().
+                } else {
+                    snapshot.items.forEach { _items[it.entry.id] = it }
+                }
             } catch (_: Exception) {
                 // Malformed JSON — start empty
             }
@@ -96,8 +109,18 @@ class FileBackedVectorStore(
         _loaded = true
     }
 
+    private fun isDimensionMismatch(persistedDimensions: Int?): Boolean {
+        return expectedEmbeddingDimensions != null
+            && persistedDimensions != null
+            && persistedDimensions != expectedEmbeddingDimensions
+    }
+
     private suspend fun persist() {
-        val snapshot = VectorStoreSnapshot(version = 1, items = _items.values.toList())
+        val snapshot = VectorStoreSnapshot(
+            version = 1,
+            items = _items.values.toList(),
+            embeddingDimensions = expectedEmbeddingDimensions,
+        )
         persistence.write(json.encodeToString(snapshot))
     }
 
@@ -135,6 +158,7 @@ class FileBackedVectorStore(
     private data class VectorStoreSnapshot(
         val version: Int = 1,
         val items: List<VectorStoreItem> = emptyList(),
+        val embeddingDimensions: Int? = null,
     )
 
     companion object {

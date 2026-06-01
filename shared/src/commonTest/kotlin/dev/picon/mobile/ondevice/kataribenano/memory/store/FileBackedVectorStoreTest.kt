@@ -259,6 +259,79 @@ class FileBackedVectorStoreTest {
         assertTrue(results.isEmpty(), "Empty string from read() must result in an empty store, not a crash")
     }
 
+    // --- Scenario K: dimension mismatch clears persisted snapshot ---
+    //
+    // A snapshot written with 16-dimensional embeddings must be discarded when the store
+    // is reopened expecting 64-dimensional vectors. The mismatch triggers a silent
+    // empty-store initialization without crashing.
+
+    @Test
+    fun dimensionMismatchClearsPersistedContent() {
+        val persistence = InMemoryFilePersistence()
+        val store16 = FileBackedVectorStore(persistence, expectedEmbeddingDimensions = 16)
+
+        runSuspend {
+            store16.upsert(VectorStoreItem(
+                entry = npcEntry("npc-seraphine", "Spoke with Seraphine in Ashwood Crossing."),
+                embedding = EmbeddingVector(values = List(16) { 1.0f }),
+            ))
+        }
+
+        // Reopen with mismatched expected dimensions — old 16-dim snapshot is discarded.
+        val store64 = FileBackedVectorStore(persistence, expectedEmbeddingDimensions = 64)
+        val results = runSuspend { store64.search(query("Seraphine Ashwood")) }
+
+        assertTrue(
+            results.isEmpty(),
+            "Dimension mismatch (persisted=16, expected=64) must result in an empty runtime store",
+        )
+    }
+
+    // --- Scenario L: null persisted dimension restores successfully (backward compat) ---
+    //
+    // Old snapshots (written without embeddingDimensions) have null in that field.
+    // A store expecting a specific dimension must treat persisted null as compatible
+    // and restore the snapshot normally.
+
+    @Test
+    fun nullPersistedDimensionRestoresSuccessfully() {
+        val persistence = InMemoryFilePersistence()
+        // Write without dimension metadata (old-format snapshot: expectedEmbeddingDimensions = null).
+        val storeNoMeta = FileBackedVectorStore(persistence, expectedEmbeddingDimensions = null)
+
+        runSuspend {
+            storeNoMeta.upsert(item(npcEntry("npc-seraphine", "Spoke with Seraphine in Ashwood Crossing.")))
+        }
+
+        // Open with a specific expectation — persisted null means "unknown", not a mismatch.
+        val store64 = FileBackedVectorStore(persistence, expectedEmbeddingDimensions = 64)
+        val results = runSuspend { store64.search(query("Seraphine Ashwood")) }
+
+        assertEquals(1, results.size, "Null persisted dimension must be treated as backward-compatible")
+        assertEquals("npc-seraphine", results.first().entry.id)
+    }
+
+    // --- Scenario M: matching dimensions restore correctly ---
+
+    @Test
+    fun matchingDimensionsRestoreCorrectly() {
+        val persistence = InMemoryFilePersistence()
+        val store64A = FileBackedVectorStore(persistence, expectedEmbeddingDimensions = 64)
+
+        runSuspend {
+            store64A.upsert(VectorStoreItem(
+                entry = npcEntry("npc-seraphine", "Spoke with Seraphine in Ashwood Crossing."),
+                embedding = EmbeddingVector(values = List(64) { 1.0f }),
+            ))
+        }
+
+        val store64B = FileBackedVectorStore(persistence, expectedEmbeddingDimensions = 64)
+        val results = runSuspend { store64B.search(query("Seraphine Ashwood")) }
+
+        assertEquals(1, results.size, "Matching dimensions must restore persisted content")
+        assertEquals("npc-seraphine", results.first().entry.id)
+    }
+
     // --- Helpers ---
 
     private fun npcEntry(id: String, content: String): MemoryEntry = MemoryEntry(

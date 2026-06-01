@@ -1,5 +1,7 @@
 package dev.picon.mobile.ondevice.kataribenano.memory.model
 
+import kotlinx.serialization.Serializable
+
 /**
  * A single stored memory fact.
  *
@@ -17,6 +19,7 @@ package dev.picon.mobile.ondevice.kataribenano.memory.model
  *   A value of 0L is a valid timestamp (Unix epoch) and is distinct from null.
  * @property sourceSceneId Optional ID of the scene from which this memory originated.
  */
+@Serializable
 data class MemoryEntry(
     val id: String,
     val content: String,

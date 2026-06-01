@@ -1,0 +1,143 @@
+package dev.picon.mobile.ondevice.kataribenano.memory.store
+
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.VectorStore
+import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryEntry
+import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryQuery
+import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievedMemory
+import dev.picon.mobile.ondevice.kataribenano.memory.model.VectorStoreItem
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+/**
+ * JSON-backed [VectorStore] that survives process death via [VectorStorePersistence].
+ *
+ * Items are loaded lazily on the first mutating or reading operation and flushed to
+ * the persistence layer after every write. The store delegates search and scoring to
+ * the same keyword-based algorithm used by [InMemoryVectorStore], ensuring retrieval
+ * parity between the in-memory and file-backed implementations.
+ *
+ * The serialized format is:
+ * ```json
+ * { "version": 1, "items": [ ...VectorStoreItem... ] }
+ * ```
+ *
+ * If the persisted content is missing or malformed, the store initializes empty and
+ * continues without error.
+ *
+ * **Thread safety:** Same constraints as [InMemoryVectorStore] — safe for a single
+ * coroutine write path; requires a Mutex if concurrent write paths are introduced.
+ */
+class FileBackedVectorStore(
+    private val persistence: VectorStorePersistence,
+) : VectorStore {
+
+    private val _items = mutableMapOf<String, VectorStoreItem>()
+    private var _loaded = false
+
+    override suspend fun upsert(item: VectorStoreItem) {
+        ensureLoaded()
+        _items[item.entry.id] = item
+        persist()
+    }
+
+    override suspend fun upsertAll(items: List<VectorStoreItem>) {
+        ensureLoaded()
+        items.forEach { _items[it.entry.id] = it }
+        persist()
+    }
+
+    override suspend fun search(query: MemoryQuery): List<RetrievedMemory> {
+        ensureLoaded()
+        return _items.values
+            .filter { matchesFilters(query, it.entry) }
+            .mapNotNull { item ->
+                val score = keywordScore(query.text, item.entry)
+                if (score > 0f) RetrievedMemory(entry = item.entry, relevanceScore = score)
+                else null
+            }
+            .sortedByDescending { it.relevanceScore }
+            .take(query.maxResults)
+    }
+
+    override suspend fun delete(id: String) {
+        ensureLoaded()
+        _items.remove(id)
+        persist()
+    }
+
+    override suspend fun clear() {
+        _items.clear()
+        _loaded = true
+        persistence.delete()
+    }
+
+    // --- Load / persist ---
+
+    private suspend fun ensureLoaded() {
+        if (_loaded) return
+        val raw = persistence.read()
+        if (raw != null) {
+            try {
+                val snapshot = json.decodeFromString<VectorStoreSnapshot>(raw)
+                snapshot.items.forEach { _items[it.entry.id] = it }
+            } catch (_: Exception) {
+                // Malformed JSON — start empty
+            }
+        }
+        _loaded = true
+    }
+
+    private suspend fun persist() {
+        val snapshot = VectorStoreSnapshot(version = 1, items = _items.values.toList())
+        persistence.write(json.encodeToString(snapshot))
+    }
+
+    // --- Scoring (mirrors InMemoryVectorStore) ---
+
+    private fun keywordScore(queryText: String, entry: MemoryEntry): Float {
+        val queryTokens = tokenize(queryText)
+        if (queryTokens.isEmpty()) return 0f
+
+        val contentTokens = tokenize(entry.content)
+        val wordOverlap = queryTokens.intersect(contentTokens).size.toFloat()
+
+        val tagTokens = entry.tags.flatMap { tokenize(it) }.toSet()
+        val tagOverlap = queryTokens.intersect(tagTokens).size.toFloat() * 0.5f
+
+        val rawScore = wordOverlap + tagOverlap
+        return rawScore * entry.importance
+    }
+
+    private fun matchesFilters(query: MemoryQuery, entry: MemoryEntry): Boolean {
+        if (query.tags.isNotEmpty() && entry.tags.none { it in query.tags }) return false
+        if (query.categories.isNotEmpty() && entry.category !in query.categories) return false
+        return true
+    }
+
+    private fun tokenize(text: String): Set<String> =
+        text.lowercase()
+            .split(Regex("[^a-z0-9]+"))
+            .filter { it.length >= 3 && it !in STOPWORDS }
+            .toSet()
+
+    // --- Serialization ---
+
+    @Serializable
+    private data class VectorStoreSnapshot(
+        val version: Int = 1,
+        val items: List<VectorStoreItem> = emptyList(),
+    )
+
+    companion object {
+        private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+
+        private val STOPWORDS = setOf(
+            "the", "and", "was", "are", "for", "has", "had", "its",
+            "but", "not", "this", "with", "from", "have", "that",
+            "into", "will", "been", "were", "did", "can", "said",
+            "also", "than", "then", "them", "they", "their",
+            "she", "him", "his", "her", "our", "who", "one",
+            "out", "all", "there", "when", "about",
+        )
+    }
+}

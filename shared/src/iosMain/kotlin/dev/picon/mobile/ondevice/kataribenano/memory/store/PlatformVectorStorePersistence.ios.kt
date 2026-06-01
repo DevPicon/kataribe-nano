@@ -24,7 +24,6 @@ actual class PlatformVectorStorePersistence actual constructor() : VectorStorePe
         if (!NSFileManager.defaultManager.fileExistsAtPath(path)) return null
         return try {
             NSString.stringWithContentsOfFile(path, encoding = NSUTF8StringEncoding, error = null)
-                ?.toString()
         } catch (_: Exception) {
             null
         }
@@ -33,6 +32,7 @@ actual class PlatformVectorStorePersistence actual constructor() : VectorStorePe
     actual override suspend fun write(content: String) {
         val path = storeFilePath() ?: return
         try {
+            // encodeToByteArray() produces UTF-8 bytes, matching NSUTF8StringEncoding used by read().
             val bytes = content.encodeToByteArray()
             bytes.usePinned { pinned ->
                 NSData.dataWithBytes(

@@ -597,6 +597,22 @@ load and the snapshot is silently discarded — the store starts empty for that 
 No automatic re-embedding is performed. This is the intended behavior when the embedding
 strategy changes.
 
+### Known test coverage gap — iOS write path
+
+The iOS `PlatformVectorStorePersistence` NSData write path has no automated test
+coverage. There is no `iosSimulatorArm64` Kotlin/Native test target configured in
+the project, so a round-trip test (write → read → verify content) cannot be run
+in CI. Current validation relies on `compileKotlinIosArm64` compilation success
+and code review only.
+
+`PlatformVectorStorePersistenceTest` (in `commonTest`) exercises the fail-safe
+behavior of the iOS actual (write + delete + read = null, no crash), but this test
+runs on `androidHostTest` — not on the iOS Kotlin/Native runtime. The test does not
+verify that `NSData.dataWithBytes` actually produces readable output on iOS.
+
+Future improvement: configure a `nativeTest` or `iosSimulatorArm64` Kotlin/Native
+test target and add a `PlatformVectorStorePersistence` round-trip test there.
+
 ### Snapshot format (unchanged from Task 034/035)
 
 ```json

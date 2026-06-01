@@ -7,16 +7,20 @@ import dev.picon.mobile.ondevice.kataribenano.game.model.GameProgress
 import dev.picon.mobile.ondevice.kataribenano.game.model.GameSnapshot
 import dev.picon.mobile.ondevice.kataribenano.game.model.RecapEntry
 import dev.picon.mobile.ondevice.kataribenano.game.model.RecapState
+import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryQuery
+import dev.picon.mobile.ondevice.kataribenano.memory.store.InMemoryVectorStore
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.FakeLocalNarrator
 import dev.picon.mobile.ondevice.kataribenano.persistence.GameSnapshotStore
 import dev.picon.mobile.ondevice.kataribenano.persistence.InMemoryGameSnapshotStore
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
+import kotlin.test.assertContains
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -121,6 +125,57 @@ class KataribeNanoAppViewModelTest {
         advanceUntilIdle()
 
         assertEquals(recapState, vm.storyState.value.recapState)
+    }
+
+    @Test
+    fun completedTurnWithoutNamedTargetStoresNoMemory() = runTest {
+        // The ViewModel creates actions without explicit targets. The extraction engine
+        // requires a named target for all action types. This test verifies that the
+        // extraction → storage pipeline handles the zero-entry case gracefully and that
+        // turns complete without error even when no memory is produced.
+        val store = InMemoryGameSnapshotStore()
+        val vectorStore = InMemoryVectorStore()
+        val vm = KataribeNanoAppViewModel(
+            localNarrator = FakeLocalNarrator(),
+            modelManager = null,
+            snapshotStore = store,
+            vectorStore = vectorStore,
+        )
+
+        buildCharacter(vm)
+        advanceUntilIdle()
+
+        vm.onQuickActionSelected(ActionType.ATTACK)
+        vm.onPendingActionChange("Attack the custodian.")
+        vm.onSubmitAction()
+        advanceUntilIdle()
+
+        val results = vectorStore.search(MemoryQuery(text = "custodian attack"))
+        assertTrue(results.isEmpty(), "Without a named target, no memory entry is produced.")
+        assertNull(vm.storyState.value.validationMessage, "Turn must complete without a validation error.")
+    }
+
+    @Test
+    fun sneakActionDoesNotStoreMemory() = runTest {
+        val store = InMemoryGameSnapshotStore()
+        val vectorStore = InMemoryVectorStore()
+        val vm = KataribeNanoAppViewModel(
+            localNarrator = FakeLocalNarrator(),
+            modelManager = null,
+            snapshotStore = store,
+            vectorStore = vectorStore,
+        )
+
+        buildCharacter(vm)
+        advanceUntilIdle()
+
+        vm.onQuickActionSelected(ActionType.SNEAK)
+        vm.onPendingActionChange("Slip past the custodian unnoticed.")
+        vm.onSubmitAction()
+        advanceUntilIdle()
+
+        val results = vectorStore.search(MemoryQuery(text = "custodian sneak"))
+        assertTrue(results.isEmpty(), "SNEAK action must not store any memory.")
     }
 
     private fun viewModel(store: GameSnapshotStore): KataribeNanoAppViewModel =

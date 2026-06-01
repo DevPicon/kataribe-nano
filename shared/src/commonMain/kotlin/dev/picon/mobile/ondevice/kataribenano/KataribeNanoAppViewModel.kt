@@ -12,11 +12,19 @@ import dev.picon.mobile.ondevice.kataribenano.game.model.GameSnapshot
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.engine.LocalModelManager
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.DefaultLocalModels
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.ModelReadinessState
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.DeterministicMemoryExtractionEngine
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.DeterministicRetrievalEngine
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.FakeEmbeddingStrategy
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.VectorStore
+import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryExtractionRequest
+import dev.picon.mobile.ondevice.kataribenano.memory.model.VectorStoreItem
+import dev.picon.mobile.ondevice.kataribenano.memory.store.InMemoryVectorStore
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.LocalNarrator
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.NarrationOrchestrator
 import dev.picon.mobile.ondevice.kataribenano.persistence.GameSnapshotStore
 import dev.picon.mobile.ondevice.kataribenano.persistence.InMemoryGameSnapshotStore
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
+import dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionResult
 import dev.picon.mobile.ondevice.kataribenano.ui.model.CharacterCreationUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.model.ModelSetupUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.model.StoryUiState
@@ -31,12 +39,17 @@ class KataribeNanoAppViewModel(
     private val localNarrator: LocalNarrator,
     private val modelManager: LocalModelManager?,
     private val snapshotStore: GameSnapshotStore = InMemoryGameSnapshotStore(),
+    private val vectorStore: VectorStore = InMemoryVectorStore(),
 ) : ViewModel() {
 
     private val defaultModel = DefaultLocalModels.gemma4E2B
     private val diceEngine = DefaultDiceEngine()
     private val actionResolver = DefaultActionResolver(diceEngine)
-    private val narrationOrchestrator = NarrationOrchestrator(narrator = localNarrator)
+    private val memoryExtractionEngine = DeterministicMemoryExtractionEngine()
+    private val narrationOrchestrator = NarrationOrchestrator(
+        narrator = localNarrator,
+        retrievalEngine = DeterministicRetrievalEngine(store = vectorStore),
+    )
 
     private val _navigationState = MutableStateFlow(KataribeNanoNavigationState())
     val navigationState: StateFlow<KataribeNanoNavigationState> = _navigationState.asStateFlow()
@@ -216,14 +229,34 @@ class KataribeNanoAppViewModel(
                 narrationOrchestrator = narrationOrchestrator,
             ).copy(isGeneratingNarration = false)
             _storyState.value = nextState
-            // Autosave only after a fully completed turn (no validation errors, storyLog updated).
+            // Autosave and memory extraction only after a fully completed turn.
             if (nextState.validationMessage == null) {
+                nextState.latestResolution?.let { storeMemories(it, nextState) }
                 saveSnapshot()
             }
         }
     }
 
     // — Private helpers —
+
+    private suspend fun storeMemories(resolution: SceneResolutionResult, state: StoryUiState) {
+        val entries = memoryExtractionEngine.extract(
+            MemoryExtractionRequest(
+                resolution = resolution,
+                character = _characterCreationState.value.createdCharacter,
+                recapState = state.recapState,
+            ),
+        )
+        if (entries.isNotEmpty()) {
+            val items = entries.map { entry ->
+                VectorStoreItem(
+                    entry = entry,
+                    embedding = FakeEmbeddingStrategy.computeFor(entry.content),
+                )
+            }
+            vectorStore.upsertAll(items)
+        }
+    }
 
     private suspend fun restoreFromSnapshot() {
         val snapshot = snapshotStore.load() ?: return

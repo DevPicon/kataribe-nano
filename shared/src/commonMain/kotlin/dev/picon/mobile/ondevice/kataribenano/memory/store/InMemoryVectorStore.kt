@@ -5,6 +5,8 @@ import dev.picon.mobile.ondevice.kataribenano.memory.engine.MemoryTokenizer
 import dev.picon.mobile.ondevice.kataribenano.memory.engine.VectorStore
 import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryEntry
 import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryQuery
+import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievalExplanation
+import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievalMode
 import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievedMemory
 import dev.picon.mobile.ondevice.kataribenano.memory.model.VectorStoreItem
 
@@ -57,15 +59,36 @@ class InMemoryVectorStore : VectorStore {
         return _items.values
             .filter { matchesFilters(query, it.entry) }
             .mapNotNull { item ->
-                val score = if (queryEmbedding != null) {
-                    val semScore = CosineSimilarity.compute(queryEmbedding, item.embedding).coerceAtLeast(0f)
-                    val kwScore = keywordScore(query.text, item.entry)
-                    semScore * HybridScoringWeights.SEMANTIC_WEIGHT + kwScore * HybridScoringWeights.KEYWORD_WEIGHT
-                } else {
-                    keywordScore(query.text, item.entry)
+                val mode = when {
+                    queryEmbedding == null -> RetrievalMode.KEYWORD_ONLY
+                    queryEmbedding.dimensions != item.embedding.dimensions -> RetrievalMode.SEMANTIC_FALLBACK_KEYWORD
+                    else -> RetrievalMode.HYBRID
                 }
-                if (score > 0f) RetrievedMemory(entry = item.entry, relevanceScore = score)
-                else null
+                val semScore: Float
+                val kwScore: Float
+                val score: Float
+                if (queryEmbedding != null) {
+                    semScore = CosineSimilarity.compute(queryEmbedding, item.embedding).coerceAtLeast(0f)
+                    kwScore = keywordScore(query.text, item.entry)
+                    score = semScore * HybridScoringWeights.SEMANTIC_WEIGHT + kwScore * HybridScoringWeights.KEYWORD_WEIGHT
+                } else {
+                    semScore = 0f
+                    kwScore = keywordScore(query.text, item.entry)
+                    score = kwScore
+                }
+                if (score > 0f) {
+                    RetrievedMemory(
+                        entry = item.entry,
+                        relevanceScore = score,
+                        explanation = RetrievalExplanation(
+                            entryId = item.entry.id,
+                            keywordScore = kwScore,
+                            semanticScore = semScore,
+                            finalScore = score,
+                            mode = mode,
+                        ),
+                    )
+                } else null
             }
             .sortedByDescending { it.relevanceScore }
             .take(query.maxResults)

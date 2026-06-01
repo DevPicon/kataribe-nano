@@ -23,6 +23,7 @@ fun App(
         val modelSetupState by viewModel.modelSetupState.collectAsStateWithLifecycle()
         val characterCreationState by viewModel.characterCreationState.collectAsStateWithLifecycle()
         val storyState by viewModel.storyState.collectAsStateWithLifecycle()
+        val lastRetrievalDebug by viewModel.lastRetrievalDebug.collectAsStateWithLifecycle()
 
         KataribeNanoAppRoot(
             navigationState = navigationState,
@@ -47,6 +48,7 @@ fun App(
             onPendingActionChange = viewModel::onPendingActionChange,
             onQuickActionSelected = viewModel::onQuickActionSelected,
             onSubmitAction = viewModel::onSubmitAction,
+            lastRetrievalDebug = lastRetrievalDebug,
         )
     }
 }

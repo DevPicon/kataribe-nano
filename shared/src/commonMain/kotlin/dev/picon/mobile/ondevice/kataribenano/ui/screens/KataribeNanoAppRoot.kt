@@ -33,9 +33,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
+import dev.picon.mobile.ondevice.kataribenano.DebugBuild
 import dev.picon.mobile.ondevice.kataribenano.app.navigation.AppScreen
 import dev.picon.mobile.ondevice.kataribenano.app.navigation.KataribeNanoNavigationState
 import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterClass
@@ -57,6 +60,7 @@ import dev.picon.mobile.ondevice.kataribenano.ui.components.TerminalButton
 import dev.picon.mobile.ondevice.kataribenano.ui.components.TerminalButtonTone
 import dev.picon.mobile.ondevice.kataribenano.ui.components.TerminalCard
 import dev.picon.mobile.ondevice.kataribenano.ui.components.TerminalInput
+import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievalExplanation
 import dev.picon.mobile.ondevice.kataribenano.ui.model.CharacterCreationUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.model.MainMenuUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.model.ModelSetupUiState
@@ -88,6 +92,7 @@ fun KataribeNanoAppRoot(
     onPendingActionChange: (String) -> Unit,
     onQuickActionSelected: (ActionType) -> Unit,
     onSubmitAction: () -> Unit,
+    lastRetrievalDebug: List<RetrievalExplanation> = emptyList(),
     modifier: Modifier = Modifier,
 ) {
     val mainMenuState = MainMenuUiState(
@@ -124,6 +129,7 @@ fun KataribeNanoAppRoot(
             AppScreen.STORY_GAMEPLAY -> StoryGameplayScreen(
                 state = storyState,
                 currentCharacter = currentCharacter,
+                lastRetrievalDebug = lastRetrievalDebug,
                 onActionChange = onPendingActionChange,
                 onQuickActionSelected = onQuickActionSelected,
                 onSubmitAction = onSubmitAction,
@@ -559,6 +565,7 @@ private fun CharacterCreationSheetContent(
 private fun StoryGameplayScreen(
     state: StoryUiState,
     currentCharacter: PlayerCharacter?,
+    lastRetrievalDebug: List<RetrievalExplanation>,
     onActionChange: (String) -> Unit,
     onQuickActionSelected: (ActionType) -> Unit,
     onSubmitAction: () -> Unit,
@@ -567,6 +574,8 @@ private fun StoryGameplayScreen(
 ) {
     var isDossierOpen by remember { mutableStateOf(false) }
     var isPromptSheetOpen by remember { mutableStateOf(false) }
+    var isLoreDebugOpen by remember { mutableStateOf(false) }
+    val clipboardManager = LocalClipboardManager.current
 
     Column(modifier = modifier.imePadding()) {
         Row(
@@ -675,6 +684,13 @@ private fun StoryGameplayScreen(
             onSubmitAction = onSubmitAction,
             onOpenDossier = { isDossierOpen = true },
             onOpenPromptPreview = { isPromptSheetOpen = true },
+            onOpenLoreDebug = if (DebugBuild.enabled) { { isLoreDebugOpen = true } } else null,
+            onCopyStoryLog = if (DebugBuild.enabled) {
+                {
+                    val logText = state.storyLog.joinToString("\n---\n") { it.text }
+                    clipboardManager.setText(AnnotatedString(logText))
+                }
+            } else null,
         )
     }
 
@@ -700,6 +716,29 @@ private fun StoryGameplayScreen(
             PromptPreviewSheetContent(
                 prompt = state.latestPrompt,
                 onDismiss = { isPromptSheetOpen = false },
+                onCopyPrompt = if (DebugBuild.enabled) {
+                    { clipboardManager.setText(AnnotatedString(state.latestPrompt)) }
+                } else null,
+            )
+        }
+    }
+
+    if (DebugBuild.enabled && isLoreDebugOpen) {
+        ModalBottomSheet(
+            onDismissRequest = { isLoreDebugOpen = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp),
+        ) {
+            LoreDebugSheetContent(
+                entries = lastRetrievalDebug,
+                onDismiss = { isLoreDebugOpen = false },
+                onCopyLore = {
+                    val text = lastRetrievalDebug.joinToString("\n---\n") { ex ->
+                        "[${ex.entryId}] (${ex.mode})\n" +
+                            "keyword=${ex.keywordScore} | semantic=${ex.semanticScore} | final=${ex.finalScore}"
+                    }
+                    clipboardManager.setText(AnnotatedString(text))
+                },
             )
         }
     }
@@ -758,6 +797,8 @@ private fun DeclareActionSection(
     onSubmitAction: () -> Unit,
     onOpenDossier: () -> Unit,
     onOpenPromptPreview: () -> Unit,
+    onOpenLoreDebug: (() -> Unit)? = null,
+    onCopyStoryLog: (() -> Unit)? = null,
 ) {
     TerminalCard(
         modifier = Modifier
@@ -826,6 +867,22 @@ private fun DeclareActionSection(
                     tone = TerminalButtonTone.SECONDARY,
                 ) {
                     Text("PROMPT")
+                }
+                if (onOpenLoreDebug != null) {
+                    TerminalButton(
+                        onClick = onOpenLoreDebug,
+                        tone = TerminalButtonTone.SECONDARY,
+                    ) {
+                        Text("LORE")
+                    }
+                }
+                if (onCopyStoryLog != null) {
+                    TerminalButton(
+                        onClick = onCopyStoryLog,
+                        tone = TerminalButtonTone.SECONDARY,
+                    ) {
+                        Text("COPY LOG")
+                    }
                 }
             }
             TerminalButton(
@@ -919,6 +976,7 @@ private fun DossierSheetContent(
 private fun PromptPreviewSheetContent(
     prompt: String,
     onDismiss: () -> Unit,
+    onCopyPrompt: (() -> Unit)? = null,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
@@ -928,8 +986,16 @@ private fun PromptPreviewSheetContent(
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
+                if (onCopyPrompt != null) {
+                    TerminalButton(
+                        onClick = onCopyPrompt,
+                        tone = TerminalButtonTone.SECONDARY,
+                    ) {
+                        Text("COPY PROMPT")
+                    }
+                }
                 TerminalButton(
                     onClick = onDismiss,
                     tone = TerminalButtonTone.SECONDARY,
@@ -967,6 +1033,82 @@ private fun PromptPreviewSheetContent(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
+                }
+            }
+        }
+        item {
+            Spacer(modifier = Modifier.height(ArcaneTheme.spacing.medium))
+        }
+    }
+}
+
+@Composable
+private fun LoreDebugSheetContent(
+    entries: List<RetrievalExplanation>,
+    onDismiss: () -> Unit,
+    onCopyLore: () -> Unit,
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(ArcaneTheme.spacing.large),
+        verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.large),
+    ) {
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                TerminalButton(
+                    onClick = onCopyLore,
+                    tone = TerminalButtonTone.SECONDARY,
+                ) {
+                    Text("COPY LORE")
+                }
+                TerminalButton(
+                    onClick = onDismiss,
+                    tone = TerminalButtonTone.SECONDARY,
+                ) {
+                    Text("CLOSE")
+                }
+            }
+        }
+        item {
+            TerminalCard(
+                headlineContent = {
+                    Text(
+                        text = "[LORE DEBUG]",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                },
+                supportingContent = {
+                    Text(
+                        text = "Retrieval explanations from the last resolved action.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+            ) {
+                if (entries.isEmpty()) {
+                    Text(
+                        text = "No lore retrieved. Resolve an action to see retrieval results.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    entries.forEach { ex ->
+                        Spacer(modifier = Modifier.height(ArcaneTheme.spacing.small))
+                        Text(
+                            text = "[${ex.entryId}]  ${ex.mode}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Text(
+                            text = "keyword=${ex.keywordScore}  semantic=${ex.semanticScore}  final=${ex.finalScore}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
                 }
             }
         }

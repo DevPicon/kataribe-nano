@@ -6,6 +6,7 @@ import dev.picon.mobile.ondevice.kataribenano.game.model.GameSnapshot
 import dev.picon.mobile.ondevice.kataribenano.game.model.RecapAdmissionFilter
 import dev.picon.mobile.ondevice.kataribenano.game.model.RecapEntry
 import dev.picon.mobile.ondevice.kataribenano.game.model.RecapState
+import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievedMemory
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.LocalNarrationException
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.NarrationOrchestrator
 import dev.picon.mobile.ondevice.kataribenano.story.engine.SceneTargetResolver
@@ -27,6 +28,7 @@ data class StoryUiState(
     val actionInput: String = "",
     val latestResolution: SceneResolutionResult? = null,
     val latestPrompt: String = "",
+    val lastRetrievedLore: List<RetrievedMemory> = emptyList(),
     val validationMessage: String? = null,
     val isGeneratingNarration: Boolean = false,
     val recapState: RecapState = RecapState(),
@@ -140,6 +142,7 @@ data class StoryUiState(
             storyLog = updatedLog,
             latestResolution = resolution,
             latestPrompt = narration.prompt,
+            lastRetrievedLore = narration.retrievedLore,
             actionInput = "",
             validationMessage = null,
             recapState = updatedRecapState,

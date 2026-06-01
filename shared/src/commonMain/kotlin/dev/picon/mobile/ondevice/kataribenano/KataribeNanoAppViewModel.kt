@@ -19,6 +19,7 @@ import dev.picon.mobile.ondevice.kataribenano.memory.engine.EmbeddingStrategy
 import dev.picon.mobile.ondevice.kataribenano.memory.engine.MemoryExtractionEngine
 import dev.picon.mobile.ondevice.kataribenano.memory.engine.VectorStore
 import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryExtractionRequest
+import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievalExplanation
 import dev.picon.mobile.ondevice.kataribenano.memory.model.VectorStoreItem
 import dev.picon.mobile.ondevice.kataribenano.memory.store.InMemoryVectorStore
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.LocalNarrator
@@ -67,6 +68,9 @@ class KataribeNanoAppViewModel(
 
     private val _storyState = MutableStateFlow(StoryUiState.createMock())
     val storyState: StateFlow<StoryUiState> = _storyState.asStateFlow()
+
+    private val _lastRetrievalDebug = MutableStateFlow<List<RetrievalExplanation>>(emptyList())
+    val lastRetrievalDebug: StateFlow<List<RetrievalExplanation>> = _lastRetrievalDebug.asStateFlow()
 
     init {
         viewModelScope.launch {
@@ -232,6 +236,7 @@ class KataribeNanoAppViewModel(
                 narrationOrchestrator = narrationOrchestrator,
             ).copy(isGeneratingNarration = false)
             _storyState.value = nextState
+            _lastRetrievalDebug.value = nextState.lastRetrievedLore.mapNotNull { it.explanation }
             // Autosave and memory extraction only after a fully completed turn.
             if (nextState.validationMessage == null) {
                 nextState.latestResolution?.let { storeMemories(it, nextState) }

@@ -51,7 +51,7 @@ class NarrationOrchestrator(
         )
         val output = narrator.narrate(narrationInput)
 
-        return output.copy(prompt = prompt)
+        return output.copy(prompt = prompt, retrievedLore = retrievedLore)
     }
 
     /**

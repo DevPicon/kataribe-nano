@@ -3243,6 +3243,68 @@ mismatch (both non-null, different values) discards the snapshot and initializes
 
 ---
 
+### Task 035A — Embedding Strategy Review Fixes
+
+**Status:** Completed
+
+**Context:** Independent review of Task 035 returned PARTIAL. Core implementation was
+correct and scope-compliant, but four required fixes were identified before Task 036
+could proceed. The review highlighted undocumented bag-of-words semantics, a missing
+post-mismatch persistence test, a duplicate docs heading, and three independent
+copies of STOPWORDS approaching divergence risk.
+
+**Fixes applied:**
+
+**R1 — Token deduplication KDoc:**
+`DeterministicEmbeddingStrategy.computeFor()` KDoc updated to document that
+`MemoryTokenizer.tokenize()` returns a `Set<String>` — duplicate tokens are
+deduplicated, term frequency does not increase embedding weight, and token order does
+not affect the vector. KDoc also documents the forward compatibility risk: changing
+tokenization rules invalidates persisted snapshots even when `DIMENSIONS` is unchanged.
+
+**R2 — Post-mismatch persistence test:**
+`FileBackedVectorStoreTest` Scenario N (`dimensionMismatchDiscardThenUpsertWritesNewDimension`)
+added. Flow: store16 writes → store64 reads (discards, empty) → store64 upserts new item →
+store64B reads → sees only new item with `embeddingDimensions=64`, old item absent.
+
+**R3 — Duplicate heading fix:**
+`persistence-and-memory-notes.md` `### Upsert semantics and dimension metadata` (the Task 035
+addition) renamed to `### Embedding strategy and upsert flow (Task 035)`. No duplicate
+headings remain.
+
+**R4 — MemoryTokenizer extraction:**
+`MemoryTokenizer` created at `memory/engine/MemoryTokenizer.kt` as an `internal object`.
+`InMemoryVectorStore`, `FileBackedVectorStore`, and `DeterministicEmbeddingStrategy` all
+delegate to `MemoryTokenizer.tokenize()`. The three independent STOPWORDS sets are removed.
+Task 036 must use `MemoryTokenizer.tokenize()` for query tokenization to prevent a fourth
+independent copy.
+
+**N1 — Unused import removed:**
+`FakeEmbeddingStrategy` import removed from `KataribeNanoAppViewModel.kt`.
+
+**N2 — Redundant test removed:**
+`normalizationIsStableAcrossCalls` removed from `DeterministicEmbeddingStrategyTest` — it
+was covered by `sameInputProducesSameVector` and added no new coverage.
+
+**N3 — All-stopwords zero vector asserted:**
+`allStopwordsInputProducesZeroVector` test added: asserts 64-dim, all values `0f`, all finite.
+`duplicateTokensProduceSameVectorAsSingleToken` test added: locks in `Set` deduplication
+semantics so Task 036 authors can reason about token weighting.
+
+**Tests:**
+- `DeterministicEmbeddingStrategyTest`: +2 tests, -1 redundant test (net 14 → 15).
+- `FileBackedVectorStoreTest`: +1 test (Scenario N, 14 total).
+
+**Verification:**
+- `./gradlew :shared:compileCommonMainKotlinMetadata` — BUILD SUCCESSFUL
+- `./gradlew :shared:testAndroidHostTest` — BUILD SUCCESSFUL
+
+**Dependencies:**
+- Task 035A depends on Task 035
+- Task 036 is now unblocked
+
+---
+
 ### Task 036 — Semantic Vector Retrieval
 
 **Status:** Planned

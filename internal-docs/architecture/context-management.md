@@ -1172,3 +1172,27 @@ context yield to these invariants.
   keyword scoring. It must be recalibrated when cosine similarity is introduced in
   Task 036 — cosine similarity operates on a [-1, +1] scale, not a keyword overlap
   count scale.
+
+- **Task 035A** — Embedding strategy review fixes. Closes all PARTIAL findings from
+  the Task 035 independent review before Task 036 begins.
+
+  **Changes:**
+  - `MemoryTokenizer` extracted to `memory/engine/MemoryTokenizer.kt` as a single
+    source of tokenization for `InMemoryVectorStore`, `FileBackedVectorStore`, and
+    `DeterministicEmbeddingStrategy`. Eliminates STOPWORDS divergence risk across
+    components. Task 036 must use `MemoryTokenizer.tokenize()` for query tokenization.
+  - `DeterministicEmbeddingStrategy` KDoc updated to document bag-of-words semantics:
+    `tokenize()` returns `Set<String>` — duplicates deduplicated, term frequency
+    irrelevant, order irrelevant. Changing tokenization invalidates persisted snapshots
+    even when dimension count is unchanged.
+  - `FileBackedVectorStoreTest` Scenario N: after a dimension mismatch initializes an
+    empty store, a subsequent `upsert()` overwrites the stale snapshot with the new
+    dimension. Verified that a fresh store instance sees only the new item.
+  - Duplicate `### Upsert semantics` heading in `persistence-and-memory-notes.md`
+    renamed to `### Embedding strategy and upsert flow (Task 035)`.
+  - Redundant `normalizationIsStableAcrossCalls` test removed (covered by
+    `sameInputProducesSameVector`).
+  - `allStopwordsInputProducesZeroVector` test added: asserts 64-dim zero vector for
+    all-stopword input, no NaN, no Infinity.
+  - `duplicateTokensProduceSameVectorAsSingleToken` test added: locks in Set semantics.
+  - Unused `FakeEmbeddingStrategy` import removed from `KataribeNanoAppViewModel.kt`.

@@ -377,7 +377,7 @@ Writes are keyed by `MemoryEntry.id`. Upserting the same ID replaces the prior e
 and its embedding. This matches `InMemoryVectorStore` behavior. Retrieval parity between
 both stores is verified by `FileBackedVectorStoreTest` scenario G.
 
-### Upsert semantics and dimension metadata
+### Embedding strategy and upsert flow (Task 035)
 
 The serialized snapshot schema (Task 035) is:
 
@@ -432,3 +432,35 @@ When wiring `FileBackedVectorStore` for a platform, pass
 dimension mismatches (e.g., from a prior session using fake embeddings) are detected
 at load time and the store is safely re-initialized rather than serving vectors of
 the wrong shape to future cosine similarity search.
+
+### Token deduplication and term frequency
+
+`DeterministicEmbeddingStrategy` tokenizes via `MemoryTokenizer.tokenize()`, which
+returns a `Set<String>`. Duplicate tokens are deduplicated — "Seraphine Seraphine"
+produces an identical vector to "Seraphine". Term frequency does not increase
+embedding weight. Token order is also irrelevant (bag-of-words). This is intentional
+for deterministic MVP behavior and ensures vector stability across paraphrased inputs.
+
+**Forward compatibility:** Changing the tokenization rules (stopwords, minimum length,
+Set vs Bag) will produce different vector values for the same text, invalidating
+persisted `FileBackedVectorStore` snapshots even when the dimension count is unchanged.
+Any such change requires a strategy version bump or a store invalidation step.
+
+## Shared Tokenizer (Task 035A complete)
+
+`MemoryTokenizer` (`memory/engine/MemoryTokenizer.kt`) is the single source of truth
+for tokenization across the retrieval and embedding pipeline. All tokenization in
+`InMemoryVectorStore`, `FileBackedVectorStore`, and `DeterministicEmbeddingStrategy`
+delegates to `MemoryTokenizer.tokenize()`. This eliminates the risk of STOPWORDS
+divergence between components.
+
+**Rules (canonical):**
+- Lowercase the input.
+- Split on runs of non-alphanumeric characters.
+- Drop tokens shorter than 3 characters.
+- Remove stopwords (36 English function words).
+- Return `Set<String>` — duplicates deduplicated, order-independent.
+
+Task 036 (semantic retrieval) must not introduce independent tokenization. Any query
+tokenization during cosine similarity lookup must also use `MemoryTokenizer.tokenize()`
+to ensure scoring vocabulary matches embedding vocabulary.

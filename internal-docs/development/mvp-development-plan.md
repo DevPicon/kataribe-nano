@@ -1540,12 +1540,18 @@ fix character creation UX so the seal action is clearly communicated.
 
 ### Task 022 — iOS Real LiteRT-LM Validation
 
-**Status: Blocked**
+**Status: Partial**
 
-**Blocker**: Native LiteRT-LM iOS framework/bridge not linked. Real inference
-cannot execute until the bridge is available. See
-`internal-docs/testing/ios-litert-validation.md` for full evidence and unblock
-requirements.
+**Note**: The original blocker (bridge not linked) was resolved by Task 022C.
+Real-device iOS inference was confirmed in Task 040A (blank-response logging was
+added because the bridge was producing empty responses on device). The bridge,
+model load flow, prompt handoff, and narration path are all confirmed working.
+
+Formal timing data (SHA-256 verification time, model load time, generation time)
+and quality ratings were never recorded in the `ios-litert-validation.md`
+observations table. Task 022 is functionally accomplished but the validation
+document remains incomplete. Recording the timing data requires a physical device
+session with Xcode console filtering by `LiteRtRuntime`.
 
 **Goal**: Validate whether Gemma 4 E2B can realistically power Kataribe Nano
 gameplay on iOS. Confirm bridge/framework availability, real model load
@@ -1858,8 +1864,52 @@ platform constraints and findings from Task 022.
 - `./gradlew :shared:iosSimulatorArm64Test` (where available)
 
 **Implementation record**:
-- Implementation commit: TBD
-- Docs commit: TBD
+- Implementation commit: see below
+- Docs commit: see below
+
+**Findings after deep review (pre-implementation audit):**
+
+All 022B items except download progress were already implemented:
+
+| Item | Status |
+|---|---|
+| Main-thread safety | Already done — `withContext(Dispatchers.Default)` in `IosLiteRtModelManager` for all blocking ops |
+| Loading/progress UX | **Implemented in this task** — delegate-based NSURLSession download |
+| State survival (iOS lifecycle) | Already correct — `remember {}` in `ComposeUIViewController` survives background/foreground |
+| Explicit detect-vs-load flow | Already done — `IosLiteRtRuntime.detectLocalState()` + `checkReadinessState()` |
+| Bridge error UX | Already done — `UnlinkedLiteRtLmSessionFactory` and `BridgedLiteRtLmSessionFactory` error paths |
+| App responsiveness | Correct by design — SHA-256 and load run on Dispatchers.Default (background thread) |
+
+**Download progress implementation:**
+
+Replaced `NSURLSessionDownloadSource` (completion-handler approach, only 0% and 100% reported) with
+a delegate-based implementation using `NSURLSessionDownloadDelegateProtocol`:
+
+- `DownloadProgressDelegate` extends `platform.darwin.NSObject` and implements
+  `NSURLSessionDownloadDelegateProtocol` (note: NSObject is in `platform.darwin`, not
+  `platform.Foundation` in Kotlin/Native 2.3.21 iOS bindings)
+- `didWriteData` reports `totalBytesWritten / totalBytesExpectedToWrite` to `onProgress` when
+  `totalBytesExpectedToWrite > 0` (deterministic); progress is suppressed when Content-Length is absent
+- `didFinishDownloadingToURL` moves the file and sets the result before signaling
+- `didCompleteWithError` signals the semaphore in both success and failure paths
+- Session is created with `NSURLSession.sessionWithConfiguration(configuration:delegate:delegateQueue:)`;
+  invalidated after semaphore unblocks
+
+The UI `LinearProgressIndicator` was already wired to show determinate progress when
+`state.downloadProgress != null` and indeterminate when null — no UI changes needed.
+
+**New test:** `downloadForwardsProgressCallbackToCaller` in `IosModelDownloadTest.kt`
+
+**Verification:**
+- `./gradlew :shared:compileKotlinIosArm64` → BUILD SUCCESSFUL
+- `./gradlew :shared:compileCommonMainKotlinMetadata` → BUILD SUCCESSFUL
+- `./gradlew :shared:testAndroidHostTest` → BUILD SUCCESSFUL
+- `./gradlew :androidApp:assembleRelease` → BUILD SUCCESSFUL
+
+**Manual validation items:**
+- [ ] Download 2.4 GB model on device and observe `LinearProgressIndicator` advancing with percentage
+- [ ] Verify progress is deterministic when server sends Content-Length (standard HTTPS)
+- [ ] Confirm SHA-256 + load flow still completes after delegate-based download
 
 ### Task 023 — TerminalComponents Refactor
 

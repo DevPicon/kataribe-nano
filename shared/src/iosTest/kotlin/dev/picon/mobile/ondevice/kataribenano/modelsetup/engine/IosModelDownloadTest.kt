@@ -125,6 +125,18 @@ class IosModelDownloadTest {
     }
 
     @Test
+    fun downloadForwardsProgressCallbackToCaller() {
+        val modelsDir = createTempModelsDirectory("progress-callback")
+        val received = mutableListOf<Float>()
+        val downloader = IosModelDownloader(modelsDir, FakeIosModelDownloadSource("data"))
+
+        downloader.download(testDescriptor()) { progress -> received.add(progress) }
+
+        assertTrue(received.isNotEmpty(), "onProgress must be called at least once.")
+        assertTrue(received.all { it in 0.0f..1.0f }, "All progress values must be in [0, 1].")
+    }
+
+    @Test
     fun existingModelFileSkipsDownloadSource() {
         val modelsDir = createTempModelsDirectory("guard-existing")
         val descriptor = testDescriptor()

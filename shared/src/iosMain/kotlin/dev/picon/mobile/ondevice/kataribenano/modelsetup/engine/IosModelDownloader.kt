@@ -3,16 +3,22 @@
 package dev.picon.mobile.ondevice.kataribenano.modelsetup.engine
 
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.LocalModelDescriptor
+import platform.Foundation.NSError
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSHTTPURLResponse
 import platform.Foundation.NSURLRequest
 import platform.Foundation.NSURLSession
+import platform.Foundation.NSURLSessionConfiguration
+import platform.Foundation.NSURLSessionDownloadDelegateProtocol
+import platform.Foundation.NSURLSessionDownloadTask
+import platform.Foundation.NSURLSessionTask
 import platform.Foundation.NSURL
-import platform.Foundation.downloadTaskWithRequest
 import platform.darwin.DISPATCH_TIME_FOREVER
 import platform.darwin.dispatch_semaphore_create
 import platform.darwin.dispatch_semaphore_signal
+import platform.darwin.dispatch_semaphore_t
 import platform.darwin.dispatch_semaphore_wait
+import platform.darwin.NSObject
 
 internal interface IosModelDownloadSource {
     fun fetchToFile(
@@ -98,10 +104,10 @@ internal class IosModelDownloader(
     ) : RuntimeException(message, cause)
 }
 
-// Downloads the file at the given URL synchronously using NSURLSessionDownloadTask.
-// The completion handler moves the temporary file to destinationPath, then signals the
-// dispatch semaphore so the calling thread can unblock. Task 022B should replace this
-// with a streaming NSURLSessionDownloadTask delegate approach that reports byte-level progress.
+// Downloads the file at the given URL using NSURLSession with a delegate so that
+// byte-level progress is reported via onProgress(0.0f..1.0f) as the download proceeds.
+// Progress is deterministic when the server returns a Content-Length header, and
+// suppressed (no intermediate callbacks) otherwise.
 private class NSURLSessionDownloadSource : IosModelDownloadSource {
     override fun fetchToFile(
         url: String,
@@ -110,33 +116,79 @@ private class NSURLSessionDownloadSource : IosModelDownloadSource {
     ): IosDownloadResult {
         val nsUrl = NSURL.URLWithString(url)
             ?: return IosDownloadResult(statusCode = 0, contentLength = -1L, success = false)
-        val request = NSURLRequest(uRL = nsUrl)
         val semaphore = dispatch_semaphore_create(0L)
             ?: return IosDownloadResult(statusCode = 0, contentLength = -1L, success = false)
-        var statusCode = 0
-        var contentLength = -1L
-        var success = false
-        onProgress(0.0f)
-        NSURLSession.sharedSession.downloadTaskWithRequest(request) { tempUrl, response, _ ->
-            val http = response as? NSHTTPURLResponse
-            statusCode = http?.statusCode?.toInt() ?: 0
-            contentLength = http?.expectedContentLength ?: -1L
-            if (tempUrl != null && statusCode == 200) {
-                NSFileManager.defaultManager.removeItemAtPath(destinationPath, error = null)
-                success = NSFileManager.defaultManager.moveItemAtPath(
-                    srcPath = tempUrl.path.orEmpty(),
-                    toPath = destinationPath,
-                    error = null,
-                )
-            }
-            dispatch_semaphore_signal(semaphore)
-        }.resume()
-        dispatch_semaphore_wait(semaphore, DISPATCH_TIME_FOREVER)
-        if (success) onProgress(1.0f)
-        return IosDownloadResult(
-            statusCode = statusCode,
-            contentLength = contentLength,
-            success = success,
+
+        val delegate = DownloadProgressDelegate(
+            destinationPath = destinationPath,
+            onProgress = onProgress,
+            semaphore = semaphore,
         )
+        val session = NSURLSession.sessionWithConfiguration(
+            configuration = NSURLSessionConfiguration.defaultSessionConfiguration,
+            delegate = delegate,
+            delegateQueue = null,
+        )
+        session.downloadTaskWithRequest(NSURLRequest(uRL = nsUrl)).resume()
+        dispatch_semaphore_wait(semaphore, DISPATCH_TIME_FOREVER)
+        session.finishTasksAndInvalidate()
+        return delegate.result
+    }
+}
+
+// NSURLSession delegate that moves the completed download to its final path, reports
+// byte-level progress while downloading, and signals the semaphore on task completion
+// (both success and failure paths). The caller blocks on the semaphore until signaled.
+private class DownloadProgressDelegate(
+    private val destinationPath: String,
+    private val onProgress: (Float) -> Unit,
+    private val semaphore: dispatch_semaphore_t,
+) : NSObject(), NSURLSessionDownloadDelegateProtocol {
+
+    var result = IosDownloadResult(statusCode = 0, contentLength = -1L, success = false)
+
+    override fun URLSession(
+        session: NSURLSession,
+        downloadTask: NSURLSessionDownloadTask,
+        didFinishDownloadingToURL: NSURL,
+    ) {
+        val response = downloadTask.response as? NSHTTPURLResponse
+        val statusCode = response?.statusCode?.toInt() ?: 0
+        val contentLength = response?.expectedContentLength ?: -1L
+        val success = if (statusCode == 200) {
+            val fileManager = NSFileManager.defaultManager
+            fileManager.removeItemAtPath(destinationPath, error = null)
+            fileManager.moveItemAtPath(
+                srcPath = didFinishDownloadingToURL.path.orEmpty(),
+                toPath = destinationPath,
+                error = null,
+            )
+        } else {
+            false
+        }
+        result = IosDownloadResult(statusCode, contentLength, success)
+    }
+
+    override fun URLSession(
+        session: NSURLSession,
+        downloadTask: NSURLSessionDownloadTask,
+        didWriteData: Long,
+        totalBytesWritten: Long,
+        totalBytesExpectedToWrite: Long,
+    ) {
+        if (totalBytesExpectedToWrite > 0) {
+            onProgress(totalBytesWritten.toFloat() / totalBytesExpectedToWrite.toFloat())
+        }
+    }
+
+    // Called on both success (error == null, after didFinishDownloadingToURL) and failure
+    // (error != null, didFinishDownloadingToURL not called). Signal the semaphore in both
+    // cases so the caller unblocks regardless of outcome.
+    override fun URLSession(
+        session: NSURLSession,
+        task: NSURLSessionTask,
+        didCompleteWithError: NSError?,
+    ) {
+        dispatch_semaphore_signal(semaphore)
     }
 }

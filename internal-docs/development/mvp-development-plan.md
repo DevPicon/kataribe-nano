@@ -1806,7 +1806,7 @@ without auto-loading after download.
 
 ### Task 022B — iOS Runtime/UX Hardening
 
-**Status: Pending**
+**Status: Completed**
 
 **Goal**: Apply hardening derived from iOS real-device validation findings.
 Mirror the improvements made in Task 021B for Android, adapted for iOS
@@ -1899,10 +1899,18 @@ The UI `LinearProgressIndicator` was already wired to show determinate progress 
 - `./gradlew :shared:testAndroidHostTest` → BUILD SUCCESSFUL
 - `./gradlew :androidApp:assembleRelease` → BUILD SUCCESSFUL
 
-**Manual validation items:**
-- [ ] Download 2.4 GB model on device and observe `LinearProgressIndicator` advancing with percentage
-- [ ] Verify progress is deterministic when server sends Content-Length (standard HTTPS)
-- [ ] Confirm SHA-256 + load flow still completes after delegate-based download
+**Manual validation results (physical device):**
+- [x] `LinearProgressIndicator` advances with real percentage during 2.4 GB download — confirmed
+- [x] Progress is deterministic (server returns Content-Length over standard HTTPS) — confirmed
+- [x] SHA-256 + load flow completes after delegate-based download — confirmed
+
+**Post-validation fix:** `LiteRtSwiftBridgeSession.shutdown()` — reversed nil order
+(`conversation = nil` before `engine = nil`) to prevent `EXC_BAD_ACCESS` in
+`Conversation.deinit` when the user taps DELETE MODEL after a session has been loaded.
+The conversation C handle is owned by the engine at the native level; freeing it before
+the engine avoids a double-free on the already-invalidated handle.
+
+Commit: a601a4a — `fix(ios): free conversation handle before engine in shutdown()`
 
 ### Task 023 — TerminalComponents Refactor
 

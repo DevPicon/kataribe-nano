@@ -1540,18 +1540,11 @@ fix character creation UX so the seal action is clearly communicated.
 
 ### Task 022 — iOS Real LiteRT-LM Validation
 
-**Status: Partial**
+**Status: Completed**
 
-**Note**: The original blocker (bridge not linked) was resolved by Task 022C.
-Real-device iOS inference was confirmed in Task 040A (blank-response logging was
-added because the bridge was producing empty responses on device). The bridge,
-model load flow, prompt handoff, and narration path are all confirmed working.
-
-Formal timing data (SHA-256 verification time, model load time, generation time)
-and quality ratings were never recorded in the `ios-litert-validation.md`
-observations table. Task 022 is functionally accomplished but the validation
-document remains incomplete. Recording the timing data requires a physical device
-session with Xcode console filtering by `LiteRtRuntime`.
+Real-device iOS inference was validated on a physical iOS device. All readiness
+gates were met. The validation document `ios-litert-validation.md` is complete
+with recorded timing data and narration quality observations.
 
 **Goal**: Validate whether Gemma 4 E2B can realistically power Kataribe Nano
 gameplay on iOS. Confirm bridge/framework availability, real model load
@@ -1611,20 +1604,20 @@ If the native LiteRT-LM iOS bridge/framework is not yet linked:
 - Implementation commit: 9d66cbf — `feat(inference): add timing instrumentation to iOS LiteRT runtime and narrator`
 - Docs commit: 88c387e — `docs(testing): add iOS LiteRT validation — Task 022 BLOCKED`
 
+**Recorded results** (physical iOS device, Gemma 4 E2B):
+- SHA-256 verification: 120,618ms (~2 min) — dominant phase; above estimate
+- session.load(): 201ms — cacheDir optimization (Task 022D) in effect
+- Generation: 4,913–5,882ms across 4 successful turns
+- Empty response on turn 5 (1,860ms — quick failure, not a timeout)
+- Quality rate: 4/5 = 80% — meets ≥70% gate
+- iOS is ready for cross-platform performance tuning
+
 **Task relationships**:
-- Task 022 = real iOS LiteRT validation (this task) — **BLOCKED** (bridge linked by 022C; real-device validation still pending)
+- Task 022 = real iOS LiteRT validation (this task) — **Completed**
 - Task 022A = in-app iOS model download flow — **Completed**
-- Task 022B = iOS runtime and UX hardening — may proceed for non-inference items
+- Task 022B = iOS runtime and UX hardening — **Completed**
 - Task 022C = link iOS LiteRT-LM Swift API — **Completed**
 - Task 022D = iOS model load performance guardrails — **Completed**
-
-**Completion note**: Validation was executed via code analysis. The native
-LiteRT-LM iOS framework is not linked in `iosApp.xcodeproj` or
-`shared/build.gradle.kts`. The `UnlinkedLiteRtLmSessionFactory` placeholder
-correctly isolates the missing bridge. Timing instrumentation was added to
-`IosLiteRtRuntime` and `IosLiteRtLocalNarrator` matching Android's pattern.
-The full validation procedure and unblock requirements are documented in
-`internal-docs/testing/ios-litert-validation.md`.
 
 ### Task 022D — iOS Model Load Performance Guardrails
 

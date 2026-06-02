@@ -105,31 +105,45 @@ idevicesyslog | grep "LiteRtRuntime\|LiteRtNarrator"
 15. Record generation time from Xcode console after narration returns.
 16. Repeat for 3–5 actions across different action types.
 
-## Observations to Record (for future execution)
+## Recorded Observations
 
-For each narration attempt:
+### Model Load (physical device — first cold launch after cacheDir change)
 
-| Field                 | Value |
-|-----------------------|-------|
-| Action type           |       |
-| Prompt length (chars) |       |
-| Generation time (ms)  |       |
-| Output length (chars) |       |
-| Quality rating        | Good / Acceptable / Poor |
-| Notes                 |       |
+| Phase                  | Actual (ms) | Notes                                  |
+|------------------------|-------------|----------------------------------------|
+| File stat              | 0           |                                        |
+| Size check             | 0           | 2,588,147,712 bytes — matched          |
+| SHA-256 verification   | 120,618     | ~2 minutes; dominant phase             |
+| Session factory create | 0           |                                        |
+| session.load()         | 201         | cacheDir optimization in effect        |
+| **Total prepare**      | **120,821** |                                        |
 
-## Expected Ranges (Hypothesis)
+### Narration Turns (airplane mode, 5 consecutive actions)
 
-Estimates based on Android CPU inference results for Gemma 4 E2B on mid-range
-ARM CPUs. Actual iOS values may differ based on device, thermal state, and
-any hardware acceleration.
+| Turn | Prompt (chars) | Time (ms) | Output (chars) | Quality    | Notes               |
+|------|----------------|-----------|----------------|------------|---------------------|
+| 1    | 1,994          | 4,913     | 459            | Acceptable |                     |
+| 2    | 1,973          | 5,353     | 514            | Acceptable |                     |
+| 3    | 1,987          | 5,238     | 483            | Acceptable |                     |
+| 4    | 2,005          | 5,882     | 548            | Acceptable |                     |
+| 5    | 2,059          | 1,860     | 0              | Poor       | Empty response — quick failure (not a timeout) |
 
-| Metric                     | Estimate       |
-|----------------------------|----------------|
-| SHA-256 verification time  | 5–15 seconds   |
-| Model load time            | 10–30 seconds  |
-| Narration generation time  | 15–60 seconds  |
-| Acceptable quality rate    | ≥70% of responses |
+**Success rate**: 4/5 turns produced output (80%). Meets ≥70% gate.
+
+## Expected Ranges vs. Actuals
+
+| Metric                     | Estimate          | Actual                           |
+|----------------------------|-------------------|----------------------------------|
+| SHA-256 verification time  | 5–15 seconds      | **120.6 seconds** (above estimate) |
+| Model load time (session)  | 10–30 seconds     | **0.2 seconds** (cacheDir hit)   |
+| Narration generation time  | 15–60 seconds     | **4.9–5.9 seconds** (well below) |
+| Acceptable quality rate    | ≥70% of responses | **80%** (4/5 turns; meets gate)  |
+
+Key findings:
+- SHA-256 dominates load time at ~2 minutes; estimate was too optimistic.
+- `session.load()` dropped from the 10–30s estimate to 201ms due to the Task 022D cacheDir fix.
+- Generation latency is substantially better than estimated (CPU inference is fast on Apple Silicon).
+- Empty response on turn 5 (1,860ms) was a quick failure, not a timeout or hang.
 
 ## Quality Evaluation Criteria
 
@@ -150,12 +164,11 @@ outcome, or hallucates game mechanics.
 
 ## Validation Status
 
-**Status: BRIDGE LINKED — real-device inference pending**
+**Status: COMPLETE**
 
-The LiteRT-LM Swift API is linked and the app builds successfully (Task 022C).
-The bridge code compiles and is wired into the KMP runtime. Real inference has
-not yet been executed — it requires a physical iOS device with the Gemma 4 E2B
-model file present.
+Real-device inference has been executed on a physical iOS device with the Gemma
+4 E2B model. All readiness gates have been met. iOS is ready for cross-platform
+tuning.
 
 ### Bridge integration summary (Task 022C)
 

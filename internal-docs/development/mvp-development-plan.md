@@ -3868,6 +3868,35 @@ less likely to overflow on narrow screens, clearer immediate meaning.
 
 ---
 
+### Task 040B — TerminalInput Letter-Reordering Fix
+
+**Status:** Completed. Commit: `432d10f`.
+
+**Goal:** Fix letter-reordering bug in the character name field (and action input field) when
+typing quickly or with predictive text / IME composition active.
+
+**Root cause:** `OutlinedTextField` was called with the `value: String` overload. On every
+recomposition triggered by a ViewModel state update, Compose received a plain `String` and had
+to guess where the cursor should be. The IME's composition buffer fell out of sync with the
+Compose cursor position, causing characters to appear out of order under fast input or predictive
+text.
+
+**Fix:** `TerminalInput` now manages a `TextFieldValue` internally via `remember { mutableStateOf(...) }`.
+The cursor and selection are preserved across ViewModel round-trips. When the external `value`
+changes (e.g. the ViewModel trims to a length limit), the cursor is reset to the end of the new
+string. The public API (`value: String`, `onValueChange: (String) -> Unit`) is unchanged —
+callers are unaffected.
+
+**File changed:** `shared/src/commonMain/.../ui/components/TerminalInput.kt`
+
+**Scope:** Applies to all `TerminalInput` usages: character name field (ModelSetup screen) and
+action input field (gameplay screen).
+
+**No device validation required** — the fix is a pure Compose cursor-preservation pattern with
+no logic or state change. Compose Multiplatform delivers the same behaviour on Android and iOS.
+
+---
+
 ### Task 041 — Cross-Platform Tuning
 
 **Status: Pending**
@@ -4006,28 +4035,35 @@ the current LiteRT-LM v0.12.0 Early Preview on both platforms.
 
 #### Sub-task E — SHA-256 Skip Strategy (design decision, no device required)
 
+**Status: Completed.**
+
 The iOS SHA-256 verification takes ~120 seconds on every LOAD MODEL tap. This is
 the dominant UX cost of model loading. Evaluate whether verification can be safely
 skipped on warm loads.
 
-**Conditions under which skip is safe:**
-1. The model file path is unchanged since last successful verification
-2. The file size matches `LocalModelDescriptor.expectedSizeBytes`
-3. The file's last-modified timestamp is unchanged (or a verification timestamp
-   was persisted on last success)
+**Decision: Implement — sidecar file approach.**
 
-**What to design:**
-- A lightweight verification cache: persist `{filePath, fileSize, lastModifiedMs,
-  verifiedAt}` after a successful SHA-256 check
-- On subsequent loads, skip SHA-256 if all three conditions hold
-- On mismatch (file replaced, size changed, timestamp newer), re-verify
+A small properties file (`<modelFilename>.verify`) is written alongside the model
+after a successful SHA-256 check. On subsequent `prepare()` calls, SHA-256 is
+skipped when all four conditions hold:
 
-**Scope constraint:** This is a design decision only. Implementation is a separate
-task if the approach is approved. No code changes in Task 041.
+1. Sidecar exists and is readable.
+2. `expectedSha256` in sidecar matches `modelDescriptor.sha256` (catches app updates
+   shipping a new descriptor).
+3. `fileSize` in sidecar matches current file size.
+4. `fileLastModifiedSec` in sidecar matches file's current `stat.st_mtime` seconds.
 
-**Acceptance criteria:**
-- Design described in `cross-platform-tuning-notes.md`
-- Decision recorded: implement now, defer to post-MVP, or reject with reason
+Full design, risk assessment, platform implementation notes, and expected UX impact
+documented in `internal-docs/testing/cross-platform-tuning-notes.md`.
+
+Implementation spawned as **Task 042**.
+
+**Why sidecar over SharedPreferences/UserDefaults:** No `expect/actual` needed —
+logic lives in each platform runtime where file I/O already happens. Self-cleaning
+on `deleteModelFile()`. No dependency added.
+
+**Acceptance criteria:** Met — design in `cross-platform-tuning-notes.md`,
+decision recorded as "implement now" with rationale.
 
 ---
 
@@ -4051,7 +4087,95 @@ task if the approach is approved. No code changes in Task 041.
 **Task relationships:**
 - Depends on: Task 021B, Task 022B (both completed)
 - Blocks: any further performance or streaming work
-- Sub-task E (SHA-256 skip) may spawn Task 042 if approved
+- Sub-task E (SHA-256 skip) spawned Task 042
+
+---
+
+### Task 042 — SHA-256 Verification Cache (Sidecar File)
+
+**Status: Pending**
+
+**Goal:** Eliminate the ~120-second SHA-256 wait on warm LOAD MODEL taps by
+persisting a verification sidecar after the first successful check. Subsequent
+`prepare()` calls skip SHA-256 when the sidecar confirms the file has not changed.
+
+**Background:** Designed in Task 041 Sub-task E. Full design rationale, risk
+assessment, and platform notes in
+`internal-docs/testing/cross-platform-tuning-notes.md`.
+
+**Approach:** Sidecar file at `<modelsDirectory>/<modelFilename>.verify`.
+
+Skip SHA-256 when all four conditions hold:
+1. Sidecar exists and is parseable.
+2. Sidecar `expectedSha256` matches `modelDescriptor.sha256`.
+3. Sidecar `fileSize` matches current file size.
+4. Sidecar `fileLastModifiedSec` matches current `stat.st_mtime` (seconds).
+
+If any condition fails, run full SHA-256 and rewrite the sidecar on success.
+If sidecar is unreadable, fall back to full verification silently — never block.
+
+**Sidecar format** (plain properties, no serialization dependency):
+```
+expectedSha256=<hex>
+fileSize=<bytes>
+fileLastModifiedSec=<unix seconds>
+verifiedAtMs=<unix ms, for logging>
+```
+
+#### Android changes (`AndroidLiteRtRuntime`)
+
+- In `prepare()`: before running SHA-256, attempt to read sidecar.
+  If valid, log skip and jump to VERIFIED state.
+  If invalid or missing, run SHA-256 as before, then write sidecar.
+- In `deleteModelFile()`: delete sidecar alongside model file.
+  `File(modelsDirectory, "${descriptor.localFilename}.verify").delete()` — no-op if absent.
+- `File.lastModified()` returns ms; store as `lastModifiedSec = lastModified() / 1000`.
+
+#### iOS changes (`IosLiteRtRuntime`)
+
+- `FileStatus` data class: add `lastModifiedSec: Long` (from `stat.st_mtimespec.tv_sec`).
+- In `prepare()`: same skip logic as Android.
+- In `deleteModelFile()`: `remove("$modelsDirectoryPath/${modelDescriptor.localFilename}.verify")` —
+  no-op if absent (POSIX `remove` returns -1 for missing file, ignore return value).
+- Sidecar read/write via POSIX `fopen`/`fwrite` or via `NSFileManager` — either is fine.
+  Prefer the simplest available option for consistency with existing file I/O in the runtime.
+
+#### Tests required
+
+**Android (`androidHostTest`):**
+- `skipsSha256WhenSidecarIsValid` — write a valid sidecar, call `prepare()`,
+  confirm SHA-256 is not run (use a session factory spy or checksum hook).
+- `runsSha256WhenSidecarIsMissing` — no sidecar present, confirm SHA-256 runs.
+- `runsSha256WhenSidecarDescriptorSha256Changed` — sidecar has stale `expectedSha256`,
+  confirm SHA-256 runs and sidecar is rewritten.
+- `runsSha256WhenFileSizeChanged` — sidecar has wrong size, confirm SHA-256 runs.
+- `runsSha256WhenLastModifiedChanged` — sidecar has wrong mtime, confirm SHA-256 runs.
+- `deleteModelRemovesSidecar` — call `deleteModel()`, confirm sidecar is gone.
+- `corruptSidecarFallsBackToFullVerification` — write unparseable sidecar,
+  confirm no crash and SHA-256 runs.
+
+**iOS (`iosTest`):** Mirror the same seven cases.
+
+#### Acceptance criteria
+
+- Both platforms skip SHA-256 on warm `prepare()` with a valid sidecar.
+- All four invalidation conditions are individually tested.
+- `deleteModelFile()` removes the sidecar on both platforms.
+- Corrupt sidecar causes silent fallback, not crash or ERROR state.
+- Log line emitted on skip: `prepare: SHA-256 skipped — sidecar valid (saved ~Nms)`
+- Log line emitted on cache miss reason: `prepare: sidecar invalid — <reason>, re-verifying`
+- `./gradlew :shared:testAndroidHostTest` passes.
+- `./gradlew :shared:compileKotlinIosArm64` passes.
+
+#### Store publication note
+
+This is a prerequisite for acceptable store UX. First-install still runs full
+SHA-256 once. Onboarding UI should communicate: "Verifying model integrity —
+this only happens once."
+
+**Task relationships:**
+- Spawned by: Task 041 Sub-task E
+- Unblocks: Task 041 Sub-task A (timing baseline will reflect post-cache behavior)
 
 ---
 

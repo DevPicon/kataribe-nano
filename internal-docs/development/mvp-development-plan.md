@@ -1904,13 +1904,22 @@ The UI `LinearProgressIndicator` was already wired to show determinate progress 
 - [x] Progress is deterministic (server returns Content-Length over standard HTTPS) — confirmed
 - [x] SHA-256 + load flow completes after delegate-based download — confirmed
 
-**Post-validation fix:** `LiteRtSwiftBridgeSession.shutdown()` — reversed nil order
-(`conversation = nil` before `engine = nil`) to prevent `EXC_BAD_ACCESS` in
-`Conversation.deinit` when the user taps DELETE MODEL after a session has been loaded.
-The conversation C handle is owned by the engine at the native level; freeing it before
-the engine avoids a double-free on the already-invalidated handle.
+**Post-validation fixes:**
 
-Commit: a601a4a — `fix(ios): free conversation handle before engine in shutdown()`
+- Commit: a601a4a — `fix(ios): free conversation handle before engine in shutdown()`
+  `LiteRtSwiftBridgeSession.shutdown()` — reversed nil order (`conversation = nil`
+  before `engine = nil`) to prevent `EXC_BAD_ACCESS` in `Conversation.deinit` when the
+  user taps DELETE MODEL after a session has been loaded. The conversation C handle is
+  owned by the engine at the native level; freeing it before the engine avoids a
+  double-free on the already-invalidated handle.
+
+- Commit: 7889d6f — `fix(ios): fresh conversation per generate() call; add prompt length guard`
+  Reusing a single `Conversation` across narration turns caused the KV-cache to accumulate
+  all prior exchanges. After ~4 turns the model's context window filled and turn 5 returned
+  an empty response in 1,860ms (fast fail, not a timeout). Fix: create a new `Conversation`
+  per `generate()` call; the `Engine` (model weights) is kept alive across turns. Also adds
+  a 6,000-char pre-check that rejects over-limit prompts before they reach the bridge, with
+  matching tests covering the boundary on both iOS and Android.
 
 ### Task 023 — TerminalComponents Refactor
 

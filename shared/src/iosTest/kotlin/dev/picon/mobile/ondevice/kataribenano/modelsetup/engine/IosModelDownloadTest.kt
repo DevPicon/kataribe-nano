@@ -380,9 +380,10 @@ class IosModelDownloadTest {
             sessionFactory = countingSessionFactory { generateCallCount++ },
         )
 
-        runBlocking { runtime.generate("x".repeat(IosLiteRtRuntime.MAX_PROMPT_CHARS)) }
+        val result = runBlocking { runtime.generate("x".repeat(IosLiteRtRuntime.MAX_PROMPT_CHARS)) }
 
         assertEquals(1, generateCallCount, "Session must be called for prompt at the limit.")
+        assertEquals("response", result, "Return value from session must be forwarded to caller.")
     }
 
     // --- helpers ---

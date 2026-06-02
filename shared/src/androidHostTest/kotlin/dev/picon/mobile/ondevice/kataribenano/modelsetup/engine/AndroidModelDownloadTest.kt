@@ -285,6 +285,60 @@ class AndroidModelDownloadTest {
         }
     }
 
+    @Test
+    fun generateOverLimitReturnsEmptyWithoutCallingSession() {
+        val modelsDir = createTempDirectory("generate-over-limit").toFile()
+        val descriptor = testDescriptor()
+        File(modelsDir, descriptor.localFilename).writeText("")
+        var generateCallCount = 0
+        val runtime = AndroidLiteRtRuntime(
+            modelDescriptor = descriptor,
+            modelsDirectory = modelsDir,
+            sessionFactory = countingSessionFactory { generateCallCount++ },
+        )
+
+        val result = runSuspend {
+            runtime.generate("x".repeat(AndroidLiteRtRuntime.MAX_PROMPT_CHARS + 1))
+        }
+
+        assertEquals("", result, "Over-limit prompt must return empty string.")
+        assertEquals(0, generateCallCount, "Session must not be called for over-limit prompt.")
+    }
+
+    @Test
+    fun generateAtLimitCallsSession() {
+        val modelsDir = createTempDirectory("generate-at-limit").toFile()
+        val descriptor = testDescriptor()
+        File(modelsDir, descriptor.localFilename).writeText("")
+        var generateCallCount = 0
+        val runtime = AndroidLiteRtRuntime(
+            modelDescriptor = descriptor,
+            modelsDirectory = modelsDir,
+            sessionFactory = countingSessionFactory { generateCallCount++ },
+        )
+        runSuspend { runtime.prepare() }
+
+        val result = runSuspend {
+            runtime.generate("x".repeat(AndroidLiteRtRuntime.MAX_PROMPT_CHARS))
+        }
+
+        assertEquals(1, generateCallCount, "Session must be called for prompt at the limit.")
+        assertEquals("response", result, "Return value from session must be forwarded to caller.")
+    }
+
+    private fun countingSessionFactory(onGenerate: () -> Unit): LiteRtLmSessionFactory =
+        object : LiteRtLmSessionFactory {
+            override fun create(modelPath: String, modelDescriptor: LocalModelDescriptor): LiteRtLmSession =
+                object : LiteRtLmSession {
+                    override fun initialize() = Unit
+                    override fun generate(prompt: String): String {
+                        onGenerate()
+                        return "response"
+                    }
+                    override fun close() = Unit
+                }
+        }
+
     private fun testDescriptor(
         fileContent: String = "",
         sha256: String = sha256(fileContent),

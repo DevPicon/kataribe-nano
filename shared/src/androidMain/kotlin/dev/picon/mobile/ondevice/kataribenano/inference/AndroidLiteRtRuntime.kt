@@ -136,6 +136,11 @@ class AndroidLiteRtRuntime internal constructor(
     }
 
     suspend fun generate(prompt: String): String = withContext(Dispatchers.IO) {
+        if (prompt.length > MAX_PROMPT_CHARS) {
+            log("generate: prompt rejected — ${prompt.length} chars exceeds $MAX_PROMPT_CHARS char limit")
+            return@withContext ""
+        }
+
         val loadedSession = session
             ?: throw AndroidLiteRtRuntimeException(
                 AndroidLiteRtFailure(
@@ -162,6 +167,11 @@ class AndroidLiteRtRuntime internal constructor(
     ) : RuntimeException(failure.userMessage, failure.cause)
 
     companion object {
+        // Heuristic upper bound: ~3.5 chars/token × 1,700 token input budget.
+        // Keeps a single-turn prompt well within the model's context window while
+        // leaving ~2,400 tokens for the response. Adjust if the prompt builder grows.
+        internal const val MAX_PROMPT_CHARS = 6_000
+
         fun create(
             context: Context,
             modelDescriptor: LocalModelDescriptor,

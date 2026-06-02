@@ -110,7 +110,10 @@ final class LiteRtSwiftBridgeSession: NSObject, IosLiteRtBridgeSession {
     }
 
     func shutdown() {
-        engine = nil
+        // Conversation handle is owned by the engine at the C level.
+        // litert_lm_conversation_delete must run before litert_lm_engine_delete
+        // or the handle is a dangling pointer and Conversation.deinit will crash.
         conversation = nil
+        engine = nil
     }
 }

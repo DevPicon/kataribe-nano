@@ -3868,6 +3868,193 @@ less likely to overflow on narrow screens, clearer immediate meaning.
 
 ---
 
+### Task 041 — Cross-Platform Tuning
+
+**Status: Pending**
+
+**Goal**: Profile, compare, and tune narration behavior on both Android and iOS
+using the real Gemma 4 E2B model running offline, now that all Phase 9
+prerequisites are met. Produce a documented baseline, identify any prompt or
+context budget changes needed, decide on streaming, and leave a tuning reference
+for future model updates.
+
+**Prerequisites**: All met as of this task's creation.
+- Task 021, 021A, 021B — Android validation complete
+- Task 022, 022A, 022B — iOS validation and hardening complete
+
+**Context from prior validation (baselines)**:
+
+iOS (from Task 022 device session):
+- SHA-256 verification: 120,618ms (~2 min)
+- session.load(): 201ms (cacheDir hit)
+- Generation: 4,913–5,882ms turns 1–4; turn 5 was an empty response
+  (root cause: KV-cache accumulation — fixed in Task 022B post-validation by
+  creating a fresh Conversation per generate() call)
+- Prompt size: ~1,973–2,059 chars (~500–600 tokens)
+- MAX_PROMPT_CHARS guard: 6,000 chars (both platforms)
+
+Android (from Task 021 device session):
+- Observations table in `android-litert-validation.md` was not filled with
+  per-turn timing; detailed numbers were not recorded. Task 041 should capture
+  them as part of the baseline comparison.
+
+---
+
+#### Sub-task A — Post-Fix Baseline Profiling (both platforms, device sessions)
+
+Run a 5-turn offline gameplay session on each platform and record the following
+for each turn. Use the same character class, action types, and narrative context
+on both platforms to make responses comparable.
+
+**Metrics per turn:**
+
+| Field | What to record |
+|---|---|
+| Platform | Android / iOS |
+| Turn | 1–5 |
+| Prompt length (chars) | from `[LiteRT] generate start` log |
+| Generation time (ms) | from `[LiteRT] generate success` log |
+| Output length (chars) | from `[LiteRT] generate success` log |
+| Quality rating | Good / Acceptable / Poor (criteria in validation docs) |
+| Empty response? | Yes / No |
+| Notes | thermal, lag, anything unusual |
+
+**Acceptance criteria:**
+- 5 consecutive turns complete without empty responses on either platform
+  (validates the fresh-conversation fix)
+- All generation times recorded
+- Quality rated for each turn
+- Results documented in `internal-docs/testing/cross-platform-tuning-notes.md`
+
+---
+
+#### Sub-task B — Context Budget Analysis (static, no device required)
+
+Analyse how much of the 6,000-char prompt budget is used by each section of a
+real narration prompt, using actual log output from Sub-task A.
+
+**Sections to measure:**
+- System rules block
+- Character state block
+- Scene and action block
+- Dice result and resolution block
+- Recap block (condensed turn summary)
+- Retrieved memory block (RAG entries, if any are retrieved)
+
+**Acceptance criteria:**
+- Per-section char counts documented for a representative turn
+- Headroom to MAX_PROMPT_CHARS calculated: `6,000 - actual_prompt_chars`
+- If headroom < 1,000 chars, the recap or memory block must be identified as
+  the growth risk and a trimming strategy proposed
+- Findings documented in `cross-platform-tuning-notes.md`
+
+---
+
+#### Sub-task C — Prompt Template Evaluation (qualitative)
+
+Using the narration output from Sub-task A, evaluate whether the current prompt
+template produces responses that follow the quality criteria. Identify any
+systematic weaknesses.
+
+**What to check:**
+- Does the model acknowledge the player's declared action consistently?
+- Does it respect the dice outcome (success vs. failure)?
+- Does it hallucinate stats, rules, or invented game mechanics?
+- Is output length appropriate (2–5 sentences) or consistently truncated/verbose?
+- Is tone consistent with the arcane console / tabletop RPG aesthetic?
+
+**Tuning scope (if changes are needed):**
+- Adjust system rules block phrasing for clarity
+- Adjust output format constraints if model ignores them
+- Adjust recap inclusion strategy if it introduces contradictions
+
+**Prohibited:** No changes to the deterministic game engine, dice system, or
+action resolver. No changes to shared architecture. Prompt template changes only.
+
+**Acceptance criteria:**
+- Qualitative assessment documented per platform
+- Any template change is committed with a clear rationale
+- If no changes are needed, that conclusion is explicitly documented
+
+---
+
+#### Sub-task D — Streaming Narration Evaluation (device session, both platforms)
+
+Determine whether streaming narration (token-by-token output) is feasible with
+the current LiteRT-LM v0.12.0 Early Preview on both platforms.
+
+**What to check:**
+- Android: does the `LiteRtLmSession` implementation expose a streaming API?
+  Check `EngineLiteRtLmSessionFactory` and the underlying LiteRT-LM Android SDK.
+- iOS: `Conversation.sendMessageStream()` exists in the Swift overlay. Does it
+  produce usable token-by-token output on device? What is the first-token latency?
+- Is the semaphore/blocking bridge architecture on iOS compatible with streaming,
+  or does it require a redesign?
+
+**Decision gate:**
+- If streaming is feasible on both platforms with acceptable first-token latency
+  (< 2s), create a follow-up task.
+- If streaming requires a significant bridge redesign, document the effort and
+  defer to post-MVP.
+- If streaming is not available on one platform, document the asymmetry.
+
+**Acceptance criteria:**
+- Decision documented in `cross-platform-tuning-notes.md` with evidence
+- If deferred, a one-paragraph rationale is sufficient
+
+---
+
+#### Sub-task E — SHA-256 Skip Strategy (design decision, no device required)
+
+The iOS SHA-256 verification takes ~120 seconds on every LOAD MODEL tap. This is
+the dominant UX cost of model loading. Evaluate whether verification can be safely
+skipped on warm loads.
+
+**Conditions under which skip is safe:**
+1. The model file path is unchanged since last successful verification
+2. The file size matches `LocalModelDescriptor.expectedSizeBytes`
+3. The file's last-modified timestamp is unchanged (or a verification timestamp
+   was persisted on last success)
+
+**What to design:**
+- A lightweight verification cache: persist `{filePath, fileSize, lastModifiedMs,
+  verifiedAt}` after a successful SHA-256 check
+- On subsequent loads, skip SHA-256 if all three conditions hold
+- On mismatch (file replaced, size changed, timestamp newer), re-verify
+
+**Scope constraint:** This is a design decision only. Implementation is a separate
+task if the approach is approved. No code changes in Task 041.
+
+**Acceptance criteria:**
+- Design described in `cross-platform-tuning-notes.md`
+- Decision recorded: implement now, defer to post-MVP, or reject with reason
+
+---
+
+**Prohibited**:
+- New gameplay systems
+- RAG architecture changes
+- Android or iOS architecture redesign
+- Any change to the deterministic game engine
+
+**Verification commands:**
+- `./gradlew :shared:compileCommonMainKotlinMetadata`
+- `./gradlew :shared:testAndroidHostTest`
+- `./gradlew :shared:compileKotlinIosArm64`
+
+**Output document:** `internal-docs/testing/cross-platform-tuning-notes.md`
+(create on first sub-task; append subsequent findings)
+
+**Implementation record:**
+- Commits: TBD per sub-task
+
+**Task relationships:**
+- Depends on: Task 021B, Task 022B (both completed)
+- Blocks: any further performance or streaming work
+- Sub-task E (SHA-256 skip) may spawn Task 042 if approved
+
+---
+
 ### Task 027A — Recap Summary Grammar Fix
 
 **Status:** Complete
@@ -4069,23 +4256,16 @@ Suggested commits:
 
 ### Phase 9 — Cross-Platform Tuning
 
-**Prerequisite**: This phase must not begin until all of the following are
-true:
+**Prerequisite**: All prerequisites met. Phase 9 is unblocked.
 
-- Task 021 (Android real LiteRT validation) — Completed
-- Task 021A (Android model download flow) — Completed
-- Task 021B (Android runtime/UX hardening) — Completed
-- Task 022 (iOS real LiteRT validation) — Completed **or** Blocked with
-  documented reason
-- Task 022A (iOS model download flow) — Completed **or** Blocked with
-  documented reason
-- Task 022B (iOS runtime/UX hardening) — Completed **or** Blocked with
-  documented reason
+- Task 021 (Android real LiteRT validation) — **Completed**
+- Task 021A (Android model download flow) — **Completed**
+- Task 021B (Android runtime/UX hardening) — **Completed**
+- Task 022 (iOS real LiteRT validation) — **Completed**
+- Task 022A (iOS model download flow) — **Completed**
+- Task 022B (iOS runtime/UX hardening) — **Completed**
 
-If any iOS task is Blocked, the block reason and unblock path must be
-recorded in the backlog before Phase 9 begins. Cross-platform tuning may
-proceed on Android only if the iOS block is hardware-level (bridge/framework
-not available), but the block must be explicit.
+**Active task:** Task 041 — Cross-Platform Tuning
 
 Tasks:
 

@@ -177,6 +177,11 @@ class IosLiteRtRuntime internal constructor(
     }
 
     suspend fun generate(prompt: String): String {
+        if (prompt.length > MAX_PROMPT_CHARS) {
+            log("generate: prompt rejected — ${prompt.length} chars exceeds $MAX_PROMPT_CHARS char limit")
+            return ""
+        }
+
         prepare()
         val loadedSession = session
             ?: throw IosLiteRtRuntimeException(
@@ -204,6 +209,11 @@ class IosLiteRtRuntime internal constructor(
     ) : RuntimeException(failure.userMessage, failure.cause)
 
     companion object {
+        // Heuristic upper bound: ~3.5 chars/token × 1,700 token input budget.
+        // Keeps a single-turn prompt well within the model's context window while
+        // leaving ~2,400 tokens for the response. Adjust if the prompt builder grows.
+        internal const val MAX_PROMPT_CHARS = 6_000
+
         @OptIn(ExperimentalForeignApi::class)
         fun create(
             modelDescriptor: LocalModelDescriptor,

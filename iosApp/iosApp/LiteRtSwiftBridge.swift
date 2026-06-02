@@ -18,12 +18,15 @@ final class LiteRtSwiftBridgeFactory: NSObject, IosLiteRtBridgeFactory {
     }
 }
 
-// Wraps a LiteRT-LM Engine + Conversation pair for one model-load lifecycle.
+// Wraps a LiteRT-LM Engine for one model-load lifecycle.
+// A fresh Conversation is created per generate() call so the KV-cache never
+// accumulates history across turns. The Kotlin narrator sends a fully
+// self-contained prompt each turn, so persistent conversation state is both
+// unnecessary and harmful (causes context-window overflow after ~4 turns).
 // load() is synchronous from Kotlin's perspective; it blocks internally using a semaphore
 // until the async Swift actor (Engine) finishes initialization.
 final class LiteRtSwiftBridgeSession: NSObject, IosLiteRtBridgeSession {
     private var engine: Engine?
-    private var conversation: Conversation?
     private let modelPath: String
 
     init(modelPath: String) {
@@ -33,7 +36,6 @@ final class LiteRtSwiftBridgeSession: NSObject, IosLiteRtBridgeSession {
     // Returns nil on success, error description string on failure.
     func load() -> String? {
         var capturedEngine: Engine?
-        var capturedConversation: Conversation?
         var errorMessage: String?
         let semaphore = DispatchSemaphore(value: 0)
 
@@ -65,9 +67,7 @@ final class LiteRtSwiftBridgeSession: NSObject, IosLiteRtBridgeSession {
                 )
                 let eng = Engine(engineConfig: config)
                 try await eng.initialize()
-                let conv = try await eng.createConversation()
                 capturedEngine = eng
-                capturedConversation = conv
             } catch {
                 errorMessage = error.localizedDescription
             }
@@ -76,12 +76,11 @@ final class LiteRtSwiftBridgeSession: NSObject, IosLiteRtBridgeSession {
 
         semaphore.wait()
         self.engine = capturedEngine
-        self.conversation = capturedConversation
         return errorMessage
     }
 
     func generate(prompt: String) -> String {
-        guard let conv = conversation else { return "" }
+        guard let eng = engine else { return "" }
         var result = ""
         let semaphore = DispatchSemaphore(value: 0)
         let start = Date()
@@ -89,6 +88,8 @@ final class LiteRtSwiftBridgeSession: NSObject, IosLiteRtBridgeSession {
 
         Task.detached {
             do {
+                // Fresh conversation per call: prevents KV-cache accumulation across turns.
+                let conv = try await eng.createConversation()
                 let response = try await conv.sendMessage(Message(prompt))
                 result = response.toString
             } catch {
@@ -110,10 +111,6 @@ final class LiteRtSwiftBridgeSession: NSObject, IosLiteRtBridgeSession {
     }
 
     func shutdown() {
-        // Conversation handle is owned by the engine at the C level.
-        // litert_lm_conversation_delete must run before litert_lm_engine_delete
-        // or the handle is a dangling pointer and Conversation.deinit will crash.
-        conversation = nil
         engine = nil
     }
 }

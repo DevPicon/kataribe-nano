@@ -348,6 +348,43 @@ class IosModelDownloadTest {
         }
     }
 
+    @Test
+    fun generateOverLimitReturnsEmptyWithoutCallingSession() {
+        val modelsDir = createTempModelsDirectory("generate-over-limit")
+        val descriptor = testDescriptor()
+        writeFile("$modelsDir/${descriptor.localFilename}", "fake".encodeToByteArray())
+        var generateCallCount = 0
+        val runtime = IosLiteRtRuntime(
+            modelDescriptor = descriptor,
+            modelsDirectoryPath = modelsDir,
+            sessionFactory = countingSessionFactory { generateCallCount++ },
+        )
+
+        val result = runBlocking {
+            runtime.generate("x".repeat(IosLiteRtRuntime.MAX_PROMPT_CHARS + 1))
+        }
+
+        assertEquals("", result, "Over-limit prompt must return empty string.")
+        assertEquals(0, generateCallCount, "Session must not be called for over-limit prompt.")
+    }
+
+    @Test
+    fun generateAtLimitCallsSession() {
+        val modelsDir = createTempModelsDirectory("generate-at-limit")
+        val descriptor = testDescriptor()
+        writeFile("$modelsDir/${descriptor.localFilename}", "fake".encodeToByteArray())
+        var generateCallCount = 0
+        val runtime = IosLiteRtRuntime(
+            modelDescriptor = descriptor,
+            modelsDirectoryPath = modelsDir,
+            sessionFactory = countingSessionFactory { generateCallCount++ },
+        )
+
+        runBlocking { runtime.generate("x".repeat(IosLiteRtRuntime.MAX_PROMPT_CHARS)) }
+
+        assertEquals(1, generateCallCount, "Session must be called for prompt at the limit.")
+    }
+
     // --- helpers ---
 
     private fun testDescriptor(
@@ -403,6 +440,21 @@ class IosModelDownloadTest {
             fclose(handle)
         }
     }
+
+    private fun countingSessionFactory(onGenerate: () -> Unit): LiteRtLmSessionFactory =
+        object : LiteRtLmSessionFactory {
+            override fun create(
+                modelPath: String,
+                modelDescriptor: LocalModelDescriptor,
+            ): LiteRtLmSession = object : LiteRtLmSession {
+                override fun initialize() = Unit
+                override fun generate(prompt: String): String {
+                    onGenerate()
+                    return "response"
+                }
+                override fun close() = Unit
+            }
+        }
 
     private object NoOpSessionFactory : LiteRtLmSessionFactory {
         override fun create(

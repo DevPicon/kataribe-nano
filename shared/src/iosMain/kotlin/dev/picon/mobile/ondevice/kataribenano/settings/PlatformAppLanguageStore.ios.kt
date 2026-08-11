@@ -1,6 +1,10 @@
 package dev.picon.mobile.ondevice.kataribenano.settings
 
-import platform.Foundation.NSLocale
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.toKString
+import platform.CoreFoundation.CFLocaleCopyCurrent
+import platform.CoreFoundation.CFLocaleGetIdentifier
+import platform.CoreFoundation.CFStringGetCStringPtr
 import platform.Foundation.NSUserDefaults
 
 actual object PlatformAppLanguageStore : AppLanguageStore {
@@ -16,4 +20,9 @@ actual object PlatformAppLanguageStore : AppLanguageStore {
     }
 }
 
-actual fun platformSystemLanguageTag(): String = NSLocale.currentLocale.languageCode ?: "en"
+@OptIn(ExperimentalForeignApi::class)
+actual fun platformSystemLanguageTag(): String =
+    CFStringGetCStringPtr(CFLocaleGetIdentifier(CFLocaleCopyCurrent()), 0x08000100u)
+        ?.toKString()
+        ?.substringBefore('-')
+        ?: "en"

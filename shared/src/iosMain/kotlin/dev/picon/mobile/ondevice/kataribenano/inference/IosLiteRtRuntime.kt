@@ -8,6 +8,7 @@ import kotlinx.cinterop.alloc
 import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
 import kotlinx.cinterop.usePinned
+import platform.CoreFoundation.CFAbsoluteTimeGetCurrent
 import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSData
 import platform.Foundation.NSDate
@@ -419,7 +420,7 @@ private fun writeVerificationSidecar(
     }
 }
 
-private fun currentTimeMillis(): Long = (NSDate().timeIntervalSince1970 * 1000).toLong()
+private fun currentTimeMillis(): Long = (CFAbsoluteTimeGetCurrent() * 1000).toLong()
 
 private fun ByteArray.toHexString(): String =
     joinToString(separator = "") { byte ->

@@ -4342,7 +4342,7 @@ available. The local hook was installed idempotently at `.git/hooks/pre-commit`.
 
 ### Task 044 — Durable GameSnapshot Persistence
 
-**Status:** Pending
+**Status:** Implemented — physical kill/relaunch validation pending
 **Priority:** P0 — core MVP correctness
 
 **User story:** As a player, I need my character and completed campaign turns to survive process
@@ -4382,6 +4382,17 @@ therefore have different durability guarantees.
 - Automated restart tests cover both shared mapping and platform persistence adapters.
 - Real-device kill/relaunch evidence is recorded for Android and iOS before completion.
 - Documentation no longer calls an in-memory round-trip a resumed campaign.
+
+**Implementation evidence (2026-08-10):**
+- `FileBackedGameSnapshotStore` now serializes a schema-versioned DTO envelope and reports
+  missing, corrupt, unsupported, and I/O failures without replacing the last valid file.
+- Android and iOS adapters use app-private storage and same-directory atomic replacement; the
+  production ViewModel default is no longer in-memory.
+- `./quality-kotlin verify` and `./quality-kotlin test` pass, including complete round-trip,
+  corrupt-input, unsupported-version, and clear/delete tests.
+- iOS native compilation was attempted but is blocked by the managed environment refusing the
+  Kotlin/Native distribution lock under `~/.konan`; retry on a machine with a writable Kotlin
+  Native cache before claiming device-level completion.
 
 ---
 

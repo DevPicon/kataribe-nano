@@ -26,7 +26,7 @@ import dev.picon.mobile.ondevice.kataribenano.memory.store.PlatformVectorStorePe
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.LocalNarrator
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.NarrationOrchestrator
 import dev.picon.mobile.ondevice.kataribenano.persistence.GameSnapshotStore
-import dev.picon.mobile.ondevice.kataribenano.persistence.InMemoryGameSnapshotStore
+import dev.picon.mobile.ondevice.kataribenano.persistence.FileBackedGameSnapshotStore
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
 import dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionResult
 import dev.picon.mobile.ondevice.kataribenano.ui.model.CharacterCreationUiState
@@ -42,7 +42,7 @@ import kotlinx.coroutines.launch
 class KataribeNanoAppViewModel(
     private val localNarrator: LocalNarrator,
     private val modelManager: LocalModelManager?,
-    private val snapshotStore: GameSnapshotStore = InMemoryGameSnapshotStore(),
+    private val snapshotStore: GameSnapshotStore = FileBackedGameSnapshotStore(),
     private val vectorStore: VectorStore = FileBackedVectorStore(
         persistence = PlatformVectorStorePersistence(),
         expectedEmbeddingDimensions = DeterministicEmbeddingStrategy.DIMENSIONS,

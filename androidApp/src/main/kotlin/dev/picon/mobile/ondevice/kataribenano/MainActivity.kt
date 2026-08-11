@@ -8,10 +8,12 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import dev.picon.mobile.ondevice.kataribenano.memory.store.PlatformVectorStorePersistence
+import dev.picon.mobile.ondevice.kataribenano.persistence.PlatformGameSnapshotPersistence
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         PlatformVectorStorePersistence.init(this)
+        PlatformGameSnapshotPersistence.init(this)
         val isDebug = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
         DebugBuild.init(debugEnabled = isDebug)
         enableEdgeToEdge()

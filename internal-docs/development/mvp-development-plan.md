@@ -4588,7 +4588,7 @@ and build contracts so correctness does not depend on whether a contributor inst
 
 ### Task 049A — Compose UI Test Foundation and Critical Flow Coverage
 
-**Status:** Pending
+**Status:** Implemented — device Compose harness pending
 **Priority:** P2
 
 **User story:** As a player, I need critical navigation and input flows protected by UI tests so
@@ -4616,7 +4616,7 @@ LiteRT inference behind fakes. Include a regression hook for Task 040C where sup
 
 ### Task 049B — Accessibility, Focus, Dynamic Text, and Responsive Layout Audit
 
-**Status:** Pending
+**Status:** Audited — device matrix pending
 **Priority:** P2
 
 **User story:** As a player using accessibility services, larger text, keyboard navigation, or a
@@ -4643,7 +4643,7 @@ and progress/error announcements on Android and iOS.
 
 ### Task 049C — Android and iOS Store Readiness Audit
 
-**Status:** Pending
+**Status:** Audited — signing/account gates pending
 **Priority:** P2
 
 **User story:** As a maintainer, I need an evidence-backed store-readiness report so mandatory
@@ -4661,6 +4661,14 @@ verification for both stores.
 - Release artifacts are inspected rather than inferred from debug builds.
 - Local-only/no-cloud statements are reconciled with Android backup and iOS backup behavior.
 - The report records unresolved account, certificate, and policy dependencies.
+
+**Implementation evidence (2026-08-10):**
+- `UiStateContractTest` protects navigation readiness, model busy/retry states, bounded character
+  input, and duplicate-submit gating without a model download.
+- `internal-docs/testing/ui-accessibility-store-readiness.md` separates S1/S2/S3 accessibility
+  findings from mandatory signing, privacy, backup, model-license, and physical-validation gates.
+- Android debug assembly and host tests pass. Instrumented Compose semantics, TalkBack/VoiceOver,
+  release signing, and store-account validation remain explicit follow-up gates.
 
 ---
 

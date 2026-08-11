@@ -44,7 +44,7 @@ data class StoryUiState(
             }
 
     val canSubmitAction: Boolean
-        get() = pendingAction != null
+        get() = pendingAction != null && !isGeneratingNarration
 
     fun withActionInput(rawInput: String): StoryUiState = copy(
         actionInput = rawInput,

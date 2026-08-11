@@ -1,0 +1,122 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ForbiddenComment:InMemoryVectorStore.kt$InMemoryVectorStore$* Process-scoped, in-memory [VectorStore] for architecture validation. * * Storage survives only for the process lifetime. There is no persistence across * app relaunch. This implementation is intended for MVP validation of the full * RAG pipeline before a file-backed or platform-native store is introduced. * * **Scoring — two paths depending on [MemoryQuery.queryEmbedding]:** * * - When `queryEmbedding` is **null**: pure keyword scoring. * `score = keywordScore(query, entry)` where keyword score is importance-weighted * token overlap (content + 0.5× tag bonus) against the query text. * * - When `queryEmbedding` is **non-null**: hybrid scoring via [HybridScoringWeights]. * `score = semScore × 0.7 + kwScore × 0.3` * where `semScore = CosineSimilarity.compute(queryEmbedding, item.embedding).coerceAtLeast(0f)`. * If stored and query embeddings have mismatched dimensions, [CosineSimilarity] returns `0f` * and the result degrades to `kwScore × 0.3` (keyword-only contribution). * * Entries with a combined score of `0f` are excluded from results. The * [dev.picon.mobile.ondevice.kataribenano.memory.engine.DeterministicRetrievalEngine] * applies an additional minimum-score threshold on top of what the store returns. * * **Thread safety:** This store uses a plain [MutableMap] with no synchronization. * It is safe for the current ViewModel write path where all [upsert]/[upsertAll] * calls originate from a single `viewModelScope.launch` coroutine. If concurrent * write paths are added (e.g., background indexing or multi-scope access), protect * with a `Mutex` or replace the storage with a thread-safe data structure. * * TODO: Replace with a file-backed or platform-native store for cross-session * memory persistence (future task).</ID>
+    <ID>ForbiddenComment:KataribeNanoAppViewModel.kt$KataribeNanoAppViewModel$// TODO: log memory write failure when a logging framework is introduced.</ID>
+    <ID>FunctionNaming:MainViewController.kt$fun MainViewController( bridgeFactory: IosLiteRtBridgeFactory? = null, debugEnabled: Boolean = false, ): UIViewController</ID>
+    <ID>FunctionOnlyReturningConstant:CoreGameplaySmokeTest.kt$CoreGameplaySmokeTest$private fun smokeRecap(): String</ID>
+    <ID>FunctionOnlyReturningConstant:NarrationOrchestratorTest.kt$NarrationOrchestratorTest$private fun recap(): String</ID>
+    <ID>LongMethod:AndroidLiteRtRuntime.kt$AndroidLiteRtRuntime$suspend fun prepare(): ModelReadinessState</ID>
+    <ID>LongMethod:IosLiteRtRuntime.kt$IosLiteRtRuntime$suspend fun prepare(): ModelReadinessState</ID>
+    <ID>LongMethod:KataribeNanoAppRoot.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun CharacterCreationSheetContent( state: CharacterCreationUiState, onNameChange: (String) -&gt; Unit, onClassSelected: (CharacterClass) -&gt; Unit, onRollStats: () -&gt; Unit, onCreateCharacter: () -&gt; Unit, onCancel: () -&gt; Unit, )</ID>
+    <ID>LongMethod:KataribeNanoAppRoot.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun DeclareActionSection( state: StoryUiState, currentCharacter: PlayerCharacter?, onActionChange: (String) -&gt; Unit, onQuickActionSelected: (ActionType) -&gt; Unit, onSubmitAction: () -&gt; Unit, onOpenDossier: () -&gt; Unit, onOpenPromptPreview: () -&gt; Unit, onOpenLoreDebug: (() -&gt; Unit)? = null, onCopyStoryLog: (() -&gt; Unit)? = null, )</ID>
+    <ID>LongMethod:KataribeNanoAppRoot.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun ModelSetupSheetContent( state: ModelSetupUiState, onScanModel: () -&gt; Unit, onDownloadModel: () -&gt; Unit, onLoadModel: () -&gt; Unit, onDeleteModel: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
+    <ID>LongMethod:KataribeNanoAppRoot.kt$@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class) @Composable private fun StoryGameplayScreen( state: StoryUiState, currentCharacter: PlayerCharacter?, lastRetrievalDebug: List&lt;RetrievalExplanation&gt;, onActionChange: (String) -&gt; Unit, onQuickActionSelected: (ActionType) -&gt; Unit, onSubmitAction: () -&gt; Unit, onBackClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongParameterList:KataribeNanoAppRoot.kt$( navigationState: KataribeNanoNavigationState, modelSetupState: ModelSetupUiState, characterCreationState: CharacterCreationUiState, storyState: StoryUiState, currentCharacter: PlayerCharacter?, onNavigate: (AppScreen) -&gt; Unit, onScanModel: () -&gt; Unit, onLoadModel: () -&gt; Unit, onDownloadModel: () -&gt; Unit, onDeleteModel: () -&gt; Unit, onOpenModelSheet: () -&gt; Unit, onCloseModelSheet: () -&gt; Unit, onOpenCharacterSheet: () -&gt; Unit, onCloseCharacterSheet: () -&gt; Unit, onCancelCharacterCreation: () -&gt; Unit, onCharacterNameChange: (String) -&gt; Unit, onCharacterClassSelected: (CharacterClass) -&gt; Unit, onRollCharacterStats: () -&gt; Unit, onCreateCharacter: () -&gt; Unit, onPendingActionChange: (String) -&gt; Unit, onQuickActionSelected: (ActionType) -&gt; Unit, onSubmitAction: () -&gt; Unit, lastRetrievalDebug: List&lt;RetrievalExplanation&gt; = emptyList(), modifier: Modifier = Modifier, )</ID>
+    <ID>LongParameterList:KataribeNanoAppRoot.kt$( state: StoryUiState, currentCharacter: PlayerCharacter?, lastRetrievalDebug: List&lt;RetrievalExplanation&gt;, onActionChange: (String) -&gt; Unit, onQuickActionSelected: (ActionType) -&gt; Unit, onSubmitAction: () -&gt; Unit, onBackClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongParameterList:KataribeNanoAppRoot.kt$( state: StoryUiState, currentCharacter: PlayerCharacter?, onActionChange: (String) -&gt; Unit, onQuickActionSelected: (ActionType) -&gt; Unit, onSubmitAction: () -&gt; Unit, onOpenDossier: () -&gt; Unit, onOpenPromptPreview: () -&gt; Unit, onOpenLoreDebug: (() -&gt; Unit)? = null, onCopyStoryLog: (() -&gt; Unit)? = null, )</ID>
+    <ID>LongParameterList:TerminalInput.kt$( value: String, onValueChange: (String) -&gt; Unit, modifier: Modifier = Modifier, label: String? = null, placeholder: String? = null, promptMarker: String = "&gt;", enabled: Boolean = true, singleLine: Boolean = false, )</ID>
+    <ID>MatchingDeclarationName:Platform.android.kt$AndroidPlatform : Platform</ID>
+    <ID>MatchingDeclarationName:Platform.ios.kt$IOSPlatform : Platform</ID>
+    <ID>MatchingDeclarationName:StatusBadge.kt$BadgeTone</ID>
+    <ID>MatchingDeclarationName:TerminalButton.kt$TerminalButtonTone</ID>
+    <ID>MaxLineLength:AttributeRollBreakdownPanel.kt$CharacterStat.CONSTITUTION to AttributeRollResult(rawRolls = listOf(5, 4, 3, 1), droppedValue = 1, keptValues = listOf(5, 4, 3), score = 12)</ID>
+    <ID>MaxLineLength:AttributeRollBreakdownPanel.kt$CharacterStat.DEXTERITY to AttributeRollResult(rawRolls = listOf(6, 6, 4, 2), droppedValue = 2, keptValues = listOf(6, 6, 4), score = 16)</ID>
+    <ID>MaxLineLength:AttributeRollBreakdownPanel.kt$CharacterStat.STRENGTH to AttributeRollResult(rawRolls = listOf(6, 5, 4, 3), droppedValue = 3, keptValues = listOf(6, 5, 4), score = 15)</ID>
+    <ID>MaxLineLength:AttributeRollBreakdownPanel.kt$text = "Dropped: ${result.droppedValue} Kept: ${result.keptValues.joinToString(separator = ", ")}"</ID>
+    <ID>MaxLineLength:CharacterCreationUiStateTest.kt$CharacterCreationUiStateTest$AttributeRollResult(rawRolls = listOf(4, 4, 4, 2), droppedValue = 2, keptValues = listOf(4, 4, 4), score = 12)</ID>
+    <ID>MaxLineLength:CharacterCreationUiStateTest.kt$CharacterCreationUiStateTest$AttributeRollResult(rawRolls = listOf(5, 4, 3, 2), droppedValue = 2, keptValues = listOf(5, 4, 3), score = 12)</ID>
+    <ID>MaxLineLength:CharacterCreationUiStateTest.kt$CharacterCreationUiStateTest$AttributeRollResult(rawRolls = listOf(5, 5, 4, 1), droppedValue = 1, keptValues = listOf(5, 5, 4), score = 14)</ID>
+    <ID>MaxLineLength:CharacterCreationUiStateTest.kt$CharacterCreationUiStateTest$AttributeRollResult(rawRolls = listOf(6, 3, 3, 1), droppedValue = 1, keptValues = listOf(6, 3, 3), score = 12)</ID>
+    <ID>MaxLineLength:CharacterCreationUiStateTest.kt$CharacterCreationUiStateTest$AttributeRollResult(rawRolls = listOf(6, 5, 4, 1), droppedValue = 1, keptValues = listOf(6, 5, 4), score = 15)</ID>
+    <ID>MaxLineLength:CharacterCreationUiStateTest.kt$CharacterCreationUiStateTest$AttributeRollResult(rawRolls = listOf(6, 6, 2, 2), droppedValue = 2, keptValues = listOf(6, 6, 2), score = 14)</ID>
+    <ID>MaxLineLength:DefaultLocalModels.kt$DefaultLocalModels$downloadUrl = "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm"</ID>
+    <ID>MaxLineLength:DeterministicRetrievalEngineTest.kt$DeterministicRetrievalEngineTest$"Semantic contribution must enable retrieval when keyword-only hybrid contribution (0.21) is below threshold (0.25)"</ID>
+    <ID>MaxLineLength:FileBackedVectorStore.kt$FileBackedVectorStore$score = semScore * HybridScoringWeights.SEMANTIC_WEIGHT + kwScore * HybridScoringWeights.KEYWORD_WEIGHT</ID>
+    <ID>MaxLineLength:InMemoryVectorStore.kt$InMemoryVectorStore$score = semScore * HybridScoringWeights.SEMANTIC_WEIGHT + kwScore * HybridScoringWeights.KEYWORD_WEIGHT</ID>
+    <ID>MaxLineLength:IosLiteRtModelManager.kt$IosLiteRtModelManager$override suspend</ID>
+    <ID>MaxLineLength:IosLiteRtRuntime.kt$UnlinkedLiteRtLmSessionFactory$userMessage = "The iOS LiteRT-LM bridge is not linked yet. Add the native bridge before running local inference on iOS."</ID>
+    <ID>MaxLineLength:KataribeNanoAppRoot.kt$?:</ID>
+    <ID>MaxLineLength:KataribeNanoAppRoot.kt$text = "INT: ${stats.intelligence ?: "—"} · WIS: ${stats.wisdom ?: "—"} · CHA: ${stats.charisma ?: "—"}"</ID>
+    <ID>MaxLineLength:KataribeNanoAppRoot.kt$text = "STR: ${stats.strength ?: "—"} · DEX: ${stats.dexterity ?: "—"} · CON: ${stats.constitution ?: "—"}"</ID>
+    <ID>MaxLineLength:KataribeNanoAppViewModelTest.kt$KataribeNanoAppViewModelTest$assertNull(vm.storyState.value.validationMessage, "Vector store failure must not surface as a validation error.")</ID>
+    <ID>MaxLineLength:MemoryContractTest.kt$MemoryContractTest$assertFalse(prompt.contains("## Retrieved Lore"), "Expected Markdown prompt to omit Retrieved Lore section when empty.")</ID>
+    <ID>MaxLineLength:MemoryContractTest.kt$MemoryContractTest$assertFalse(prompt.contains("\"retrieved_lore\":"), "Expected JSON prompt to omit retrieved_lore field when empty.")</ID>
+    <ID>MaxLineLength:MemoryQualityValidationTest.kt$MemoryQualityValidationTest$assertFalse(archivistResults.isEmpty(), "Ancient Archivist must have an independently retrievable memory entry.")</ID>
+    <ID>MaxLineLength:MemoryQualityValidationTest.kt$MemoryQualityValidationTest$assertFalse(results.isEmpty(), "Lowercase query must still match a stored entry via case-insensitive tokenization.")</ID>
+    <ID>MaxLineLength:ModelSetupUiState.kt$"${selectedModel?.displayName ?: "The model"} is on device. Tap LOAD MODEL to verify and load it for gameplay."</ID>
+    <ID>MaxLineLength:ModelSetupUiState.kt$"A model setup error occurred. Tap SCAN DEVICE to retry verification, or DELETE MODEL to remove and re-download."</ID>
+    <ID>MaxLineLength:ModelSetupUiState.kt$"Mock install started for ${selectedModel?.displayName ?: "the selected model"}. The shell now simulates loading."</ID>
+    <ID>MaxLineLength:ModelSetupUiState.kt$"No compatible local model found. Use DOWNLOAD MODEL to fetch ${selectedModel?.displayName ?: "the model"} (~2.4 GB)."</ID>
+    <ID>MaxLineLength:ModelSetupUiState.kt$"Verifying and loading ${selectedModel?.displayName ?: "the model"} into the LiteRT-LM runtime. This may take up to 45 seconds."</ID>
+    <ID>MaxLineLength:NarrativeIntentBuilder.kt$NarrativeIntentBuilder$"The attack on $subject failed. Narrate what went wrong — a dodge, deflection, or stumble — and how $subject responds."</ID>
+    <ID>MaxLineLength:NarrativeIntentBuilder.kt$NarrativeIntentBuilder$"The attack on $subject succeeded. Describe the physical impact, how $subject reacts, and what changes in the moment."</ID>
+    <ID>MaxLineLength:NarrativeIntentBuilder.kt$NarrativeIntentBuilder$"The player examined $subject but found nothing conclusive. Narrate what limited or obscured the investigation."</ID>
+    <ID>MaxLineLength:NarrativeIntentBuilder.kt$NarrativeIntentBuilder$"The player examined $subject. Reveal meaningful sensory detail, a hidden clue, or an environmental consequence. Advance atmosphere or tension."</ID>
+    <ID>MaxLineLength:NarrativeIntentBuilder.kt$NarrativeIntentBuilder$"The player spoke with $subject. Narrate an in-character response that reveals, implies, or hides information. Include personality and tone. Move the conversation meaningfully forward."</ID>
+    <ID>MaxLineLength:NarrativeIntentBuilder.kt$NarrativeIntentBuilder$"The player tried to speak with $subject but the attempt failed. Narrate why — reluctance, hostility, distraction, or circumstance."</ID>
+    <ID>MaxLineLength:NarrativeIntentBuilder.kt$NarrativeIntentBuilder$"The player used $subject successfully. Describe the interaction outcome and what changed in the environment or situation."</ID>
+    <ID>MaxLineLength:NarrativeIntentBuilder.kt$NarrativeIntentBuilder$"The player's action succeeded. Interpret the player's intent and advance the world meaningfully: reveal, change, or escalate the situation."</ID>
+    <ID>MaxLineLength:NarrativeIntentBuilder.kt$NarrativeIntentBuilder$"The spell succeeded. Describe the magical effect with sensory detail: light, sound, or sensation. Narrate how the target or world reacts."</ID>
+    <ID>MaxLineLength:NarrativeIntentBuilder.kt$NarrativeIntentBuilder$"The stealth attempt failed. Narrate the revealing moment — a sound, a shadow, or a stumble — and the immediate reaction."</ID>
+    <ID>MaxLineLength:NarrativeIntentBuilder.kt$NarrativeIntentBuilder$"The stealth attempt succeeded. Narrate the tension, careful movement, and what the player avoided or slipped past."</ID>
+    <ID>MaxLineLength:NarrativeIntentBuilderTest.kt$NarrativeIntentBuilderTest$assertContains(prompt, "## Narrative Intent", message = "Markdown prompt must include the Narrative Intent section.")</ID>
+    <ID>MaxLineLength:NarrativeIntentBuilderTest.kt$NarrativeIntentBuilderTest$assertContains(prompt, "\"narrative_intent\":", message = "JSON prompt must include the narrative_intent field.")</ID>
+    <ID>MaxLineLength:PlatformVectorStorePersistenceTest.kt$PlatformVectorStorePersistenceTest$store1.upsert(VectorStoreItem(entry = npcEntry("npc-vael", content), embedding = strategy.computeFor(content)))</ID>
+    <ID>MaxLineLength:RetrievalExplanationTest.kt$RetrievalExplanationTest$"finalScore must equal semScore × SEMANTIC_WEIGHT + kwScore × KEYWORD_WEIGHT: expected $expectedFinal, got ${ex.finalScore}"</ID>
+    <ID>MaxLineLength:RetrievalExplanationTest.kt$RetrievalExplanationTest$"semanticScore in explanation must match CosineSimilarity.compute() output: expected $expectedSem, got ${ex.semanticScore}"</ID>
+    <ID>MaxLineLength:RetrievalExplanationTest.kt$RetrievalExplanationTest$// semanticScore in explanation must equal CosineSimilarity.compute(queryEmbedding, storedEmbedding).coerceAtLeast(0f)</ID>
+    <ID>MaxLineLength:RetrievalExplanationTest.kt$RetrievalExplanationTest$assertEquals(RetrievalMode.HYBRID, explanation.mode, "mode must be HYBRID when query and stored embeddings have matching dimensions")</ID>
+    <ID>MaxLineLength:RetrievalExplanationTest.kt$RetrievalExplanationTest$assertEquals(RetrievalMode.KEYWORD_ONLY, explanation.mode, "mode must be KEYWORD_ONLY when queryEmbedding is null")</ID>
+    <ID>MaxLineLength:RetrievalExplanationTest.kt$RetrievalExplanationTest$val expectedFinal = expectedSem * HybridScoringWeights.SEMANTIC_WEIGHT + ex.keywordScore * HybridScoringWeights.KEYWORD_WEIGHT</ID>
+    <ID>MaxLineLength:StoryUiState.kt$description = "A damp archive chamber opens around a sealed obsidian gate, a whispering custodian, and sigils that flare when touched."</ID>
+    <ID>NestedBlockDepth:FileBackedVectorStore.kt$FileBackedVectorStore$private suspend fun ensureLoaded()</ID>
+    <ID>NewLineAtEndOfFile:Greeting.kt$dev.picon.mobile.ondevice.kataribenano.Greeting.kt</ID>
+    <ID>NewLineAtEndOfFile:GreetingUtil.kt$dev.picon.mobile.ondevice.kataribenano.GreetingUtil.kt</ID>
+    <ID>NewLineAtEndOfFile:Platform.android.kt$dev.picon.mobile.ondevice.kataribenano.Platform.android.kt</ID>
+    <ID>NewLineAtEndOfFile:Platform.ios.kt$dev.picon.mobile.ondevice.kataribenano.Platform.ios.kt</ID>
+    <ID>NewLineAtEndOfFile:Platform.kt$dev.picon.mobile.ondevice.kataribenano.Platform.kt</ID>
+    <ID>NewLineAtEndOfFile:SharedLogicAndroidHostTest.kt$dev.picon.mobile.ondevice.kataribenano.SharedLogicAndroidHostTest.kt</ID>
+    <ID>SwallowedException:AndroidLiteRtRuntime.kt$AndroidLiteRtRuntime$throwable: Throwable</ID>
+    <ID>SwallowedException:IosLiteRtRuntime.kt$IosLiteRtRuntime$throwable: Throwable</ID>
+    <ID>SwallowedException:KataribeNanoAppViewModel.kt$KataribeNanoAppViewModel$e: Exception</ID>
+    <ID>SwallowedException:NarrationOrchestrator.kt$NarrationOrchestrator$e: Exception</ID>
+    <ID>ThrowsCount:IosLiteRtRuntime.kt$IosLiteRtRuntime$suspend fun prepare(): ModelReadinessState</ID>
+    <ID>ThrowsCount:IosModelDownloader.kt$IosModelDownloader$fun download(descriptor: LocalModelDescriptor, onProgress: (Float) -&gt; Unit = {})</ID>
+    <ID>TooGenericExceptionThrown:FileBackedVectorStoreTest.kt$FileBackedVectorStoreTest.&lt;no name provided&gt;$throw RuntimeException("Simulated delete failure")</ID>
+    <ID>TooGenericExceptionThrown:KataribeNanoAppViewModelTest.kt$KataribeNanoAppViewModelTest.&lt;no name provided&gt;$throw RuntimeException("Simulated extraction failure")</ID>
+    <ID>TooGenericExceptionThrown:KataribeNanoAppViewModelTest.kt$KataribeNanoAppViewModelTest.&lt;no name provided&gt;$throw RuntimeException("Simulated upsert failure")</ID>
+    <ID>TooGenericExceptionThrown:NarrationOrchestratorTest.kt$NarrationOrchestratorTest.ThrowingRetrievalEngine$throw RuntimeException("Retrieval unavailable")</ID>
+    <ID>UnusedParameter:KataribeNanoAppRoot.kt$onCloseCharacterSheet: () -&gt; Unit</ID>
+    <ID>UnusedPrivateMember:ActionChip.kt$@Preview @Composable private fun ActionChipDefaultPreview()</ID>
+    <ID>UnusedPrivateMember:AttributeRollBreakdownPanel.kt$@Preview @Composable private fun AttributeRollBreakdownPanelEmptyPreview()</ID>
+    <ID>UnusedPrivateMember:AttributeRollBreakdownPanel.kt$@Preview @Composable private fun AttributeRollBreakdownPanelPreview()</ID>
+    <ID>UnusedPrivateMember:CharacterLoadoutPanel.kt$@Preview @Composable private fun CharacterLoadoutPanelFilledPreview()</ID>
+    <ID>UnusedPrivateMember:CharacterLoadoutPanel.kt$@Preview @Composable private fun CharacterLoadoutPanelNullPreview()</ID>
+    <ID>UnusedPrivateMember:CharacterStatsPanel.kt$@Preview @Composable private fun CharacterStatsPanelEmptyPreview()</ID>
+    <ID>UnusedPrivateMember:CharacterStatsPanel.kt$@Preview @Composable private fun CharacterStatsPanelFilledPreview()</ID>
+    <ID>UnusedPrivateMember:ClassSelectionGrid.kt$@Preview @Composable private fun ClassSelectionGridNoneSelectedPreview()</ID>
+    <ID>UnusedPrivateMember:ClassSelectionGrid.kt$@Preview @Composable private fun ClassSelectionGridPreview()</ID>
+    <ID>UnusedPrivateMember:DiceResultCard.kt$@Preview @Composable private fun DiceResultCardFailurePreview()</ID>
+    <ID>UnusedPrivateMember:DiceResultCard.kt$@Preview @Composable private fun DiceResultCardNoOutcomePreview()</ID>
+    <ID>UnusedPrivateMember:DiceResultCard.kt$@Preview @Composable private fun DiceResultCardSuccessPreview()</ID>
+    <ID>UnusedPrivateMember:MemoryQualityValidationTest.kt$MemoryQualityValidationTest$private fun queryFor(resolution: SceneResolutionResult): MemoryQuery</ID>
+    <ID>UnusedPrivateMember:ModelStatusCard.kt$@Preview @Composable private fun ModelStatusCardErrorPreview()</ID>
+    <ID>UnusedPrivateMember:ModelStatusCard.kt$@Preview @Composable private fun ModelStatusCardLoadingPreview()</ID>
+    <ID>UnusedPrivateMember:ModelStatusCard.kt$@Preview @Composable private fun ModelStatusCardMissingPreview()</ID>
+    <ID>UnusedPrivateMember:ModelStatusCard.kt$@Preview @Composable private fun ModelStatusCardReadyPreview()</ID>
+    <ID>UnusedPrivateMember:StatusBadge.kt$@Preview @Composable private fun StatusBadgeAllTonesPreview()</ID>
+    <ID>UnusedPrivateMember:StoryLog.kt$@Preview @Composable private fun StoryLogEmptyPreview()</ID>
+    <ID>UnusedPrivateMember:StoryLog.kt$@Preview @Composable private fun StoryLogPreview()</ID>
+    <ID>UnusedPrivateMember:TerminalButton.kt$@Preview @Composable private fun TerminalButtonDangerPreview()</ID>
+    <ID>UnusedPrivateMember:TerminalButton.kt$@Preview @Composable private fun TerminalButtonDisabledPreview()</ID>
+    <ID>UnusedPrivateMember:TerminalButton.kt$@Preview @Composable private fun TerminalButtonPrimaryPreview()</ID>
+    <ID>UnusedPrivateMember:TerminalButton.kt$@Preview @Composable private fun TerminalButtonSecondaryPreview()</ID>
+    <ID>UnusedPrivateMember:TerminalCard.kt$@Preview @Composable private fun TerminalCardMinimalPreview()</ID>
+    <ID>UnusedPrivateMember:TerminalCard.kt$@Preview @Composable private fun TerminalCardPreview()</ID>
+    <ID>UnusedPrivateMember:TerminalInput.kt$@Preview @Composable private fun TerminalInputDisabledPreview()</ID>
+    <ID>UnusedPrivateMember:TerminalInput.kt$@Preview @Composable private fun TerminalInputEmptyPreview()</ID>
+    <ID>UnusedPrivateMember:TerminalInput.kt$@Preview @Composable private fun TerminalInputFilledPreview()</ID>
+  </CurrentIssues>
+</SmellBaseline>

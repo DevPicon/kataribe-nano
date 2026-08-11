@@ -1,0 +1,147 @@
+#!/bin/sh
+set -eu
+
+PROJECT_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
+CONFIG_DIR="$PROJECT_ROOT/.quality/kotlin/config"
+CACHE_DIR="$PROJECT_ROOT/.quality/kotlin/cache"
+
+# shellcheck disable=SC1091
+. "$CONFIG_DIR/tools.env"
+
+fail() {
+    printf 'Kotlin quality error: %s\n' "$1" >&2
+    exit 1
+}
+
+require_command() {
+    command -v "$1" >/dev/null 2>&1 || fail "required command '$1' was not found"
+}
+
+sha256() {
+    if command -v shasum >/dev/null 2>&1; then
+        shasum -a 256 "$1" | awk '{print $1}'
+    elif command -v sha256sum >/dev/null 2>&1; then
+        sha256sum "$1" | awk '{print $1}'
+    else
+        fail "neither shasum nor sha256sum was found"
+    fi
+}
+
+download_verified() {
+    destination=$1
+    url=$2
+    expected=$3
+    label=$4
+
+    mkdir -p "$CACHE_DIR"
+    if [ ! -f "$destination" ]; then
+        require_command curl
+        temporary="$destination.download"
+        rm -f "$temporary"
+        printf 'Downloading %s...\n' "$label"
+        curl -fL --retry 2 --output "$temporary" "$url"
+        actual=$(sha256 "$temporary")
+        if [ "$actual" != "$expected" ]; then
+            rm -f "$temporary"
+            fail "$label checksum mismatch (expected $expected, got $actual)"
+        fi
+        mv "$temporary" "$destination"
+    fi
+
+    actual=$(sha256 "$destination")
+    [ "$actual" = "$expected" ] || fail "$label checksum mismatch (expected $expected, got $actual)"
+}
+
+prepare_tools() {
+    require_command java
+    KTLINT_JAR="$CACHE_DIR/ktlint-$KTLINT_VERSION.jar"
+    DETEKT_JAR="$CACHE_DIR/detekt-cli-$DETEKT_VERSION-all.jar"
+    download_verified "$KTLINT_JAR" "$KTLINT_URL" "$KTLINT_SHA256" "ktlint $KTLINT_VERSION"
+    download_verified "$DETEKT_JAR" "$DETEKT_URL" "$DETEKT_SHA256" "Detekt $DETEKT_VERSION"
+}
+
+run_ktlint() {
+    mode=$1
+    format_flag=
+    if [ "$mode" = format ]; then
+        format_flag=--format
+    fi
+
+    cd "$PROJECT_ROOT"
+    java -jar "$KTLINT_JAR" \
+        --relative \
+        --editorconfig="$CONFIG_DIR/ktlint.editorconfig" \
+        --baseline="$CONFIG_DIR/ktlint-baseline.xml" \
+        $format_flag \
+        '**/*.kt' \
+        '**/*.kts' \
+        '!**/build/**' \
+        '!**/.gradle/**' \
+        '!**/.quality/**' \
+        '!**/.stitch/**'
+}
+
+run_detekt() {
+    cd "$PROJECT_ROOT"
+    java -jar "$DETEKT_JAR" \
+        --input "$PROJECT_ROOT/shared/src,$PROJECT_ROOT/androidApp/src" \
+        --config "$CONFIG_DIR/detekt.yml" \
+        --baseline "$CONFIG_DIR/detekt-baseline.xml" \
+        --build-upon-default-config \
+        --excludes '**/build/**,**/.gradle/**,**/.quality/**,**/.stitch/**' \
+        --parallel
+}
+
+run_tests() {
+    # shellcheck disable=SC1091
+    . "$CONFIG_DIR/project.env"
+    cd "$PROJECT_ROOT"
+    # Keep wrapper locks and downloaded distributions inside the project build
+    # cache so the contract does not depend on write access to a user's global
+    # Gradle directory.
+    export GRADLE_USER_HOME="$PROJECT_ROOT/build/gradle-user-home"
+    if [ -x ./gradlew ]; then
+        # Intentional word splitting: project.env stores reviewed Gradle tasks.
+        # shellcheck disable=SC2086
+        ./gradlew $KOTLIN_TEST_TASKS
+    else
+        require_command gradle
+        # shellcheck disable=SC2086
+        gradle $KOTLIN_TEST_TASKS
+    fi
+}
+
+usage() {
+    cat <<'EOF'
+Usage: ./quality-kotlin <command>
+
+Commands:
+  verify  Check Kotlin formatting and run Detekt without rewriting files.
+  format  Apply ktlint formatting to Kotlin and Gradle Kotlin files.
+  test    Run the configured shared Kotlin test task.
+  help    Show this help.
+EOF
+}
+
+command_name=${1:-help}
+case "$command_name" in
+    verify)
+        prepare_tools
+        run_ktlint check
+        run_detekt
+        ;;
+    format)
+        prepare_tools
+        run_ktlint format
+        ;;
+    test)
+        run_tests
+        ;;
+    help|-h|--help)
+        usage
+        ;;
+    *)
+        usage >&2
+        fail "unknown command '$command_name'"
+        ;;
+esac

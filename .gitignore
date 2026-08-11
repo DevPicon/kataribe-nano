@@ -68,6 +68,9 @@ cache/
 *.task
 *.klib
 
+# Local quality-tool caches
+.quality/**/cache/
+
 # Temporary files
 tmp/
 temp/

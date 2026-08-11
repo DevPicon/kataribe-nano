@@ -1,0 +1,41 @@
+#!/bin/sh
+set -eu
+
+PROJECT_ROOT=$(git rev-parse --show-toplevel)
+staged_paths=$(git diff --cached --name-only --diff-filter=ACMR)
+run_kotlin=0
+run_swift=0
+
+while IFS= read -r path; do
+    case "$path" in
+        *.kt|*.kts|gradle.properties|gradle/libs.versions.toml|quality-kotlin|.quality/kotlin/*)
+            run_kotlin=1
+            ;;
+        *.swift|iosApp/iosApp.xcodeproj/project.pbxproj|quality-swift|.quality/swift/*)
+            run_swift=1
+            ;;
+        .quality/hooks/pre-commit|scripts/install-quality-hook.sh|scripts/test-quality-hook.sh)
+            run_kotlin=1
+            run_swift=1
+            ;;
+    esac
+done <<EOF
+$staged_paths
+EOF
+
+cd "$PROJECT_ROOT"
+
+if [ "$run_kotlin" -eq 0 ] && [ "$run_swift" -eq 0 ]; then
+    printf 'Pre-commit quality: no Kotlin or Swift source changes staged; skipping.\n'
+    exit 0
+fi
+
+if [ "$run_kotlin" -eq 1 ]; then
+    printf 'Pre-commit quality: running Kotlin checks.\n'
+    ./quality-kotlin verify
+fi
+
+if [ "$run_swift" -eq 1 ]; then
+    printf 'Pre-commit quality: running Swift checks.\n'
+    ./quality-swift verify
+fi

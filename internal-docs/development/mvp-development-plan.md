@@ -4267,8 +4267,8 @@ connected later.
 
 ### Task 043 — Tracked Local Quality Contracts and Pre-Commit Hook
 
-**Status:** Pending
-**Priority:** P0 — next task
+**Status:** Completed
+**Priority:** P0
 
 **User story:** As a Kataribe Nano contributor, I need reproducible local Kotlin and Swift quality
 commands plus a staged-file-aware pre-commit hook so correctness rules run consistently without
@@ -4320,6 +4320,14 @@ paths or baselines blindly.
 - `./quality-swift test`
 - `./scripts/test-quality-hook.sh`
 - `git diff --check`
+
+**Verification record (2026-08-10):** `quality-kotlin verify`, `quality-kotlin test`,
+`quality-swift verify`, `scripts/test-quality-hook.sh`, and `git diff --check` passed. Kotlin host
+tests completed successfully (32 actionable Gradle tasks). `quality-swift test` reached Xcode's
+package-resolution phase, but the local run was blocked by SwiftPM/CoreSimulator service access;
+the escalated retry remained in package resolution and was stopped after no progress. Re-test
+action: rerun `./quality-swift test` on a macOS/Xcode session with SwiftPM caches and CoreSimulator
+available. The local hook was installed idempotently at `.git/hooks/pre-commit`.
 
 ---
 

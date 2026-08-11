@@ -1,0 +1,138 @@
+#!/bin/sh
+set -eu
+
+PROJECT_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
+CONFIG_DIR="$PROJECT_ROOT/.quality/swift/config"
+CACHE_DIR="$PROJECT_ROOT/.quality/swift/cache"
+
+# shellcheck disable=SC1091
+. "$CONFIG_DIR/tools.env"
+
+fail() {
+    printf 'Swift quality error: %s\n' "$1" >&2
+    exit 1
+}
+
+require_command() {
+    command -v "$1" >/dev/null 2>&1 || fail "required command '$1' was not found"
+}
+
+sha256() {
+    if command -v shasum >/dev/null 2>&1; then
+        shasum -a 256 "$1" | awk '{print $1}'
+    elif command -v sha256sum >/dev/null 2>&1; then
+        sha256sum "$1" | awk '{print $1}'
+    else
+        fail "neither shasum nor sha256sum was found"
+    fi
+}
+
+download_verified() {
+    destination=$1
+    url=$2
+    expected=$3
+    label=$4
+
+    mkdir -p "$CACHE_DIR"
+    if [ ! -f "$destination" ]; then
+        require_command curl
+        temporary="$destination.download"
+        rm -f "$temporary"
+        printf 'Downloading %s...\n' "$label"
+        curl -fL --retry 2 --output "$temporary" "$url"
+        actual=$(sha256 "$temporary")
+        if [ "$actual" != "$expected" ]; then
+            rm -f "$temporary"
+            fail "$label checksum mismatch (expected $expected, got $actual)"
+        fi
+        mv "$temporary" "$destination"
+    fi
+
+    actual=$(sha256 "$destination")
+    [ "$actual" = "$expected" ] || fail "$label checksum mismatch (expected $expected, got $actual)"
+}
+
+prepare_tools() {
+    require_command unzip
+    SWIFTFORMAT_ARCHIVE="$CACHE_DIR/swiftformat-$SWIFTFORMAT_VERSION.zip"
+    SWIFTLINT_ARCHIVE="$CACHE_DIR/swiftlint-$SWIFTLINT_VERSION.zip"
+    download_verified "$SWIFTFORMAT_ARCHIVE" "$SWIFTFORMAT_URL" "$SWIFTFORMAT_SHA256" "SwiftFormat $SWIFTFORMAT_VERSION"
+    download_verified "$SWIFTLINT_ARCHIVE" "$SWIFTLINT_URL" "$SWIFTLINT_SHA256" "SwiftLint $SWIFTLINT_VERSION"
+
+    SWIFTFORMAT_BIN="$CACHE_DIR/swiftformat/swiftformat"
+    SWIFTLINT_BIN="$CACHE_DIR/swiftlint/swiftlint"
+    if [ ! -x "$SWIFTFORMAT_BIN" ]; then
+        rm -rf "$CACHE_DIR/swiftformat"
+        mkdir -p "$CACHE_DIR/swiftformat"
+        unzip -q "$SWIFTFORMAT_ARCHIVE" -d "$CACHE_DIR/swiftformat"
+        chmod +x "$SWIFTFORMAT_BIN"
+    fi
+    if [ ! -x "$SWIFTLINT_BIN" ]; then
+        rm -rf "$CACHE_DIR/swiftlint"
+        mkdir -p "$CACHE_DIR/swiftlint"
+        unzip -q "$SWIFTLINT_ARCHIVE" -d "$CACHE_DIR/swiftlint"
+        chmod +x "$SWIFTLINT_BIN"
+    fi
+}
+
+run_format() {
+    cd "$PROJECT_ROOT"
+    "$SWIFTFORMAT_BIN" --config "$CONFIG_DIR/swiftformat" "$PROJECT_ROOT/iosApp/iosApp"
+}
+
+run_verify() {
+    cd "$PROJECT_ROOT"
+    "$SWIFTFORMAT_BIN" --lint --config "$CONFIG_DIR/swiftformat" "$PROJECT_ROOT/iosApp/iosApp"
+    "$SWIFTLINT_BIN" lint --strict --config "$CONFIG_DIR/swiftlint.yml" \
+        --baseline "$CONFIG_DIR/swiftlint-baseline.yml" \
+        --no-cache \
+        "$PROJECT_ROOT/iosApp/iosApp"
+}
+
+run_tests() {
+    # shellcheck disable=SC1091
+    . "$CONFIG_DIR/project.env"
+    cd "$PROJECT_ROOT"
+    require_command xcodebuild
+    xcodebuild \
+        -project "$IOS_PROJECT_FILE" \
+        -scheme "$IOS_SCHEME" \
+        -destination "$IOS_DESTINATION" \
+        -derivedDataPath "$IOS_DERIVED_DATA_PATH" \
+        -clonedSourcePackagesDirPath "$IOS_CLONED_SOURCE_PACKAGES_PATH" \
+        build-for-testing
+}
+
+usage() {
+    cat <<'EOF'
+Usage: ./quality-swift <command>
+
+Commands:
+  verify  Check Swift formatting and lint without rewriting files.
+  format  Apply SwiftFormat to Kataribe-owned Swift sources.
+  test    Build the iOS host for testing on a generic iOS destination.
+  help    Show this help.
+EOF
+}
+
+command_name=${1:-help}
+case "$command_name" in
+    verify)
+        prepare_tools
+        run_verify
+        ;;
+    format)
+        prepare_tools
+        run_format
+        ;;
+    test)
+        run_tests
+        ;;
+    help|-h|--help)
+        usage
+        ;;
+    *)
+        usage >&2
+        fail "unknown command '$command_name'"
+        ;;
+esac

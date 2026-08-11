@@ -1,0 +1,22 @@
+strict: true
+allow_zero_lintable_files: false
+check_for_updates: false
+
+excluded:
+  - iosApp/LocalPackages/LiteRTLM
+  - build
+  - DerivedData
+  - .quality
+
+disabled_rules:
+  - file_length
+  - function_body_length
+  - function_parameter_count
+  - trailing_comma
+  - type_body_length
+
+line_length:
+  warning: 120
+  error: 120
+  ignores_comments: false
+  ignores_urls: true

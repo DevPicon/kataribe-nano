@@ -222,3 +222,85 @@ the Android adapter. The iOS `v0.12.0` Swift overlay contains `Conversation.send
 but the current Kotlin/Swift bridge is a blocking `generate()` call and has no first-token device
 measurement. Implementing streaming would therefore create a platform asymmetry and bridge
 redesign. Keep non-streaming narration for MVP and revisit after device profiling.
+
+## Task 041 physical validation — 2026-08-11
+
+**Outcome:** PARTIAL / BLOCKED. iOS completed the five-turn runtime corpus; Android completed
+model/runtime and input preflight but could not submit turn 1 after the Samsung auto-locked.
+Task 041 remains open because its acceptance criteria require the same five turns on both
+identified devices.
+
+### Devices and build
+
+| Platform | Device / OS | Build and runtime | State |
+|---|---|---|---|
+| Android | Samsung `SM-S931B`, Android 16 / API 36 | Debug APK, package `dev.picon.mobile.ondevice.kataribenano`; LiteRT-LM Android `0.15.0` | Model verified and loaded; physical turn run blocked by device authentication |
+| iOS | iPhone 12 mini (`iPhone13,1`), iOS 26.6 / build `23G71` | Debug Xcode build 1.0 (Kotlin/Native compatibility fix committed as `45ca061`); Swift LiteRT-LM overlay `v0.12.0` | App installed and launched through CoreDevice; model loaded and five turns completed |
+
+The iPhone CoreDevice preflight passed with the device connected, paired, booted, developer
+mode enabled, and the developer disk image available. No device identifiers or provisioning
+secrets are stored in this report.
+
+### Model and bridge/runtime evidence
+
+- Both devices used `gemma-4-E2B-it.litertlm`, size `2,588,147,712` bytes, SHA-256
+  `181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c`.
+- Android: the verification sidecar was valid on relaunch and LiteRT-LM reported
+  `model READY` after a `5,838ms` load. XNNPACK CPU registration succeeded; the NPU registry
+  warning was non-fatal and no NPU backend was selected.
+- iOS: the first verification took `152,434ms`; the generated sidecar was valid on the next
+  launch. The warm load reported `711ms` and `model READY` (`5,036ms` on the first uncached
+  load). The bridge created a session, LiteRT loaded the model, and CPU/XNNPACK execution was
+  available. Metal was registered by LiteRT, but the validated main backend remained CPU; the
+  NPU warning was non-fatal.
+- The model was staged over the development transport and then consumed from the app-private
+  model path. Airplane mode was not toggled by automation, so network isolation is not claimed;
+  no network call is part of the inference path observed in the console.
+
+### Android preflight and blocker
+
+- The installed app reached the story route and displayed `Vault Antechamber` with the action
+  input enabled.
+- The character-name field preserved the exact string `Karmon`; the previously reported
+  `monKar` inversion did not reproduce in this run. Character creation completed and the
+  `START GAME` route unlocked.
+- Turn 1 input was assembled exactly as `Inspect the seams of the obsidian gate.`. Before the
+  submit action completed, the Samsung auto-locked and required local authentication. No
+  narration output, timing, quality rating, or turn result is claimed for Android. Unlocking
+  the phone is a user-only action and was not bypassed.
+
+### iOS five-turn corpus (Sub-task A and qualitative C)
+
+The same Task 041 manifest was assembled through the production prompt builder for Mira,
+`ROGUE`, `Vault Antechamber`, English locale, with fixed dice outcomes matching the expected
+success/failure sequence. All turns used the same loaded session and returned non-empty text.
+
+| Turn | Prompt chars | Generation ms | Output chars | Empty | Quality | Observation |
+|---:|---:|---:|---:|:---:|---|---|
+| 1 INSPECT | 1,790 | 13,452 | 570 | No | Good | Acknowledged the gate inspection and success |
+| 2 TALK | 1,867 | 15,761 | 762 | No | Acceptable | Correctly answered the custodian prompt; more verbose than the target 2–5 sentences |
+| 3 SNEAK | 1,780 | 13,031 | 582 | No | Good | Reflected the failed sigil-floor attempt |
+| 4 USE_ITEM | 1,789 | 10,423 | 387 | No | Good | Reflected successful brass-key use and gate opening |
+| 5 ATTACK | 1,759 | 10,510 | 321 | No | Good | Reflected the failed guardian attack |
+
+No empty response occurred across the five consecutive iOS turns. The prompt range was
+`1,759–1,867` characters, leaving at least `4,133` characters below the `MAX_PROMPT_CHARS`
+guard of `6,000`.
+
+### Sub-task status after this session
+
+- **A — Post-fix baseline:** iOS PASS for five turns; Android BLOCKED before turn 1. The
+  Android half must be rerun after local authentication is available.
+- **B — Context budget:** Prompt-level headroom is recorded above. Section-by-section counts
+  are still pending because the production log exposes total prompt length, not per-section
+  boundaries; no trimming change is justified from this run.
+- **C — Prompt template:** iOS outputs consistently acknowledged the declared action and the
+  deterministic success/failure result. Turn 2 is the only verbosity concern; no template
+  change is made without the matched Android corpus.
+- **D — Streaming:** Static API decision remains deferred after inspection: Android exposes
+  blocking `Conversation.sendMessage()`, while iOS exposes a stream API that is not wired into
+  the blocking Kotlin/Swift bridge. First-token latency was not measured.
+
+**Follow-up:** unlock the Samsung locally, relaunch the installed build, and execute the same
+five-turn manifest with the recorded dice/prompt inputs. Keep the iOS measurements above as the
+reference baseline; do not mark Task 041 complete until Android A–C is recorded as well.

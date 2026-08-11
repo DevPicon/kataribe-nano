@@ -3904,7 +3904,7 @@ as a real IME/composition regression and requires device evidence before closure
 
 ### Task 041 — Cross-Platform Tuning
 
-**Status:** Blocked — physical model/device prerequisites
+**Status:** Partial — iOS five-turn baseline complete; Android rerun blocked by local device authentication
 
 **Goal**: Profile, compare, and tune narration behavior on both Android and iOS
 using the real Gemma 4 E2B model running offline, now that all Phase 9
@@ -3912,13 +3912,22 @@ prerequisites are met. Produce a documented baseline, identify any prompt or
 context budget changes needed, decide on streaming, and leave a tuning reference
 for future model updates.
 
+**Latest physical evidence (2026-08-11):** The iPhone 12 mini completed the five-turn
+manifest with a verified model, a warm load of `711ms`, and five non-empty responses. The
+Samsung `SM-S931B` verified and loaded the same model (`5,838ms`), and the `Karmon` name-input
+regression did not reproduce, but the device auto-locked before turn 1 could be submitted.
+Task 041 therefore remains open until the Android half of A–C is repeated with local
+authentication available. Full measurements and the iOS quality table are recorded in
+`internal-docs/testing/cross-platform-tuning-notes.md` under the 2026-08-11 physical session.
+
 **Prerequisites**: Runtime integration prerequisites are met. Before Sub-task A starts,
 Tasks 042, 045, and 046 must be completed so the measured baseline includes the warm-load
 verification cache, single-flight generation, and a reproducible LiteRT-LM version.
 - Task 021, 021A, 021B — Android validation complete
 - Task 022, 022A, 022B — iOS validation and hardening complete
-- Initial physical targets: Samsung `SM-S938U` (Android 16/API 36) and iPhone 12 mini
-  (`iPhone13,1`, iOS 26.5); revalidate visibility immediately before profiling.
+- Current physical targets: Samsung `SM-S931B` (Android 16/API 36) and iPhone 12 mini
+  (`iPhone13,1`, iOS 26.6 build `23G71`); the earlier `SM-S938U` entry is historical and
+  must not be used for the rerun.
 
 **Context from prior validation (baselines)**:
 

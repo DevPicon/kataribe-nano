@@ -511,7 +511,7 @@ private fun CharacterCreationSheetContent(
             ) {
                 TerminalInput(
                     value = state.characterName,
-                    onValueChange = onNameChange,
+                    onValueChange = { input -> input.take(40).also(onNameChange) },
                     label = "Character Name",
                     placeholder = "Name the next operator of the archive.",
                     singleLine = true,
@@ -820,7 +820,7 @@ private fun DeclareActionSection(
     ) {
         TerminalInput(
             value = state.actionInput,
-            onValueChange = onActionChange,
+            onValueChange = { input -> input.also(onActionChange) },
             label = "Action Input",
             placeholder = "Describe what your character attempts next.",
             modifier = Modifier.fillMaxWidth(),

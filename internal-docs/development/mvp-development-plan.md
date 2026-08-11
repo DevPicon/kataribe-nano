@@ -4204,7 +4204,7 @@ this only happens once."
 
 ### Task 040C — TerminalInput IME Regression Reproduction and Fix
 
-**Status:** Pending
+**Status:** Completed
 **Priority:** P0 — user-visible correctness regression
 
 **User story:** As a player, I need character names and gameplay actions to preserve the exact
@@ -4257,6 +4257,15 @@ connected later.
 - At least one Android and one iOS input smoke is recorded, or a platform is explicitly Blocked
   with device/keyboard details and an unblock action.
 - Task 040B documentation links to this corrective task.
+
+**Verification record (2026-08-10):** The shared `TerminalInputState` regression tests and
+`./quality-kotlin verify` / `./quality-kotlin test` pass. Android debug was installed on the
+Samsung SM-S938U (Android 16/API 36); the rapid physical input sequence produced `Karmon` in the
+focused `EditText`. The story-action smoke was blocked because the build had no local model and
+`START GAME` stayed disabled. The iPhone 12 mini remained paired and visible, but the iOS build
+was blocked in SwiftPM resolution of the local LiteRT-LM package before an app could be installed.
+Full evidence and re-test commands live in
+`internal-docs/validation/terminal-input-regression-040C.md`.
 
 **Verification commands:**
 - `./gradlew :shared:testAndroidHostTest`

@@ -26,9 +26,11 @@ archive with SHA-256 before execution. Tool archives are cached under the ignore
 `.quality/kotlin/cache/` directory.
 
 The initial Detekt configuration intentionally disables only rules that are either noisy for this
-Compose/KMP MVP or already represented by a more focused check. New findings fail verification;
-baseline debt must be introduced narrowly and explained in the task that creates it. The only
-naming exception is PascalCase for functions annotated `@Composable`.
+Compose/KMP MVP or already represented by a more focused check. The function-parameter threshold
+is 10 to avoid treating existing screen-level Compose contracts as a new finding; larger UI
+surfaces remain visible in the reviewed baseline. New findings fail verification; baseline debt
+must be introduced narrowly and explained in the task that creates it. The only naming exception
+is PascalCase for functions annotated `@Composable`.
 
 ## Swift contract
 

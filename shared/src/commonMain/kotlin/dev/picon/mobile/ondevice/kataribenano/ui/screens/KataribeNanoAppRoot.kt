@@ -66,14 +66,19 @@ import dev.picon.mobile.ondevice.kataribenano.ui.model.MainMenuUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.model.ModelSetupUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.model.StoryUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.theme.ArcaneTheme
+import dev.picon.mobile.ondevice.kataribenano.settings.AppLanguageSelection
+import dev.picon.mobile.ondevice.kataribenano.settings.AppLanguageState
+import dev.picon.mobile.ondevice.kataribenano.settings.AppStrings
 
 @OptIn(ExperimentalMaterial3Api::class)
+@Suppress("LongParameterList", "LongMethod")
 @Composable
 fun KataribeNanoAppRoot(
     navigationState: KataribeNanoNavigationState,
     modelSetupState: ModelSetupUiState,
     characterCreationState: CharacterCreationUiState,
     storyState: StoryUiState,
+    languageState: AppLanguageState,
     currentCharacter: PlayerCharacter?,
     onNavigate: (AppScreen) -> Unit,
     onScanModel: () -> Unit,
@@ -92,52 +97,77 @@ fun KataribeNanoAppRoot(
     onPendingActionChange: (String) -> Unit,
     onQuickActionSelected: (ActionType) -> Unit,
     onSubmitAction: () -> Unit,
+    onLanguageSelectionChange: (AppLanguageSelection) -> Unit,
     lastRetrievalDebug: List<RetrievalExplanation> = emptyList(),
     modifier: Modifier = Modifier,
 ) {
-    val mainMenuState = MainMenuUiState(
-        modelReadinessState = navigationState.modelReadinessState,
-        hasCreatedCharacter = navigationState.hasCreatedCharacter,
-        isStartGameEnabled = navigationState.isStartGameEnabled,
-        selectedModel = modelSetupState.selectedModel,
-    )
+    val strings = AppStrings.forLanguage(languageState.effectiveLanguage)
+    val mainMenuState =
+        MainMenuUiState(
+            modelReadinessState = navigationState.modelReadinessState,
+            hasCreatedCharacter = navigationState.hasCreatedCharacter,
+            isStartGameEnabled = navigationState.isStartGameEnabled,
+            selectedModel = modelSetupState.selectedModel,
+        )
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
     ) { paddingValues ->
         when (navigationState.currentScreen) {
-            AppScreen.MAIN_MENU -> Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .padding(ArcaneTheme.spacing.large),
-                verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.large),
-            ) {
-                AppShellHeader(
-                    navigationState = navigationState,
-                    onNavigate = onNavigate,
-                )
-                MainMenuScreen(
-                    state = mainMenuState,
+            AppScreen.MAIN_MENU -> {
+                Column(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues)
+                            .padding(ArcaneTheme.spacing.large),
+                    verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.large),
+                ) {
+                    AppShellHeader(
+                        navigationState = navigationState,
+                        onNavigate = onNavigate,
+                        strings = strings,
+                    )
+                    MainMenuScreen(
+                        state = mainMenuState,
+                        currentCharacter = currentCharacter,
+                        strings = strings,
+                        onStartGameClick = { onNavigate(AppScreen.STORY_GAMEPLAY) },
+                        onModelCardClick = onOpenModelSheet,
+                        onCharacterCardClick = onOpenCharacterSheet,
+                    )
+                }
+            }
+
+            AppScreen.STORY_GAMEPLAY -> {
+                StoryGameplayScreen(
+                    state = storyState,
                     currentCharacter = currentCharacter,
-                    onStartGameClick = { onNavigate(AppScreen.STORY_GAMEPLAY) },
-                    onModelCardClick = onOpenModelSheet,
-                    onCharacterCardClick = onOpenCharacterSheet,
+                    strings = strings,
+                    lastRetrievalDebug = lastRetrievalDebug,
+                    onActionChange = onPendingActionChange,
+                    onQuickActionSelected = onQuickActionSelected,
+                    onSubmitAction = onSubmitAction,
+                    onBackClick = { onNavigate(AppScreen.MAIN_MENU) },
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues),
                 )
             }
-            AppScreen.STORY_GAMEPLAY -> StoryGameplayScreen(
-                state = storyState,
-                currentCharacter = currentCharacter,
-                lastRetrievalDebug = lastRetrievalDebug,
-                onActionChange = onPendingActionChange,
-                onQuickActionSelected = onQuickActionSelected,
-                onSubmitAction = onSubmitAction,
-                onBackClick = { onNavigate(AppScreen.MAIN_MENU) },
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
-            )
+
+            AppScreen.SETTINGS -> {
+                SettingsScreen(
+                    languageState = languageState,
+                    strings = strings,
+                    onLanguageSelectionChange = onLanguageSelectionChange,
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues),
+                )
+            }
         }
     }
 
@@ -149,6 +179,7 @@ fun KataribeNanoAppRoot(
         ) {
             ModelSetupSheetContent(
                 state = modelSetupState,
+                strings = strings,
                 onScanModel = onScanModel,
                 onDownloadModel = onDownloadModel,
                 onLoadModel = onLoadModel,
@@ -166,6 +197,7 @@ fun KataribeNanoAppRoot(
         ) {
             CharacterCreationSheetContent(
                 state = characterCreationState,
+                strings = strings,
                 onNameChange = onCharacterNameChange,
                 onClassSelected = onCharacterClassSelected,
                 onRollStats = onRollCharacterStats,
@@ -177,9 +209,74 @@ fun KataribeNanoAppRoot(
 }
 
 @Composable
+private fun SettingsScreen(
+    languageState: AppLanguageState,
+    strings: AppStrings,
+    onLanguageSelectionChange: (AppLanguageSelection) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier =
+            modifier
+                .verticalScroll(rememberScrollState())
+                .padding(ArcaneTheme.spacing.large),
+        verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.large),
+    ) {
+        TerminalCard(
+            headlineContent = {
+                Text(
+                    text = "[${strings.settings}]",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            },
+            supportingContent = {
+                Text(
+                    text = strings.languageDescription,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+        ) {
+            Text(
+                text = "${strings.language}: ${languageState.effectiveLanguage.languageTag.uppercase()}",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            AppLanguageSelection.entries.forEach { selection ->
+                TerminalButton(
+                    onClick = { onLanguageSelectionChange(selection) },
+                    modifier = Modifier.fillMaxWidth(),
+                    tone =
+                        if (selection == languageState.selection) {
+                            TerminalButtonTone.PRIMARY
+                        } else {
+                            TerminalButtonTone.SECONDARY
+                        },
+                ) {
+                    Text(languageSelectionLabel(selection, strings))
+                }
+            }
+        }
+    }
+}
+
+private fun languageSelectionLabel(
+    selection: AppLanguageSelection,
+    strings: AppStrings,
+): String =
+    when (selection) {
+        AppLanguageSelection.SYSTEM -> strings.systemDefault
+        AppLanguageSelection.ENGLISH -> "English"
+        AppLanguageSelection.SPANISH -> "Español"
+        AppLanguageSelection.PORTUGUESE_BRAZIL -> "Português (Brasil)"
+    }
+
+@Composable
 private fun AppShellHeader(
     navigationState: KataribeNanoNavigationState,
     onNavigate: (AppScreen) -> Unit,
+    strings: AppStrings,
 ) {
     TerminalCard(
         headlineContent = {
@@ -191,30 +288,32 @@ private fun AppShellHeader(
         },
         supportingContent = {
             Text(
-                text = "Arcane command shell for the offline RPG MVP.",
+                text = strings.appDescription,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
         ) {
             AppScreen.entries.forEach { screen ->
                 TerminalButton(
                     onClick = { onNavigate(screen) },
-                    tone = if (screen == navigationState.currentScreen) {
-                        TerminalButtonTone.PRIMARY
-                    } else {
-                        TerminalButtonTone.SECONDARY
-                    },
+                    tone =
+                        if (screen == navigationState.currentScreen) {
+                            TerminalButtonTone.PRIMARY
+                        } else {
+                            TerminalButtonTone.SECONDARY
+                        },
                     enabled = screen != AppScreen.STORY_GAMEPLAY || navigationState.isStartGameEnabled,
                 ) {
                     Text(
-                        text = screen.displayLabel.uppercase(),
+                        text = screen.displayLabel(strings).uppercase(),
                         style = MaterialTheme.typography.labelLarge,
                     )
                 }
@@ -227,14 +326,16 @@ private fun AppShellHeader(
 private fun MainMenuScreen(
     state: MainMenuUiState,
     currentCharacter: PlayerCharacter?,
+    strings: AppStrings,
     onStartGameClick: () -> Unit,
     onModelCardClick: () -> Unit,
     onCharacterCardClick: () -> Unit,
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.large),
     ) {
         ModelStatusCard(
@@ -245,6 +346,7 @@ private fun MainMenuScreen(
         )
         CharacterStatusCard(
             currentCharacter = currentCharacter,
+            strings = strings,
             modifier = Modifier.fillMaxWidth(),
             onClick = onCharacterCardClick,
         )
@@ -256,16 +358,27 @@ private fun MainMenuScreen(
                 enabled = state.isStartGameEnabled,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("START GAME")
+                Text(strings.startGame)
             }
             Text(
-                text = when {
-                    state.isStartGameEnabled -> "The shell is ready to route into story gameplay."
-                    !state.hasCreatedCharacter && state.modelReadinessState != ModelReadinessState.READY ->
-                        "Seal a model and character dossier before opening story gameplay."
-                    !state.hasCreatedCharacter -> "Seal a character dossier before opening story gameplay."
-                    else -> "Seal a ready model before opening story gameplay."
-                },
+                text =
+                    when {
+                        state.isStartGameEnabled -> {
+                            "The shell is ready to route into story gameplay."
+                        }
+
+                        !state.hasCreatedCharacter && state.modelReadinessState != ModelReadinessState.READY -> {
+                            "Seal a model and character dossier before opening story gameplay."
+                        }
+
+                        !state.hasCreatedCharacter -> {
+                            "Seal a character dossier before opening story gameplay."
+                        }
+
+                        else -> {
+                            "Seal a ready model before opening story gameplay."
+                        }
+                    },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -276,6 +389,7 @@ private fun MainMenuScreen(
 @Composable
 private fun CharacterStatusCard(
     currentCharacter: PlayerCharacter?,
+    strings: AppStrings,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
@@ -283,39 +397,49 @@ private fun CharacterStatusCard(
         modifier = modifier.clickable(onClick = onClick),
         headlineContent = {
             Text(
-                text = "[CHARACTER DOSSIER]",
+                text = strings.characterDossier,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
         },
-        supportingContent = currentCharacter?.let { character ->
-            {
-                Text(
-                    text = "${character.name} — ${character.characterClass?.displayName ?: "Wanderer"}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        },
-        trailingContent = if (currentCharacter != null) {
-            { StatusBadge(label = "READY", tone = BadgeTone.READY) }
-        } else null,
+        supportingContent =
+            currentCharacter?.let { character ->
+                {
+                    Text(
+                        text = "${character.name} — ${character.characterClass?.displayName ?: "Wanderer"}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
+        trailingContent =
+            if (currentCharacter != null) {
+                { StatusBadge(label = strings.ready, tone = BadgeTone.READY) }
+            } else {
+                null
+            },
     ) {
         if (currentCharacter != null) {
             val stats = currentCharacter.stats
+            val firstStatsLine =
+                "STR: ${stats.strength ?: "—"} · DEX: ${stats.dexterity ?: "—"} · " +
+                    "CON: ${stats.constitution ?: "—"}"
+            val secondStatsLine =
+                "INT: ${stats.intelligence ?: "—"} · WIS: ${stats.wisdom ?: "—"} · " +
+                    "CHA: ${stats.charisma ?: "—"}"
             Text(
-                text = "STR: ${stats.strength ?: "—"} · DEX: ${stats.dexterity ?: "—"} · CON: ${stats.constitution ?: "—"}",
+                text = firstStatsLine,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                text = "INT: ${stats.intelligence ?: "—"} · WIS: ${stats.wisdom ?: "—"} · CHA: ${stats.charisma ?: "—"}",
+                text = secondStatsLine,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
         } else {
             Text(
-                text = "No operator is on record. Tap to create.",
+                text = strings.noOperator,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -324,9 +448,11 @@ private fun CharacterStatusCard(
 }
 
 @OptIn(ExperimentalLayoutApi::class)
+@Suppress("LongMethod")
 @Composable
 private fun ModelSetupSheetContent(
     state: ModelSetupUiState,
+    strings: AppStrings,
     onScanModel: () -> Unit,
     onDownloadModel: () -> Unit,
     onLoadModel: () -> Unit,
@@ -347,7 +473,7 @@ private fun ModelSetupSheetContent(
                     onClick = onDismiss,
                     tone = TerminalButtonTone.SECONDARY,
                 ) {
-                    Text("CLOSE")
+                    Text(strings.close)
                 }
             }
         }
@@ -362,14 +488,14 @@ private fun ModelSetupSheetContent(
             TerminalCard(
                 headlineContent = {
                     Text(
-                        text = "[MODEL LIFECYCLE]",
+                        text = strings.modelLifecycle,
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
                 },
                 supportingContent = {
                     Text(
-                        text = "Scan device, download, load, or remove the local model file.",
+                        text = strings.modelLifecycleDescription,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -390,11 +516,12 @@ private fun ModelSetupSheetContent(
                             frameIndex = (frameIndex + 1) % spinnerFrames.size
                         }
                     }
-                    val spinnerLabel = if (state.readinessState == ModelReadinessState.LOADING) {
-                        "LOADING MODEL..."
-                    } else {
-                        "VERIFYING INTEGRITY..."
-                    }
+                    val spinnerLabel =
+                        if (state.readinessState == ModelReadinessState.LOADING) {
+                            "LOADING MODEL..."
+                        } else {
+                            "VERIFYING INTEGRITY..."
+                        }
                     Text(
                         text = "${spinnerFrames[frameIndex]} $spinnerLabel",
                         style = MaterialTheme.typography.bodyMedium,
@@ -407,25 +534,25 @@ private fun ModelSetupSheetContent(
                     verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
                 ) {
                     ActionChip(
-                        label = "SCAN DEVICE",
+                        label = strings.scanDevice,
                         onClick = onScanModel,
                         selected = false,
                         enabled = state.canScanDevice,
                     )
                     ActionChip(
-                        label = "DOWNLOAD MODEL",
+                        label = strings.downloadModel,
                         onClick = onDownloadModel,
                         selected = state.readinessState == ModelReadinessState.DOWNLOADING,
                         enabled = state.canDownloadModel,
                     )
                     ActionChip(
-                        label = "LOAD MODEL",
+                        label = strings.loadModel,
                         onClick = onLoadModel,
                         selected = state.isModelBusy,
                         enabled = state.canLoadModel,
                     )
                     ActionChip(
-                        label = "DELETE MODEL",
+                        label = strings.deleteModel,
                         onClick = onDeleteModel,
                         selected = false,
                         enabled = state.canDeleteModel,
@@ -457,9 +584,11 @@ private fun ModelSetupSheetContent(
 }
 
 @OptIn(ExperimentalLayoutApi::class)
+@Suppress("LongMethod")
 @Composable
 private fun CharacterCreationSheetContent(
     state: CharacterCreationUiState,
+    strings: AppStrings,
     onNameChange: (String) -> Unit,
     onClassSelected: (CharacterClass) -> Unit,
     onRollStats: () -> Unit,
@@ -481,13 +610,13 @@ private fun CharacterCreationSheetContent(
                     onClick = onCancel,
                     tone = TerminalButtonTone.SECONDARY,
                 ) {
-                    Text("CANCEL")
+                    Text(strings.cancel)
                 }
                 TerminalButton(
                     onClick = onCreateCharacter,
                     enabled = state.canCreateCharacter,
                 ) {
-                    Text("CREATE")
+                    Text(strings.create)
                 }
             }
         }
@@ -495,15 +624,16 @@ private fun CharacterCreationSheetContent(
             TerminalCard(
                 headlineContent = {
                     Text(
-                        text = "[CHARACTER CREATION]",
+                        text = strings.characterCreation,
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
                 },
                 supportingContent = {
                     Text(
-                        text = state.validationMessage
-                            ?: "Select one class, roll six classic stats, inspect the preset loadout, and seal a valid dossier.",
+                        text =
+                            state.validationMessage ?: "Select one class, roll six classic stats, " +
+                                "inspect the preset loadout, and seal a valid dossier.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -512,8 +642,8 @@ private fun CharacterCreationSheetContent(
                 TerminalInput(
                     value = state.characterName,
                     onValueChange = { input -> input.take(40).also(onNameChange) },
-                    label = "Character Name",
-                    placeholder = "Name the next operator of the archive.",
+                    label = strings.characterName,
+                    placeholder = strings.characterNamePlaceholder,
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -527,7 +657,7 @@ private fun CharacterCreationSheetContent(
                     onClick = onRollStats,
                     tone = TerminalButtonTone.SECONDARY,
                 ) {
-                    Text("ROLL STATS")
+                    Text(strings.rollStats)
                 }
             }
         }
@@ -540,11 +670,12 @@ private fun CharacterCreationSheetContent(
         item {
             CharacterStatsPanel(
                 stats = state.rolledStats,
-                supportingText = if (state.rolledStats.isComplete()) {
-                    "Final attribute scores are ready for character assembly."
-                } else {
-                    "Roll stats to generate Strength, Dexterity, Constitution, Intelligence, Wisdom, and Charisma."
-                },
+                supportingText =
+                    if (state.rolledStats.isComplete()) {
+                        "Final attribute scores are ready for character assembly."
+                    } else {
+                        "Roll stats to generate Strength, Dexterity, Constitution, Intelligence, Wisdom, and Charisma."
+                    },
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -561,10 +692,12 @@ private fun CharacterCreationSheetContent(
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Suppress("LongMethod")
 @Composable
 private fun StoryGameplayScreen(
     state: StoryUiState,
     currentCharacter: PlayerCharacter?,
+    strings: AppStrings,
     lastRetrievalDebug: List<RetrievalExplanation>,
     onActionChange: (String) -> Unit,
     onQuickActionSelected: (ActionType) -> Unit,
@@ -579,12 +712,13 @@ private fun StoryGameplayScreen(
 
     Column(modifier = modifier.imePadding()) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    horizontal = ArcaneTheme.spacing.large,
-                    vertical = ArcaneTheme.spacing.small,
-                ),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        horizontal = ArcaneTheme.spacing.large,
+                        vertical = ArcaneTheme.spacing.small,
+                    ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.medium),
         ) {
@@ -592,19 +726,20 @@ private fun StoryGameplayScreen(
                 onClick = onBackClick,
                 tone = TerminalButtonTone.SECONDARY,
             ) {
-                Text("< BACK")
+                Text(strings.back)
             }
             Text(
-                text = "STORY GAMEPLAY",
+                text = strings.storyGameplay,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
         }
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .padding(horizontal = ArcaneTheme.spacing.large),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .padding(horizontal = ArcaneTheme.spacing.large),
             verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.medium),
         ) {
             SceneHeaderCard(scene = state.scene, modifier = Modifier.fillMaxWidth())
@@ -616,10 +751,11 @@ private fun StoryGameplayScreen(
             val resolution = state.latestResolution
             val diceResolution = resolution?.diceResolution
             Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(logScrollState)
-                    .padding(bottom = ArcaneTheme.spacing.small),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .verticalScroll(logScrollState)
+                        .padding(bottom = ArcaneTheme.spacing.small),
                 verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.medium),
             ) {
                 StoryLog(
@@ -634,15 +770,17 @@ private fun StoryGameplayScreen(
                             outcomeLabel = if (resolution.success) "Success" else "Failure",
                             difficultyClass = resolution.difficultyClass,
                             success = resolution.success,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { isDiceExpanded = false },
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clickable { isDiceExpanded = false },
                         )
                     } else {
                         TerminalCard(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { isDiceExpanded = true },
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clickable { isDiceExpanded = true },
                             headlineContent = {
                                 Text(
                                     text = "[ROLL RESOLUTION]",
@@ -676,18 +814,27 @@ private fun StoryGameplayScreen(
         DeclareActionSection(
             state = state,
             currentCharacter = currentCharacter,
+            strings = strings,
             onActionChange = onActionChange,
             onQuickActionSelected = onQuickActionSelected,
             onSubmitAction = onSubmitAction,
             onOpenDossier = { isDossierOpen = true },
             onOpenPromptPreview = { isPromptSheetOpen = true },
-            onOpenLoreDebug = if (DebugBuild.enabled) { { isLoreDebugOpen = true } } else null,
-            onCopyStoryLog = if (DebugBuild.enabled) {
-                {
-                    val logText = state.storyLog.joinToString("\n---\n") { it.text }
-                    clipboardManager.setText(AnnotatedString(logText))
-                }
-            } else null,
+            onOpenLoreDebug =
+                if (DebugBuild.enabled) {
+                    { isLoreDebugOpen = true }
+                } else {
+                    null
+                },
+            onCopyStoryLog =
+                if (DebugBuild.enabled) {
+                    {
+                        val logText = state.storyLog.joinToString("\n---\n") { it.text }
+                        clipboardManager.setText(AnnotatedString(logText))
+                    }
+                } else {
+                    null
+                },
         )
     }
 
@@ -713,9 +860,12 @@ private fun StoryGameplayScreen(
             PromptPreviewSheetContent(
                 prompt = state.latestPrompt,
                 onDismiss = { isPromptSheetOpen = false },
-                onCopyPrompt = if (DebugBuild.enabled) {
-                    { clipboardManager.setText(AnnotatedString(state.latestPrompt)) }
-                } else null,
+                onCopyPrompt =
+                    if (DebugBuild.enabled) {
+                        { clipboardManager.setText(AnnotatedString(state.latestPrompt)) }
+                    } else {
+                        null
+                    },
             )
         }
     }
@@ -730,10 +880,11 @@ private fun StoryGameplayScreen(
                 entries = lastRetrievalDebug,
                 onDismiss = { isLoreDebugOpen = false },
                 onCopyLore = {
-                    val text = lastRetrievalDebug.joinToString("\n---\n") { ex ->
-                        "[${ex.entryId}] (${ex.mode})\n" +
-                            "keyword=${ex.keywordScore} | semantic=${ex.semanticScore} | final=${ex.finalScore}"
-                    }
+                    val text =
+                        lastRetrievalDebug.joinToString("\n---\n") { ex ->
+                            "[${ex.entryId}] (${ex.mode})\n" +
+                                "keyword=${ex.keywordScore} | semantic=${ex.semanticScore} | final=${ex.finalScore}"
+                        }
                     clipboardManager.setText(AnnotatedString(text))
                 },
             )
@@ -742,7 +893,10 @@ private fun StoryGameplayScreen(
 }
 
 @Composable
-private fun SceneHeaderCard(scene: Scene, modifier: Modifier = Modifier) {
+private fun SceneHeaderCard(
+    scene: Scene,
+    modifier: Modifier = Modifier,
+) {
     var isExpanded by remember { mutableStateOf(false) }
     TerminalCard(
         modifier = modifier.clickable { isExpanded = !isExpanded },
@@ -785,10 +939,12 @@ private fun SceneHeaderCard(scene: Scene, modifier: Modifier = Modifier) {
 }
 
 @OptIn(ExperimentalLayoutApi::class)
+@Suppress("LongParameterList", "LongMethod")
 @Composable
 private fun DeclareActionSection(
     state: StoryUiState,
     currentCharacter: PlayerCharacter?,
+    strings: AppStrings,
     onActionChange: (String) -> Unit,
     onQuickActionSelected: (ActionType) -> Unit,
     onSubmitAction: () -> Unit,
@@ -798,31 +954,33 @@ private fun DeclareActionSection(
     onCopyStoryLog: (() -> Unit)? = null,
 ) {
     TerminalCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(ArcaneTheme.spacing.large),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(ArcaneTheme.spacing.large),
         headlineContent = {
             Text(
-                text = "[DECLARE ACTION]",
+                text = strings.declareAction,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
         },
-        supportingContent = state.validationMessage?.let { msg ->
-            {
-                Text(
-                    text = msg,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        },
+        supportingContent =
+            state.validationMessage?.let { msg ->
+                {
+                    Text(
+                        text = msg,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
     ) {
         TerminalInput(
             value = state.actionInput,
             onValueChange = { input -> input.also(onActionChange) },
-            label = "Action Input",
-            placeholder = "Describe what your character attempts next.",
+            label = strings.actionInput,
+            placeholder = strings.actionPlaceholder,
             modifier = Modifier.fillMaxWidth(),
         )
         FlowRow(
@@ -839,7 +997,7 @@ private fun DeclareActionSection(
         }
         if (state.isGeneratingNarration) {
             Text(
-                text = "NARRATOR GENERATING...",
+                text = strings.narratorGenerating,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.secondary,
             )
@@ -856,7 +1014,7 @@ private fun DeclareActionSection(
                             onClick = onOpenLoreDebug,
                             tone = TerminalButtonTone.SECONDARY,
                         ) {
-                            Text("LORE")
+                            Text(strings.lore)
                         }
                     }
                     if (onCopyStoryLog != null) {
@@ -864,7 +1022,7 @@ private fun DeclareActionSection(
                             onClick = onCopyStoryLog,
                             tone = TerminalButtonTone.SECONDARY,
                         ) {
-                            Text("COPY LOG")
+                            Text(strings.copyLog)
                         }
                     }
                 }
@@ -882,13 +1040,13 @@ private fun DeclareActionSection(
                         tone = TerminalButtonTone.SECONDARY,
                         enabled = currentCharacter != null,
                     ) {
-                        Text("DOSSIER")
+                        Text(strings.dossier)
                     }
                     TerminalButton(
                         onClick = onOpenPromptPreview,
                         tone = TerminalButtonTone.SECONDARY,
                     ) {
-                        Text("PROMPT")
+                        Text(strings.prompt)
                     }
                 }
                 TerminalButton(
@@ -950,13 +1108,19 @@ private fun DossierSheetContent(
                     },
                 ) {
                     val stats = character.stats
+                    val firstStatsLine =
+                        "STR: ${stats.strength ?: "—"} · DEX: ${stats.dexterity ?: "—"} · " +
+                            "CON: ${stats.constitution ?: "—"}"
+                    val secondStatsLine =
+                        "INT: ${stats.intelligence ?: "—"} · WIS: ${stats.wisdom ?: "—"} · " +
+                            "CHA: ${stats.charisma ?: "—"}"
                     Text(
-                        text = "STR: ${stats.strength ?: "—"} · DEX: ${stats.dexterity ?: "—"} · CON: ${stats.constitution ?: "—"}",
+                        text = firstStatsLine,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = "INT: ${stats.intelligence ?: "—"} · WIS: ${stats.wisdom ?: "—"} · CHA: ${stats.charisma ?: "—"}",
+                        text = secondStatsLine,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -1125,23 +1289,23 @@ private fun LoreDebugSheetContent(
     }
 }
 
-private fun modifierLabel(modifier: Int): String {
-    return if (modifier >= 0) "+$modifier" else modifier.toString()
-}
+private fun modifierLabel(modifier: Int): String = if (modifier >= 0) "+$modifier" else modifier.toString()
 
-private val AppScreen.displayLabel: String
-    get() = when (this) {
-        AppScreen.MAIN_MENU -> "Main Menu"
-        AppScreen.STORY_GAMEPLAY -> "Story Gameplay"
+private fun AppScreen.displayLabel(strings: AppStrings): String =
+    when (this) {
+        AppScreen.MAIN_MENU -> strings.mainMenu
+        AppScreen.STORY_GAMEPLAY -> strings.storyGameplay
+        AppScreen.SETTINGS -> strings.settings
     }
 
 private val ActionType.displayLabel: String
-    get() = when (this) {
-        ActionType.ATTACK -> "Attack"
-        ActionType.INSPECT -> "Inspect"
-        ActionType.TALK -> "Talk"
-        ActionType.USE_ITEM -> "Use Item"
-        ActionType.CAST_SPELL -> "Cast Spell"
-        ActionType.SNEAK -> "Sneak"
-        ActionType.CUSTOM -> "Custom"
-    }
+    get() =
+        when (this) {
+            ActionType.ATTACK -> "Attack"
+            ActionType.INSPECT -> "Inspect"
+            ActionType.TALK -> "Talk"
+            ActionType.USE_ITEM -> "Use Item"
+            ActionType.CAST_SPELL -> "Cast Spell"
+            ActionType.SNEAK -> "Sneak"
+            ActionType.CUSTOM -> "Custom"
+        }

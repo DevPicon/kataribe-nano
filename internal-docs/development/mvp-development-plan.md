@@ -4674,7 +4674,7 @@ verification for both stores.
 
 ### Task 050A — Localization Architecture and Resource Extraction
 
-**Status:** Pending
+**Status:** Implemented — shared catalog and prompt-language boundary; full component inventory remains a follow-up
 **Priority:** P2
 
 **User story:** As a player, I need UI text to come from a consistent localization system so the
@@ -4706,7 +4706,7 @@ game can support English, Spanish, and Brazilian Portuguese without branching ga
 
 ### Task 050B — Settings and App-Language Selection (System, EN, ES, PT-BR)
 
-**Status:** Pending
+**Status:** Implemented — app-only Settings selection and durable platform store
 **Priority:** P2
 
 **User story:** As a multilingual player, I need Kataribe Nano to follow my system language by
@@ -4741,6 +4741,16 @@ locally and never changes the device-wide language.
 - Locale persistence has shared and platform-level verification.
 - Device smoke evidence exists for Android and iOS.
 - Localization does not change dice, resolution, stats, or memory identity semantics silently.
+
+**Evidence (2026-08-10):** `AppLanguageSelection` supports `System`, `English`, `Español`, and
+`Português (Brasil)`; Android persists the choice in app-private `SharedPreferences` and iOS in
+`NSUserDefaults`. `AppStrings` supplies the shared shell, model lifecycle, character creation,
+Settings, and gameplay action vocabulary with English fallback. `NarrationOrchestrator` injects
+the selected language instruction into prompt output rules. Common tests cover system-locale
+resolution, unsupported-locale fallback, catalog differences, selection round-trip, and prompt
+language. `./quality-kotlin verify` and `./quality-kotlin test` pass. The remaining gap is a full
+inventory and device-level visual/accessibility pass for lower-level component copy; it is not
+claimed as complete by this commit.
 
 ---
 

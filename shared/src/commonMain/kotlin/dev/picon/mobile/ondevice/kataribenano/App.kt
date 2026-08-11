@@ -24,12 +24,14 @@ fun App(
         val characterCreationState by viewModel.characterCreationState.collectAsStateWithLifecycle()
         val storyState by viewModel.storyState.collectAsStateWithLifecycle()
         val lastRetrievalDebug by viewModel.lastRetrievalDebug.collectAsStateWithLifecycle()
+        val languageState by viewModel.languageState.collectAsStateWithLifecycle()
 
         KataribeNanoAppRoot(
             navigationState = navigationState,
             modelSetupState = modelSetupState,
             characterCreationState = characterCreationState,
             storyState = storyState,
+            languageState = languageState,
             currentCharacter = characterCreationState.createdCharacter,
             onNavigate = viewModel::navigateTo,
             onScanModel = viewModel::onScanModel,
@@ -48,6 +50,7 @@ fun App(
             onPendingActionChange = viewModel::onPendingActionChange,
             onQuickActionSelected = viewModel::onQuickActionSelected,
             onSubmitAction = viewModel::onSubmitAction,
+            onLanguageSelectionChange = viewModel::setLanguageSelection,
             lastRetrievalDebug = lastRetrievalDebug,
         )
     }

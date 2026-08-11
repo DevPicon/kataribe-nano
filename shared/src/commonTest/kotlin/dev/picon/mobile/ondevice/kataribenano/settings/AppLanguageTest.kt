@@ -11,6 +11,15 @@ import kotlin.test.assertTrue
 
 class AppLanguageTest {
     @Test
+    fun selectionStoreRoundTripsTheAppOnlyChoice() {
+        val store = InMemoryLanguageStore()
+
+        store.writeSelection(AppLanguageSelection.PORTUGUESE_BRAZIL)
+
+        assertEquals(AppLanguageSelection.PORTUGUESE_BRAZIL, store.readSelection())
+    }
+
+    @Test
     fun systemSelectionFollowsSupportedLanguagePrefix() {
         assertEquals(AppLanguage.SPANISH, AppLanguageSelection.SYSTEM.resolve("es-CL"))
         assertEquals(AppLanguage.PORTUGUESE_BRAZIL, AppLanguageSelection.SYSTEM.resolve("pt-PT"))
@@ -53,4 +62,14 @@ class AppLanguageTest {
 
             assertTrue(output.prompt.contains(AppLanguage.SPANISH.narrationInstruction))
         }
+
+    private class InMemoryLanguageStore : AppLanguageStore {
+        private var selection = AppLanguageSelection.SYSTEM
+
+        override fun readSelection(): AppLanguageSelection = selection
+
+        override fun writeSelection(selection: AppLanguageSelection) {
+            this.selection = selection
+        }
+    }
 }

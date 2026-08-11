@@ -4448,7 +4448,7 @@ narration even if I tap rapidly, so the story, memory, and save state cannot div
 
 ### Task 046 — Pin and Record LiteRT-LM Runtime Versions
 
-**Status:** Pending
+**Status:** Implemented — iOS compile validation pending
 **Priority:** P0 — build reproducibility
 
 **User story:** As a contributor and conference presenter, I need builds from the same commit to
@@ -4474,6 +4474,15 @@ resolve the same LiteRT-LM runtime so device results and failures are reproducib
 - KMP iOS arm64 compilation and host project package resolution pass.
 - The exact runtime identifiers appear in README/architecture/validation metadata.
 - A dependency inspection command is recorded for future audits.
+
+**Implementation evidence (2026-08-10):**
+- Android `latest.release` is pinned to `0.15.0` after inspecting the resolved dependency graph.
+- The iOS local package remains explicitly recorded at upstream `v0.12.0`, including its binary
+  checksum and reason for the local-package workaround; the asymmetry is intentional and visible.
+- `internal-docs/architecture/litert-lm-runtime-versions.md` records the inspection command and
+  the upgrade gates.
+- Android dependency resolution and Kotlin host compilation pass. Native iOS compilation remains
+  blocked by the managed environment's unwritable Kotlin/Native cache under `~/.konan`.
 
 ---
 

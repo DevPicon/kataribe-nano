@@ -33,7 +33,7 @@ internal fun PromptBuildInput.toPromptSectionContent(): PromptSectionContent {
         narrativeIntent = NarrativeIntentBuilder.build(resolution),
         shortRecap = recap.ifBlank { "No recap provided." },
         retrievedLore = formatRetrievedLore(retrievedLore, maxRetrievedLore),
-        outputRules = outputRules.toBulletList(),
+        outputRules = (outputRules + outputLanguage.narrationInstruction).toBulletList(),
     )
 }
 

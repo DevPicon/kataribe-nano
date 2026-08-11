@@ -9,6 +9,7 @@ import dev.picon.mobile.ondevice.kataribenano.narration.model.NarrationOutput
 import dev.picon.mobile.ondevice.kataribenano.narration.model.PromptBuildInput
 import dev.picon.mobile.ondevice.kataribenano.narration.prompt.PromptBuilderFactory
 import dev.picon.mobile.ondevice.kataribenano.narration.prompt.PromptFormat
+import dev.picon.mobile.ondevice.kataribenano.settings.AppLanguage
 import dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionResult
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -18,6 +19,7 @@ class NarrationOrchestrator(
     private val retrievalEngine: RetrievalEngine = NoOpRetrievalEngine(),
     private val promptBuilderFactory: PromptBuilderFactory = PromptBuilderFactory(),
     private val defaultPromptFormat: PromptFormat = PromptFormat.DEFAULT,
+    private val languageProvider: () -> AppLanguage = { AppLanguage.ENGLISH },
 ) {
     private val narrationMutex = Mutex()
 
@@ -71,6 +73,7 @@ class NarrationOrchestrator(
                     character = character,
                     recap = recap,
                     retrievedLore = retrievedLore,
+                    outputLanguage = languageProvider(),
                 ),
             )
         // Retrieved lore is intentionally not echoed into NarrationInput.

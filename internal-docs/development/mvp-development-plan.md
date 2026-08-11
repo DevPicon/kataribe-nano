@@ -3904,7 +3904,7 @@ as a real IME/composition regression and requires device evidence before closure
 
 ### Task 041 — Cross-Platform Tuning
 
-**Status: Pending**
+**Status:** Pending
 
 **Goal**: Profile, compare, and tune narration behavior on both Android and iOS
 using the real Gemma 4 E2B model running offline, now that all Phase 9
@@ -4116,7 +4116,7 @@ decision recorded as "implement now" with rationale.
 
 ### Task 042 — SHA-256 Verification Cache (Sidecar File)
 
-**Status: Pending**
+**Status:** Implemented — iOS native execution pending
 
 **Goal:** Eliminate the ~120-second SHA-256 wait on warm LOAD MODEL taps by
 persisting a verification sidecar after the first successful check. Subsequent
@@ -4199,6 +4199,14 @@ this only happens once."
 **Task relationships:**
 - Spawned by: Task 041 Sub-task E
 - Unblocks: Task 041 Sub-task A (timing baseline will reflect post-cache behavior)
+
+**Implementation evidence (2026-08-10):**
+- Android and iOS runtimes now read/write `<modelFilename>.verify`, validate all four sidecar
+  fields, fall back safely on corruption or metadata changes, and remove the sidecar on delete.
+- Android host tests cover valid skip, missing/corrupt fallback, descriptor/size/mtime invalidation,
+  rewrite, and deletion; the full Kotlin test suite passes.
+- The iOS mirror tests and adapter are present, but `compileKotlinIosArm64` remains blocked by the
+  managed environment's unwritable Kotlin/Native distribution lock under `~/.konan`.
 
 ---
 

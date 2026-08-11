@@ -2,7 +2,6 @@ package dev.picon.mobile.ondevice.kataribenano.inference
 
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.LocalModelDescriptor
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.ModelReadinessState
-import kotlin.time.TimeSource
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.alloc
@@ -10,10 +9,17 @@ import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
 import kotlinx.cinterop.usePinned
 import platform.Foundation.NSApplicationSupportDirectory
+import platform.Foundation.NSData
+import platform.Foundation.NSDate
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
+import platform.Foundation.NSString
 import platform.Foundation.NSTemporaryDirectory
+import platform.Foundation.NSUTF8StringEncoding
 import platform.Foundation.NSUserDomainMask
+import platform.Foundation.dataWithBytes
+import platform.Foundation.stringWithContentsOfFile
+import platform.Foundation.writeToFile
 import platform.posix.S_IFMT
 import platform.posix.S_IFREG
 import platform.posix.fclose
@@ -21,8 +27,11 @@ import platform.posix.fopen
 import platform.posix.fread
 import platform.posix.remove
 import platform.posix.stat
+import kotlin.time.TimeSource
 
 private const val TAG = "LiteRtRuntime"
+private const val VERIFICATION_SIDECAR_SUFFIX = ".verify"
+
 private fun log(msg: String) = println("D/$TAG: $msg")
 
 class IosLiteRtRuntime internal constructor(
@@ -56,6 +65,7 @@ class IosLiteRtRuntime internal constructor(
         session = null
         val modelPath = "$modelsDirectoryPath/${modelDescriptor.localFilename}"
         remove(modelPath)
+        remove(verificationSidecarPath(modelPath))
         readinessState = ModelReadinessState.MISSING
     }
 
@@ -117,20 +127,39 @@ class IosLiteRtRuntime internal constructor(
         // C: SHA-256 verification
         readinessState = ModelReadinessState.VERIFYING
         modelDescriptor.sha256?.let { expectedSha256 ->
-            log("prepare: verifying SHA-256 for ${modelDescriptor.localFilename} (${fileStatus.size} bytes)")
-            val verifyMark = TimeSource.Monotonic.markNow()
-            val actualSha256 = sha256(modelPath)
-            val verifyMs = verifyMark.elapsedNow().inWholeMilliseconds
-            if (!actualSha256.equals(expectedSha256, ignoreCase = true)) {
-                readinessState = ModelReadinessState.ERROR
-                throw IosLiteRtRuntimeException(
-                    IosLiteRtFailure(
-                        category = IosLiteRtFailureCategory.CHECKSUM_MISMATCH,
-                        userMessage = "The local model checksum does not match the expected Gemma package.",
-                    ),
-                )
+            val sidecarPath = verificationSidecarPath(modelPath)
+            val sidecar = readVerificationSidecar(sidecarPath)
+            if (sidecar?.matches(expectedSha256, fileStatus.size, fileStatus.lastModifiedSec) == true) {
+                log("prepare: SHA-256 skipped — sidecar valid (saved verification)")
+            } else {
+                log("prepare: sidecar invalid or missing — re-verifying")
+                log("prepare: verifying SHA-256 for ${modelDescriptor.localFilename} (${fileStatus.size} bytes)")
+                val verifyMark = TimeSource.Monotonic.markNow()
+                val actualSha256 = sha256(modelPath)
+                val verifyMs = verifyMark.elapsedNow().inWholeMilliseconds
+                if (!actualSha256.equals(expectedSha256, ignoreCase = true)) {
+                    readinessState = ModelReadinessState.ERROR
+                    throw IosLiteRtRuntimeException(
+                        IosLiteRtFailure(
+                            category = IosLiteRtFailureCategory.CHECKSUM_MISMATCH,
+                            userMessage = "The local model checksum does not match the expected Gemma package.",
+                        ),
+                    )
+                }
+                log("prepare: SHA-256 verified in ${verifyMs}ms")
+                val latestStatus = statOrNull(modelPath)
+                if (latestStatus != null) {
+                    writeVerificationSidecar(
+                        sidecarPath,
+                        VerificationSidecar(
+                            expectedSha256 = expectedSha256,
+                            fileSize = latestStatus.size,
+                            fileLastModifiedSec = latestStatus.lastModifiedSec,
+                            verifiedAtMs = currentTimeMillis(),
+                        ),
+                    )
+                }
             }
-            log("prepare: SHA-256 verified in ${verifyMs}ms")
         }
 
         readinessState = ModelReadinessState.VERIFIED
@@ -141,10 +170,11 @@ class IosLiteRtRuntime internal constructor(
         try {
             // D: Session factory creation
             val createMark = TimeSource.Monotonic.markNow()
-            val newSession = sessionFactory.create(
-                modelPath = modelPath,
-                modelDescriptor = modelDescriptor,
-            )
+            val newSession =
+                sessionFactory.create(
+                    modelPath = modelPath,
+                    modelDescriptor = modelDescriptor,
+                )
             val createMs = createMark.elapsedNow().inWholeMilliseconds
             log("prepare: session created — ${createMs}ms")
 
@@ -183,13 +213,14 @@ class IosLiteRtRuntime internal constructor(
         }
 
         prepare()
-        val loadedSession = session
-            ?: throw IosLiteRtRuntimeException(
-                IosLiteRtFailure(
-                    category = IosLiteRtFailureCategory.LOAD_FAILURE,
-                    userMessage = "LiteRT-LM is not ready to generate narration yet.",
-                ),
-            )
+        val loadedSession =
+            session
+                ?: throw IosLiteRtRuntimeException(
+                    IosLiteRtFailure(
+                        category = IosLiteRtFailureCategory.LOAD_FAILURE,
+                        userMessage = "LiteRT-LM is not ready to generate narration yet.",
+                    ),
+                )
 
         log("generate: sending prompt (${prompt.length} chars)")
         val generateMark = TimeSource.Monotonic.markNow()
@@ -219,11 +250,14 @@ class IosLiteRtRuntime internal constructor(
             modelDescriptor: LocalModelDescriptor,
             bridgeFactory: IosLiteRtBridgeFactory? = null,
         ): IosLiteRtRuntime {
-            val appSupportDirectory = (NSSearchPathForDirectoriesInDomains(
-                directory = NSApplicationSupportDirectory,
-                domainMask = NSUserDomainMask,
-                expandTilde = true,
-            ).firstOrNull() as? String).orEmpty().ifBlank { NSTemporaryDirectory() }
+            val appSupportDirectory =
+                (
+                    NSSearchPathForDirectoriesInDomains(
+                        directory = NSApplicationSupportDirectory,
+                        domainMask = NSUserDomainMask,
+                        expandTilde = true,
+                    ).firstOrNull() as? String
+                ).orEmpty().ifBlank { NSTemporaryDirectory() }
             val modelsDirectoryPath = "$appSupportDirectory/models"
             NSFileManager.defaultManager.createDirectoryAtPath(
                 path = modelsDirectoryPath,
@@ -231,11 +265,12 @@ class IosLiteRtRuntime internal constructor(
                 attributes = null,
                 error = null,
             )
-            val sessionFactory = if (bridgeFactory != null) {
-                BridgedLiteRtLmSessionFactory(bridgeFactory)
-            } else {
-                UnlinkedLiteRtLmSessionFactory
-            }
+            val sessionFactory =
+                if (bridgeFactory != null) {
+                    BridgedLiteRtLmSessionFactory(bridgeFactory)
+                } else {
+                    UnlinkedLiteRtLmSessionFactory
+                }
             return IosLiteRtRuntime(
                 modelDescriptor = modelDescriptor,
                 modelsDirectoryPath = modelsDirectoryPath,
@@ -262,14 +297,15 @@ private object UnlinkedLiteRtLmSessionFactory : LiteRtLmSessionFactory {
     override fun create(
         modelPath: String,
         modelDescriptor: LocalModelDescriptor,
-    ): LiteRtLmSession {
+    ): LiteRtLmSession =
         throw IosLiteRtRuntime.IosLiteRtRuntimeException(
             IosLiteRtFailure(
                 category = IosLiteRtFailureCategory.BRIDGE_UNAVAILABLE,
-                userMessage = "The iOS LiteRT-LM bridge is not linked yet. Add the native bridge before running local inference on iOS.",
+                userMessage =
+                    "The iOS LiteRT-LM bridge is not linked yet. Add the native bridge before " +
+                        "running local inference on iOS.",
             ),
         )
-    }
 }
 
 // Adapts the public IosLiteRtBridgeFactory (implemented in Swift) to the internal
@@ -277,7 +313,10 @@ private object UnlinkedLiteRtLmSessionFactory : LiteRtLmSessionFactory {
 private class BridgedLiteRtLmSessionFactory(
     private val bridge: IosLiteRtBridgeFactory,
 ) : LiteRtLmSessionFactory {
-    override fun create(modelPath: String, modelDescriptor: LocalModelDescriptor): LiteRtLmSession {
+    override fun create(
+        modelPath: String,
+        modelDescriptor: LocalModelDescriptor,
+    ): LiteRtLmSession {
         val bridgeSession = bridge.session(modelPath)
         return object : LiteRtLmSession {
             override fun initialize() {
@@ -301,21 +340,23 @@ private class BridgedLiteRtLmSessionFactory(
 
 @OptIn(ExperimentalForeignApi::class)
 private fun sha256(filePath: String): String {
-    val handle = fopen(filePath, "rb")
-        ?: throw IosLiteRtRuntime.IosLiteRtRuntimeException(
-            IosLiteRtFailure(
-                category = IosLiteRtFailureCategory.INVALID_FILE,
-                userMessage = "The local model file could not be opened on iOS.",
-            ),
-        )
+    val handle =
+        fopen(filePath, "rb")
+            ?: throw IosLiteRtRuntime.IosLiteRtRuntimeException(
+                IosLiteRtFailure(
+                    category = IosLiteRtFailureCategory.INVALID_FILE,
+                    userMessage = "The local model file could not be opened on iOS.",
+                ),
+            )
 
     return try {
         val hasher = Sha256()
         val buffer = ByteArray(64 * 1024)
         while (true) {
-            val bytesRead = buffer.usePinned { pinned ->
-                fread(pinned.addressOf(0), 1u, buffer.size.toULong(), handle).toInt()
-            }
+            val bytesRead =
+                buffer.usePinned { pinned ->
+                    fread(pinned.addressOf(0), 1u, buffer.size.toULong(), handle).toInt()
+                }
             if (bytesRead <= 0) break
             hasher.update(buffer.copyOf(bytesRead))
         }
@@ -326,38 +367,77 @@ private fun sha256(filePath: String): String {
 }
 
 @OptIn(ExperimentalForeignApi::class)
-private fun statOrNull(path: String): FileStatus? = memScoped {
-    val fileStatus = alloc<stat>()
-    if (stat(path, fileStatus.ptr) == 0) {
-        FileStatus(
-            mode = fileStatus.st_mode.toInt(),
-            size = fileStatus.st_size,
-        )
-    } else {
-        null
+private fun statOrNull(path: String): FileStatus? =
+    memScoped {
+        val fileStatus = alloc<stat>()
+        if (stat(path, fileStatus.ptr) == 0) {
+            FileStatus(
+                mode = fileStatus.st_mode.toInt(),
+                size = fileStatus.st_size,
+                lastModifiedSec = fileStatus.st_mtimespec.tv_sec,
+            )
+        } else {
+            null
+        }
     }
-}
 
 private data class FileStatus(
     val mode: Int,
     val size: Long,
+    val lastModifiedSec: Long,
 )
 
-private fun ByteArray.toHexString(): String = joinToString(separator = "") { byte ->
-    (byte.toInt() and 0xff).toString(16).padStart(2, '0')
+private fun verificationSidecarPath(modelPath: String): String = modelPath + VERIFICATION_SIDECAR_SUFFIX
+
+@OptIn(ExperimentalForeignApi::class)
+private fun readVerificationSidecar(path: String): VerificationSidecar? =
+    runCatching {
+        if (!NSFileManager.defaultManager.fileExistsAtPath(path)) return@runCatching null
+        NSString
+            .stringWithContentsOfFile(path, encoding = NSUTF8StringEncoding, error = null)
+            ?.let(::parseVerificationSidecar)
+    }.getOrNull()
+
+@OptIn(ExperimentalForeignApi::class)
+private fun writeVerificationSidecar(
+    path: String,
+    sidecar: VerificationSidecar,
+) {
+    runCatching {
+        val bytes = sidecar.asProperties().encodeToByteArray()
+        bytes.usePinned { pinned ->
+            check(
+                NSData
+                    .dataWithBytes(
+                        bytes = pinned.addressOf(0),
+                        length = bytes.size.toULong(),
+                    ).writeToFile(path = path, atomically = true),
+            ) { "Could not atomically write verification sidecar." }
+        }
+    }.onFailure { exception ->
+        log("prepare: unable to persist verification sidecar — ${exception.message}")
+    }
 }
 
+private fun currentTimeMillis(): Long = (NSDate().timeIntervalSince1970 * 1000).toLong()
+
+private fun ByteArray.toHexString(): String =
+    joinToString(separator = "") { byte ->
+        (byte.toInt() and 0xff).toString(16).padStart(2, '0')
+    }
+
 private class Sha256 {
-    private val state = intArrayOf(
-        0x6a09e667,
-        0xbb67ae85.toInt(),
-        0x3c6ef372,
-        0xa54ff53a.toInt(),
-        0x510e527f,
-        0x9b05688c.toInt(),
-        0x1f83d9ab,
-        0x5be0cd19,
-    )
+    private val state =
+        intArrayOf(
+            0x6a09e667,
+            0xbb67ae85.toInt(),
+            0x3c6ef372,
+            0xa54ff53a.toInt(),
+            0x510e527f,
+            0x9b05688c.toInt(),
+            0x1f83d9ab,
+            0x5be0cd19,
+        )
     private val buffer = ByteArray(64)
     private var bufferSize = 0
     private var totalBytes = 0L
@@ -411,12 +491,14 @@ private class Sha256 {
                 (block[offset + 3].toInt() and 0xff)
         }
         for (index in 16 until 64) {
-            val s0 = schedule[index - 15].rotateRight(7) xor
-                schedule[index - 15].rotateRight(18) xor
-                (schedule[index - 15] ushr 3)
-            val s1 = schedule[index - 2].rotateRight(17) xor
-                schedule[index - 2].rotateRight(19) xor
-                (schedule[index - 2] ushr 10)
+            val s0 =
+                schedule[index - 15].rotateRight(7) xor
+                    schedule[index - 15].rotateRight(18) xor
+                    (schedule[index - 15] ushr 3)
+            val s1 =
+                schedule[index - 2].rotateRight(17) xor
+                    schedule[index - 2].rotateRight(19) xor
+                    (schedule[index - 2] ushr 10)
             schedule[index] = schedule[index - 16] + s0 + schedule[index - 7] + s1
         }
 
@@ -460,71 +542,72 @@ private class Sha256 {
     private fun Int.rotateRight(bitCount: Int): Int = (this ushr bitCount) or (this shl (32 - bitCount))
 
     private companion object {
-        private val ROUND_CONSTANTS = intArrayOf(
-            0x428a2f98,
-            0x71374491,
-            0xb5c0fbcf.toInt(),
-            0xe9b5dba5.toInt(),
-            0x3956c25b,
-            0x59f111f1,
-            0x923f82a4.toInt(),
-            0xab1c5ed5.toInt(),
-            0xd807aa98.toInt(),
-            0x12835b01,
-            0x243185be,
-            0x550c7dc3,
-            0x72be5d74,
-            0x80deb1fe.toInt(),
-            0x9bdc06a7.toInt(),
-            0xc19bf174.toInt(),
-            0xe49b69c1.toInt(),
-            0xefbe4786.toInt(),
-            0x0fc19dc6,
-            0x240ca1cc,
-            0x2de92c6f,
-            0x4a7484aa,
-            0x5cb0a9dc,
-            0x76f988da,
-            0x983e5152.toInt(),
-            0xa831c66d.toInt(),
-            0xb00327c8.toInt(),
-            0xbf597fc7.toInt(),
-            0xc6e00bf3.toInt(),
-            0xd5a79147.toInt(),
-            0x06ca6351,
-            0x14292967,
-            0x27b70a85,
-            0x2e1b2138,
-            0x4d2c6dfc,
-            0x53380d13,
-            0x650a7354,
-            0x766a0abb,
-            0x81c2c92e.toInt(),
-            0x92722c85.toInt(),
-            0xa2bfe8a1.toInt(),
-            0xa81a664b.toInt(),
-            0xc24b8b70.toInt(),
-            0xc76c51a3.toInt(),
-            0xd192e819.toInt(),
-            0xd6990624.toInt(),
-            0xf40e3585.toInt(),
-            0x106aa070,
-            0x19a4c116,
-            0x1e376c08,
-            0x2748774c,
-            0x34b0bcb5,
-            0x391c0cb3,
-            0x4ed8aa4a,
-            0x5b9cca4f,
-            0x682e6ff3,
-            0x748f82ee,
-            0x78a5636f,
-            0x84c87814.toInt(),
-            0x8cc70208.toInt(),
-            0x90befffa.toInt(),
-            0xa4506ceb.toInt(),
-            0xbef9a3f7.toInt(),
-            0xc67178f2.toInt(),
-        )
+        private val ROUND_CONSTANTS =
+            intArrayOf(
+                0x428a2f98,
+                0x71374491,
+                0xb5c0fbcf.toInt(),
+                0xe9b5dba5.toInt(),
+                0x3956c25b,
+                0x59f111f1,
+                0x923f82a4.toInt(),
+                0xab1c5ed5.toInt(),
+                0xd807aa98.toInt(),
+                0x12835b01,
+                0x243185be,
+                0x550c7dc3,
+                0x72be5d74,
+                0x80deb1fe.toInt(),
+                0x9bdc06a7.toInt(),
+                0xc19bf174.toInt(),
+                0xe49b69c1.toInt(),
+                0xefbe4786.toInt(),
+                0x0fc19dc6,
+                0x240ca1cc,
+                0x2de92c6f,
+                0x4a7484aa,
+                0x5cb0a9dc,
+                0x76f988da,
+                0x983e5152.toInt(),
+                0xa831c66d.toInt(),
+                0xb00327c8.toInt(),
+                0xbf597fc7.toInt(),
+                0xc6e00bf3.toInt(),
+                0xd5a79147.toInt(),
+                0x06ca6351,
+                0x14292967,
+                0x27b70a85,
+                0x2e1b2138,
+                0x4d2c6dfc,
+                0x53380d13,
+                0x650a7354,
+                0x766a0abb,
+                0x81c2c92e.toInt(),
+                0x92722c85.toInt(),
+                0xa2bfe8a1.toInt(),
+                0xa81a664b.toInt(),
+                0xc24b8b70.toInt(),
+                0xc76c51a3.toInt(),
+                0xd192e819.toInt(),
+                0xd6990624.toInt(),
+                0xf40e3585.toInt(),
+                0x106aa070,
+                0x19a4c116,
+                0x1e376c08,
+                0x2748774c,
+                0x34b0bcb5,
+                0x391c0cb3,
+                0x4ed8aa4a,
+                0x5b9cca4f,
+                0x682e6ff3,
+                0x748f82ee,
+                0x78a5636f,
+                0x84c87814.toInt(),
+                0x8cc70208.toInt(),
+                0x90befffa.toInt(),
+                0xa4506ceb.toInt(),
+                0xbef9a3f7.toInt(),
+                0xc67178f2.toInt(),
+            )
     }
 }

@@ -33,8 +33,9 @@ The project has four explicit purposes:
 
 ## Technical highlights
 
-- **100% offline** — all inference runs locally using LiteRT-LM. No API keys,
-  no network requests, no telemetry.
+- **Offline inference** — after the one-time model download, all inference runs
+  locally using LiteRT-LM. No API keys, server, or telemetry is required for
+  gameplay; the first download needs network access.
 - **Kotlin Multiplatform** — shared game engine, UI, RAG pipeline, and memory
   system across Android and iOS. Platform-specific code is limited to the
   LiteRT-LM integration layer.
@@ -43,9 +44,10 @@ The project has four explicit purposes:
   calculations, and progression are fully deterministic. The LLM has no
   influence over game outcomes.
 - **RAG memory system** — a deterministic, file-persisted retrieval pipeline
-  with hybrid scoring (semantic + keyword), cosine similarity, and retrieval
-  observability. No vector database — intentionally using linear scan at
-  this dataset size to keep the mechanics visible.
+  with lexical/vector hybrid scoring, cosine similarity, and retrieval
+  observability. The current hash-based vectors are not neural semantic
+  embeddings. No vector database — linear scan is intentional at this dataset
+  size to keep the mechanics visible.
 - **Small context strategy** — each narration prompt is assembled from the
   current scene, a condensed recap, retrieved lore, and character state.
   Full game history is never sent to the model.
@@ -82,8 +84,8 @@ and hardware-accelerated session management. Everything else is shared.
 | Language | Kotlin 2.3.21 |
 | Multiplatform | Kotlin Multiplatform |
 | UI | Compose Multiplatform 1.11.0 |
-| Inference (Android) | LiteRT-LM Early Preview |
-| Inference (iOS) | LiteRT-LM Swift Overlay (Early Preview) |
+| Inference (Android) | LiteRT-LM Android `0.15.0` |
+| Inference (iOS) | LiteRT-LM Swift Overlay `v0.12.0` (local package) |
 | Model | Gemma 4 E2B (`.litertlm` format) |
 | Android min SDK | API 24 (Android 7.0) |
 | iOS deployment target | iOS 18.5 |
@@ -96,12 +98,12 @@ and hardware-accelerated session management. Everything else is shared.
 **Android:**
 - Android Studio Meerkat or later
 - Android device or emulator (API 24+)
-- ~2 GB free storage for the model
+- ~3 GB free storage for the model and verification workspace
 
 **iOS:**
 - Xcode 16 or later
 - Physical iOS device running iOS 18.5+ (LiteRT-LM requires device hardware)
-- ~2 GB free storage for the model
+- ~3 GB free storage for the model and verification workspace
 - Apple Developer account (free tier is sufficient for personal device)
 
 ---
@@ -132,8 +134,10 @@ Kataribe Nano uses **Gemma 4 E2B** in LiteRT-LM format. The model is not
 included in the repository and must be downloaded separately.
 
 On first launch, the app's model setup screen guides you through the download.
-The model file (~1.5 GB) is downloaded directly to the device's sandboxed
-storage. SHA-256 integrity verification runs automatically after download.
+The model file is about 2.59 GB (2.41 GiB) and is downloaded directly to the
+device's sandboxed storage. SHA-256 integrity verification runs automatically
+after download; subsequent warm loads use a metadata-checked `.verify` sidecar
+and re-hash whenever the descriptor, size, or modification time changes.
 
 The model is governed by [Google's Gemma Terms of Use](https://ai.google.dev/gemma/terms),
 which are separate from this project's Apache 2.0 license.
@@ -161,11 +165,12 @@ Active MVP development. Core systems are functional on both platforms:
 
 - [x] Character creation
 - [x] Deterministic game engine (dice, action resolution, stats)
-- [x] On-device narration (Android + iOS)
-- [x] RAG memory pipeline (extraction, embedding, hybrid retrieval)
+- [ ] On-device narration physical validation (Android + iOS integration exists)
+- [x] Deterministic RAG memory pipeline (extraction, hash vectors, hybrid retrieval)
+- [x] Durable campaign snapshot persistence
 - [x] Session recap and context management
 - [x] Model setup with download, verification, and load flow
-- [ ] Cross-platform performance tuning (in progress)
+- [ ] Cross-platform performance tuning (blocked pending model/device session)
 - [ ] Store publication (planned)
 
 ---

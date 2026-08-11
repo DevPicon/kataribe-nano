@@ -10,6 +10,11 @@ the local LLM.
 
 This document was established in Task 025.
 
+**Current implementation note (2026-08-10):** The prompt remains bounded by the same 6,000-char
+`MAX_PROMPT_CHARS` guard, while campaign snapshots and vector memories are now file-backed in the
+production ViewModel. Historical sections below retain their original task context; when they
+describe process-scoped storage or fake embeddings, treat them as superseded design history.
+
 ---
 
 ## Why Context Management Matters Here

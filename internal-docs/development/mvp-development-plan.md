@@ -4500,7 +4500,7 @@ resolve the same LiteRT-LM runtime so device results and failures are reproducib
 
 ### Task 047 — Documentation and Validation Evidence Reconciliation
 
-**Status:** Pending
+**Status:** Completed
 **Priority:** P1
 
 **User story:** As a new contributor or conference attendee, I need public and internal documents
@@ -4531,6 +4531,16 @@ behavior, MVP compromises, and future work.
 - Every completed real-device validation identifies device, OS, commit/build, model, and runtime,
   or explicitly labels the evidence incomplete.
 - `git diff --check` passes and documentation links resolve.
+
+**Implementation evidence (2026-08-10):**
+- README and concept docs now distinguish first-run model download from offline inference, use the
+  authoritative 2,588,147,712-byte model size, and list Android `0.15.0` / iOS `v0.12.0` runtime
+  pins.
+- Retrieval docs now call the current hash-based vectors lexical/vector signals rather than neural
+  semantic embeddings, and explicitly document the deliberate lack of a vector database.
+- Durable snapshot behavior, sidecar verification, Task 041 device blockers, and store readiness
+  are linked to evidence instead of presenting process-scoped or unverified behavior as complete.
+- The ignored `.stitch` source link was replaced with the tracked implementation path.
 
 ---
 

@@ -1,5 +1,11 @@
 # Persistence And Memory Notes
 
+**Current implementation (2026-08-10):** `FileBackedGameSnapshotStore` durably persists campaign
+state and recap using a versioned JSON envelope. `FileBackedVectorStore` durably persists memory
+entries plus deterministic 64-dimensional hash vectors through the platform file adapter. The
+historical task notes below intentionally preserve earlier in-memory designs and are not the
+production runtime contract.
+
 ## MVP Persistence
 
 Session persistence should be minimal in the MVP.

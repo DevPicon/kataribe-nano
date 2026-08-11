@@ -2,6 +2,12 @@
 
 ## Purpose
 
+> **Historical baseline (Tasks 029–030).** This document records the pre-persistence,
+> keyword-only behavior used to evaluate later retrieval work. The current runtime uses
+> `DeterministicEmbeddingStrategy` (64-dimensional hash vectors), `FileBackedVectorStore`, and
+> the durable platform adapter; statements below that say “process-scoped” or “FakeEmbedding”
+> describe the historical fixture, not the production default.
+
 This document defines the memory quality validation framework for Kataribe Nano's RAG
 pipeline. It establishes what memories should be generated, what retrieval quality looks
 like under keyword-based scoring, and the criteria that must be met before replacing the

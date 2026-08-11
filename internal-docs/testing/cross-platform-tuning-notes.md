@@ -13,7 +13,7 @@ Sections are appended per sub-task as work is completed.
 ### Problem
 
 iOS SHA-256 verification takes ~120 seconds on every `prepare()` call for
-Gemma 4 E2B (~1.5 GB). This is the dominant UX cost of model loading and runs
+Gemma 4 E2B (~2.59 GB). This is the dominant UX cost of model loading and runs
 on every "LOAD MODEL" tap, including warm restarts where the file has not changed.
 
 Android timing is not yet measured but is expected to be similar in magnitude.
@@ -54,7 +54,7 @@ If the sidecar is unreadable or corrupt, fall back to full verification silently
   It is not user-visible on either platform (sandboxed app directories).
 - Seconds-precision mtime means a file replaced within the same second would
   not be caught by condition 4 alone. Condition 3 (file size) provides a
-  second-layer guard; in practice, replacing a 1.5 GB model file without changing
+  second-layer guard; in practice, replacing a 2.59 GB model file without changing
   its size is not a realistic attack or accident vector.
 
 #### Option B — SharedPreferences / UserDefaults via expect/actual

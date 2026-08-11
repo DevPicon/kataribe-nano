@@ -3904,7 +3904,7 @@ as a real IME/composition regression and requires device evidence before closure
 
 ### Task 041 — Cross-Platform Tuning
 
-**Status:** Pending
+**Status:** Blocked — physical model/device prerequisites
 
 **Goal**: Profile, compare, and tune narration behavior on both Android and iOS
 using the real Gemma 4 E2B model running offline, now that all Phase 9
@@ -4105,7 +4105,11 @@ decision recorded as "implement now" with rationale.
 (create on first sub-task; append subsequent findings)
 
 **Implementation record:**
-- Commits: TBD per sub-task
+- Scenario manifest and blockers recorded in `internal-docs/testing/cross-platform-tuning-notes.md`.
+- Android has no local model artifact, so `START GAME` remains disabled before turn 1.
+- iOS CoreDevice timed out during the visibility refresh and the Kotlin/Native cache remains
+  unwritable in this managed environment.
+- No performance or quality metrics are claimed until the same five turns execute on both devices.
 
 **Task relationships:**
 - Depends on: Task 021B and Task 022B (completed), plus Tasks 042, 045, and 046

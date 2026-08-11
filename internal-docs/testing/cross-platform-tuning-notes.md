@@ -159,3 +159,66 @@ this only happens once").
 ---
 
 *Further sub-tasks (A, B, C, D) will be appended here as device sessions are completed.*
+
+---
+
+## Task 041 execution record — 2026-08-10
+
+**Implementation baseline:** commit `cb4c099` (sidecar cache), with Android LiteRT-LM pinned to
+`0.15.0` and iOS local Swift overlay pinned to upstream `v0.12.0`.
+
+### Scenario manifest prepared for A
+
+The same manifest must be used on both devices once the model and app builds are available:
+
+| Turn | Action type | Exact action text | Target | Expected deterministic outcome |
+|---:|---|---|---|---|
+| 1 | INSPECT | `Inspect the seams of the obsidian gate.` | Obsidian gate | success, DC 12 |
+| 2 | TALK | `Ask the whispering custodian about the vault.` | Whispering custodian | success, DC 10 |
+| 3 | SNEAK | `Move across the sigil floor without touching a rune.` | Sigil floor | failure, DC 14 |
+| 4 | USE_ITEM | `Use the brass key on the obsidian gate.` | Obsidian gate | success, DC 12 |
+| 5 | ATTACK | `Strike the guardian behind the gate.` | Guardian | failure, DC 15 |
+
+Character: Mira, `ROGUE`, fixed stats from the existing gameplay fixture; starting scene: Vault
+Antechamber; locale: system default (English for the baseline); model: Gemma 4 E2B `.litertlm`.
+The final manifest must include the recorded dice values and assembled prompt text, not only the
+action labels above.
+
+### Sub-task A — post-fix baseline profiling
+
+**Status: Blocked before turn 1 on both platforms.**
+
+- Android device visibility passed at the start of the run (`SM-S938U`, Android 16/API 36), but
+  the installed app has no `files/models/<model>.litertlm` file. The model manager consequently
+  reports `MISSING` and keeps `START GAME` disabled; no model load or generation log exists.
+- iOS CoreDevice visibility could not be refreshed: `xcrun devicectl list devices` timed out while
+  initializing `CoreDeviceService` after reporting an XPC invalidation. The iOS native build also
+  remains blocked by the Kotlin/Native cache lock under `~/.konan`, so no comparable app build was
+  produced.
+- Therefore no prompt length, generation time, output length, quality rating, checksum, airplane
+  mode, or five-turn result is claimed. Re-run the manifest on both devices after placing the same
+  model file and restoring CoreDevice/SwiftPM services.
+
+### Sub-task B — context budget analysis
+
+**Status: Prepared, measurements pending A.** The guard remains `MAX_PROMPT_CHARS = 6,000` on both
+platform runtimes. The prompt builder has separate system, character, scene/action, dice/result,
+recap, and optional retrieved-lore sections; current retrieval is capped at five entries. Actual
+per-section character counts must be captured from one of the manifest prompts before changing
+the context budget. No trimming change is justified without that evidence.
+
+### Sub-task C — prompt template evaluation
+
+**Status: Pending model output.** The deterministic contract and prompt tests still assert that
+the narrator receives the raw action, resolved dice facts, recap, and output rules. Qualitative
+claims about model obedience, hallucination, length, or tone are intentionally deferred until
+the five real outputs exist on each platform.
+
+### Sub-task D — streaming evaluation
+
+**Decision: Defer after static API inspection.** Android's pinned `0.15.0` integration exposes
+`Conversation.sendMessage()` through `LiteRtLmSession`; no streaming method is used or exposed by
+the Android adapter. The iOS `v0.12.0` Swift overlay contains `Conversation.sendMessageStream()`,
+but the current Kotlin/Swift bridge is a blocking `generate()` call and has no first-token device
+measurement. Implementing streaming would therefore create a platform asymmetry and bridge
+redesign. Keep non-streaming narration for MVP and revisit after device profiling.

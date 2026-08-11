@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: kataribe-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  kotlin-quality:
+    name: Kotlin quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4.2.2
+      - name: Set up Java
+        uses: actions/setup-java@v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4.4.2
+      - name: Verify Kotlin and Gradle sources
+        run: ./quality-kotlin verify
+
+  kotlin-tests-and-android-build:
+    name: Kotlin tests and Android debug build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4.2.2
+      - name: Set up Java
+        uses: actions/setup-java@v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4.4.2
+      - name: Run common and Android host tests
+        run: ./quality-kotlin test
+      - name: Assemble Android debug APK
+        env:
+          ANDROID_USER_HOME: ${{ github.workspace }}/build/android-home
+          GRADLE_USER_HOME: ${{ github.workspace }}/build/gradle-user-home
+        run: ./gradlew :androidApp:assembleDebug
+
+  ios-quality-and-build:
+    name: Swift quality and iOS compile
+    runs-on: macos-14
+    timeout-minutes: 35
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4.2.2
+      - name: Set up Java
+        uses: actions/setup-java@v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4.4.2
+      - name: Verify Swift and Xcode sources
+        run: ./quality-swift verify
+      - name: Compile Kotlin iOS arm64 framework
+        env:
+          GRADLE_USER_HOME: ${{ github.workspace }}/build/gradle-user-home
+        run: ./gradlew :shared:compileKotlinIosArm64
+      - name: Build iOS app for testing
+        env:
+          DERIVED_DATA: ${{ github.workspace }}/build/XcodeDerivedData/CI
+          SOURCE_PACKAGES: ${{ github.workspace }}/build/SourcePackages
+        run: >-
+          xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp
+          -destination 'generic/platform=iOS'
+          -derivedDataPath "$DERIVED_DATA"
+          -clonedSourcePackagesDirPath "$SOURCE_PACKAGES"
+          build-for-testing CODE_SIGNING_ALLOWED=NO

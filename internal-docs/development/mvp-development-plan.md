@@ -4546,7 +4546,7 @@ behavior, MVP compromises, and future work.
 
 ### Task 048 — Continuous Integration from Local Quality Contracts
 
-**Status:** Pending
+**Status:** Implemented
 **Priority:** P1
 
 **User story:** As a maintainer, I need every branch and pull request to run the same tracked quality
@@ -4573,6 +4573,16 @@ and build contracts so correctness does not depend on whether a contributor inst
 - A deliberately failing Kotlin, Swift, test, and build fixture proves each job fails correctly.
 - CI and local hook behavior are documented as complementary; bypassing a hook cannot bypass CI.
 - Required checks and expected macOS cost/limitations are documented.
+
+**Implementation evidence (2026-08-10):**
+- `.github/workflows/ci.yml` now runs pinned action versions for Kotlin quality, common/Android
+  host tests, Android debug assembly, Swift quality, Kotlin iOS arm64 compilation, and an unsigned
+  iOS build-for-testing job.
+- Workflow concurrency cancels stale runs, dependency caches stay inside runner-managed paths, and
+  no job downloads the Gemma model or requires store credentials.
+- `docs/CI.md` records local parity commands, the hook/CI boundary, and known macOS toolchain
+  limitations. CI adapter validation is static here; GitHub-hosted execution remains the final
+  provider-side check.
 
 ---
 

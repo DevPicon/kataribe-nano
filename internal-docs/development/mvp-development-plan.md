@@ -4398,7 +4398,7 @@ therefore have different durability guarantees.
 
 ### Task 045 — Single-Flight Narration and Concurrency Hardening
 
-**Status:** Pending
+**Status:** Completed
 **Priority:** P0 — native runtime safety
 
 **User story:** As a player, I need one declared action to produce exactly one resolution and one
@@ -4432,6 +4432,17 @@ narration even if I tap rapidly, so the story, memory, and save state cannot div
 - Concurrency tests use a controlled/suspending narrator and deterministic assertions.
 - Android and iOS runtime behavior remains contract-compatible.
 - Task 041 performance measurements run only after this task is complete.
+
+**Implementation evidence (2026-08-10):**
+- `NarrationOrchestrator` serializes direct calls with a shared `Mutex` and exposes
+  `narrateIfAvailable` for use-case callers that must reject a duplicate instead of queueing it.
+- `StoryUiState.submitAction` uses the non-queueing path, so a rapid second submit exits before
+  resolution, story-log, memory, or snapshot mutation.
+- `NarrationConcurrencyTest` proves a suspending narrator is never entered concurrently, and
+  `ViewModelConcurrencyTest` proves two rapid submits produce one narration entry.
+- `./quality-kotlin verify` and `./quality-kotlin test` pass. The test run emitted only existing
+  environment warnings about restricted global Kotlin/Android caches; Gradle completed
+  successfully using the project-local cache.
 
 ---
 

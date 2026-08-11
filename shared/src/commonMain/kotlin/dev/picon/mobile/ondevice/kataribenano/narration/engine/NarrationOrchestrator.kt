@@ -10,6 +10,8 @@ import dev.picon.mobile.ondevice.kataribenano.narration.model.PromptBuildInput
 import dev.picon.mobile.ondevice.kataribenano.narration.prompt.PromptBuilderFactory
 import dev.picon.mobile.ondevice.kataribenano.narration.prompt.PromptFormat
 import dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionResult
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 class NarrationOrchestrator(
     private val narrator: LocalNarrator,
@@ -17,38 +19,72 @@ class NarrationOrchestrator(
     private val promptBuilderFactory: PromptBuilderFactory = PromptBuilderFactory(),
     private val defaultPromptFormat: PromptFormat = PromptFormat.DEFAULT,
 ) {
+    private val narrationMutex = Mutex()
+
     suspend fun narrate(
         resolution: SceneResolutionResult,
         character: PlayerCharacter? = null,
         recap: String = "",
         promptFormat: PromptFormat = defaultPromptFormat,
-    ): NarrationOutput {
-        // Retrieval is optional enrichment — a failure or empty result must not block narration.
-        val retrievedLore = try {
-            retrievalEngine.retrieve(buildMemoryQuery(resolution))
-        } catch (e: Exception) {
-            emptyList()
+    ): NarrationOutput =
+        narrationMutex.withLock {
+            narrateLocked(resolution, character, recap, promptFormat)
         }
 
-        val prompt = promptBuilderFactory.create(promptFormat).build(
-            PromptBuildInput(
-                resolution = resolution,
-                character = character,
-                recap = recap,
-                retrievedLore = retrievedLore,
-            ),
-        )
+    /**
+     * Starts a turn only when this orchestrator is idle. A rapid duplicate action is ignored
+     * before resolution or narration, while direct callers that need back-pressure can use
+     * [narrate] and wait for the current turn to finish.
+     */
+    suspend fun narrateIfAvailable(
+        resolution: SceneResolutionResult,
+        character: PlayerCharacter? = null,
+        recap: String = "",
+        promptFormat: PromptFormat = defaultPromptFormat,
+    ): NarrationOutput? {
+        if (!narrationMutex.tryLock()) return null
+        return try {
+            narrateLocked(resolution, character, recap, promptFormat)
+        } finally {
+            narrationMutex.unlock()
+        }
+    }
+
+    private suspend fun narrateLocked(
+        resolution: SceneResolutionResult,
+        character: PlayerCharacter?,
+        recap: String,
+        promptFormat: PromptFormat,
+    ): NarrationOutput {
+        // Retrieval is optional enrichment — a failure or empty result must not block narration.
+        val retrievedLore =
+            try {
+                retrievalEngine.retrieve(buildMemoryQuery(resolution))
+            } catch (e: Exception) {
+                emptyList()
+            }
+
+        val prompt =
+            promptBuilderFactory.create(promptFormat).build(
+                PromptBuildInput(
+                    resolution = resolution,
+                    character = character,
+                    recap = recap,
+                    retrievedLore = retrievedLore,
+                ),
+            )
         // Retrieved lore is intentionally not echoed into NarrationInput.
         // It is consumed during prompt assembly (PromptBuildInput) and surfaces in the
         // assembled prompt string. NarrationInput is the narrator's view of an already-built
         // prompt, not an audit record of retrieval decisions.
-        val narrationInput = NarrationInput(
-            resolution = resolution,
-            character = character,
-            recap = recap,
-            prompt = prompt,
-            promptFormat = promptFormat,
-        )
+        val narrationInput =
+            NarrationInput(
+                resolution = resolution,
+                character = character,
+                recap = recap,
+                prompt = prompt,
+                promptFormat = promptFormat,
+            )
         val output = narrator.narrate(narrationInput)
 
         return output.copy(prompt = prompt, retrievedLore = retrievedLore)
@@ -67,17 +103,18 @@ class NarrationOrchestrator(
      * pipeline is wired end-to-end; the scoring algorithm is deferred.
      */
     private fun buildMemoryQuery(resolution: SceneResolutionResult): MemoryQuery {
-        val queryText = buildString {
-            append(resolution.action.rawInput)
-            resolution.action.target?.let { target ->
-                append(" ")
-                append(target.displayName)
-            }
-            resolution.scene?.title?.let { title ->
-                append(" ")
-                append(title)
-            }
-        }.trim()
+        val queryText =
+            buildString {
+                append(resolution.action.rawInput)
+                resolution.action.target?.let { target ->
+                    append(" ")
+                    append(target.displayName)
+                }
+                resolution.scene?.title?.let { title ->
+                    append(" ")
+                    append(title)
+                }
+            }.trim()
         return MemoryQuery(
             text = queryText.ifBlank { resolution.scene?.title ?: "" },
             maxResults = 5,

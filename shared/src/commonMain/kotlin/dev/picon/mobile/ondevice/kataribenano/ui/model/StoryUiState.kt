@@ -97,11 +97,11 @@ data class StoryUiState(
         val recap = recapState.toRecapString()
 
         val narration = try {
-            narrationOrchestrator.narrate(
+            narrationOrchestrator.narrateIfAvailable(
                 resolution = resolution,
                 character = playerCharacter,
                 recap = recap,
-            )
+            ) ?: return this
         } catch (exception: LocalNarrationException) {
             return copy(
                 latestResolution = resolution,

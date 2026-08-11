@@ -4756,7 +4756,7 @@ claimed as complete by this commit.
 
 ### Task 051 — High-Reasoning Audit of Model Interaction and Retrieval Architecture
 
-**Status:** Pending
+**Status:** Implemented — evidence-backed audit; required follow-up fixes remain
 **Priority:** P2 — final planned analysis task
 
 **Execution requirement:** Run this task with the highest-capability reasoning model available at
@@ -4769,6 +4769,14 @@ quality limits rather than replacing architecture because a more fashionable too
 
 **Depends on:** Tasks 041, 044, 045, 046, 047, and 050B. Task 041 supplies matched-device prompts,
 outputs, timings, and quality ratings; Task 050B exposes multilingual retrieval requirements.
+
+**Evidence (2026-08-10):** `internal-docs/architecture/model-and-retrieval-audit.md` reviews the
+implemented prompt boundary, one-shot LiteRT-LM adapters, durable snapshot/vector stores,
+deterministic hash retrieval, concurrency, failure behavior, and multilingual implications. The
+verdict is `PARTIAL`: no redesign is justified before typed turn outcomes, paired physical-device
+baseline evidence, crash-safe/versioned vector persistence, and a multilingual retrieval corpus
+are in place. The report explicitly records Task 041's model/device blockers and does not claim
+semantic quality or cross-platform parity without measurements.
 
 **Audit scope — model interaction:**
 - Prompt roles, deterministic-result boundary, system instructions, narrative intent, token/character
@@ -4845,12 +4853,14 @@ Oxford-comma compression, it produced grammatically incorrect output:
 
 This queue supersedes the historical initial sprint. Do not start a later task merely because it
 is easier if an earlier P0 task remains open, except when the backlog explicitly permits parallel
-work. The current active task is **Task 043**.
+work. Tasks 043–050 are now implemented or explicitly blocked as recorded above. The current
+active work is the required follow-up from **Task 051**; no model/vector rewrite is authorized
+until its evidence gates are satisfied.
 
 ### Milestone 1 — Local Safety and Correctness Gates
 
-1. **Task 043** — tracked local quality contracts and pre-commit hook. **Active next task.**
-2. **Task 040C** — reproduce and fix `Karmon` → `monKar`; device evidence is mandatory.
+1. **Task 043** — tracked local quality contracts and pre-commit hook. **Implemented.**
+2. **Task 040C** — reproduce and fix `Karmon` → `monKar`. **Implemented on Android; iOS build/device evidence remains blocked.**
 3. **Task 044** — durable `GameSnapshot` persistence and kill/relaunch validation.
 4. **Task 045** — single-flight narration, cancellation, and concurrency tests.
 5. **Task 046** — pin Android/iOS LiteRT-LM runtime identifiers.

@@ -5198,3 +5198,11 @@ No model/vector rewrite or closure of Task 051; no minimap or native hinge/postu
 Status: completed within UI-01 scope. Android/iOS simulator compilation, 436 host tests,
 6 Android UI tests, Kotlin quality checks and offline emulator smoke passed.
 See [validation, evidence and remaining limitations](increments/ui-01-validation.md).
+
+
+### UI increment 2 — Fold-aware gameplay (2026-11-17)
+
+User-authorized follow-up to UI-01. See [stories, scope and test cases](increments/ui-02-fold-aware-gameplay.md), recorded before application code.
+Native Android fold collection, common geometry and book/tabletop layouts, safe game menus/details, session continuity and tablet fallback.
+Preparation/Settings, minimap and game/model changes are out of scope. Task 051 remains open.
+Status: in progress; actual native foldable/tablet evidence required before closure.

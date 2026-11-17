@@ -1,0 +1,48 @@
+{
+  "host_execution": {
+    "sqlite": "3.54.1",
+    "fts5": true,
+    "vec0": true,
+    "static_registration": true
+  },
+  "targets": {
+    "iphoneos": {
+      "compiled": true,
+      "linked": true,
+      "executed": false,
+      "sdk": "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk",
+      "target": "arm64-apple-ios18.5",
+      "archive_bytes": 2001408
+    },
+    "iphonesimulator": {
+      "compiled": true,
+      "linked": true,
+      "executed": false,
+      "sdk": "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk",
+      "target": "arm64-apple-ios18.5-simulator",
+      "archive_bytes": 2021752
+    },
+    "android-arm64": {
+      "compiled": false,
+      "reason": "NDK not supplied"
+    }
+  },
+  "sources": [
+    {
+      "archive": "sqlite.zip",
+      "url": "https://sqlite.org/2026/sqlite-amalgamation-3540100.zip",
+      "algorithm": "sha3_256",
+      "digest": "92281c86e2957f9b9305890f9ac04204caa7b677cc868dc326d942689df28e30"
+    },
+    {
+      "archive": "vec.zip",
+      "url": "https://github.com/asg017/sqlite-vec/releases/download/v0.1.9/sqlite-vec-0.1.9-amalgamation.zip",
+      "algorithm": "sha256",
+      "digest": "b87cdda12112657ba5ab8842f0088a4090982eaf41f22b2bd6d495b81765a8c9"
+    }
+  ],
+  "limitations": [
+    "C core build/link only; no KMP driver, app distribution, code signing or physical-device execution",
+    "Android 16 KB alignment does not validate every app library"
+  ]
+}

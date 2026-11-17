@@ -1,0 +1,1260 @@
+{"method": "hash-current", "query_id": "0-en-exact", "split": "calibration", "confidence": 0.908599225282669, "relevant": [1], "returned": [6, 10, 14, 16, 24]}
+{"method": "hash-current", "query_id": "0-en-paraphrase", "split": "calibration", "confidence": 0.9096001660823821, "relevant": [1], "returned": [6, 5, 10, 24, 3]}
+{"method": "hash-current", "query_id": "0-es-exact", "split": "calibration", "confidence": 0.9042492842674255, "relevant": [1], "returned": [6, 16, 14, 10, 24]}
+{"method": "hash-current", "query_id": "0-es-paraphrase", "split": "calibration", "confidence": 0.9095794713497161, "relevant": [1], "returned": [6, 24, 5, 3, 10]}
+{"method": "hash-current", "query_id": "0-pt-BR-exact", "split": "calibration", "confidence": 0.9087469673156737, "relevant": [1], "returned": [6, 10, 14, 16, 24]}
+{"method": "hash-current", "query_id": "0-pt-BR-paraphrase", "split": "calibration", "confidence": 0.9092717623710631, "relevant": [1], "returned": [6, 5, 25, 3, 24]}
+{"method": "hash-current", "query_id": "1-en-exact", "split": "calibration", "confidence": 0.8573841011524199, "relevant": [2], "returned": [25, 26, 27, 28, 29]}
+{"method": "hash-current", "query_id": "1-en-paraphrase", "split": "calibration", "confidence": 0.6918917953968048, "relevant": [2], "returned": [18, 21, 19, 17, 7]}
+{"method": "hash-current", "query_id": "1-es-exact", "split": "calibration", "confidence": 0.8756518757343291, "relevant": [2], "returned": [25, 26, 27, 28, 29]}
+{"method": "hash-current", "query_id": "1-es-paraphrase", "split": "calibration", "confidence": 0.7792838490009307, "relevant": [2], "returned": [25, 22, 16, 14, 10]}
+{"method": "hash-current", "query_id": "1-pt-BR-exact", "split": "calibration", "confidence": 0.8880599534511565, "relevant": [2], "returned": [25, 130, 131, 132, 133]}
+{"method": "hash-current", "query_id": "1-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8350560283660888, "relevant": [2], "returned": [25, 16, 14, 10, 6]}
+{"method": "hash-current", "query_id": "2-en-exact", "split": "calibration", "confidence": 0.9087715005874633, "relevant": [3], "returned": [3, 6, 15, 20, 25]}
+{"method": "hash-current", "query_id": "2-en-paraphrase", "split": "calibration", "confidence": 1.0953411829471587, "relevant": [3], "returned": [6, 14, 8, 23, 4]}
+{"method": "hash-current", "query_id": "2-es-exact", "split": "calibration", "confidence": 0.9098811721801757, "relevant": [3], "returned": [3, 6, 25, 5, 20]}
+{"method": "hash-current", "query_id": "2-es-paraphrase", "split": "calibration", "confidence": 0.9016718721389769, "relevant": [3], "returned": [6, 15, 20, 3, 25]}
+{"method": "hash-current", "query_id": "2-pt-BR-exact", "split": "calibration", "confidence": 0.9098041510581969, "relevant": [3], "returned": [3, 6, 25, 5, 20]}
+{"method": "hash-current", "query_id": "2-pt-BR-paraphrase", "split": "calibration", "confidence": 0.9099820172786712, "relevant": [3], "returned": [6, 10, 14, 24, 5]}
+{"method": "hash-current", "query_id": "3-en-exact", "split": "calibration", "confidence": 0.8872539019584655, "relevant": [4], "returned": [4, 25, 31, 32, 33]}
+{"method": "hash-current", "query_id": "3-en-paraphrase", "split": "calibration", "confidence": 0.79736053109169, "relevant": [4], "returned": [25, 13, 8, 12, 26]}
+{"method": "hash-current", "query_id": "3-es-exact", "split": "calibration", "confidence": 0.8985996639728545, "relevant": [4], "returned": [4, 25, 26, 27, 28]}
+{"method": "hash-current", "query_id": "3-es-paraphrase", "split": "calibration", "confidence": 0.6980128049850464, "relevant": [4], "returned": [7, 19, 12, 8, 13]}
+{"method": "hash-current", "query_id": "3-pt-BR-exact", "split": "calibration", "confidence": 0.9052089607715605, "relevant": [4], "returned": [4, 25, 581, 582, 583]}
+{"method": "hash-current", "query_id": "3-pt-BR-paraphrase", "split": "calibration", "confidence": 0.6667385578155517, "relevant": [4], "returned": [19, 7, 18, 21, 12]}
+{"method": "hash-current", "query_id": "4-en-exact", "split": "calibration", "confidence": 0.9080483531951904, "relevant": [5], "returned": [5, 6, 15, 20, 4]}
+{"method": "hash-current", "query_id": "4-en-paraphrase", "split": "calibration", "confidence": 0.8782945013046264, "relevant": [5], "returned": [21, 17, 18, 1]}
+{"method": "hash-current", "query_id": "4-es-exact", "split": "calibration", "confidence": 0.9096755599975586, "relevant": [5], "returned": [5, 6, 25, 15, 20]}
+{"method": "hash-current", "query_id": "4-es-paraphrase", "split": "calibration", "confidence": 0.8379202461242675, "relevant": [5], "returned": [6, 26, 27, 28, 29]}
+{"method": "hash-current", "query_id": "4-pt-BR-exact", "split": "calibration", "confidence": 0.9095763003826141, "relevant": [5], "returned": [5, 6, 15, 20, 25]}
+{"method": "hash-current", "query_id": "4-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8244571542739867, "relevant": [5], "returned": [6, 31, 32, 33, 34]}
+{"method": "hash-current", "query_id": "5-en-exact", "split": "calibration", "confidence": 0.8513119077682494, "relevant": [6], "returned": [25, 6, 13, 26, 27]}
+{"method": "hash-current", "query_id": "5-en-paraphrase", "split": "calibration", "confidence": 0.8885077273845672, "relevant": [6], "returned": [25, 361, 362, 363, 364]}
+{"method": "hash-current", "query_id": "5-es-exact", "split": "calibration", "confidence": 0.8703850245475768, "relevant": [6], "returned": [25, 6, 26, 27, 28]}
+{"method": "hash-current", "query_id": "5-es-paraphrase", "split": "calibration", "confidence": 0.8225535309314727, "relevant": [6], "returned": [25, 13, 8, 12, 26]}
+{"method": "hash-current", "query_id": "5-pt-BR-exact", "split": "calibration", "confidence": 0.8848304069042205, "relevant": [6], "returned": [25, 6, 26, 27, 28]}
+{"method": "hash-current", "query_id": "5-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8860272800922393, "relevant": [6], "returned": [25, 131, 132, 133, 134]}
+{"method": "hash-current", "query_id": "6-en-exact", "split": "calibration", "confidence": 0.8988868033885955, "relevant": [7], "returned": [6, 15, 20, 4, 25]}
+{"method": "hash-current", "query_id": "6-en-paraphrase", "split": "calibration", "confidence": 0.8676667547225951, "relevant": [7], "returned": [6, 24, 16, 14, 10]}
+{"method": "hash-current", "query_id": "6-es-exact", "split": "calibration", "confidence": 0.9038038885593414, "relevant": [7], "returned": [6, 25, 15, 20, 5]}
+{"method": "hash-current", "query_id": "6-es-paraphrase", "split": "calibration", "confidence": 0.8479971623420715, "relevant": [7], "returned": [6, 26, 27, 28, 29]}
+{"method": "hash-current", "query_id": "6-pt-BR-exact", "split": "calibration", "confidence": 0.903330705165863, "relevant": [7], "returned": [6, 15, 20, 25, 5]}
+{"method": "hash-current", "query_id": "6-pt-BR-paraphrase", "split": "calibration", "confidence": 0.9091412937641143, "relevant": [7], "returned": [6, 24, 5, 3, 25]}
+{"method": "hash-current", "query_id": "7-en-exact", "split": "calibration", "confidence": 0.8847126638889312, "relevant": [8], "returned": [8, 25, 26, 27, 28]}
+{"method": "hash-current", "query_id": "7-en-paraphrase", "split": "calibration", "confidence": 0.6997623443603516, "relevant": [8], "returned": [2, 9, 11, 22, 25]}
+{"method": "hash-current", "query_id": "7-es-exact", "split": "calibration", "confidence": 0.8756453251838683, "relevant": [8], "returned": [25, 8, 26, 27, 28]}
+{"method": "hash-current", "query_id": "7-es-paraphrase", "split": "calibration", "confidence": 0.8850593423843383, "relevant": [8], "returned": [25, 16, 14, 10, 6]}
+{"method": "hash-current", "query_id": "7-pt-BR-exact", "split": "calibration", "confidence": 0.8880558645725249, "relevant": [8], "returned": [25, 8, 181, 182, 183]}
+{"method": "hash-current", "query_id": "7-pt-BR-paraphrase", "split": "calibration", "confidence": 0.7986805295944213, "relevant": [8], "returned": [25, 13, 8, 12, 26]}
+{"method": "hash-current", "query_id": "8-en-exact", "split": "evaluation", "confidence": 0.9005921578407287, "relevant": [9], "returned": [6, 15, 20, 25, 3]}
+{"method": "hash-current", "query_id": "8-en-paraphrase", "split": "evaluation", "confidence": 0.9008817589282989, "relevant": [9], "returned": [6, 20, 15, 3, 25]}
+{"method": "hash-current", "query_id": "8-es-exact", "split": "evaluation", "confidence": 0.9050888395309448, "relevant": [9], "returned": [6, 25, 5, 3, 20]}
+{"method": "hash-current", "query_id": "8-es-paraphrase", "split": "evaluation", "confidence": 0.9033686733245849, "relevant": [9], "returned": [6, 20, 15, 3, 25]}
+{"method": "hash-current", "query_id": "8-pt-BR-exact", "split": "evaluation", "confidence": 0.9044480538368225, "relevant": [9], "returned": [6, 25, 5, 3, 20]}
+{"method": "hash-current", "query_id": "8-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.9046703135967253, "relevant": [9], "returned": [6, 20, 3, 25, 5]}
+{"method": "hash-current", "query_id": "9-en-exact", "split": "evaluation", "confidence": 0.8516391015052794, "relevant": [10], "returned": [25, 10, 13, 61, 62]}
+{"method": "hash-current", "query_id": "9-en-paraphrase", "split": "evaluation", "confidence": 0.8710791742801666, "relevant": [10], "returned": [25, 5, 26, 27, 28]}
+{"method": "hash-current", "query_id": "9-es-exact", "split": "evaluation", "confidence": 0.8708122706413268, "relevant": [10], "returned": [25, 10, 31, 32, 33]}
+{"method": "hash-current", "query_id": "9-es-paraphrase", "split": "evaluation", "confidence": 0.8288286244869232, "relevant": [10], "returned": [25, 13, 8, 31, 32]}
+{"method": "hash-current", "query_id": "9-pt-BR-exact", "split": "evaluation", "confidence": 0.8850872135162353, "relevant": [10], "returned": [25, 10, 26, 27, 28]}
+{"method": "hash-current", "query_id": "9-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.9048169291019439, "relevant": [10], "returned": [25, 4, 23, 15, 296]}
+{"method": "hash-current", "query_id": "10-en-exact", "split": "evaluation", "confidence": 0.9005906558036804, "relevant": [11], "returned": [6, 15, 20, 25, 3]}
+{"method": "hash-current", "query_id": "10-en-paraphrase", "split": "evaluation", "confidence": 0.6984249472618103, "relevant": [11], "returned": [12, 8, 13, 6, 7]}
+{"method": "hash-current", "query_id": "10-es-exact", "split": "evaluation", "confidence": 0.9050875878334045, "relevant": [11], "returned": [6, 25, 5, 3, 20]}
+{"method": "hash-current", "query_id": "10-es-paraphrase", "split": "evaluation", "confidence": 0.7873788273334502, "relevant": [11], "returned": [6, 13, 8, 92, 93]}
+{"method": "hash-current", "query_id": "10-pt-BR-exact", "split": "evaluation", "confidence": 0.9044472193717956, "relevant": [11], "returned": [6, 25, 5, 3, 20]}
+{"method": "hash-current", "query_id": "10-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.9088826930522917, "relevant": [11], "returned": [6, 24, 3, 5, 25]}
+{"method": "hash-current", "query_id": "11-en-exact", "split": "evaluation", "confidence": 0.8819503760337829, "relevant": [12], "returned": [12, 25, 13, 91, 26]}
+{"method": "hash-current", "query_id": "11-en-paraphrase", "split": "evaluation", "confidence": 1.119135535955429, "relevant": [12], "returned": [25, 3, 24, 5, 6]}
+{"method": "hash-current", "query_id": "11-es-exact", "split": "evaluation", "confidence": 0.8704447305202483, "relevant": [12], "returned": [25, 12, 31, 32, 33]}
+{"method": "hash-current", "query_id": "11-es-paraphrase", "split": "evaluation", "confidence": 0.7706521427631378, "relevant": [12], "returned": [25, 8, 12, 13, 91]}
+{"method": "hash-current", "query_id": "11-pt-BR-exact", "split": "evaluation", "confidence": 0.8848662889003753, "relevant": [12], "returned": [25, 12, 26, 27, 28]}
+{"method": "hash-current", "query_id": "11-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.9091181790828704, "relevant": [12], "returned": [25, 15, 20, 3, 5]}
+{"method": "hash-current", "query_id": "12-en-exact", "split": "evaluation", "confidence": 0.900590614080429, "relevant": [13], "returned": [6, 13, 15, 20, 25]}
+{"method": "hash-current", "query_id": "12-en-paraphrase", "split": "evaluation", "confidence": 1.089991511106491, "relevant": [13], "returned": [25, 6, 16, 14, 10]}
+{"method": "hash-current", "query_id": "12-es-exact", "split": "evaluation", "confidence": 0.9050877547264098, "relevant": [13], "returned": [6, 13, 25, 5, 3]}
+{"method": "hash-current", "query_id": "12-es-paraphrase", "split": "evaluation", "confidence": 0.9048822677135466, "relevant": [13], "returned": [6, 3, 25, 5, 20]}
+{"method": "hash-current", "query_id": "12-pt-BR-exact", "split": "evaluation", "confidence": 0.9044468438625335, "relevant": [13], "returned": [6, 13, 25, 5, 3]}
+{"method": "hash-current", "query_id": "12-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8936521625518798, "relevant": [13], "returned": [6, 4, 23, 15, 20]}
+{"method": "hash-current", "query_id": "13-en-exact", "split": "evaluation", "confidence": 0.8516521608829497, "relevant": [14], "returned": [25, 14, 13, 81, 82]}
+{"method": "hash-current", "query_id": "13-en-paraphrase", "split": "evaluation", "confidence": 0.8145905566215514, "relevant": [14], "returned": [14, 23, 25, 12, 8]}
+{"method": "hash-current", "query_id": "13-es-exact", "split": "evaluation", "confidence": 0.8708243286609649, "relevant": [14], "returned": [25, 14, 26, 27, 28]}
+{"method": "hash-current", "query_id": "13-es-paraphrase", "split": "evaluation", "confidence": 0.9090701556205749, "relevant": [14], "returned": [25, 15, 20, 3, 5]}
+{"method": "hash-current", "query_id": "13-pt-BR-exact", "split": "evaluation", "confidence": 0.8850948071479796, "relevant": [14], "returned": [25, 14, 26, 27, 28]}
+{"method": "hash-current", "query_id": "13-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8667233085632323, "relevant": [14], "returned": [25, 26, 27, 28, 29]}
+{"method": "hash-current", "query_id": "14-en-exact", "split": "evaluation", "confidence": 0.9099366641044616, "relevant": [15], "returned": [15, 6, 20, 25, 3]}
+{"method": "hash-current", "query_id": "14-en-paraphrase", "split": "evaluation", "confidence": 0.9000911450386047, "relevant": [15], "returned": [6, 15, 20, 25, 5]}
+{"method": "hash-current", "query_id": "14-es-exact", "split": "evaluation", "confidence": 0.9094167506694792, "relevant": [15], "returned": [15, 6, 25, 5, 3]}
+{"method": "hash-current", "query_id": "14-es-paraphrase", "split": "evaluation", "confidence": 0.9083797192573546, "relevant": [15], "returned": [6, 14, 10, 16, 24]}
+{"method": "hash-current", "query_id": "14-pt-BR-exact", "split": "evaluation", "confidence": 0.9096105551719664, "relevant": [15], "returned": [15, 6, 25, 5, 3]}
+{"method": "hash-current", "query_id": "14-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8798671758174895, "relevant": [15], "returned": [6, 641, 642, 643, 644]}
+{"method": "hash-current", "query_id": "15-en-exact", "split": "evaluation", "confidence": 0.8573848521709442, "relevant": [16], "returned": [25, 16, 61, 62, 63]}
+{"method": "hash-current", "query_id": "15-en-paraphrase", "split": "evaluation", "confidence": 0.6997293829917908, "relevant": [16], "returned": [21, 18, 17, 1, 19]}
+{"method": "hash-current", "query_id": "15-es-exact", "split": "evaluation", "confidence": 0.8756525015830993, "relevant": [16], "returned": [25, 16, 26, 27, 28]}
+{"method": "hash-current", "query_id": "15-es-paraphrase", "split": "evaluation", "confidence": 0.9090401983261107, "relevant": [16], "returned": [25, 5, 3, 24, 6]}
+{"method": "hash-current", "query_id": "15-pt-BR-exact", "split": "evaluation", "confidence": 0.8880603289604186, "relevant": [16], "returned": [25, 16, 381, 382, 383]}
+{"method": "hash-current", "query_id": "15-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.9072160577774047, "relevant": [16], "returned": [25, 15, 4, 20, 23]}
+{"method": "hash-current", "query_id": "16-en-exact", "split": "evaluation", "confidence": 0.9005930757522582, "relevant": [17], "returned": [6, 15, 20, 25, 3]}
+{"method": "hash-current", "query_id": "16-en-paraphrase", "split": "evaluation", "confidence": 0.8904011702537535, "relevant": [17], "returned": [5, 6, 683, 321, 322]}
+{"method": "hash-current", "query_id": "16-es-exact", "split": "evaluation", "confidence": 0.9050893402099609, "relevant": [17], "returned": [6, 25, 5, 3, 20]}
+{"method": "hash-current", "query_id": "16-es-paraphrase", "split": "evaluation", "confidence": 0.8626857912540435, "relevant": [17], "returned": [6, 683, 271, 272, 273]}
+{"method": "hash-current", "query_id": "16-pt-BR-exact", "split": "evaluation", "confidence": 0.9044485545158385, "relevant": [17], "returned": [6, 25, 5, 3, 20]}
+{"method": "hash-current", "query_id": "16-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.9040371632575988, "relevant": [17], "returned": [6, 20, 3, 5, 25]}
+{"method": "hash-current", "query_id": "17-en-exact", "split": "evaluation", "confidence": 0.8573833501338958, "relevant": [18], "returned": [25, 81, 82, 83, 84]}
+{"method": "hash-current", "query_id": "17-en-paraphrase", "split": "evaluation", "confidence": 0.697902488708496, "relevant": [18], "returned": [7, 19, 12, 8, 13]}
+{"method": "hash-current", "query_id": "17-es-exact", "split": "evaluation", "confidence": 0.8756514167785644, "relevant": [18], "returned": [25, 26, 27, 28, 29]}
+{"method": "hash-current", "query_id": "17-es-paraphrase", "split": "evaluation", "confidence": 0.8787813699245453, "relevant": [18], "returned": [25, 31, 32, 33, 34]}
+{"method": "hash-current", "query_id": "17-pt-BR-exact", "split": "evaluation", "confidence": 0.8880597031116485, "relevant": [18], "returned": [25, 111, 112, 113, 114]}
+{"method": "hash-current", "query_id": "17-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8964888846874236, "relevant": [18], "returned": [25, 23, 701, 702, 703]}
+{"method": "hash-current", "query_id": "18-en-exact", "split": "evaluation", "confidence": 0.8988854682445525, "relevant": [19], "returned": [6, 15, 20, 4, 25]}
+{"method": "hash-current", "query_id": "18-en-paraphrase", "split": "evaluation", "confidence": 0.9079714155197143, "relevant": [19], "returned": [23, 6, 14, 15, 4]}
+{"method": "hash-current", "query_id": "18-es-exact", "split": "evaluation", "confidence": 0.9038029706478118, "relevant": [19], "returned": [6, 25, 15, 20, 5]}
+{"method": "hash-current", "query_id": "18-es-paraphrase", "split": "evaluation", "confidence": 0.9096419727802276, "relevant": [19], "returned": [6, 10, 24, 5, 3]}
+{"method": "hash-current", "query_id": "18-pt-BR-exact", "split": "evaluation", "confidence": 0.9033297872543334, "relevant": [19], "returned": [6, 15, 20, 25, 5]}
+{"method": "hash-current", "query_id": "18-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8242543792724608, "relevant": [19], "returned": [6, 22, 16, 14, 10]}
+{"method": "hash-current", "query_id": "19-en-exact", "split": "evaluation", "confidence": 0.8656942880153655, "relevant": [20], "returned": [20, 25, 26, 27, 28]}
+{"method": "hash-current", "query_id": "19-en-paraphrase", "split": "evaluation", "confidence": 0.9067239320278166, "relevant": [20], "returned": [24, 25, 13, 6, 10]}
+{"method": "hash-current", "query_id": "19-es-exact", "split": "evaluation", "confidence": 0.882043877840042, "relevant": [20], "returned": [20, 25, 31, 32, 33]}
+{"method": "hash-current", "query_id": "19-es-paraphrase", "split": "evaluation", "confidence": 0.8480042552947997, "relevant": [20], "returned": [25, 13, 26, 27, 28]}
+{"method": "hash-current", "query_id": "19-pt-BR-exact", "split": "evaluation", "confidence": 0.8931349611282348, "relevant": [20], "returned": [20, 25, 771, 772, 773]}
+{"method": "hash-current", "query_id": "19-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.6942694783210754, "relevant": [20], "returned": [12, 8, 25, 13, 7]}
+{"method": "hash-current", "query_id": "20-en-exact", "split": "evaluation", "confidence": 0.9005929505825042, "relevant": [21], "returned": [6, 15, 20, 25, 3]}
+{"method": "hash-current", "query_id": "20-en-paraphrase", "split": "evaluation", "confidence": 0.667531007528305, "relevant": [21], "returned": [19, 7, 18, 21, 12]}
+{"method": "hash-current", "query_id": "20-es-exact", "split": "evaluation", "confidence": 0.9050893402099609, "relevant": [21], "returned": [6, 25, 5, 3, 20]}
+{"method": "hash-current", "query_id": "20-es-paraphrase", "split": "evaluation", "confidence": 0.7775426959991454, "relevant": [21], "returned": [6, 13, 8, 12, 26]}
+{"method": "hash-current", "query_id": "20-pt-BR-exact", "split": "evaluation", "confidence": 0.9044485962390899, "relevant": [21], "returned": [6, 25, 5, 3, 20]}
+{"method": "hash-current", "query_id": "20-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8743257439136505, "relevant": [21], "returned": [6, 581, 582, 583, 584]}
+{"method": "hash-current", "query_id": "21-en-exact", "split": "evaluation", "confidence": 0.8573759233951568, "relevant": [22], "returned": [25, 41, 42, 43, 44]}
+{"method": "hash-current", "query_id": "21-en-paraphrase", "split": "evaluation", "confidence": 0.7067227339744567, "relevant": [22], "returned": [25, 12, 8, 13, 7]}
+{"method": "hash-current", "query_id": "21-es-exact", "split": "evaluation", "confidence": 0.8756450748443603, "relevant": [22], "returned": [25, 61, 62, 63, 64]}
+{"method": "hash-current", "query_id": "21-es-paraphrase", "split": "evaluation", "confidence": 0.9009036219120025, "relevant": [22], "returned": [25, 23, 4, 601, 602]}
+{"method": "hash-current", "query_id": "21-pt-BR-exact", "split": "evaluation", "confidence": 0.8880558645725249, "relevant": [22], "returned": [25, 130, 131, 132, 134]}
+{"method": "hash-current", "query_id": "21-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8562539851665496, "relevant": [22], "returned": [25, 26, 27, 28, 29]}
+{"method": "hash-current", "query_id": "22-en-exact", "split": "evaluation", "confidence": 0.9069305872917175, "relevant": [23], "returned": [23, 6, 15, 20, 4]}
+{"method": "hash-current", "query_id": "22-en-paraphrase", "split": "evaluation", "confidence": 1.1056351017951964, "relevant": [23], "returned": [3, 6, 14, 16, 10]}
+{"method": "hash-current", "query_id": "22-es-exact", "split": "evaluation", "confidence": 0.9038102722167968, "relevant": [23], "returned": [6, 23, 25, 15, 20]}
+{"method": "hash-current", "query_id": "22-es-paraphrase", "split": "evaluation", "confidence": 0.9093171155452727, "relevant": [23], "returned": [6, 24, 5, 3, 25]}
+{"method": "hash-current", "query_id": "22-pt-BR-exact", "split": "evaluation", "confidence": 0.903675923347473, "relevant": [23], "returned": [23, 6, 15, 20, 25]}
+{"method": "hash-current", "query_id": "22-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8844396686553955, "relevant": [23], "returned": [6, 23, 4, 541, 542]}
+{"method": "hash-current", "query_id": "23-en-exact", "split": "evaluation", "confidence": 0.8573694145679474, "relevant": [24], "returned": [25, 24, 26, 27, 28]}
+{"method": "hash-current", "query_id": "23-en-paraphrase", "split": "evaluation", "confidence": 0.699892520904541, "relevant": [24], "returned": [21, 18, 17, 1, 19]}
+{"method": "hash-current", "query_id": "23-es-exact", "split": "evaluation", "confidence": 0.8756385242938994, "relevant": [24], "returned": [25, 24, 26, 27, 28]}
+{"method": "hash-current", "query_id": "23-es-paraphrase", "split": "evaluation", "confidence": 0.7786133980751037, "relevant": [24], "returned": [25, 8, 12, 13, 31]}
+{"method": "hash-current", "query_id": "23-pt-BR-exact", "split": "evaluation", "confidence": 0.888051483631134, "relevant": [24], "returned": [25, 24, 130, 131, 132]}
+{"method": "hash-current", "query_id": "23-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.9001339530944823, "relevant": [24], "returned": [25, 23, 4, 391, 392]}
+{"method": "hash-current", "query_id": "24-en-exact", "split": "evaluation", "confidence": 0.9087834334373474, "relevant": [25], "returned": [25, 6, 15, 20, 3]}
+{"method": "hash-current", "query_id": "24-en-paraphrase", "split": "evaluation", "confidence": 1.1061599802970885, "relevant": [25], "returned": [25, 6, 14, 16, 10]}
+{"method": "hash-current", "query_id": "24-es-exact", "split": "evaluation", "confidence": 0.9099495565891265, "relevant": [25], "returned": [25, 6, 5, 3, 20]}
+{"method": "hash-current", "query_id": "24-es-paraphrase", "split": "evaluation", "confidence": 0.904690841436386, "relevant": [25], "returned": [6, 3, 20, 5, 25]}
+{"method": "hash-current", "query_id": "24-pt-BR-exact", "split": "evaluation", "confidence": 0.9098632311820983, "relevant": [25], "returned": [25, 6, 5, 3, 20]}
+{"method": "hash-current", "query_id": "24-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.898424926996231, "relevant": [25], "returned": [6, 15, 20, 4, 25]}
+{"method": "hash-current", "query_id": "negative-0-en", "split": "calibration", "confidence": 0.6822556436061858, "relevant": [], "returned": [21, 17, 18, 1]}
+{"method": "hash-current", "query_id": "negative-0-es", "split": "calibration", "confidence": 0.6691333472728729, "relevant": [], "returned": [19, 7, 18, 21, 12]}
+{"method": "hash-current", "query_id": "negative-0-pt-BR", "split": "calibration", "confidence": 0.881616381406784, "relevant": [], "returned": [25, 61, 62, 63, 64]}
+{"method": "hash-current", "query_id": "negative-1-en", "split": "calibration", "confidence": 0.6996281623840331, "relevant": [], "returned": [11, 9, 2, 22, 25]}
+{"method": "hash-current", "query_id": "negative-1-es", "split": "calibration", "confidence": 0.6185537517070769, "relevant": [], "returned": [19, 18, 7, 21, 12]}
+{"method": "hash-current", "query_id": "negative-1-pt-BR", "split": "calibration", "confidence": 0.8710630273818969, "relevant": [], "returned": [25, 26, 27, 28, 29]}
+{"method": "hash-current", "query_id": "negative-2-en", "split": "calibration", "confidence": 0.6709458887577057, "relevant": [], "returned": [19, 7, 18, 21, 12]}
+{"method": "hash-current", "query_id": "negative-2-es", "split": "calibration", "confidence": 0.9048283612728119, "relevant": [], "returned": [25, 4, 23, 15, 271]}
+{"method": "hash-current", "query_id": "negative-2-pt-BR", "split": "calibration", "confidence": 0.8732620096206665, "relevant": [], "returned": [25, 26, 27, 28, 29]}
+{"method": "hash-current", "query_id": "negative-3-en", "split": "calibration", "confidence": 0.7051604902744293, "relevant": [], "returned": [25, 12, 8, 13, 7]}
+{"method": "hash-current", "query_id": "negative-3-es", "split": "calibration", "confidence": 0.6663448989391326, "relevant": [], "returned": [19, 7, 18, 21, 12]}
+{"method": "hash-current", "query_id": "negative-3-pt-BR", "split": "calibration", "confidence": 0.9096117651462554, "relevant": [], "returned": [25, 24, 3, 5, 20]}
+{"method": "hash-current", "query_id": "negative-4-en", "split": "evaluation", "confidence": 0.9099165117740631, "relevant": [], "returned": [25, 5, 3, 24, 20]}
+{"method": "hash-current", "query_id": "negative-4-es", "split": "evaluation", "confidence": 0.8829714274406433, "relevant": [], "returned": [25, 26, 27, 28, 29]}
+{"method": "hash-current", "query_id": "negative-4-pt-BR", "split": "evaluation", "confidence": 0.6687304258346557, "relevant": [], "returned": [19, 7, 18, 21, 12]}
+{"method": "hash-current", "query_id": "negative-5-en", "split": "evaluation", "confidence": 1.033602578639984, "relevant": [], "returned": [25, 8, 13, 81, 82]}
+{"method": "hash-current", "query_id": "negative-5-es", "split": "evaluation", "confidence": 0.8748866713047027, "relevant": [], "returned": [25, 26, 27, 28, 29]}
+{"method": "hash-current", "query_id": "negative-5-pt-BR", "split": "evaluation", "confidence": 0.8978657102584838, "relevant": [], "returned": [25, 271, 272, 273, 274]}
+{"method": "hash-current", "query_id": "negative-6-en", "split": "evaluation", "confidence": 0.6984418869018554, "relevant": [], "returned": [7, 19, 12, 8, 13]}
+{"method": "hash-current", "query_id": "negative-6-es", "split": "evaluation", "confidence": 0.7273954784870147, "relevant": [], "returned": [25, 12, 8, 13, 26]}
+{"method": "hash-current", "query_id": "negative-6-pt-BR", "split": "evaluation", "confidence": 0.6760450959205627, "relevant": [], "returned": [17, 21, 18, 1]}
+{"method": "hash-current", "query_id": "negative-7-en", "split": "evaluation", "confidence": 0.8264577841758727, "relevant": [], "returned": [25, 13, 8, 61, 62]}
+{"method": "hash-current", "query_id": "negative-7-es", "split": "evaluation", "confidence": 0.6960800087451935, "relevant": [], "returned": [25, 12, 8, 13, 7]}
+{"method": "hash-current", "query_id": "negative-7-pt-BR", "split": "evaluation", "confidence": 0.8983894205093383, "relevant": [], "returned": [25, 23, 531, 532, 533]}
+{"method": "hash-current", "query_id": "negative-8-en", "split": "evaluation", "confidence": 1.013238753080368, "relevant": [], "returned": [25, 13, 8, 12, 61]}
+{"method": "hash-current", "query_id": "negative-8-es", "split": "evaluation", "confidence": 0.8513661062717437, "relevant": [], "returned": [25, 13, 81, 82, 83]}
+{"method": "hash-current", "query_id": "negative-8-pt-BR", "split": "evaluation", "confidence": 0.86938521027565, "relevant": [], "returned": [25, 81, 82, 84, 85]}
+{"method": "hash-current", "query_id": "negative-9-en", "split": "evaluation", "confidence": 0.7814056432247161, "relevant": [], "returned": [25, 8, 12, 13, 92]}
+{"method": "hash-current", "query_id": "negative-9-es", "split": "evaluation", "confidence": 0.9052768862247467, "relevant": [], "returned": [25, 6, 10, 24, 5]}
+{"method": "hash-current", "query_id": "negative-9-pt-BR", "split": "evaluation", "confidence": 0.6975399136543273, "relevant": [], "returned": [21, 18, 17, 1]}
+{"method": "hash-calibrated", "query_id": "0-en-exact", "split": "calibration", "confidence": 0.908599225282669, "relevant": [1], "returned": []}
+{"method": "hash-calibrated", "query_id": "0-en-paraphrase", "split": "calibration", "confidence": 0.9096001660823821, "relevant": [1], "returned": []}
+{"method": "hash-calibrated", "query_id": "0-es-exact", "split": "calibration", "confidence": 0.9042492842674255, "relevant": [1], "returned": []}
+{"method": "hash-calibrated", "query_id": "0-es-paraphrase", "split": "calibration", "confidence": 0.9095794713497161, "relevant": [1], "returned": []}
+{"method": "hash-calibrated", "query_id": "0-pt-BR-exact", "split": "calibration", "confidence": 0.9087469673156737, "relevant": [1], "returned": []}
+{"method": "hash-calibrated", "query_id": "0-pt-BR-paraphrase", "split": "calibration", "confidence": 0.9092717623710631, "relevant": [1], "returned": []}
+{"method": "hash-calibrated", "query_id": "1-en-exact", "split": "calibration", "confidence": 0.8573841011524199, "relevant": [2], "returned": []}
+{"method": "hash-calibrated", "query_id": "1-en-paraphrase", "split": "calibration", "confidence": 0.6918917953968048, "relevant": [2], "returned": []}
+{"method": "hash-calibrated", "query_id": "1-es-exact", "split": "calibration", "confidence": 0.8756518757343291, "relevant": [2], "returned": []}
+{"method": "hash-calibrated", "query_id": "1-es-paraphrase", "split": "calibration", "confidence": 0.7792838490009307, "relevant": [2], "returned": []}
+{"method": "hash-calibrated", "query_id": "1-pt-BR-exact", "split": "calibration", "confidence": 0.8880599534511565, "relevant": [2], "returned": []}
+{"method": "hash-calibrated", "query_id": "1-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8350560283660888, "relevant": [2], "returned": []}
+{"method": "hash-calibrated", "query_id": "2-en-exact", "split": "calibration", "confidence": 0.9087715005874633, "relevant": [3], "returned": []}
+{"method": "hash-calibrated", "query_id": "2-en-paraphrase", "split": "calibration", "confidence": 1.0953411829471587, "relevant": [3], "returned": [6, 14, 8, 23, 4]}
+{"method": "hash-calibrated", "query_id": "2-es-exact", "split": "calibration", "confidence": 0.9098811721801757, "relevant": [3], "returned": [3, 6, 25, 5, 20]}
+{"method": "hash-calibrated", "query_id": "2-es-paraphrase", "split": "calibration", "confidence": 0.9016718721389769, "relevant": [3], "returned": []}
+{"method": "hash-calibrated", "query_id": "2-pt-BR-exact", "split": "calibration", "confidence": 0.9098041510581969, "relevant": [3], "returned": [3, 6, 25, 5, 20]}
+{"method": "hash-calibrated", "query_id": "2-pt-BR-paraphrase", "split": "calibration", "confidence": 0.9099820172786712, "relevant": [3], "returned": [6, 10, 14, 24, 5]}
+{"method": "hash-calibrated", "query_id": "3-en-exact", "split": "calibration", "confidence": 0.8872539019584655, "relevant": [4], "returned": []}
+{"method": "hash-calibrated", "query_id": "3-en-paraphrase", "split": "calibration", "confidence": 0.79736053109169, "relevant": [4], "returned": []}
+{"method": "hash-calibrated", "query_id": "3-es-exact", "split": "calibration", "confidence": 0.8985996639728545, "relevant": [4], "returned": []}
+{"method": "hash-calibrated", "query_id": "3-es-paraphrase", "split": "calibration", "confidence": 0.6980128049850464, "relevant": [4], "returned": []}
+{"method": "hash-calibrated", "query_id": "3-pt-BR-exact", "split": "calibration", "confidence": 0.9052089607715605, "relevant": [4], "returned": []}
+{"method": "hash-calibrated", "query_id": "3-pt-BR-paraphrase", "split": "calibration", "confidence": 0.6667385578155517, "relevant": [4], "returned": []}
+{"method": "hash-calibrated", "query_id": "4-en-exact", "split": "calibration", "confidence": 0.9080483531951904, "relevant": [5], "returned": []}
+{"method": "hash-calibrated", "query_id": "4-en-paraphrase", "split": "calibration", "confidence": 0.8782945013046264, "relevant": [5], "returned": []}
+{"method": "hash-calibrated", "query_id": "4-es-exact", "split": "calibration", "confidence": 0.9096755599975586, "relevant": [5], "returned": [5, 6, 25, 15, 20]}
+{"method": "hash-calibrated", "query_id": "4-es-paraphrase", "split": "calibration", "confidence": 0.8379202461242675, "relevant": [5], "returned": []}
+{"method": "hash-calibrated", "query_id": "4-pt-BR-exact", "split": "calibration", "confidence": 0.9095763003826141, "relevant": [5], "returned": []}
+{"method": "hash-calibrated", "query_id": "4-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8244571542739867, "relevant": [5], "returned": []}
+{"method": "hash-calibrated", "query_id": "5-en-exact", "split": "calibration", "confidence": 0.8513119077682494, "relevant": [6], "returned": []}
+{"method": "hash-calibrated", "query_id": "5-en-paraphrase", "split": "calibration", "confidence": 0.8885077273845672, "relevant": [6], "returned": []}
+{"method": "hash-calibrated", "query_id": "5-es-exact", "split": "calibration", "confidence": 0.8703850245475768, "relevant": [6], "returned": []}
+{"method": "hash-calibrated", "query_id": "5-es-paraphrase", "split": "calibration", "confidence": 0.8225535309314727, "relevant": [6], "returned": []}
+{"method": "hash-calibrated", "query_id": "5-pt-BR-exact", "split": "calibration", "confidence": 0.8848304069042205, "relevant": [6], "returned": []}
+{"method": "hash-calibrated", "query_id": "5-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8860272800922393, "relevant": [6], "returned": []}
+{"method": "hash-calibrated", "query_id": "6-en-exact", "split": "calibration", "confidence": 0.8988868033885955, "relevant": [7], "returned": []}
+{"method": "hash-calibrated", "query_id": "6-en-paraphrase", "split": "calibration", "confidence": 0.8676667547225951, "relevant": [7], "returned": []}
+{"method": "hash-calibrated", "query_id": "6-es-exact", "split": "calibration", "confidence": 0.9038038885593414, "relevant": [7], "returned": []}
+{"method": "hash-calibrated", "query_id": "6-es-paraphrase", "split": "calibration", "confidence": 0.8479971623420715, "relevant": [7], "returned": []}
+{"method": "hash-calibrated", "query_id": "6-pt-BR-exact", "split": "calibration", "confidence": 0.903330705165863, "relevant": [7], "returned": []}
+{"method": "hash-calibrated", "query_id": "6-pt-BR-paraphrase", "split": "calibration", "confidence": 0.9091412937641143, "relevant": [7], "returned": []}
+{"method": "hash-calibrated", "query_id": "7-en-exact", "split": "calibration", "confidence": 0.8847126638889312, "relevant": [8], "returned": []}
+{"method": "hash-calibrated", "query_id": "7-en-paraphrase", "split": "calibration", "confidence": 0.6997623443603516, "relevant": [8], "returned": []}
+{"method": "hash-calibrated", "query_id": "7-es-exact", "split": "calibration", "confidence": 0.8756453251838683, "relevant": [8], "returned": []}
+{"method": "hash-calibrated", "query_id": "7-es-paraphrase", "split": "calibration", "confidence": 0.8850593423843383, "relevant": [8], "returned": []}
+{"method": "hash-calibrated", "query_id": "7-pt-BR-exact", "split": "calibration", "confidence": 0.8880558645725249, "relevant": [8], "returned": []}
+{"method": "hash-calibrated", "query_id": "7-pt-BR-paraphrase", "split": "calibration", "confidence": 0.7986805295944213, "relevant": [8], "returned": []}
+{"method": "hash-calibrated", "query_id": "8-en-exact", "split": "evaluation", "confidence": 0.9005921578407287, "relevant": [9], "returned": []}
+{"method": "hash-calibrated", "query_id": "8-en-paraphrase", "split": "evaluation", "confidence": 0.9008817589282989, "relevant": [9], "returned": []}
+{"method": "hash-calibrated", "query_id": "8-es-exact", "split": "evaluation", "confidence": 0.9050888395309448, "relevant": [9], "returned": []}
+{"method": "hash-calibrated", "query_id": "8-es-paraphrase", "split": "evaluation", "confidence": 0.9033686733245849, "relevant": [9], "returned": []}
+{"method": "hash-calibrated", "query_id": "8-pt-BR-exact", "split": "evaluation", "confidence": 0.9044480538368225, "relevant": [9], "returned": []}
+{"method": "hash-calibrated", "query_id": "8-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.9046703135967253, "relevant": [9], "returned": []}
+{"method": "hash-calibrated", "query_id": "9-en-exact", "split": "evaluation", "confidence": 0.8516391015052794, "relevant": [10], "returned": []}
+{"method": "hash-calibrated", "query_id": "9-en-paraphrase", "split": "evaluation", "confidence": 0.8710791742801666, "relevant": [10], "returned": []}
+{"method": "hash-calibrated", "query_id": "9-es-exact", "split": "evaluation", "confidence": 0.8708122706413268, "relevant": [10], "returned": []}
+{"method": "hash-calibrated", "query_id": "9-es-paraphrase", "split": "evaluation", "confidence": 0.8288286244869232, "relevant": [10], "returned": []}
+{"method": "hash-calibrated", "query_id": "9-pt-BR-exact", "split": "evaluation", "confidence": 0.8850872135162353, "relevant": [10], "returned": []}
+{"method": "hash-calibrated", "query_id": "9-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.9048169291019439, "relevant": [10], "returned": []}
+{"method": "hash-calibrated", "query_id": "10-en-exact", "split": "evaluation", "confidence": 0.9005906558036804, "relevant": [11], "returned": []}
+{"method": "hash-calibrated", "query_id": "10-en-paraphrase", "split": "evaluation", "confidence": 0.6984249472618103, "relevant": [11], "returned": []}
+{"method": "hash-calibrated", "query_id": "10-es-exact", "split": "evaluation", "confidence": 0.9050875878334045, "relevant": [11], "returned": []}
+{"method": "hash-calibrated", "query_id": "10-es-paraphrase", "split": "evaluation", "confidence": 0.7873788273334502, "relevant": [11], "returned": []}
+{"method": "hash-calibrated", "query_id": "10-pt-BR-exact", "split": "evaluation", "confidence": 0.9044472193717956, "relevant": [11], "returned": []}
+{"method": "hash-calibrated", "query_id": "10-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.9088826930522917, "relevant": [11], "returned": []}
+{"method": "hash-calibrated", "query_id": "11-en-exact", "split": "evaluation", "confidence": 0.8819503760337829, "relevant": [12], "returned": []}
+{"method": "hash-calibrated", "query_id": "11-en-paraphrase", "split": "evaluation", "confidence": 1.119135535955429, "relevant": [12], "returned": [25, 3, 24, 5, 6]}
+{"method": "hash-calibrated", "query_id": "11-es-exact", "split": "evaluation", "confidence": 0.8704447305202483, "relevant": [12], "returned": []}
+{"method": "hash-calibrated", "query_id": "11-es-paraphrase", "split": "evaluation", "confidence": 0.7706521427631378, "relevant": [12], "returned": []}
+{"method": "hash-calibrated", "query_id": "11-pt-BR-exact", "split": "evaluation", "confidence": 0.8848662889003753, "relevant": [12], "returned": []}
+{"method": "hash-calibrated", "query_id": "11-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.9091181790828704, "relevant": [12], "returned": []}
+{"method": "hash-calibrated", "query_id": "12-en-exact", "split": "evaluation", "confidence": 0.900590614080429, "relevant": [13], "returned": []}
+{"method": "hash-calibrated", "query_id": "12-en-paraphrase", "split": "evaluation", "confidence": 1.089991511106491, "relevant": [13], "returned": [25, 6, 16, 14, 10]}
+{"method": "hash-calibrated", "query_id": "12-es-exact", "split": "evaluation", "confidence": 0.9050877547264098, "relevant": [13], "returned": []}
+{"method": "hash-calibrated", "query_id": "12-es-paraphrase", "split": "evaluation", "confidence": 0.9048822677135466, "relevant": [13], "returned": []}
+{"method": "hash-calibrated", "query_id": "12-pt-BR-exact", "split": "evaluation", "confidence": 0.9044468438625335, "relevant": [13], "returned": []}
+{"method": "hash-calibrated", "query_id": "12-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8936521625518798, "relevant": [13], "returned": []}
+{"method": "hash-calibrated", "query_id": "13-en-exact", "split": "evaluation", "confidence": 0.8516521608829497, "relevant": [14], "returned": []}
+{"method": "hash-calibrated", "query_id": "13-en-paraphrase", "split": "evaluation", "confidence": 0.8145905566215514, "relevant": [14], "returned": []}
+{"method": "hash-calibrated", "query_id": "13-es-exact", "split": "evaluation", "confidence": 0.8708243286609649, "relevant": [14], "returned": []}
+{"method": "hash-calibrated", "query_id": "13-es-paraphrase", "split": "evaluation", "confidence": 0.9090701556205749, "relevant": [14], "returned": []}
+{"method": "hash-calibrated", "query_id": "13-pt-BR-exact", "split": "evaluation", "confidence": 0.8850948071479796, "relevant": [14], "returned": []}
+{"method": "hash-calibrated", "query_id": "13-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8667233085632323, "relevant": [14], "returned": []}
+{"method": "hash-calibrated", "query_id": "14-en-exact", "split": "evaluation", "confidence": 0.9099366641044616, "relevant": [15], "returned": [15, 6, 20, 25, 3]}
+{"method": "hash-calibrated", "query_id": "14-en-paraphrase", "split": "evaluation", "confidence": 0.9000911450386047, "relevant": [15], "returned": []}
+{"method": "hash-calibrated", "query_id": "14-es-exact", "split": "evaluation", "confidence": 0.9094167506694792, "relevant": [15], "returned": []}
+{"method": "hash-calibrated", "query_id": "14-es-paraphrase", "split": "evaluation", "confidence": 0.9083797192573546, "relevant": [15], "returned": []}
+{"method": "hash-calibrated", "query_id": "14-pt-BR-exact", "split": "evaluation", "confidence": 0.9096105551719664, "relevant": [15], "returned": []}
+{"method": "hash-calibrated", "query_id": "14-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8798671758174895, "relevant": [15], "returned": []}
+{"method": "hash-calibrated", "query_id": "15-en-exact", "split": "evaluation", "confidence": 0.8573848521709442, "relevant": [16], "returned": []}
+{"method": "hash-calibrated", "query_id": "15-en-paraphrase", "split": "evaluation", "confidence": 0.6997293829917908, "relevant": [16], "returned": []}
+{"method": "hash-calibrated", "query_id": "15-es-exact", "split": "evaluation", "confidence": 0.8756525015830993, "relevant": [16], "returned": []}
+{"method": "hash-calibrated", "query_id": "15-es-paraphrase", "split": "evaluation", "confidence": 0.9090401983261107, "relevant": [16], "returned": []}
+{"method": "hash-calibrated", "query_id": "15-pt-BR-exact", "split": "evaluation", "confidence": 0.8880603289604186, "relevant": [16], "returned": []}
+{"method": "hash-calibrated", "query_id": "15-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.9072160577774047, "relevant": [16], "returned": []}
+{"method": "hash-calibrated", "query_id": "16-en-exact", "split": "evaluation", "confidence": 0.9005930757522582, "relevant": [17], "returned": []}
+{"method": "hash-calibrated", "query_id": "16-en-paraphrase", "split": "evaluation", "confidence": 0.8904011702537535, "relevant": [17], "returned": []}
+{"method": "hash-calibrated", "query_id": "16-es-exact", "split": "evaluation", "confidence": 0.9050893402099609, "relevant": [17], "returned": []}
+{"method": "hash-calibrated", "query_id": "16-es-paraphrase", "split": "evaluation", "confidence": 0.8626857912540435, "relevant": [17], "returned": []}
+{"method": "hash-calibrated", "query_id": "16-pt-BR-exact", "split": "evaluation", "confidence": 0.9044485545158385, "relevant": [17], "returned": []}
+{"method": "hash-calibrated", "query_id": "16-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.9040371632575988, "relevant": [17], "returned": []}
+{"method": "hash-calibrated", "query_id": "17-en-exact", "split": "evaluation", "confidence": 0.8573833501338958, "relevant": [18], "returned": []}
+{"method": "hash-calibrated", "query_id": "17-en-paraphrase", "split": "evaluation", "confidence": 0.697902488708496, "relevant": [18], "returned": []}
+{"method": "hash-calibrated", "query_id": "17-es-exact", "split": "evaluation", "confidence": 0.8756514167785644, "relevant": [18], "returned": []}
+{"method": "hash-calibrated", "query_id": "17-es-paraphrase", "split": "evaluation", "confidence": 0.8787813699245453, "relevant": [18], "returned": []}
+{"method": "hash-calibrated", "query_id": "17-pt-BR-exact", "split": "evaluation", "confidence": 0.8880597031116485, "relevant": [18], "returned": []}
+{"method": "hash-calibrated", "query_id": "17-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8964888846874236, "relevant": [18], "returned": []}
+{"method": "hash-calibrated", "query_id": "18-en-exact", "split": "evaluation", "confidence": 0.8988854682445525, "relevant": [19], "returned": []}
+{"method": "hash-calibrated", "query_id": "18-en-paraphrase", "split": "evaluation", "confidence": 0.9079714155197143, "relevant": [19], "returned": []}
+{"method": "hash-calibrated", "query_id": "18-es-exact", "split": "evaluation", "confidence": 0.9038029706478118, "relevant": [19], "returned": []}
+{"method": "hash-calibrated", "query_id": "18-es-paraphrase", "split": "evaluation", "confidence": 0.9096419727802276, "relevant": [19], "returned": []}
+{"method": "hash-calibrated", "query_id": "18-pt-BR-exact", "split": "evaluation", "confidence": 0.9033297872543334, "relevant": [19], "returned": []}
+{"method": "hash-calibrated", "query_id": "18-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8242543792724608, "relevant": [19], "returned": []}
+{"method": "hash-calibrated", "query_id": "19-en-exact", "split": "evaluation", "confidence": 0.8656942880153655, "relevant": [20], "returned": []}
+{"method": "hash-calibrated", "query_id": "19-en-paraphrase", "split": "evaluation", "confidence": 0.9067239320278166, "relevant": [20], "returned": []}
+{"method": "hash-calibrated", "query_id": "19-es-exact", "split": "evaluation", "confidence": 0.882043877840042, "relevant": [20], "returned": []}
+{"method": "hash-calibrated", "query_id": "19-es-paraphrase", "split": "evaluation", "confidence": 0.8480042552947997, "relevant": [20], "returned": []}
+{"method": "hash-calibrated", "query_id": "19-pt-BR-exact", "split": "evaluation", "confidence": 0.8931349611282348, "relevant": [20], "returned": []}
+{"method": "hash-calibrated", "query_id": "19-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.6942694783210754, "relevant": [20], "returned": []}
+{"method": "hash-calibrated", "query_id": "20-en-exact", "split": "evaluation", "confidence": 0.9005929505825042, "relevant": [21], "returned": []}
+{"method": "hash-calibrated", "query_id": "20-en-paraphrase", "split": "evaluation", "confidence": 0.667531007528305, "relevant": [21], "returned": []}
+{"method": "hash-calibrated", "query_id": "20-es-exact", "split": "evaluation", "confidence": 0.9050893402099609, "relevant": [21], "returned": []}
+{"method": "hash-calibrated", "query_id": "20-es-paraphrase", "split": "evaluation", "confidence": 0.7775426959991454, "relevant": [21], "returned": []}
+{"method": "hash-calibrated", "query_id": "20-pt-BR-exact", "split": "evaluation", "confidence": 0.9044485962390899, "relevant": [21], "returned": []}
+{"method": "hash-calibrated", "query_id": "20-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8743257439136505, "relevant": [21], "returned": []}
+{"method": "hash-calibrated", "query_id": "21-en-exact", "split": "evaluation", "confidence": 0.8573759233951568, "relevant": [22], "returned": []}
+{"method": "hash-calibrated", "query_id": "21-en-paraphrase", "split": "evaluation", "confidence": 0.7067227339744567, "relevant": [22], "returned": []}
+{"method": "hash-calibrated", "query_id": "21-es-exact", "split": "evaluation", "confidence": 0.8756450748443603, "relevant": [22], "returned": []}
+{"method": "hash-calibrated", "query_id": "21-es-paraphrase", "split": "evaluation", "confidence": 0.9009036219120025, "relevant": [22], "returned": []}
+{"method": "hash-calibrated", "query_id": "21-pt-BR-exact", "split": "evaluation", "confidence": 0.8880558645725249, "relevant": [22], "returned": []}
+{"method": "hash-calibrated", "query_id": "21-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8562539851665496, "relevant": [22], "returned": []}
+{"method": "hash-calibrated", "query_id": "22-en-exact", "split": "evaluation", "confidence": 0.9069305872917175, "relevant": [23], "returned": []}
+{"method": "hash-calibrated", "query_id": "22-en-paraphrase", "split": "evaluation", "confidence": 1.1056351017951964, "relevant": [23], "returned": [3, 6, 14, 16, 10]}
+{"method": "hash-calibrated", "query_id": "22-es-exact", "split": "evaluation", "confidence": 0.9038102722167968, "relevant": [23], "returned": []}
+{"method": "hash-calibrated", "query_id": "22-es-paraphrase", "split": "evaluation", "confidence": 0.9093171155452727, "relevant": [23], "returned": []}
+{"method": "hash-calibrated", "query_id": "22-pt-BR-exact", "split": "evaluation", "confidence": 0.903675923347473, "relevant": [23], "returned": []}
+{"method": "hash-calibrated", "query_id": "22-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8844396686553955, "relevant": [23], "returned": []}
+{"method": "hash-calibrated", "query_id": "23-en-exact", "split": "evaluation", "confidence": 0.8573694145679474, "relevant": [24], "returned": []}
+{"method": "hash-calibrated", "query_id": "23-en-paraphrase", "split": "evaluation", "confidence": 0.699892520904541, "relevant": [24], "returned": []}
+{"method": "hash-calibrated", "query_id": "23-es-exact", "split": "evaluation", "confidence": 0.8756385242938994, "relevant": [24], "returned": []}
+{"method": "hash-calibrated", "query_id": "23-es-paraphrase", "split": "evaluation", "confidence": 0.7786133980751037, "relevant": [24], "returned": []}
+{"method": "hash-calibrated", "query_id": "23-pt-BR-exact", "split": "evaluation", "confidence": 0.888051483631134, "relevant": [24], "returned": []}
+{"method": "hash-calibrated", "query_id": "23-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.9001339530944823, "relevant": [24], "returned": []}
+{"method": "hash-calibrated", "query_id": "24-en-exact", "split": "evaluation", "confidence": 0.9087834334373474, "relevant": [25], "returned": []}
+{"method": "hash-calibrated", "query_id": "24-en-paraphrase", "split": "evaluation", "confidence": 1.1061599802970885, "relevant": [25], "returned": [25, 6, 14, 16, 10]}
+{"method": "hash-calibrated", "query_id": "24-es-exact", "split": "evaluation", "confidence": 0.9099495565891265, "relevant": [25], "returned": [25, 6, 5, 3, 20]}
+{"method": "hash-calibrated", "query_id": "24-es-paraphrase", "split": "evaluation", "confidence": 0.904690841436386, "relevant": [25], "returned": []}
+{"method": "hash-calibrated", "query_id": "24-pt-BR-exact", "split": "evaluation", "confidence": 0.9098632311820983, "relevant": [25], "returned": [25, 6, 5, 3, 20]}
+{"method": "hash-calibrated", "query_id": "24-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.898424926996231, "relevant": [25], "returned": []}
+{"method": "hash-calibrated", "query_id": "negative-0-en", "split": "calibration", "confidence": 0.6822556436061858, "relevant": [], "returned": []}
+{"method": "hash-calibrated", "query_id": "negative-0-es", "split": "calibration", "confidence": 0.6691333472728729, "relevant": [], "returned": []}
+{"method": "hash-calibrated", "query_id": "negative-0-pt-BR", "split": "calibration", "confidence": 0.881616381406784, "relevant": [], "returned": []}
+{"method": "hash-calibrated", "query_id": "negative-1-en", "split": "calibration", "confidence": 0.6996281623840331, "relevant": [], "returned": []}
+{"method": "hash-calibrated", "query_id": "negative-1-es", "split": "calibration", "confidence": 0.6185537517070769, "relevant": [], "returned": []}
+{"method": "hash-calibrated", "query_id": "negative-1-pt-BR", "split": "calibration", "confidence": 0.8710630273818969, "relevant": [], "returned": []}
+{"method": "hash-calibrated", "query_id": "negative-2-en", "split": "calibration", "confidence": 0.6709458887577057, "relevant": [], "returned": []}
+{"method": "hash-calibrated", "query_id": "negative-2-es", "split": "calibration", "confidence": 0.9048283612728119, "relevant": [], "returned": []}
+{"method": "hash-calibrated", "query_id": "negative-2-pt-BR", "split": "calibration", "confidence": 0.8732620096206665, "relevant": [], "returned": []}
+{"method": "hash-calibrated", "query_id": "negative-3-en", "split": "calibration", "confidence": 0.7051604902744293, "relevant": [], "returned": []}
+{"method": "hash-calibrated", "query_id": "negative-3-es", "split": "calibration", "confidence": 0.6663448989391326, "relevant": [], "returned": []}
+{"method": "hash-calibrated", "query_id": "negative-3-pt-BR", "split": "calibration", "confidence": 0.9096117651462554, "relevant": [], "returned": []}
+{"method": "hash-calibrated", "query_id": "negative-4-en", "split": "evaluation", "confidence": 0.9099165117740631, "relevant": [], "returned": [25, 5, 3, 24, 20]}
+{"method": "hash-calibrated", "query_id": "negative-4-es", "split": "evaluation", "confidence": 0.8829714274406433, "relevant": [], "returned": []}
+{"method": "hash-calibrated", "query_id": "negative-4-pt-BR", "split": "evaluation", "confidence": 0.6687304258346557, "relevant": [], "returned": []}
+{"method": "hash-calibrated", "query_id": "negative-5-en", "split": "evaluation", "confidence": 1.033602578639984, "relevant": [], "returned": [25, 8, 13, 81, 82]}
+{"method": "hash-calibrated", "query_id": "negative-5-es", "split": "evaluation", "confidence": 0.8748866713047027, "relevant": [], "returned": []}
+{"method": "hash-calibrated", "query_id": "negative-5-pt-BR", "split": "evaluation", "confidence": 0.8978657102584838, "relevant": [], "returned": []}
+{"method": "hash-calibrated", "query_id": "negative-6-en", "split": "evaluation", "confidence": 0.6984418869018554, "relevant": [], "returned": []}
+{"method": "hash-calibrated", "query_id": "negative-6-es", "split": "evaluation", "confidence": 0.7273954784870147, "relevant": [], "returned": []}
+{"method": "hash-calibrated", "query_id": "negative-6-pt-BR", "split": "evaluation", "confidence": 0.6760450959205627, "relevant": [], "returned": []}
+{"method": "hash-calibrated", "query_id": "negative-7-en", "split": "evaluation", "confidence": 0.8264577841758727, "relevant": [], "returned": []}
+{"method": "hash-calibrated", "query_id": "negative-7-es", "split": "evaluation", "confidence": 0.6960800087451935, "relevant": [], "returned": []}
+{"method": "hash-calibrated", "query_id": "negative-7-pt-BR", "split": "evaluation", "confidence": 0.8983894205093383, "relevant": [], "returned": []}
+{"method": "hash-calibrated", "query_id": "negative-8-en", "split": "evaluation", "confidence": 1.013238753080368, "relevant": [], "returned": [25, 13, 8, 12, 61]}
+{"method": "hash-calibrated", "query_id": "negative-8-es", "split": "evaluation", "confidence": 0.8513661062717437, "relevant": [], "returned": []}
+{"method": "hash-calibrated", "query_id": "negative-8-pt-BR", "split": "evaluation", "confidence": 0.86938521027565, "relevant": [], "returned": []}
+{"method": "hash-calibrated", "query_id": "negative-9-en", "split": "evaluation", "confidence": 0.7814056432247161, "relevant": [], "returned": []}
+{"method": "hash-calibrated", "query_id": "negative-9-es", "split": "evaluation", "confidence": 0.9052768862247467, "relevant": [], "returned": []}
+{"method": "hash-calibrated", "query_id": "negative-9-pt-BR", "split": "evaluation", "confidence": 0.6975399136543273, "relevant": [], "returned": []}
+{"method": "fts5", "query_id": "0-en-exact", "split": "calibration", "confidence": 5.270297110216685, "relevant": [1], "returned": []}
+{"method": "fts5", "query_id": "0-en-paraphrase", "split": "calibration", "confidence": 1.2532985081322496e-06, "relevant": [1], "returned": []}
+{"method": "fts5", "query_id": "0-es-exact", "split": "calibration", "confidence": 5.270297110216685, "relevant": [1], "returned": []}
+{"method": "fts5", "query_id": "0-es-paraphrase", "split": "calibration", "confidence": -1e+30, "relevant": [1], "returned": []}
+{"method": "fts5", "query_id": "0-pt-BR-exact", "split": "calibration", "confidence": 5.270297110216685, "relevant": [1], "returned": []}
+{"method": "fts5", "query_id": "0-pt-BR-paraphrase", "split": "calibration", "confidence": -1e+30, "relevant": [1], "returned": []}
+{"method": "fts5", "query_id": "1-en-exact", "split": "calibration", "confidence": 9.463124909796802, "relevant": [2], "returned": []}
+{"method": "fts5", "query_id": "1-en-paraphrase", "split": "calibration", "confidence": 5.2702979864538255, "relevant": [2], "returned": []}
+{"method": "fts5", "query_id": "1-es-exact", "split": "calibration", "confidence": 5.270297110216685, "relevant": [2], "returned": []}
+{"method": "fts5", "query_id": "1-es-paraphrase", "split": "calibration", "confidence": 1.2532985081322496e-06, "relevant": [2], "returned": []}
+{"method": "fts5", "query_id": "1-pt-BR-exact", "split": "calibration", "confidence": 5.270297110216685, "relevant": [2], "returned": []}
+{"method": "fts5", "query_id": "1-pt-BR-paraphrase", "split": "calibration", "confidence": -1e+30, "relevant": [2], "returned": []}
+{"method": "fts5", "query_id": "2-en-exact", "split": "calibration", "confidence": 5.10614361132329, "relevant": [3], "returned": []}
+{"method": "fts5", "query_id": "2-en-paraphrase", "split": "calibration", "confidence": 13.773863481861307, "relevant": [3], "returned": [6, 19, 8, 14, 12]}
+{"method": "fts5", "query_id": "2-es-exact", "split": "calibration", "confidence": 5.10614361132329, "relevant": [3], "returned": []}
+{"method": "fts5", "query_id": "2-es-paraphrase", "split": "calibration", "confidence": 1.2532985081322496e-06, "relevant": [3], "returned": []}
+{"method": "fts5", "query_id": "2-pt-BR-exact", "split": "calibration", "confidence": 5.10614361132329, "relevant": [3], "returned": []}
+{"method": "fts5", "query_id": "2-pt-BR-paraphrase", "split": "calibration", "confidence": -1e+30, "relevant": [3], "returned": []}
+{"method": "fts5", "query_id": "3-en-exact", "split": "calibration", "confidence": 5.632443320239321, "relevant": [4], "returned": []}
+{"method": "fts5", "query_id": "3-en-paraphrase", "split": "calibration", "confidence": 10.108333112354506, "relevant": [4], "returned": []}
+{"method": "fts5", "query_id": "3-es-exact", "split": "calibration", "confidence": 5.632443320239321, "relevant": [4], "returned": []}
+{"method": "fts5", "query_id": "3-es-paraphrase", "split": "calibration", "confidence": -1e+30, "relevant": [4], "returned": []}
+{"method": "fts5", "query_id": "3-pt-BR-exact", "split": "calibration", "confidence": 5.632443320239321, "relevant": [4], "returned": []}
+{"method": "fts5", "query_id": "3-pt-BR-paraphrase", "split": "calibration", "confidence": 1.2532985081322496e-06, "relevant": [4], "returned": []}
+{"method": "fts5", "query_id": "4-en-exact", "split": "calibration", "confidence": 5.270297110216685, "relevant": [5], "returned": []}
+{"method": "fts5", "query_id": "4-en-paraphrase", "split": "calibration", "confidence": 4.911436707613913, "relevant": [5], "returned": []}
+{"method": "fts5", "query_id": "4-es-exact", "split": "calibration", "confidence": 5.270297110216685, "relevant": [5], "returned": []}
+{"method": "fts5", "query_id": "4-es-paraphrase", "split": "calibration", "confidence": 1.2532985081322496e-06, "relevant": [5], "returned": []}
+{"method": "fts5", "query_id": "4-pt-BR-exact", "split": "calibration", "confidence": 5.270297110216685, "relevant": [5], "returned": []}
+{"method": "fts5", "query_id": "4-pt-BR-paraphrase", "split": "calibration", "confidence": 2.506597016264499e-06, "relevant": [5], "returned": []}
+{"method": "fts5", "query_id": "5-en-exact", "split": "calibration", "confidence": 9.168377757611198, "relevant": [6], "returned": []}
+{"method": "fts5", "query_id": "5-en-paraphrase", "split": "calibration", "confidence": 8.667719870538017, "relevant": [6], "returned": []}
+{"method": "fts5", "query_id": "5-es-exact", "split": "calibration", "confidence": 5.10614361132329, "relevant": [6], "returned": []}
+{"method": "fts5", "query_id": "5-es-paraphrase", "split": "calibration", "confidence": 1.2532985081322496e-06, "relevant": [6], "returned": []}
+{"method": "fts5", "query_id": "5-pt-BR-exact", "split": "calibration", "confidence": 5.10614361132329, "relevant": [6], "returned": []}
+{"method": "fts5", "query_id": "5-pt-BR-paraphrase", "split": "calibration", "confidence": -1e+30, "relevant": [6], "returned": []}
+{"method": "fts5", "query_id": "6-en-exact", "split": "calibration", "confidence": 5.445355677953163, "relevant": [7], "returned": []}
+{"method": "fts5", "query_id": "6-en-paraphrase", "split": "calibration", "confidence": 5.4453574886377565, "relevant": [7], "returned": []}
+{"method": "fts5", "query_id": "6-es-exact", "split": "calibration", "confidence": 5.445355677953163, "relevant": [7], "returned": []}
+{"method": "fts5", "query_id": "6-es-paraphrase", "split": "calibration", "confidence": -1e+30, "relevant": [7], "returned": []}
+{"method": "fts5", "query_id": "6-pt-BR-exact", "split": "calibration", "confidence": 5.445355677953163, "relevant": [7], "returned": []}
+{"method": "fts5", "query_id": "6-pt-BR-paraphrase", "split": "calibration", "confidence": -1e+30, "relevant": [7], "returned": []}
+{"method": "fts5", "query_id": "7-en-exact", "split": "calibration", "confidence": 5.832844009961926, "relevant": [8], "returned": []}
+{"method": "fts5", "query_id": "7-en-paraphrase", "split": "calibration", "confidence": 11.462099660849441, "relevant": [8], "returned": [5, 24, 16, 18, 20]}
+{"method": "fts5", "query_id": "7-es-exact", "split": "calibration", "confidence": 5.832844009961926, "relevant": [8], "returned": []}
+{"method": "fts5", "query_id": "7-es-paraphrase", "split": "calibration", "confidence": 1.2532985081322496e-06, "relevant": [8], "returned": []}
+{"method": "fts5", "query_id": "7-pt-BR-exact", "split": "calibration", "confidence": 5.832844009961926, "relevant": [8], "returned": []}
+{"method": "fts5", "query_id": "7-pt-BR-paraphrase", "split": "calibration", "confidence": 2.506597016264499e-06, "relevant": [8], "returned": []}
+{"method": "fts5", "query_id": "8-en-exact", "split": "evaluation", "confidence": 5.632443320239321, "relevant": [9], "returned": []}
+{"method": "fts5", "query_id": "8-en-paraphrase", "split": "evaluation", "confidence": 8.27801833584309, "relevant": [9], "returned": []}
+{"method": "fts5", "query_id": "8-es-exact", "split": "evaluation", "confidence": 5.632443320239321, "relevant": [9], "returned": []}
+{"method": "fts5", "query_id": "8-es-paraphrase", "split": "evaluation", "confidence": -1e+30, "relevant": [9], "returned": []}
+{"method": "fts5", "query_id": "8-pt-BR-exact", "split": "evaluation", "confidence": 5.632443320239321, "relevant": [9], "returned": []}
+{"method": "fts5", "query_id": "8-pt-BR-paraphrase", "split": "evaluation", "confidence": 1.2532985081322496e-06, "relevant": [9], "returned": []}
+{"method": "fts5", "query_id": "9-en-exact", "split": "evaluation", "confidence": 9.777452747179828, "relevant": [10], "returned": []}
+{"method": "fts5", "query_id": "9-en-paraphrase", "split": "evaluation", "confidence": 9.276244005378059, "relevant": [10], "returned": []}
+{"method": "fts5", "query_id": "9-es-exact", "split": "evaluation", "confidence": 5.445355677953163, "relevant": [10], "returned": []}
+{"method": "fts5", "query_id": "9-es-paraphrase", "split": "evaluation", "confidence": 1.2532985081322496e-06, "relevant": [10], "returned": []}
+{"method": "fts5", "query_id": "9-pt-BR-exact", "split": "evaluation", "confidence": 5.445355677953163, "relevant": [10], "returned": []}
+{"method": "fts5", "query_id": "9-pt-BR-paraphrase", "split": "evaluation", "confidence": 1.2532985081322496e-06, "relevant": [10], "returned": []}
+{"method": "fts5", "query_id": "10-en-exact", "split": "evaluation", "confidence": 5.270297110216685, "relevant": [11], "returned": []}
+{"method": "fts5", "query_id": "10-en-paraphrase", "split": "evaluation", "confidence": 1.463175903726636e-06, "relevant": [11], "returned": []}
+{"method": "fts5", "query_id": "10-es-exact", "split": "evaluation", "confidence": 5.270297110216685, "relevant": [11], "returned": []}
+{"method": "fts5", "query_id": "10-es-paraphrase", "split": "evaluation", "confidence": -1e+30, "relevant": [11], "returned": []}
+{"method": "fts5", "query_id": "10-pt-BR-exact", "split": "evaluation", "confidence": 5.270297110216685, "relevant": [11], "returned": []}
+{"method": "fts5", "query_id": "10-pt-BR-paraphrase", "split": "evaluation", "confidence": 1.2532985081322496e-06, "relevant": [11], "returned": []}
+{"method": "fts5", "query_id": "11-en-exact", "split": "evaluation", "confidence": 4.95190698283213, "relevant": [12], "returned": []}
+{"method": "fts5", "query_id": "11-en-paraphrase", "split": "evaluation", "confidence": 8.629838178235818, "relevant": [12], "returned": []}
+{"method": "fts5", "query_id": "11-es-exact", "split": "evaluation", "confidence": 4.95190698283213, "relevant": [12], "returned": []}
+{"method": "fts5", "query_id": "11-es-paraphrase", "split": "evaluation", "confidence": -1e+30, "relevant": [12], "returned": []}
+{"method": "fts5", "query_id": "11-pt-BR-exact", "split": "evaluation", "confidence": 4.95190698283213, "relevant": [12], "returned": []}
+{"method": "fts5", "query_id": "11-pt-BR-paraphrase", "split": "evaluation", "confidence": -1e+30, "relevant": [12], "returned": []}
+{"method": "fts5", "query_id": "12-en-exact", "split": "evaluation", "confidence": 5.270297110216685, "relevant": [13], "returned": []}
+{"method": "fts5", "query_id": "12-en-paraphrase", "split": "evaluation", "confidence": 11.264887954184257, "relevant": [13], "returned": []}
+{"method": "fts5", "query_id": "12-es-exact", "split": "evaluation", "confidence": 5.270297110216685, "relevant": [13], "returned": []}
+{"method": "fts5", "query_id": "12-es-paraphrase", "split": "evaluation", "confidence": -1e+30, "relevant": [13], "returned": []}
+{"method": "fts5", "query_id": "12-pt-BR-exact", "split": "evaluation", "confidence": 5.270297110216685, "relevant": [13], "returned": []}
+{"method": "fts5", "query_id": "12-pt-BR-paraphrase", "split": "evaluation", "confidence": -1e+30, "relevant": [13], "returned": []}
+{"method": "fts5", "query_id": "13-en-exact", "split": "evaluation", "confidence": 5.10614361132329, "relevant": [14], "returned": []}
+{"method": "fts5", "query_id": "13-en-paraphrase", "split": "evaluation", "confidence": 17.73475462860067, "relevant": [14], "returned": [14, 2, 23, 6, 16]}
+{"method": "fts5", "query_id": "13-es-exact", "split": "evaluation", "confidence": 5.10614361132329, "relevant": [14], "returned": []}
+{"method": "fts5", "query_id": "13-es-paraphrase", "split": "evaluation", "confidence": -1e+30, "relevant": [14], "returned": []}
+{"method": "fts5", "query_id": "13-pt-BR-exact", "split": "evaluation", "confidence": 5.10614361132329, "relevant": [14], "returned": []}
+{"method": "fts5", "query_id": "13-pt-BR-paraphrase", "split": "evaluation", "confidence": 5.10614361132329, "relevant": [14], "returned": []}
+{"method": "fts5", "query_id": "14-en-exact", "split": "evaluation", "confidence": 5.632443320239321, "relevant": [15], "returned": []}
+{"method": "fts5", "query_id": "14-en-paraphrase", "split": "evaluation", "confidence": 5.2702979864538255, "relevant": [15], "returned": []}
+{"method": "fts5", "query_id": "14-es-exact", "split": "evaluation", "confidence": 5.632443320239321, "relevant": [15], "returned": []}
+{"method": "fts5", "query_id": "14-es-paraphrase", "split": "evaluation", "confidence": -1e+30, "relevant": [15], "returned": []}
+{"method": "fts5", "query_id": "14-pt-BR-exact", "split": "evaluation", "confidence": 5.632443320239321, "relevant": [15], "returned": []}
+{"method": "fts5", "query_id": "14-pt-BR-paraphrase", "split": "evaluation", "confidence": -1e+30, "relevant": [15], "returned": []}
+{"method": "fts5", "query_id": "15-en-exact", "split": "evaluation", "confidence": 5.832844009961926, "relevant": [16], "returned": []}
+{"method": "fts5", "query_id": "15-en-paraphrase", "split": "evaluation", "confidence": 8.629838178235818, "relevant": [16], "returned": []}
+{"method": "fts5", "query_id": "15-es-exact", "split": "evaluation", "confidence": 5.832844009961926, "relevant": [16], "returned": []}
+{"method": "fts5", "query_id": "15-es-paraphrase", "split": "evaluation", "confidence": 1.2532985081322496e-06, "relevant": [16], "returned": []}
+{"method": "fts5", "query_id": "15-pt-BR-exact", "split": "evaluation", "confidence": 5.832844009961926, "relevant": [16], "returned": []}
+{"method": "fts5", "query_id": "15-pt-BR-paraphrase", "split": "evaluation", "confidence": 1.2532985081322496e-06, "relevant": [16], "returned": []}
+{"method": "fts5", "query_id": "16-en-exact", "split": "evaluation", "confidence": 6.2797040878759365, "relevant": [17], "returned": []}
+{"method": "fts5", "query_id": "16-en-paraphrase", "split": "evaluation", "confidence": 13.469072681195318, "relevant": [17], "returned": [5, 17, 16, 20, 18]}
+{"method": "fts5", "query_id": "16-es-exact", "split": "evaluation", "confidence": 6.2797040878759365, "relevant": [17], "returned": []}
+{"method": "fts5", "query_id": "16-es-paraphrase", "split": "evaluation", "confidence": 6.2797040878759365, "relevant": [17], "returned": []}
+{"method": "fts5", "query_id": "16-pt-BR-exact", "split": "evaluation", "confidence": 6.2797040878759365, "relevant": [17], "returned": []}
+{"method": "fts5", "query_id": "16-pt-BR-paraphrase", "split": "evaluation", "confidence": -1e+30, "relevant": [17], "returned": []}
+{"method": "fts5", "query_id": "17-en-exact", "split": "evaluation", "confidence": 5.632443320239321, "relevant": [18], "returned": []}
+{"method": "fts5", "query_id": "17-en-paraphrase", "split": "evaluation", "confidence": 9.168377757611198, "relevant": [18], "returned": []}
+{"method": "fts5", "query_id": "17-es-exact", "split": "evaluation", "confidence": 5.632443320239321, "relevant": [18], "returned": []}
+{"method": "fts5", "query_id": "17-es-paraphrase", "split": "evaluation", "confidence": -1e+30, "relevant": [18], "returned": []}
+{"method": "fts5", "query_id": "17-pt-BR-exact", "split": "evaluation", "confidence": 5.632443320239321, "relevant": [18], "returned": []}
+{"method": "fts5", "query_id": "17-pt-BR-paraphrase", "split": "evaluation", "confidence": -1e+30, "relevant": [18], "returned": []}
+{"method": "fts5", "query_id": "18-en-exact", "split": "evaluation", "confidence": 9.463124909796802, "relevant": [19], "returned": []}
+{"method": "fts5", "query_id": "18-en-paraphrase", "split": "evaluation", "confidence": 5.083287356516739, "relevant": [19], "returned": []}
+{"method": "fts5", "query_id": "18-es-exact", "split": "evaluation", "confidence": 5.270297110216685, "relevant": [19], "returned": []}
+{"method": "fts5", "query_id": "18-es-paraphrase", "split": "evaluation", "confidence": -1e+30, "relevant": [19], "returned": []}
+{"method": "fts5", "query_id": "18-pt-BR-exact", "split": "evaluation", "confidence": 5.270297110216685, "relevant": [19], "returned": []}
+{"method": "fts5", "query_id": "18-pt-BR-paraphrase", "split": "evaluation", "confidence": -1e+30, "relevant": [19], "returned": []}
+{"method": "fts5", "query_id": "19-en-exact", "split": "evaluation", "confidence": 5.445355677953163, "relevant": [20], "returned": []}
+{"method": "fts5", "query_id": "19-en-paraphrase", "split": "evaluation", "confidence": 5.445355677953163, "relevant": [20], "returned": []}
+{"method": "fts5", "query_id": "19-es-exact", "split": "evaluation", "confidence": 5.445355677953163, "relevant": [20], "returned": []}
+{"method": "fts5", "query_id": "19-es-paraphrase", "split": "evaluation", "confidence": -1e+30, "relevant": [20], "returned": []}
+{"method": "fts5", "query_id": "19-pt-BR-exact", "split": "evaluation", "confidence": 5.445355677953163, "relevant": [20], "returned": []}
+{"method": "fts5", "query_id": "19-pt-BR-paraphrase", "split": "evaluation", "confidence": -1e+30, "relevant": [20], "returned": []}
+{"method": "fts5", "query_id": "20-en-exact", "split": "evaluation", "confidence": 5.10614361132329, "relevant": [21], "returned": []}
+{"method": "fts5", "query_id": "20-en-paraphrase", "split": "evaluation", "confidence": 5.2702979864538255, "relevant": [21], "returned": []}
+{"method": "fts5", "query_id": "20-es-exact", "split": "evaluation", "confidence": 5.10614361132329, "relevant": [21], "returned": []}
+{"method": "fts5", "query_id": "20-es-paraphrase", "split": "evaluation", "confidence": -1e+30, "relevant": [21], "returned": []}
+{"method": "fts5", "query_id": "20-pt-BR-exact", "split": "evaluation", "confidence": 5.10614361132329, "relevant": [21], "returned": []}
+{"method": "fts5", "query_id": "20-pt-BR-paraphrase", "split": "evaluation", "confidence": -1e+30, "relevant": [21], "returned": []}
+{"method": "fts5", "query_id": "21-en-exact", "split": "evaluation", "confidence": 5.270297110216685, "relevant": [22], "returned": []}
+{"method": "fts5", "query_id": "21-en-paraphrase", "split": "evaluation", "confidence": 5.632445193134123, "relevant": [22], "returned": []}
+{"method": "fts5", "query_id": "21-es-exact", "split": "evaluation", "confidence": 5.270297110216685, "relevant": [22], "returned": []}
+{"method": "fts5", "query_id": "21-es-paraphrase", "split": "evaluation", "confidence": -1e+30, "relevant": [22], "returned": []}
+{"method": "fts5", "query_id": "21-pt-BR-exact", "split": "evaluation", "confidence": 5.270297110216685, "relevant": [22], "returned": []}
+{"method": "fts5", "query_id": "21-pt-BR-paraphrase", "split": "evaluation", "confidence": -1e+30, "relevant": [22], "returned": []}
+{"method": "fts5", "query_id": "22-en-exact", "split": "evaluation", "confidence": 6.048031194995033, "relevant": [23], "returned": []}
+{"method": "fts5", "query_id": "22-en-paraphrase", "split": "evaluation", "confidence": 10.212288447777956, "relevant": [23], "returned": []}
+{"method": "fts5", "query_id": "22-es-exact", "split": "evaluation", "confidence": 6.048031194995033, "relevant": [23], "returned": []}
+{"method": "fts5", "query_id": "22-es-paraphrase", "split": "evaluation", "confidence": -1e+30, "relevant": [23], "returned": []}
+{"method": "fts5", "query_id": "22-pt-BR-exact", "split": "evaluation", "confidence": 6.048031194995033, "relevant": [23], "returned": []}
+{"method": "fts5", "query_id": "22-pt-BR-paraphrase", "split": "evaluation", "confidence": 1.2532985081322496e-06, "relevant": [23], "returned": []}
+{"method": "fts5", "query_id": "23-en-exact", "split": "evaluation", "confidence": 5.445355677953163, "relevant": [24], "returned": []}
+{"method": "fts5", "query_id": "23-en-paraphrase", "split": "evaluation", "confidence": 9.168378982742574, "relevant": [24], "returned": []}
+{"method": "fts5", "query_id": "23-es-exact", "split": "evaluation", "confidence": 5.445355677953163, "relevant": [24], "returned": []}
+{"method": "fts5", "query_id": "23-es-paraphrase", "split": "evaluation", "confidence": -1e+30, "relevant": [24], "returned": []}
+{"method": "fts5", "query_id": "23-pt-BR-exact", "split": "evaluation", "confidence": 5.445355677953163, "relevant": [24], "returned": []}
+{"method": "fts5", "query_id": "23-pt-BR-paraphrase", "split": "evaluation", "confidence": -1e+30, "relevant": [24], "returned": []}
+{"method": "fts5", "query_id": "24-en-exact", "split": "evaluation", "confidence": 5.632443320239321, "relevant": [25], "returned": []}
+{"method": "fts5", "query_id": "24-en-paraphrase", "split": "evaluation", "confidence": 11.264889267889872, "relevant": [25], "returned": []}
+{"method": "fts5", "query_id": "24-es-exact", "split": "evaluation", "confidence": 5.632443320239321, "relevant": [25], "returned": []}
+{"method": "fts5", "query_id": "24-es-paraphrase", "split": "evaluation", "confidence": -1e+30, "relevant": [25], "returned": []}
+{"method": "fts5", "query_id": "24-pt-BR-exact", "split": "evaluation", "confidence": 5.632443320239321, "relevant": [25], "returned": []}
+{"method": "fts5", "query_id": "24-pt-BR-paraphrase", "split": "evaluation", "confidence": -1e+30, "relevant": [25], "returned": []}
+{"method": "fts5", "query_id": "negative-0-en", "split": "calibration", "confidence": 1.463175903726636e-06, "relevant": [], "returned": []}
+{"method": "fts5", "query_id": "negative-0-es", "split": "calibration", "confidence": -1e+30, "relevant": [], "returned": []}
+{"method": "fts5", "query_id": "negative-0-pt-BR", "split": "calibration", "confidence": -1e+30, "relevant": [], "returned": []}
+{"method": "fts5", "query_id": "negative-1-en", "split": "calibration", "confidence": 11.040395406150578, "relevant": [], "returned": []}
+{"method": "fts5", "query_id": "negative-1-es", "split": "calibration", "confidence": -1e+30, "relevant": [], "returned": []}
+{"method": "fts5", "query_id": "negative-1-pt-BR", "split": "calibration", "confidence": 1.2532985081322496e-06, "relevant": [], "returned": []}
+{"method": "fts5", "query_id": "negative-2-en", "split": "calibration", "confidence": 4.911436707613913, "relevant": [], "returned": []}
+{"method": "fts5", "query_id": "negative-2-es", "split": "calibration", "confidence": -1e+30, "relevant": [], "returned": []}
+{"method": "fts5", "query_id": "negative-2-pt-BR", "split": "calibration", "confidence": 1.2532985081322496e-06, "relevant": [], "returned": []}
+{"method": "fts5", "query_id": "negative-3-en", "split": "calibration", "confidence": 4.91143761295621, "relevant": [], "returned": []}
+{"method": "fts5", "query_id": "negative-3-es", "split": "calibration", "confidence": -1e+30, "relevant": [], "returned": []}
+{"method": "fts5", "query_id": "negative-3-pt-BR", "split": "calibration", "confidence": 1.2532985081322496e-06, "relevant": [], "returned": []}
+{"method": "fts5", "query_id": "negative-4-en", "split": "evaluation", "confidence": 5.270297110216685, "relevant": [], "returned": []}
+{"method": "fts5", "query_id": "negative-4-es", "split": "evaluation", "confidence": 5.270297110216685, "relevant": [], "returned": []}
+{"method": "fts5", "query_id": "negative-4-pt-BR", "split": "evaluation", "confidence": 5.270297110216685, "relevant": [], "returned": []}
+{"method": "fts5", "query_id": "negative-5-en", "split": "evaluation", "confidence": 5.260933023447426, "relevant": [], "returned": []}
+{"method": "fts5", "query_id": "negative-5-es", "split": "evaluation", "confidence": -1e+30, "relevant": [], "returned": []}
+{"method": "fts5", "query_id": "negative-5-pt-BR", "split": "evaluation", "confidence": 1.2532985081322496e-06, "relevant": [], "returned": []}
+{"method": "fts5", "query_id": "negative-6-en", "split": "evaluation", "confidence": 4.95190698283213, "relevant": [], "returned": []}
+{"method": "fts5", "query_id": "negative-6-es", "split": "evaluation", "confidence": -1e+30, "relevant": [], "returned": []}
+{"method": "fts5", "query_id": "negative-6-pt-BR", "split": "evaluation", "confidence": -1e+30, "relevant": [], "returned": []}
+{"method": "fts5", "query_id": "negative-7-en", "split": "evaluation", "confidence": 4.911436707613913, "relevant": [], "returned": []}
+{"method": "fts5", "query_id": "negative-7-es", "split": "evaluation", "confidence": -1e+30, "relevant": [], "returned": []}
+{"method": "fts5", "query_id": "negative-7-pt-BR", "split": "evaluation", "confidence": 1.2532985081322496e-06, "relevant": [], "returned": []}
+{"method": "fts5", "query_id": "negative-8-en", "split": "evaluation", "confidence": 5.632444633944936, "relevant": [], "returned": []}
+{"method": "fts5", "query_id": "negative-8-es", "split": "evaluation", "confidence": -1e+30, "relevant": [], "returned": []}
+{"method": "fts5", "query_id": "negative-8-pt-BR", "split": "evaluation", "confidence": -1e+30, "relevant": [], "returned": []}
+{"method": "fts5", "query_id": "negative-9-en", "split": "evaluation", "confidence": 4.6403665683616895, "relevant": [], "returned": []}
+{"method": "fts5", "query_id": "negative-9-es", "split": "evaluation", "confidence": -1e+30, "relevant": [], "returned": []}
+{"method": "fts5", "query_id": "negative-9-pt-BR", "split": "evaluation", "confidence": 5.10614361132329, "relevant": [], "returned": []}
+{"method": "vec-256", "query_id": "0-en-exact", "split": "calibration", "confidence": 0.8075408786535263, "relevant": [1], "returned": [1, 25, 17, 18, 23]}
+{"method": "vec-256", "query_id": "0-en-paraphrase", "split": "calibration", "confidence": 0.7542843520641327, "relevant": [1], "returned": [1, 22, 10, 18, 20]}
+{"method": "vec-256", "query_id": "0-es-exact", "split": "calibration", "confidence": 0.7998265326023102, "relevant": [1], "returned": [1, 25, 17, 21, 15]}
+{"method": "vec-256", "query_id": "0-es-paraphrase", "split": "calibration", "confidence": 0.7530670762062073, "relevant": [1], "returned": [1, 22, 14, 10, 16]}
+{"method": "vec-256", "query_id": "0-pt-BR-exact", "split": "calibration", "confidence": 0.7971995323896408, "relevant": [1], "returned": [1, 25, 17, 15, 13]}
+{"method": "vec-256", "query_id": "0-pt-BR-paraphrase", "split": "calibration", "confidence": 0.7383939623832703, "relevant": [1], "returned": []}
+{"method": "vec-256", "query_id": "1-en-exact", "split": "calibration", "confidence": 0.7849976867437363, "relevant": [2], "returned": [2, 17, 22, 18, 844]}
+{"method": "vec-256", "query_id": "1-en-paraphrase", "split": "calibration", "confidence": 0.804690957069397, "relevant": [2], "returned": [2, 24, 18, 8, 6]}
+{"method": "vec-256", "query_id": "1-es-exact", "split": "calibration", "confidence": 0.772505521774292, "relevant": [2], "returned": [2, 17, 13, 22, 25]}
+{"method": "vec-256", "query_id": "1-es-paraphrase", "split": "calibration", "confidence": 0.7981463670730591, "relevant": [2], "returned": [2, 24, 19, 16, 8]}
+{"method": "vec-256", "query_id": "1-pt-BR-exact", "split": "calibration", "confidence": 0.7677460610866547, "relevant": [2], "returned": [2, 17, 13, 22, 25]}
+{"method": "vec-256", "query_id": "1-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8149025291204453, "relevant": [2], "returned": [2, 24, 19, 3, 16]}
+{"method": "vec-256", "query_id": "2-en-exact", "split": "calibration", "confidence": 0.73048996925354, "relevant": [3], "returned": []}
+{"method": "vec-256", "query_id": "2-en-paraphrase", "split": "calibration", "confidence": 0.8294697850942612, "relevant": [3], "returned": [3, 16, 18, 23, 12]}
+{"method": "vec-256", "query_id": "2-es-exact", "split": "calibration", "confidence": 0.696977436542511, "relevant": [3], "returned": []}
+{"method": "vec-256", "query_id": "2-es-paraphrase", "split": "calibration", "confidence": 0.8484210968017578, "relevant": [3], "returned": [3, 16, 24, 18, 11]}
+{"method": "vec-256", "query_id": "2-pt-BR-exact", "split": "calibration", "confidence": 0.7012248337268829, "relevant": [3], "returned": []}
+{"method": "vec-256", "query_id": "2-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8494374305009842, "relevant": [3], "returned": [3, 16, 18, 11, 24]}
+{"method": "vec-256", "query_id": "3-en-exact", "split": "calibration", "confidence": 0.7706491947174072, "relevant": [4], "returned": [4, 8, 16, 18, 14]}
+{"method": "vec-256", "query_id": "3-en-paraphrase", "split": "calibration", "confidence": 0.8158834278583527, "relevant": [4], "returned": [4, 25, 24, 3, 12]}
+{"method": "vec-256", "query_id": "3-es-exact", "split": "calibration", "confidence": 0.7625407725572586, "relevant": [4], "returned": [4, 8, 14, 10, 25]}
+{"method": "vec-256", "query_id": "3-es-paraphrase", "split": "calibration", "confidence": 0.8440721333026886, "relevant": [4], "returned": [4, 25, 24, 15, 406]}
+{"method": "vec-256", "query_id": "3-pt-BR-exact", "split": "calibration", "confidence": 0.7549973279237747, "relevant": [4], "returned": [4, 8, 14, 10, 16]}
+{"method": "vec-256", "query_id": "3-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8637537807226181, "relevant": [4], "returned": [4, 25, 24, 15, 12]}
+{"method": "vec-256", "query_id": "4-en-exact", "split": "calibration", "confidence": 0.7786762863397598, "relevant": [5], "returned": [5, 25, 22, 17, 16]}
+{"method": "vec-256", "query_id": "4-en-paraphrase", "split": "calibration", "confidence": 0.8367745876312256, "relevant": [5], "returned": [5, 13, 21, 24, 15]}
+{"method": "vec-256", "query_id": "4-es-exact", "split": "calibration", "confidence": 0.7611261308193207, "relevant": [5], "returned": [5, 25, 17, 22, 16]}
+{"method": "vec-256", "query_id": "4-es-paraphrase", "split": "calibration", "confidence": 0.8386515974998474, "relevant": [5], "returned": [5, 13, 21, 25, 23]}
+{"method": "vec-256", "query_id": "4-pt-BR-exact", "split": "calibration", "confidence": 0.7632654905319214, "relevant": [5], "returned": [5, 25, 17, 22, 16]}
+{"method": "vec-256", "query_id": "4-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8301351368427277, "relevant": [5], "returned": [5, 13, 23, 7, 25]}
+{"method": "vec-256", "query_id": "5-en-exact", "split": "calibration", "confidence": 0.7533507496118546, "relevant": [6], "returned": [6, 8, 25, 4, 19]}
+{"method": "vec-256", "query_id": "5-en-paraphrase", "split": "calibration", "confidence": 0.8244625627994537, "relevant": [6], "returned": [6, 19, 11, 2, 12]}
+{"method": "vec-256", "query_id": "5-es-exact", "split": "calibration", "confidence": 0.7334209978580475, "relevant": [6], "returned": []}
+{"method": "vec-256", "query_id": "5-es-paraphrase", "split": "calibration", "confidence": 0.8510504513978958, "relevant": [6], "returned": [6, 19, 14, 11, 12]}
+{"method": "vec-256", "query_id": "5-pt-BR-exact", "split": "calibration", "confidence": 0.7288013100624084, "relevant": [6], "returned": []}
+{"method": "vec-256", "query_id": "5-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8556576818227768, "relevant": [6], "returned": [6, 12, 25, 19, 11]}
+{"method": "vec-256", "query_id": "6-en-exact", "split": "calibration", "confidence": 0.8117041289806366, "relevant": [7], "returned": [7, 22, 25, 18, 3]}
+{"method": "vec-256", "query_id": "6-en-paraphrase", "split": "calibration", "confidence": 0.8269891142845154, "relevant": [7], "returned": [7, 12, 18, 20, 14]}
+{"method": "vec-256", "query_id": "6-es-exact", "split": "calibration", "confidence": 0.8151679635047913, "relevant": [7], "returned": [7, 25, 22, 17, 12]}
+{"method": "vec-256", "query_id": "6-es-paraphrase", "split": "calibration", "confidence": 0.8679623901844025, "relevant": [7], "returned": [7, 9, 12, 14, 20]}
+{"method": "vec-256", "query_id": "6-pt-BR-exact", "split": "calibration", "confidence": 0.8125548660755157, "relevant": [7], "returned": [7, 17, 22, 25, 5]}
+{"method": "vec-256", "query_id": "6-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8555319309234619, "relevant": [7], "returned": [7, 12, 9, 20, 18]}
+{"method": "vec-256", "query_id": "7-en-exact", "split": "calibration", "confidence": 0.8275732845067978, "relevant": [8], "returned": [8, 14, 16, 4, 10]}
+{"method": "vec-256", "query_id": "7-en-paraphrase", "split": "calibration", "confidence": 0.8156456053256989, "relevant": [8], "returned": [8, 24, 12, 14, 19]}
+{"method": "vec-256", "query_id": "7-es-exact", "split": "calibration", "confidence": 0.7875985205173492, "relevant": [8], "returned": [8, 4, 14, 12, 17]}
+{"method": "vec-256", "query_id": "7-es-paraphrase", "split": "calibration", "confidence": 0.8344773054122925, "relevant": [8], "returned": [8, 4, 25, 24, 16]}
+{"method": "vec-256", "query_id": "7-pt-BR-exact", "split": "calibration", "confidence": 0.7815307527780533, "relevant": [8], "returned": [8, 4, 14, 10, 17]}
+{"method": "vec-256", "query_id": "7-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8132532984018326, "relevant": [8], "returned": [8, 24, 4, 25, 3]}
+{"method": "vec-256", "query_id": "8-en-exact", "split": "evaluation", "confidence": 0.7637597471475601, "relevant": [9], "returned": [9, 25, 20, 7, 18]}
+{"method": "vec-256", "query_id": "8-en-paraphrase", "split": "evaluation", "confidence": 0.8401634395122528, "relevant": [9], "returned": [9, 7, 5, 20, 2]}
+{"method": "vec-256", "query_id": "8-es-exact", "split": "evaluation", "confidence": 0.7677877843379974, "relevant": [9], "returned": [9, 25, 20, 17, 21]}
+{"method": "vec-256", "query_id": "8-es-paraphrase", "split": "evaluation", "confidence": 0.8281171172857285, "relevant": [9], "returned": [9, 7, 5, 24, 16]}
+{"method": "vec-256", "query_id": "8-pt-BR-exact", "split": "evaluation", "confidence": 0.7733476608991623, "relevant": [9], "returned": [9, 25, 20, 17, 21]}
+{"method": "vec-256", "query_id": "8-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8246491104364395, "relevant": [9], "returned": [9, 16, 3, 24, 19]}
+{"method": "vec-256", "query_id": "9-en-exact", "split": "evaluation", "confidence": 0.8155868202447891, "relevant": [10], "returned": [10, 4, 14, 18, 23]}
+{"method": "vec-256", "query_id": "9-en-paraphrase", "split": "evaluation", "confidence": 0.7983055412769318, "relevant": [10], "returned": [10, 14, 3, 22, 16]}
+{"method": "vec-256", "query_id": "9-es-exact", "split": "evaluation", "confidence": 0.8014352023601532, "relevant": [10], "returned": [10, 4, 14, 25, 8]}
+{"method": "vec-256", "query_id": "9-es-paraphrase", "split": "evaluation", "confidence": 0.8098445534706116, "relevant": [10], "returned": [10, 21, 3, 24, 14]}
+{"method": "vec-256", "query_id": "9-pt-BR-exact", "split": "evaluation", "confidence": 0.80567966401577, "relevant": [10], "returned": [10, 4, 14, 8, 25]}
+{"method": "vec-256", "query_id": "9-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8232682198286057, "relevant": [10], "returned": [10, 24, 16, 22, 14]}
+{"method": "vec-256", "query_id": "10-en-exact", "split": "evaluation", "confidence": 0.7802375704050064, "relevant": [11], "returned": [25, 11, 4, 22, 20]}
+{"method": "vec-256", "query_id": "10-en-paraphrase", "split": "evaluation", "confidence": 0.803574800491333, "relevant": [11], "returned": [11, 12, 3, 14, 25]}
+{"method": "vec-256", "query_id": "10-es-exact", "split": "evaluation", "confidence": 0.774538978934288, "relevant": [11], "returned": [25, 11, 20, 4, 21]}
+{"method": "vec-256", "query_id": "10-es-paraphrase", "split": "evaluation", "confidence": 0.8528865873813629, "relevant": [11], "returned": [11, 14, 12, 24, 3]}
+{"method": "vec-256", "query_id": "10-pt-BR-exact", "split": "evaluation", "confidence": 0.753644660115242, "relevant": [11], "returned": [25, 11, 4, 20, 22]}
+{"method": "vec-256", "query_id": "10-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8500943034887314, "relevant": [11], "returned": [11, 24, 14, 3, 12]}
+{"method": "vec-256", "query_id": "11-en-exact", "split": "evaluation", "confidence": 0.7757052332162857, "relevant": [12], "returned": [12, 18, 25, 281, 283]}
+{"method": "vec-256", "query_id": "11-en-paraphrase", "split": "evaluation", "confidence": 0.8131534308195114, "relevant": [12], "returned": [12, 24, 18, 3, 11]}
+{"method": "vec-256", "query_id": "11-es-exact", "split": "evaluation", "confidence": 0.7720672786235809, "relevant": [12], "returned": [12, 21, 25, 17, 8]}
+{"method": "vec-256", "query_id": "11-es-paraphrase", "split": "evaluation", "confidence": 0.8419485539197922, "relevant": [12], "returned": [12, 25, 20, 4, 8]}
+{"method": "vec-256", "query_id": "11-pt-BR-exact", "split": "evaluation", "confidence": 0.7722365707159042, "relevant": [12], "returned": [12, 17, 21, 25, 8]}
+{"method": "vec-256", "query_id": "11-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8532414585351944, "relevant": [12], "returned": [12, 25, 196, 11, 396]}
+{"method": "vec-256", "query_id": "12-en-exact", "split": "evaluation", "confidence": 0.7690588235855103, "relevant": [13], "returned": [13, 7, 3, 18, 23]}
+{"method": "vec-256", "query_id": "12-en-paraphrase", "split": "evaluation", "confidence": 0.8587377816438675, "relevant": [13], "returned": [13, 21, 15, 4, 17]}
+{"method": "vec-256", "query_id": "12-es-exact", "split": "evaluation", "confidence": 0.7878235280513763, "relevant": [13], "returned": [13, 17, 7, 23, 25]}
+{"method": "vec-256", "query_id": "12-es-paraphrase", "split": "evaluation", "confidence": 0.8634518831968307, "relevant": [13], "returned": [13, 21, 15, 4, 25]}
+{"method": "vec-256", "query_id": "12-pt-BR-exact", "split": "evaluation", "confidence": 0.7791254818439484, "relevant": [13], "returned": [13, 17, 7, 23, 3]}
+{"method": "vec-256", "query_id": "12-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8474121242761612, "relevant": [13], "returned": [13, 15, 21, 4, 17]}
+{"method": "vec-256", "query_id": "13-en-exact", "split": "evaluation", "confidence": 0.7907065749168396, "relevant": [14], "returned": [14, 16, 23, 3, 4]}
+{"method": "vec-256", "query_id": "13-en-paraphrase", "split": "evaluation", "confidence": 0.8581055402755737, "relevant": [14], "returned": [14, 10, 3, 21, 8]}
+{"method": "vec-256", "query_id": "13-es-exact", "split": "evaluation", "confidence": 0.7843065857887268, "relevant": [14], "returned": [14, 16, 23, 21, 4]}
+{"method": "vec-256", "query_id": "13-es-paraphrase", "split": "evaluation", "confidence": 0.8582090437412262, "relevant": [14], "returned": [14, 10, 7, 21, 25]}
+{"method": "vec-256", "query_id": "13-pt-BR-exact", "split": "evaluation", "confidence": 0.7802205979824066, "relevant": [14], "returned": [14, 16, 23, 10, 4]}
+{"method": "vec-256", "query_id": "13-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8318654894828796, "relevant": [14], "returned": [14, 10, 4, 21, 7]}
+{"method": "vec-256", "query_id": "14-en-exact", "split": "evaluation", "confidence": 0.8138345927000046, "relevant": [15], "returned": [15, 18, 21, 24, 12]}
+{"method": "vec-256", "query_id": "14-en-paraphrase", "split": "evaluation", "confidence": 0.8280437737703323, "relevant": [15], "returned": [15, 3, 18, 25, 24]}
+{"method": "vec-256", "query_id": "14-es-exact", "split": "evaluation", "confidence": 0.7890024930238724, "relevant": [15], "returned": [15, 21, 25, 24, 12]}
+{"method": "vec-256", "query_id": "14-es-paraphrase", "split": "evaluation", "confidence": 0.8645298779010773, "relevant": [15], "returned": [15, 18, 13, 3, 2]}
+{"method": "vec-256", "query_id": "14-pt-BR-exact", "split": "evaluation", "confidence": 0.7943267375230789, "relevant": [15], "returned": [15, 21, 12, 24, 17]}
+{"method": "vec-256", "query_id": "14-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8490489274263382, "relevant": [15], "returned": [15, 18, 3, 2, 13]}
+{"method": "vec-256", "query_id": "15-en-exact", "split": "evaluation", "confidence": 0.7579372972249985, "relevant": [16], "returned": [16, 150, 650, 8, 250]}
+{"method": "vec-256", "query_id": "15-en-paraphrase", "split": "evaluation", "confidence": 0.8170208483934402, "relevant": [16], "returned": [16, 14, 19, 24, 3]}
+{"method": "vec-256", "query_id": "15-es-exact", "split": "evaluation", "confidence": 0.7434073090553284, "relevant": [16], "returned": []}
+{"method": "vec-256", "query_id": "15-es-paraphrase", "split": "evaluation", "confidence": 0.8558343201875687, "relevant": [16], "returned": [16, 3, 24, 22, 18]}
+{"method": "vec-256", "query_id": "15-pt-BR-exact", "split": "evaluation", "confidence": 0.7393603622913361, "relevant": [16], "returned": []}
+{"method": "vec-256", "query_id": "15-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8321666121482849, "relevant": [16], "returned": [16, 24, 22, 3, 18]}
+{"method": "vec-256", "query_id": "16-en-exact", "split": "evaluation", "confidence": 0.8387963026762009, "relevant": [17], "returned": [17, 25, 7, 16, 22]}
+{"method": "vec-256", "query_id": "16-en-paraphrase", "split": "evaluation", "confidence": 0.8426385968923569, "relevant": [17], "returned": [17, 21, 13, 8, 7]}
+{"method": "vec-256", "query_id": "16-es-exact", "split": "evaluation", "confidence": 0.8311524391174316, "relevant": [17], "returned": [17, 25, 22, 13, 7]}
+{"method": "vec-256", "query_id": "16-es-paraphrase", "split": "evaluation", "confidence": 0.8473418951034546, "relevant": [17], "returned": [17, 4, 13, 8, 21]}
+{"method": "vec-256", "query_id": "16-pt-BR-exact", "split": "evaluation", "confidence": 0.826601430773735, "relevant": [17], "returned": [17, 25, 22, 16, 13]}
+{"method": "vec-256", "query_id": "16-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.84931381046772, "relevant": [17], "returned": [17, 13, 8, 4, 20]}
+{"method": "vec-256", "query_id": "17-en-exact", "split": "evaluation", "confidence": 0.8016714155673981, "relevant": [18], "returned": [18, 15, 282, 382, 510]}
+{"method": "vec-256", "query_id": "17-en-paraphrase", "split": "evaluation", "confidence": 0.7800184041261673, "relevant": [18], "returned": [18, 2, 24, 3, 16]}
+{"method": "vec-256", "query_id": "17-es-exact", "split": "evaluation", "confidence": 0.7754237204790115, "relevant": [18], "returned": [18, 15, 21, 4, 12]}
+{"method": "vec-256", "query_id": "17-es-paraphrase", "split": "evaluation", "confidence": 0.8138511180877686, "relevant": [18], "returned": [18, 24, 2, 12, 23]}
+{"method": "vec-256", "query_id": "17-pt-BR-exact", "split": "evaluation", "confidence": 0.7724569141864777, "relevant": [18], "returned": [18, 15, 21, 4, 12]}
+{"method": "vec-256", "query_id": "17-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8125017732381821, "relevant": [18], "returned": [18, 24, 2, 12, 3]}
+{"method": "vec-256", "query_id": "18-en-exact", "split": "evaluation", "confidence": 0.7884739339351654, "relevant": [19], "returned": [19, 25, 6, 7, 24]}
+{"method": "vec-256", "query_id": "18-en-paraphrase", "split": "evaluation", "confidence": 0.8338740468025208, "relevant": [19], "returned": [19, 2, 23, 24, 25]}
+{"method": "vec-256", "query_id": "18-es-exact", "split": "evaluation", "confidence": 0.766687348484993, "relevant": [19], "returned": [19, 25, 6, 2, 15]}
+{"method": "vec-256", "query_id": "18-es-paraphrase", "split": "evaluation", "confidence": 0.8373645842075348, "relevant": [19], "returned": [19, 25, 2, 8, 24]}
+{"method": "vec-256", "query_id": "18-pt-BR-exact", "split": "evaluation", "confidence": 0.7664917260408401, "relevant": [19], "returned": [19, 25, 17, 15, 2]}
+{"method": "vec-256", "query_id": "18-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8290441781282425, "relevant": [19], "returned": [19, 25, 2, 3, 8]}
+{"method": "vec-256", "query_id": "19-en-exact", "split": "evaluation", "confidence": 0.7766253650188446, "relevant": [20], "returned": [20, 25, 7, 17, 22]}
+{"method": "vec-256", "query_id": "19-en-paraphrase", "split": "evaluation", "confidence": 0.8756439387798309, "relevant": [20], "returned": [20, 9, 18, 12, 21]}
+{"method": "vec-256", "query_id": "19-es-exact", "split": "evaluation", "confidence": 0.7734258621931076, "relevant": [20], "returned": [20, 25, 17, 7, 11]}
+{"method": "vec-256", "query_id": "19-es-paraphrase", "split": "evaluation", "confidence": 0.8617884516716003, "relevant": [20], "returned": [20, 9, 13, 18, 25]}
+{"method": "vec-256", "query_id": "19-pt-BR-exact", "split": "evaluation", "confidence": 0.7691531032323837, "relevant": [20], "returned": [20, 25, 17, 7, 11]}
+{"method": "vec-256", "query_id": "19-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8533455580472946, "relevant": [20], "returned": [20, 9, 12, 18, 13]}
+{"method": "vec-256", "query_id": "20-en-exact", "split": "evaluation", "confidence": 0.7791925072669983, "relevant": [21], "returned": [21, 18, 25, 12, 4]}
+{"method": "vec-256", "query_id": "20-en-paraphrase", "split": "evaluation", "confidence": 0.8220565468072891, "relevant": [21], "returned": [21, 13, 25, 8, 14]}
+{"method": "vec-256", "query_id": "20-es-exact", "split": "evaluation", "confidence": 0.7760363519191742, "relevant": [21], "returned": [21, 25, 12, 4, 18]}
+{"method": "vec-256", "query_id": "20-es-paraphrase", "split": "evaluation", "confidence": 0.8435768038034439, "relevant": [21], "returned": [21, 13, 14, 5, 25]}
+{"method": "vec-256", "query_id": "20-pt-BR-exact", "split": "evaluation", "confidence": 0.7653942257165909, "relevant": [21], "returned": [21, 25, 12, 4, 10]}
+{"method": "vec-256", "query_id": "20-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8584001362323761, "relevant": [21], "returned": [21, 13, 14, 5, 4]}
+{"method": "vec-256", "query_id": "21-en-exact", "split": "evaluation", "confidence": 0.8058463037014008, "relevant": [22], "returned": [22, 16, 17, 25, 7]}
+{"method": "vec-256", "query_id": "21-en-paraphrase", "split": "evaluation", "confidence": 0.8038148581981659, "relevant": [22], "returned": [22, 1, 14, 10, 16]}
+{"method": "vec-256", "query_id": "21-es-exact", "split": "evaluation", "confidence": 0.7931134402751923, "relevant": [22], "returned": [22, 17, 25, 16, 8]}
+{"method": "vec-256", "query_id": "21-es-paraphrase", "split": "evaluation", "confidence": 0.8748480379581451, "relevant": [22], "returned": [22, 14, 10, 1, 25]}
+{"method": "vec-256", "query_id": "21-pt-BR-exact", "split": "evaluation", "confidence": 0.7923322021961212, "relevant": [22], "returned": [22, 17, 16, 25, 8]}
+{"method": "vec-256", "query_id": "21-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8696933537721634, "relevant": [22], "returned": [22, 3, 16, 10, 1]}
+{"method": "vec-256", "query_id": "22-en-exact", "split": "evaluation", "confidence": 0.8210365623235703, "relevant": [23], "returned": [23, 4, 14, 18, 16]}
+{"method": "vec-256", "query_id": "22-en-paraphrase", "split": "evaluation", "confidence": 0.8095920383930206, "relevant": [23], "returned": [23, 3, 11, 14, 2]}
+{"method": "vec-256", "query_id": "22-es-exact", "split": "evaluation", "confidence": 0.8122967034578323, "relevant": [23], "returned": [23, 4, 14, 17, 2]}
+{"method": "vec-256", "query_id": "22-es-paraphrase", "split": "evaluation", "confidence": 0.8710742145776749, "relevant": [23], "returned": [23, 3, 13, 14, 19]}
+{"method": "vec-256", "query_id": "22-pt-BR-exact", "split": "evaluation", "confidence": 0.8047676086425781, "relevant": [23], "returned": [23, 4, 17, 14, 2]}
+{"method": "vec-256", "query_id": "22-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8566737323999405, "relevant": [23], "returned": [23, 3, 5, 13, 14]}
+{"method": "vec-256", "query_id": "23-en-exact", "split": "evaluation", "confidence": 0.785697266459465, "relevant": [24], "returned": [24, 18, 25, 15, 102]}
+{"method": "vec-256", "query_id": "23-en-paraphrase", "split": "evaluation", "confidence": 0.8262883871793747, "relevant": [24], "returned": [24, 3, 18, 8, 16]}
+{"method": "vec-256", "query_id": "23-es-exact", "split": "evaluation", "confidence": 0.7648245245218277, "relevant": [24], "returned": [24, 25, 15, 18, 17]}
+{"method": "vec-256", "query_id": "23-es-paraphrase", "split": "evaluation", "confidence": 0.8620108813047409, "relevant": [24], "returned": [24, 3, 25, 8, 19]}
+{"method": "vec-256", "query_id": "23-pt-BR-exact", "split": "evaluation", "confidence": 0.7597819119691849, "relevant": [24], "returned": [24, 15, 18, 25, 17]}
+{"method": "vec-256", "query_id": "23-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8494728356599808, "relevant": [24], "returned": [24, 3, 19, 8, 4]}
+{"method": "vec-256", "query_id": "24-en-exact", "split": "evaluation", "confidence": 0.7655531466007233, "relevant": [25], "returned": [25, 12, 285, 17, 5]}
+{"method": "vec-256", "query_id": "24-en-paraphrase", "split": "evaluation", "confidence": 0.8052902519702911, "relevant": [25], "returned": [25, 12, 8, 11, 4]}
+{"method": "vec-256", "query_id": "24-es-exact", "split": "evaluation", "confidence": 0.7627159506082535, "relevant": [25], "returned": [25, 12, 17, 21, 4]}
+{"method": "vec-256", "query_id": "24-es-paraphrase", "split": "evaluation", "confidence": 0.8203510195016861, "relevant": [25], "returned": [25, 24, 4, 8, 582]}
+{"method": "vec-256", "query_id": "24-pt-BR-exact", "split": "evaluation", "confidence": 0.7596404999494553, "relevant": [25], "returned": [25, 12, 17, 4, 5]}
+{"method": "vec-256", "query_id": "24-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8348549157381058, "relevant": [25], "returned": [25, 8, 24, 4, 982]}
+{"method": "vec-256", "query_id": "negative-0-en", "split": "calibration", "confidence": 0.7215275168418884, "relevant": [], "returned": []}
+{"method": "vec-256", "query_id": "negative-0-es", "split": "calibration", "confidence": 0.6873936951160431, "relevant": [], "returned": []}
+{"method": "vec-256", "query_id": "negative-0-pt-BR", "split": "calibration", "confidence": 0.6905756294727325, "relevant": [], "returned": []}
+{"method": "vec-256", "query_id": "negative-1-en", "split": "calibration", "confidence": 0.7121429741382599, "relevant": [], "returned": []}
+{"method": "vec-256", "query_id": "negative-1-es", "split": "calibration", "confidence": 0.6853472292423248, "relevant": [], "returned": []}
+{"method": "vec-256", "query_id": "negative-1-pt-BR", "split": "calibration", "confidence": 0.6835094392299652, "relevant": [], "returned": []}
+{"method": "vec-256", "query_id": "negative-2-en", "split": "calibration", "confidence": 0.7406684458255768, "relevant": [], "returned": []}
+{"method": "vec-256", "query_id": "negative-2-es", "split": "calibration", "confidence": 0.6969037055969238, "relevant": [], "returned": []}
+{"method": "vec-256", "query_id": "negative-2-pt-BR", "split": "calibration", "confidence": 0.6934147775173187, "relevant": [], "returned": []}
+{"method": "vec-256", "query_id": "negative-3-en", "split": "calibration", "confidence": 0.7393876314163208, "relevant": [], "returned": []}
+{"method": "vec-256", "query_id": "negative-3-es", "split": "calibration", "confidence": 0.7154126465320587, "relevant": [], "returned": []}
+{"method": "vec-256", "query_id": "negative-3-pt-BR", "split": "calibration", "confidence": 0.7040642499923706, "relevant": [], "returned": []}
+{"method": "vec-256", "query_id": "negative-4-en", "split": "evaluation", "confidence": 0.7509972006082535, "relevant": [], "returned": []}
+{"method": "vec-256", "query_id": "negative-4-es", "split": "evaluation", "confidence": 0.7216516435146332, "relevant": [], "returned": []}
+{"method": "vec-256", "query_id": "negative-4-pt-BR", "split": "evaluation", "confidence": 0.7156093120574951, "relevant": [], "returned": []}
+{"method": "vec-256", "query_id": "negative-5-en", "split": "evaluation", "confidence": 0.722478985786438, "relevant": [], "returned": []}
+{"method": "vec-256", "query_id": "negative-5-es", "split": "evaluation", "confidence": 0.7166076302528381, "relevant": [], "returned": []}
+{"method": "vec-256", "query_id": "negative-5-pt-BR", "split": "evaluation", "confidence": 0.6923140287399292, "relevant": [], "returned": []}
+{"method": "vec-256", "query_id": "negative-6-en", "split": "evaluation", "confidence": 0.7396962940692902, "relevant": [], "returned": []}
+{"method": "vec-256", "query_id": "negative-6-es", "split": "evaluation", "confidence": 0.7067589461803436, "relevant": [], "returned": []}
+{"method": "vec-256", "query_id": "negative-6-pt-BR", "split": "evaluation", "confidence": 0.7137388586997986, "relevant": [], "returned": []}
+{"method": "vec-256", "query_id": "negative-7-en", "split": "evaluation", "confidence": 0.7412571907043457, "relevant": [], "returned": []}
+{"method": "vec-256", "query_id": "negative-7-es", "split": "evaluation", "confidence": 0.682795912027359, "relevant": [], "returned": []}
+{"method": "vec-256", "query_id": "negative-7-pt-BR", "split": "evaluation", "confidence": 0.7213287353515625, "relevant": [], "returned": []}
+{"method": "vec-256", "query_id": "negative-8-en", "split": "evaluation", "confidence": 0.6663489043712616, "relevant": [], "returned": []}
+{"method": "vec-256", "query_id": "negative-8-es", "split": "evaluation", "confidence": 0.6177986562252045, "relevant": [], "returned": []}
+{"method": "vec-256", "query_id": "negative-8-pt-BR", "split": "evaluation", "confidence": 0.6119232177734375, "relevant": [], "returned": []}
+{"method": "vec-256", "query_id": "negative-9-en", "split": "evaluation", "confidence": 0.7209002375602722, "relevant": [], "returned": []}
+{"method": "vec-256", "query_id": "negative-9-es", "split": "evaluation", "confidence": 0.6788618862628937, "relevant": [], "returned": []}
+{"method": "vec-256", "query_id": "negative-9-pt-BR", "split": "evaluation", "confidence": 0.6725113987922668, "relevant": [], "returned": []}
+{"method": "hybrid-256", "query_id": "0-en-exact", "split": "calibration", "confidence": 0.8075408786535263, "relevant": [1], "returned": [1, 10, 25, 2, 17]}
+{"method": "hybrid-256", "query_id": "0-en-paraphrase", "split": "calibration", "confidence": 0.7542843520641327, "relevant": [1], "returned": [22, 27, 44, 1, 26]}
+{"method": "hybrid-256", "query_id": "0-es-exact", "split": "calibration", "confidence": 0.7998265326023102, "relevant": [1], "returned": [1, 25, 17, 21, 15]}
+{"method": "hybrid-256", "query_id": "0-es-paraphrase", "split": "calibration", "confidence": 0.7530670762062073, "relevant": [1], "returned": [1, 22, 14, 10, 16]}
+{"method": "hybrid-256", "query_id": "0-pt-BR-exact", "split": "calibration", "confidence": 0.7971995323896408, "relevant": [1], "returned": [1, 25, 17, 15, 13]}
+{"method": "hybrid-256", "query_id": "0-pt-BR-paraphrase", "split": "calibration", "confidence": 0.7383939623832703, "relevant": [1], "returned": []}
+{"method": "hybrid-256", "query_id": "1-en-exact", "split": "calibration", "confidence": 0.7849976867437363, "relevant": [2], "returned": [2, 10, 17, 19, 22]}
+{"method": "hybrid-256", "query_id": "1-en-paraphrase", "split": "calibration", "confidence": 0.804690957069397, "relevant": [2], "returned": [16, 6, 5, 12, 3]}
+{"method": "hybrid-256", "query_id": "1-es-exact", "split": "calibration", "confidence": 0.772505521774292, "relevant": [2], "returned": [2, 17, 13, 22, 25]}
+{"method": "hybrid-256", "query_id": "1-es-paraphrase", "split": "calibration", "confidence": 0.7981463670730591, "relevant": [2], "returned": [2, 22, 24, 26, 19]}
+{"method": "hybrid-256", "query_id": "1-pt-BR-exact", "split": "calibration", "confidence": 0.7677460610866547, "relevant": [2], "returned": [2, 17, 13, 22, 25]}
+{"method": "hybrid-256", "query_id": "1-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8149025291204453, "relevant": [2], "returned": [2, 24, 19, 3, 16]}
+{"method": "hybrid-256", "query_id": "2-en-exact", "split": "calibration", "confidence": 0.73048996925354, "relevant": [3], "returned": []}
+{"method": "hybrid-256", "query_id": "2-en-paraphrase", "split": "calibration", "confidence": 0.8294697850942612, "relevant": [3], "returned": [16, 6, 14, 12, 18]}
+{"method": "hybrid-256", "query_id": "2-es-exact", "split": "calibration", "confidence": 0.696977436542511, "relevant": [3], "returned": []}
+{"method": "hybrid-256", "query_id": "2-es-paraphrase", "split": "calibration", "confidence": 0.8484210968017578, "relevant": [3], "returned": [22, 43, 3, 16, 26]}
+{"method": "hybrid-256", "query_id": "2-pt-BR-exact", "split": "calibration", "confidence": 0.7012248337268829, "relevant": [3], "returned": []}
+{"method": "hybrid-256", "query_id": "2-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8494374305009842, "relevant": [3], "returned": [3, 16, 18, 11, 24]}
+{"method": "hybrid-256", "query_id": "3-en-exact", "split": "calibration", "confidence": 0.7706491947174072, "relevant": [4], "returned": [4, 10, 8, 2, 16]}
+{"method": "hybrid-256", "query_id": "3-en-paraphrase", "split": "calibration", "confidence": 0.8158834278583527, "relevant": [4], "returned": [4, 24, 12, 19, 21]}
+{"method": "hybrid-256", "query_id": "3-es-exact", "split": "calibration", "confidence": 0.7625407725572586, "relevant": [4], "returned": [4, 8, 14, 10, 25]}
+{"method": "hybrid-256", "query_id": "3-es-paraphrase", "split": "calibration", "confidence": 0.8440721333026886, "relevant": [4], "returned": [4, 25, 24, 15, 406]}
+{"method": "hybrid-256", "query_id": "3-pt-BR-exact", "split": "calibration", "confidence": 0.7549973279237747, "relevant": [4], "returned": [4, 8, 14, 10, 16]}
+{"method": "hybrid-256", "query_id": "3-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8637537807226181, "relevant": [4], "returned": [22, 4, 25, 26, 24]}
+{"method": "hybrid-256", "query_id": "4-en-exact", "split": "calibration", "confidence": 0.7786762863397598, "relevant": [5], "returned": [5, 10, 6, 25, 2]}
+{"method": "hybrid-256", "query_id": "4-en-paraphrase", "split": "calibration", "confidence": 0.8367745876312256, "relevant": [5], "returned": [5, 13, 21, 12, 63]}
+{"method": "hybrid-256", "query_id": "4-es-exact", "split": "calibration", "confidence": 0.7611261308193207, "relevant": [5], "returned": [5, 25, 17, 22, 16]}
+{"method": "hybrid-256", "query_id": "4-es-paraphrase", "split": "calibration", "confidence": 0.8386515974998474, "relevant": [5], "returned": [22, 55, 5, 13, 26]}
+{"method": "hybrid-256", "query_id": "4-pt-BR-exact", "split": "calibration", "confidence": 0.7632654905319214, "relevant": [5], "returned": [5, 25, 17, 22, 16]}
+{"method": "hybrid-256", "query_id": "4-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8301351368427277, "relevant": [5], "returned": [22, 55, 5, 13, 26]}
+{"method": "hybrid-256", "query_id": "5-en-exact", "split": "calibration", "confidence": 0.7533507496118546, "relevant": [6], "returned": [6, 19, 10, 2, 8]}
+{"method": "hybrid-256", "query_id": "5-en-paraphrase", "split": "calibration", "confidence": 0.8244625627994537, "relevant": [6], "returned": [6, 14, 12, 3, 16]}
+{"method": "hybrid-256", "query_id": "5-es-exact", "split": "calibration", "confidence": 0.7334209978580475, "relevant": [6], "returned": []}
+{"method": "hybrid-256", "query_id": "5-es-paraphrase", "split": "calibration", "confidence": 0.8510504513978958, "relevant": [6], "returned": [22, 39, 56, 6, 19]}
+{"method": "hybrid-256", "query_id": "5-pt-BR-exact", "split": "calibration", "confidence": 0.7288013100624084, "relevant": [6], "returned": []}
+{"method": "hybrid-256", "query_id": "5-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8556576818227768, "relevant": [6], "returned": [6, 12, 25, 19, 11]}
+{"method": "hybrid-256", "query_id": "6-en-exact", "split": "calibration", "confidence": 0.8117041289806366, "relevant": [7], "returned": [7, 10, 22, 2, 25]}
+{"method": "hybrid-256", "query_id": "6-en-paraphrase", "split": "calibration", "confidence": 0.8269891142845154, "relevant": [7], "returned": [12, 11, 13, 27, 32]}
+{"method": "hybrid-256", "query_id": "6-es-exact", "split": "calibration", "confidence": 0.8151679635047913, "relevant": [7], "returned": [7, 25, 22, 17, 12]}
+{"method": "hybrid-256", "query_id": "6-es-paraphrase", "split": "calibration", "confidence": 0.8679623901844025, "relevant": [7], "returned": [7, 9, 12, 14, 20]}
+{"method": "hybrid-256", "query_id": "6-pt-BR-exact", "split": "calibration", "confidence": 0.8125548660755157, "relevant": [7], "returned": [7, 17, 22, 25, 5]}
+{"method": "hybrid-256", "query_id": "6-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8555319309234619, "relevant": [7], "returned": [7, 12, 9, 20, 18]}
+{"method": "hybrid-256", "query_id": "7-en-exact", "split": "calibration", "confidence": 0.8275732845067978, "relevant": [8], "returned": [8, 10, 6, 2, 19]}
+{"method": "hybrid-256", "query_id": "7-en-paraphrase", "split": "calibration", "confidence": 0.8156456053256989, "relevant": [8], "returned": [24, 18, 16, 5, 19]}
+{"method": "hybrid-256", "query_id": "7-es-exact", "split": "calibration", "confidence": 0.7875985205173492, "relevant": [8], "returned": [8, 4, 14, 12, 17]}
+{"method": "hybrid-256", "query_id": "7-es-paraphrase", "split": "calibration", "confidence": 0.8344773054122925, "relevant": [8], "returned": [8, 22, 4, 26, 25]}
+{"method": "hybrid-256", "query_id": "7-pt-BR-exact", "split": "calibration", "confidence": 0.7815307527780533, "relevant": [8], "returned": [8, 4, 14, 10, 17]}
+{"method": "hybrid-256", "query_id": "7-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8132532984018326, "relevant": [8], "returned": [8, 22, 24, 26, 4]}
+{"method": "hybrid-256", "query_id": "8-en-exact", "split": "evaluation", "confidence": 0.7637597471475601, "relevant": [9], "returned": [9, 10, 25, 2, 20]}
+{"method": "hybrid-256", "query_id": "8-en-paraphrase", "split": "evaluation", "confidence": 0.8401634395122528, "relevant": [9], "returned": [9, 5, 16, 24, 18]}
+{"method": "hybrid-256", "query_id": "8-es-exact", "split": "evaluation", "confidence": 0.7677877843379974, "relevant": [9], "returned": [9, 25, 20, 17, 21]}
+{"method": "hybrid-256", "query_id": "8-es-paraphrase", "split": "evaluation", "confidence": 0.8281171172857285, "relevant": [9], "returned": [9, 7, 5, 24, 16]}
+{"method": "hybrid-256", "query_id": "8-pt-BR-exact", "split": "evaluation", "confidence": 0.7733476608991623, "relevant": [9], "returned": [9, 25, 20, 17, 21]}
+{"method": "hybrid-256", "query_id": "8-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8246491104364395, "relevant": [9], "returned": [22, 9, 16, 26, 3]}
+{"method": "hybrid-256", "query_id": "9-en-exact", "split": "evaluation", "confidence": 0.8155868202447891, "relevant": [10], "returned": [10, 2, 4, 14, 19]}
+{"method": "hybrid-256", "query_id": "9-en-paraphrase", "split": "evaluation", "confidence": 0.7983055412769318, "relevant": [10], "returned": [10, 14, 21, 24, 22]}
+{"method": "hybrid-256", "query_id": "9-es-exact", "split": "evaluation", "confidence": 0.8014352023601532, "relevant": [10], "returned": [10, 4, 14, 25, 8]}
+{"method": "hybrid-256", "query_id": "9-es-paraphrase", "split": "evaluation", "confidence": 0.8098445534706116, "relevant": [10], "returned": [22, 10, 21, 26, 3]}
+{"method": "hybrid-256", "query_id": "9-pt-BR-exact", "split": "evaluation", "confidence": 0.80567966401577, "relevant": [10], "returned": [10, 4, 14, 8, 25]}
+{"method": "hybrid-256", "query_id": "9-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8232682198286057, "relevant": [10], "returned": [22, 42, 41, 10, 24]}
+{"method": "hybrid-256", "query_id": "10-en-exact", "split": "evaluation", "confidence": 0.7802375704050064, "relevant": [11], "returned": [11, 10, 19, 2, 25]}
+{"method": "hybrid-256", "query_id": "10-en-paraphrase", "split": "evaluation", "confidence": 0.803574800491333, "relevant": [11], "returned": [11, 8, 25, 3, 23]}
+{"method": "hybrid-256", "query_id": "10-es-exact", "split": "evaluation", "confidence": 0.774538978934288, "relevant": [11], "returned": [11, 25, 20, 4, 21]}
+{"method": "hybrid-256", "query_id": "10-es-paraphrase", "split": "evaluation", "confidence": 0.8528865873813629, "relevant": [11], "returned": [11, 14, 12, 24, 3]}
+{"method": "hybrid-256", "query_id": "10-pt-BR-exact", "split": "evaluation", "confidence": 0.753644660115242, "relevant": [11], "returned": [11, 25, 4, 20, 22]}
+{"method": "hybrid-256", "query_id": "10-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8500943034887314, "relevant": [11], "returned": [22, 51, 11, 24, 26]}
+{"method": "hybrid-256", "query_id": "11-en-exact", "split": "evaluation", "confidence": 0.7757052332162857, "relevant": [12], "returned": [12, 10, 18, 2, 25]}
+{"method": "hybrid-256", "query_id": "11-en-paraphrase", "split": "evaluation", "confidence": 0.8131534308195114, "relevant": [12], "returned": [24, 12, 3, 25, 18]}
+{"method": "hybrid-256", "query_id": "11-es-exact", "split": "evaluation", "confidence": 0.7720672786235809, "relevant": [12], "returned": [12, 21, 25, 17, 8]}
+{"method": "hybrid-256", "query_id": "11-es-paraphrase", "split": "evaluation", "confidence": 0.8419485539197922, "relevant": [12], "returned": [12, 25, 20, 4, 8]}
+{"method": "hybrid-256", "query_id": "11-pt-BR-exact", "split": "evaluation", "confidence": 0.7722365707159042, "relevant": [12], "returned": [12, 17, 21, 25, 8]}
+{"method": "hybrid-256", "query_id": "11-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8532414585351944, "relevant": [12], "returned": [12, 25, 196, 11, 396]}
+{"method": "hybrid-256", "query_id": "12-en-exact", "split": "evaluation", "confidence": 0.7690588235855103, "relevant": [13], "returned": [13, 2, 7, 10, 3]}
+{"method": "hybrid-256", "query_id": "12-en-paraphrase", "split": "evaluation", "confidence": 0.8587377816438675, "relevant": [13], "returned": [25, 13, 4, 23, 17]}
+{"method": "hybrid-256", "query_id": "12-es-exact", "split": "evaluation", "confidence": 0.7878235280513763, "relevant": [13], "returned": [13, 17, 7, 23, 25]}
+{"method": "hybrid-256", "query_id": "12-es-paraphrase", "split": "evaluation", "confidence": 0.8634518831968307, "relevant": [13], "returned": [13, 21, 15, 4, 25]}
+{"method": "hybrid-256", "query_id": "12-pt-BR-exact", "split": "evaluation", "confidence": 0.7791254818439484, "relevant": [13], "returned": [13, 17, 7, 23, 3]}
+{"method": "hybrid-256", "query_id": "12-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8474121242761612, "relevant": [13], "returned": [13, 15, 21, 4, 17]}
+{"method": "hybrid-256", "query_id": "13-en-exact", "split": "evaluation", "confidence": 0.7907065749168396, "relevant": [14], "returned": [14, 10, 16, 2, 23]}
+{"method": "hybrid-256", "query_id": "13-en-paraphrase", "split": "evaluation", "confidence": 0.8581055402755737, "relevant": [14], "returned": [14, 10, 16, 4, 2]}
+{"method": "hybrid-256", "query_id": "13-es-exact", "split": "evaluation", "confidence": 0.7843065857887268, "relevant": [14], "returned": [14, 16, 23, 21, 4]}
+{"method": "hybrid-256", "query_id": "13-es-paraphrase", "split": "evaluation", "confidence": 0.8582090437412262, "relevant": [14], "returned": [14, 10, 7, 21, 25]}
+{"method": "hybrid-256", "query_id": "13-pt-BR-exact", "split": "evaluation", "confidence": 0.7802205979824066, "relevant": [14], "returned": [14, 16, 23, 10, 4]}
+{"method": "hybrid-256", "query_id": "13-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8318654894828796, "relevant": [14], "returned": [3, 14, 10, 4, 21]}
+{"method": "hybrid-256", "query_id": "14-en-exact", "split": "evaluation", "confidence": 0.8138345927000046, "relevant": [15], "returned": [15, 10, 18, 2, 21]}
+{"method": "hybrid-256", "query_id": "14-en-paraphrase", "split": "evaluation", "confidence": 0.8280437737703323, "relevant": [15], "returned": [13, 11, 12, 5, 15]}
+{"method": "hybrid-256", "query_id": "14-es-exact", "split": "evaluation", "confidence": 0.7890024930238724, "relevant": [15], "returned": [15, 21, 25, 24, 12]}
+{"method": "hybrid-256", "query_id": "14-es-paraphrase", "split": "evaluation", "confidence": 0.8645298779010773, "relevant": [15], "returned": [15, 18, 13, 3, 2]}
+{"method": "hybrid-256", "query_id": "14-pt-BR-exact", "split": "evaluation", "confidence": 0.7943267375230789, "relevant": [15], "returned": [15, 21, 12, 24, 17]}
+{"method": "hybrid-256", "query_id": "14-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8490489274263382, "relevant": [15], "returned": [15, 18, 3, 2, 13]}
+{"method": "hybrid-256", "query_id": "15-en-exact", "split": "evaluation", "confidence": 0.7579372972249985, "relevant": [16], "returned": [16, 10, 150, 2, 650]}
+{"method": "hybrid-256", "query_id": "15-en-paraphrase", "split": "evaluation", "confidence": 0.8170208483934402, "relevant": [16], "returned": [16, 24, 3, 6, 19]}
+{"method": "hybrid-256", "query_id": "15-es-exact", "split": "evaluation", "confidence": 0.7434073090553284, "relevant": [16], "returned": []}
+{"method": "hybrid-256", "query_id": "15-es-paraphrase", "split": "evaluation", "confidence": 0.8558343201875687, "relevant": [16], "returned": [22, 16, 3, 26, 24]}
+{"method": "hybrid-256", "query_id": "15-pt-BR-exact", "split": "evaluation", "confidence": 0.7393603622913361, "relevant": [16], "returned": []}
+{"method": "hybrid-256", "query_id": "15-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8321666121482849, "relevant": [16], "returned": [22, 28, 38, 16, 24]}
+{"method": "hybrid-256", "query_id": "16-en-exact", "split": "evaluation", "confidence": 0.8387963026762009, "relevant": [17], "returned": [17, 10, 2, 25, 7]}
+{"method": "hybrid-256", "query_id": "16-en-paraphrase", "split": "evaluation", "confidence": 0.8426385968923569, "relevant": [17], "returned": [17, 21, 5, 20, 11]}
+{"method": "hybrid-256", "query_id": "16-es-exact", "split": "evaluation", "confidence": 0.8311524391174316, "relevant": [17], "returned": [17, 25, 22, 13, 7]}
+{"method": "hybrid-256", "query_id": "16-es-paraphrase", "split": "evaluation", "confidence": 0.8473418951034546, "relevant": [17], "returned": [17, 4, 13, 8, 21]}
+{"method": "hybrid-256", "query_id": "16-pt-BR-exact", "split": "evaluation", "confidence": 0.826601430773735, "relevant": [17], "returned": [17, 25, 22, 16, 13]}
+{"method": "hybrid-256", "query_id": "16-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.84931381046772, "relevant": [17], "returned": [17, 13, 8, 4, 20]}
+{"method": "hybrid-256", "query_id": "17-en-exact", "split": "evaluation", "confidence": 0.8016714155673981, "relevant": [18], "returned": [18, 10, 15, 2, 282]}
+{"method": "hybrid-256", "query_id": "17-en-paraphrase", "split": "evaluation", "confidence": 0.7800184041261673, "relevant": [18], "returned": [3, 12, 16, 22, 6]}
+{"method": "hybrid-256", "query_id": "17-es-exact", "split": "evaluation", "confidence": 0.7754237204790115, "relevant": [18], "returned": [18, 15, 21, 4, 12]}
+{"method": "hybrid-256", "query_id": "17-es-paraphrase", "split": "evaluation", "confidence": 0.8138511180877686, "relevant": [18], "returned": [18, 24, 2, 12, 23]}
+{"method": "hybrid-256", "query_id": "17-pt-BR-exact", "split": "evaluation", "confidence": 0.7724569141864777, "relevant": [18], "returned": [18, 15, 21, 4, 12]}
+{"method": "hybrid-256", "query_id": "17-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8125017732381821, "relevant": [18], "returned": [18, 24, 2, 12, 3]}
+{"method": "hybrid-256", "query_id": "18-en-exact", "split": "evaluation", "confidence": 0.7884739339351654, "relevant": [19], "returned": [19, 6, 2, 10, 25]}
+{"method": "hybrid-256", "query_id": "18-en-paraphrase", "split": "evaluation", "confidence": 0.8338740468025208, "relevant": [19], "returned": [23, 2, 19, 14, 12]}
+{"method": "hybrid-256", "query_id": "18-es-exact", "split": "evaluation", "confidence": 0.766687348484993, "relevant": [19], "returned": [19, 25, 6, 2, 15]}
+{"method": "hybrid-256", "query_id": "18-es-paraphrase", "split": "evaluation", "confidence": 0.8373645842075348, "relevant": [19], "returned": [19, 25, 2, 8, 24]}
+{"method": "hybrid-256", "query_id": "18-pt-BR-exact", "split": "evaluation", "confidence": 0.7664917260408401, "relevant": [19], "returned": [19, 25, 17, 15, 2]}
+{"method": "hybrid-256", "query_id": "18-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8290441781282425, "relevant": [19], "returned": [19, 25, 2, 3, 8]}
+{"method": "hybrid-256", "query_id": "19-en-exact", "split": "evaluation", "confidence": 0.7766253650188446, "relevant": [20], "returned": [20, 10, 25, 2, 7]}
+{"method": "hybrid-256", "query_id": "19-en-paraphrase", "split": "evaluation", "confidence": 0.8756439387798309, "relevant": [20], "returned": [20, 24, 13, 1, 7]}
+{"method": "hybrid-256", "query_id": "19-es-exact", "split": "evaluation", "confidence": 0.7734258621931076, "relevant": [20], "returned": [20, 25, 17, 7, 11]}
+{"method": "hybrid-256", "query_id": "19-es-paraphrase", "split": "evaluation", "confidence": 0.8617884516716003, "relevant": [20], "returned": [20, 9, 13, 18, 25]}
+{"method": "hybrid-256", "query_id": "19-pt-BR-exact", "split": "evaluation", "confidence": 0.7691531032323837, "relevant": [20], "returned": [20, 25, 17, 7, 11]}
+{"method": "hybrid-256", "query_id": "19-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8533455580472946, "relevant": [20], "returned": [20, 9, 12, 18, 13]}
+{"method": "hybrid-256", "query_id": "20-en-exact", "split": "evaluation", "confidence": 0.7791925072669983, "relevant": [21], "returned": [21, 10, 18, 2, 25]}
+{"method": "hybrid-256", "query_id": "20-en-paraphrase", "split": "evaluation", "confidence": 0.8220565468072891, "relevant": [21], "returned": [13, 22, 1, 41, 44]}
+{"method": "hybrid-256", "query_id": "20-es-exact", "split": "evaluation", "confidence": 0.7760363519191742, "relevant": [21], "returned": [21, 25, 12, 4, 18]}
+{"method": "hybrid-256", "query_id": "20-es-paraphrase", "split": "evaluation", "confidence": 0.8435768038034439, "relevant": [21], "returned": [21, 13, 14, 5, 25]}
+{"method": "hybrid-256", "query_id": "20-pt-BR-exact", "split": "evaluation", "confidence": 0.7653942257165909, "relevant": [21], "returned": [21, 25, 12, 4, 10]}
+{"method": "hybrid-256", "query_id": "20-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8584001362323761, "relevant": [21], "returned": [21, 13, 14, 5, 4]}
+{"method": "hybrid-256", "query_id": "21-en-exact", "split": "evaluation", "confidence": 0.8058463037014008, "relevant": [22], "returned": [22, 10, 16, 2, 17]}
+{"method": "hybrid-256", "query_id": "21-en-paraphrase", "split": "evaluation", "confidence": 0.8038148581981659, "relevant": [22], "returned": [14, 15, 1, 22, 19]}
+{"method": "hybrid-256", "query_id": "21-es-exact", "split": "evaluation", "confidence": 0.7931134402751923, "relevant": [22], "returned": [22, 17, 25, 16, 8]}
+{"method": "hybrid-256", "query_id": "21-es-paraphrase", "split": "evaluation", "confidence": 0.8748480379581451, "relevant": [22], "returned": [22, 14, 10, 1, 25]}
+{"method": "hybrid-256", "query_id": "21-pt-BR-exact", "split": "evaluation", "confidence": 0.7923322021961212, "relevant": [22], "returned": [22, 17, 16, 25, 8]}
+{"method": "hybrid-256", "query_id": "21-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8696933537721634, "relevant": [22], "returned": [22, 3, 16, 10, 1]}
+{"method": "hybrid-256", "query_id": "22-en-exact", "split": "evaluation", "confidence": 0.8210365623235703, "relevant": [23], "returned": [23, 2, 10, 6, 4]}
+{"method": "hybrid-256", "query_id": "22-en-paraphrase", "split": "evaluation", "confidence": 0.8095920383930206, "relevant": [23], "returned": [3, 23, 11, 19, 4]}
+{"method": "hybrid-256", "query_id": "22-es-exact", "split": "evaluation", "confidence": 0.8122967034578323, "relevant": [23], "returned": [23, 4, 14, 17, 2]}
+{"method": "hybrid-256", "query_id": "22-es-paraphrase", "split": "evaluation", "confidence": 0.8710742145776749, "relevant": [23], "returned": [23, 3, 13, 14, 19]}
+{"method": "hybrid-256", "query_id": "22-pt-BR-exact", "split": "evaluation", "confidence": 0.8047676086425781, "relevant": [23], "returned": [23, 4, 17, 14, 2]}
+{"method": "hybrid-256", "query_id": "22-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8566737323999405, "relevant": [23], "returned": [22, 23, 3, 26, 5]}
+{"method": "hybrid-256", "query_id": "23-en-exact", "split": "evaluation", "confidence": 0.785697266459465, "relevant": [24], "returned": [24, 10, 18, 2, 25]}
+{"method": "hybrid-256", "query_id": "23-en-paraphrase", "split": "evaluation", "confidence": 0.8262883871793747, "relevant": [24], "returned": [3, 16, 6, 12, 22]}
+{"method": "hybrid-256", "query_id": "23-es-exact", "split": "evaluation", "confidence": 0.7648245245218277, "relevant": [24], "returned": [24, 25, 15, 18, 17]}
+{"method": "hybrid-256", "query_id": "23-es-paraphrase", "split": "evaluation", "confidence": 0.8620108813047409, "relevant": [24], "returned": [24, 3, 25, 8, 19]}
+{"method": "hybrid-256", "query_id": "23-pt-BR-exact", "split": "evaluation", "confidence": 0.7597819119691849, "relevant": [24], "returned": [24, 15, 18, 25, 17]}
+{"method": "hybrid-256", "query_id": "23-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8494728356599808, "relevant": [24], "returned": [24, 3, 19, 8, 4]}
+{"method": "hybrid-256", "query_id": "24-en-exact", "split": "evaluation", "confidence": 0.7655531466007233, "relevant": [25], "returned": [25, 19, 10, 12, 2]}
+{"method": "hybrid-256", "query_id": "24-en-paraphrase", "split": "evaluation", "confidence": 0.8052902519702911, "relevant": [25], "returned": [25, 12, 24, 11, 19]}
+{"method": "hybrid-256", "query_id": "24-es-exact", "split": "evaluation", "confidence": 0.7627159506082535, "relevant": [25], "returned": [25, 12, 17, 21, 4]}
+{"method": "hybrid-256", "query_id": "24-es-paraphrase", "split": "evaluation", "confidence": 0.8203510195016861, "relevant": [25], "returned": [25, 24, 4, 8, 582]}
+{"method": "hybrid-256", "query_id": "24-pt-BR-exact", "split": "evaluation", "confidence": 0.7596404999494553, "relevant": [25], "returned": [25, 12, 17, 4, 5]}
+{"method": "hybrid-256", "query_id": "24-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8348549157381058, "relevant": [25], "returned": [25, 8, 24, 4, 982]}
+{"method": "hybrid-256", "query_id": "negative-0-en", "split": "calibration", "confidence": 0.7215275168418884, "relevant": [], "returned": []}
+{"method": "hybrid-256", "query_id": "negative-0-es", "split": "calibration", "confidence": 0.6873936951160431, "relevant": [], "returned": []}
+{"method": "hybrid-256", "query_id": "negative-0-pt-BR", "split": "calibration", "confidence": 0.6905756294727325, "relevant": [], "returned": []}
+{"method": "hybrid-256", "query_id": "negative-1-en", "split": "calibration", "confidence": 0.7121429741382599, "relevant": [], "returned": []}
+{"method": "hybrid-256", "query_id": "negative-1-es", "split": "calibration", "confidence": 0.6853472292423248, "relevant": [], "returned": []}
+{"method": "hybrid-256", "query_id": "negative-1-pt-BR", "split": "calibration", "confidence": 0.6835094392299652, "relevant": [], "returned": []}
+{"method": "hybrid-256", "query_id": "negative-2-en", "split": "calibration", "confidence": 0.7406684458255768, "relevant": [], "returned": []}
+{"method": "hybrid-256", "query_id": "negative-2-es", "split": "calibration", "confidence": 0.6969037055969238, "relevant": [], "returned": []}
+{"method": "hybrid-256", "query_id": "negative-2-pt-BR", "split": "calibration", "confidence": 0.6934147775173187, "relevant": [], "returned": []}
+{"method": "hybrid-256", "query_id": "negative-3-en", "split": "calibration", "confidence": 0.7393876314163208, "relevant": [], "returned": []}
+{"method": "hybrid-256", "query_id": "negative-3-es", "split": "calibration", "confidence": 0.7154126465320587, "relevant": [], "returned": []}
+{"method": "hybrid-256", "query_id": "negative-3-pt-BR", "split": "calibration", "confidence": 0.7040642499923706, "relevant": [], "returned": []}
+{"method": "hybrid-256", "query_id": "negative-4-en", "split": "evaluation", "confidence": 0.7509972006082535, "relevant": [], "returned": []}
+{"method": "hybrid-256", "query_id": "negative-4-es", "split": "evaluation", "confidence": 0.7216516435146332, "relevant": [], "returned": []}
+{"method": "hybrid-256", "query_id": "negative-4-pt-BR", "split": "evaluation", "confidence": 0.7156093120574951, "relevant": [], "returned": []}
+{"method": "hybrid-256", "query_id": "negative-5-en", "split": "evaluation", "confidence": 0.722478985786438, "relevant": [], "returned": []}
+{"method": "hybrid-256", "query_id": "negative-5-es", "split": "evaluation", "confidence": 0.7166076302528381, "relevant": [], "returned": []}
+{"method": "hybrid-256", "query_id": "negative-5-pt-BR", "split": "evaluation", "confidence": 0.6923140287399292, "relevant": [], "returned": []}
+{"method": "hybrid-256", "query_id": "negative-6-en", "split": "evaluation", "confidence": 0.7396962940692902, "relevant": [], "returned": []}
+{"method": "hybrid-256", "query_id": "negative-6-es", "split": "evaluation", "confidence": 0.7067589461803436, "relevant": [], "returned": []}
+{"method": "hybrid-256", "query_id": "negative-6-pt-BR", "split": "evaluation", "confidence": 0.7137388586997986, "relevant": [], "returned": []}
+{"method": "hybrid-256", "query_id": "negative-7-en", "split": "evaluation", "confidence": 0.7412571907043457, "relevant": [], "returned": []}
+{"method": "hybrid-256", "query_id": "negative-7-es", "split": "evaluation", "confidence": 0.682795912027359, "relevant": [], "returned": []}
+{"method": "hybrid-256", "query_id": "negative-7-pt-BR", "split": "evaluation", "confidence": 0.7213287353515625, "relevant": [], "returned": []}
+{"method": "hybrid-256", "query_id": "negative-8-en", "split": "evaluation", "confidence": 0.6663489043712616, "relevant": [], "returned": []}
+{"method": "hybrid-256", "query_id": "negative-8-es", "split": "evaluation", "confidence": 0.6177986562252045, "relevant": [], "returned": []}
+{"method": "hybrid-256", "query_id": "negative-8-pt-BR", "split": "evaluation", "confidence": 0.6119232177734375, "relevant": [], "returned": []}
+{"method": "hybrid-256", "query_id": "negative-9-en", "split": "evaluation", "confidence": 0.7209002375602722, "relevant": [], "returned": []}
+{"method": "hybrid-256", "query_id": "negative-9-es", "split": "evaluation", "confidence": 0.6788618862628937, "relevant": [], "returned": []}
+{"method": "hybrid-256", "query_id": "negative-9-pt-BR", "split": "evaluation", "confidence": 0.6725113987922668, "relevant": [], "returned": []}
+{"method": "vec-768", "query_id": "0-en-exact", "split": "calibration", "confidence": 0.799960121512413, "relevant": [1], "returned": [1, 25, 17, 18, 7]}
+{"method": "vec-768", "query_id": "0-en-paraphrase", "split": "calibration", "confidence": 0.7402432858943939, "relevant": [1], "returned": [1, 22, 10, 18, 20]}
+{"method": "vec-768", "query_id": "0-es-exact", "split": "calibration", "confidence": 0.7831357419490814, "relevant": [1], "returned": [1, 25, 17, 21, 20]}
+{"method": "vec-768", "query_id": "0-es-paraphrase", "split": "calibration", "confidence": 0.7325739562511444, "relevant": [1], "returned": [1, 22, 10, 16, 14]}
+{"method": "vec-768", "query_id": "0-pt-BR-exact", "split": "calibration", "confidence": 0.7803295701742172, "relevant": [1], "returned": [1, 25, 17, 21, 10]}
+{"method": "vec-768", "query_id": "0-pt-BR-paraphrase", "split": "calibration", "confidence": 0.7074365615844727, "relevant": [1], "returned": []}
+{"method": "vec-768", "query_id": "1-en-exact", "split": "calibration", "confidence": 0.7658174335956573, "relevant": [2], "returned": [2, 17, 22, 18, 11]}
+{"method": "vec-768", "query_id": "1-en-paraphrase", "split": "calibration", "confidence": 0.7695335149765015, "relevant": [2], "returned": [2, 18, 6, 15, 25]}
+{"method": "vec-768", "query_id": "1-es-exact", "split": "calibration", "confidence": 0.7568422108888626, "relevant": [2], "returned": [2, 17, 22, 25, 11]}
+{"method": "vec-768", "query_id": "1-es-paraphrase", "split": "calibration", "confidence": 0.7694213390350342, "relevant": [2], "returned": [2, 24, 19, 8, 16]}
+{"method": "vec-768", "query_id": "1-pt-BR-exact", "split": "calibration", "confidence": 0.7506687641143799, "relevant": [2], "returned": [2, 17, 22, 11, 25]}
+{"method": "vec-768", "query_id": "1-pt-BR-paraphrase", "split": "calibration", "confidence": 0.7905987948179245, "relevant": [2], "returned": [2, 24, 19, 3, 16]}
+{"method": "vec-768", "query_id": "2-en-exact", "split": "calibration", "confidence": 0.7151201367378235, "relevant": [3], "returned": []}
+{"method": "vec-768", "query_id": "2-en-paraphrase", "split": "calibration", "confidence": 0.8087474554777145, "relevant": [3], "returned": [3, 16, 18, 24, 23]}
+{"method": "vec-768", "query_id": "2-es-exact", "split": "calibration", "confidence": 0.6878111362457275, "relevant": [3], "returned": []}
+{"method": "vec-768", "query_id": "2-es-paraphrase", "split": "calibration", "confidence": 0.826731726527214, "relevant": [3], "returned": [3, 16, 24, 18, 23]}
+{"method": "vec-768", "query_id": "2-pt-BR-exact", "split": "calibration", "confidence": 0.684766560792923, "relevant": [3], "returned": []}
+{"method": "vec-768", "query_id": "2-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8242314159870148, "relevant": [3], "returned": [3, 16, 18, 11, 24]}
+{"method": "vec-768", "query_id": "3-en-exact", "split": "calibration", "confidence": 0.7665607333183289, "relevant": [4], "returned": [4, 10, 16, 18, 14]}
+{"method": "vec-768", "query_id": "3-en-paraphrase", "split": "calibration", "confidence": 0.8013463318347931, "relevant": [4], "returned": [4, 25, 24, 8, 17]}
+{"method": "vec-768", "query_id": "3-es-exact", "split": "calibration", "confidence": 0.7481133341789246, "relevant": [4], "returned": [4, 10, 14, 25, 16]}
+{"method": "vec-768", "query_id": "3-es-paraphrase", "split": "calibration", "confidence": 0.8340218365192413, "relevant": [4], "returned": [4, 25, 24, 15, 19]}
+{"method": "vec-768", "query_id": "3-pt-BR-exact", "split": "calibration", "confidence": 0.740762323141098, "relevant": [4], "returned": [4, 10, 14, 25, 16]}
+{"method": "vec-768", "query_id": "3-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8503227084875107, "relevant": [4], "returned": [4, 24, 25, 15, 12]}
+{"method": "vec-768", "query_id": "4-en-exact", "split": "calibration", "confidence": 0.7567173391580582, "relevant": [5], "returned": [5, 25, 17, 22, 7]}
+{"method": "vec-768", "query_id": "4-en-paraphrase", "split": "calibration", "confidence": 0.8250071108341217, "relevant": [5], "returned": [5, 13, 21, 10, 25]}
+{"method": "vec-768", "query_id": "4-es-exact", "split": "calibration", "confidence": 0.7395570576190948, "relevant": [5], "returned": [5, 25, 17, 22, 20]}
+{"method": "vec-768", "query_id": "4-es-paraphrase", "split": "calibration", "confidence": 0.8285923451185226, "relevant": [5], "returned": [5, 21, 13, 7, 25]}
+{"method": "vec-768", "query_id": "4-pt-BR-exact", "split": "calibration", "confidence": 0.7410211861133575, "relevant": [5], "returned": [5, 25, 17, 22, 20]}
+{"method": "vec-768", "query_id": "4-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8145615309476852, "relevant": [5], "returned": [5, 13, 7, 21, 25]}
+{"method": "vec-768", "query_id": "5-en-exact", "split": "calibration", "confidence": 0.7380644679069519, "relevant": [6], "returned": [6, 4, 19, 8, 25]}
+{"method": "vec-768", "query_id": "5-en-paraphrase", "split": "calibration", "confidence": 0.7915560603141785, "relevant": [6], "returned": [6, 11, 14, 12, 2]}
+{"method": "vec-768", "query_id": "5-es-exact", "split": "calibration", "confidence": 0.7166611850261688, "relevant": [6], "returned": []}
+{"method": "vec-768", "query_id": "5-es-paraphrase", "split": "calibration", "confidence": 0.8357890099287033, "relevant": [6], "returned": [6, 14, 25, 11, 12]}
+{"method": "vec-768", "query_id": "5-pt-BR-exact", "split": "calibration", "confidence": 0.7131557464599609, "relevant": [6], "returned": []}
+{"method": "vec-768", "query_id": "5-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8373239189386368, "relevant": [6], "returned": [6, 12, 25, 14, 11]}
+{"method": "vec-768", "query_id": "6-en-exact", "split": "calibration", "confidence": 0.7844991683959961, "relevant": [7], "returned": [7, 22, 18, 16, 25]}
+{"method": "vec-768", "query_id": "6-en-paraphrase", "split": "calibration", "confidence": 0.7976332008838654, "relevant": [7], "returned": [7, 12, 18, 20, 11]}
+{"method": "vec-768", "query_id": "6-es-exact", "split": "calibration", "confidence": 0.7771986126899719, "relevant": [7], "returned": [7, 22, 17, 25, 20]}
+{"method": "vec-768", "query_id": "6-es-paraphrase", "split": "calibration", "confidence": 0.8544252663850784, "relevant": [7], "returned": [7, 18, 13, 20, 12]}
+{"method": "vec-768", "query_id": "6-pt-BR-exact", "split": "calibration", "confidence": 0.7747277766466141, "relevant": [7], "returned": [7, 22, 17, 25, 12]}
+{"method": "vec-768", "query_id": "6-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8389817625284195, "relevant": [7], "returned": [7, 12, 20, 18, 11]}
+{"method": "vec-768", "query_id": "7-en-exact", "split": "calibration", "confidence": 0.7913515567779541, "relevant": [8], "returned": [8, 4, 25, 17, 14]}
+{"method": "vec-768", "query_id": "7-en-paraphrase", "split": "calibration", "confidence": 0.792376846075058, "relevant": [8], "returned": [8, 18, 24, 14, 12]}
+{"method": "vec-768", "query_id": "7-es-exact", "split": "calibration", "confidence": 0.7419141829013824, "relevant": [8], "returned": [8, 25, 17, 4, 12]}
+{"method": "vec-768", "query_id": "7-es-paraphrase", "split": "calibration", "confidence": 0.8261662125587463, "relevant": [8], "returned": [8, 25, 24, 4, 21]}
+{"method": "vec-768", "query_id": "7-pt-BR-exact", "split": "calibration", "confidence": 0.735542893409729, "relevant": [8], "returned": [8, 17, 25, 12, 4]}
+{"method": "vec-768", "query_id": "7-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8035564124584198, "relevant": [8], "returned": [8, 25, 24, 4, 18]}
+{"method": "vec-768", "query_id": "8-en-exact", "split": "evaluation", "confidence": 0.7458968758583069, "relevant": [9], "returned": [9, 25, 20, 7, 17]}
+{"method": "vec-768", "query_id": "8-en-paraphrase", "split": "evaluation", "confidence": 0.8206082135438919, "relevant": [9], "returned": [9, 7, 20, 18, 5]}
+{"method": "vec-768", "query_id": "8-es-exact", "split": "evaluation", "confidence": 0.7504364848136902, "relevant": [9], "returned": [9, 25, 20, 17, 21]}
+{"method": "vec-768", "query_id": "8-es-paraphrase", "split": "evaluation", "confidence": 0.8105040341615677, "relevant": [9], "returned": [9, 7, 16, 18, 3]}
+{"method": "vec-768", "query_id": "8-pt-BR-exact", "split": "evaluation", "confidence": 0.7505206614732742, "relevant": [9], "returned": [9, 25, 17, 20, 21]}
+{"method": "vec-768", "query_id": "8-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8138696700334549, "relevant": [9], "returned": [9, 16, 20, 3, 14]}
+{"method": "vec-768", "query_id": "9-en-exact", "split": "evaluation", "confidence": 0.7977699488401413, "relevant": [10], "returned": [10, 4, 18, 14, 7]}
+{"method": "vec-768", "query_id": "9-en-paraphrase", "split": "evaluation", "confidence": 0.781707763671875, "relevant": [10], "returned": [10, 21, 24, 22, 14]}
+{"method": "vec-768", "query_id": "9-es-exact", "split": "evaluation", "confidence": 0.7818203270435333, "relevant": [10], "returned": [10, 4, 25, 14, 7]}
+{"method": "vec-768", "query_id": "9-es-paraphrase", "split": "evaluation", "confidence": 0.7989649474620819, "relevant": [10], "returned": [10, 21, 24, 16, 20]}
+{"method": "vec-768", "query_id": "9-pt-BR-exact", "split": "evaluation", "confidence": 0.7834868878126144, "relevant": [10], "returned": [10, 4, 25, 14, 12]}
+{"method": "vec-768", "query_id": "9-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8127687126398087, "relevant": [10], "returned": [10, 24, 22, 14, 16]}
+{"method": "vec-768", "query_id": "10-en-exact", "split": "evaluation", "confidence": 0.7483750879764557, "relevant": [11], "returned": [11, 25, 20, 7, 4]}
+{"method": "vec-768", "query_id": "10-en-paraphrase", "split": "evaluation", "confidence": 0.7916039973497391, "relevant": [11], "returned": [11, 12, 14, 8, 4]}
+{"method": "vec-768", "query_id": "10-es-exact", "split": "evaluation", "confidence": 0.7465937733650208, "relevant": [11], "returned": [25, 11, 20, 4, 17]}
+{"method": "vec-768", "query_id": "10-es-paraphrase", "split": "evaluation", "confidence": 0.8345290571451187, "relevant": [11], "returned": [11, 14, 12, 24, 3]}
+{"method": "vec-768", "query_id": "10-pt-BR-exact", "split": "evaluation", "confidence": 0.728879988193512, "relevant": [11], "returned": []}
+{"method": "vec-768", "query_id": "10-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8305356055498123, "relevant": [11], "returned": [11, 14, 24, 12, 3]}
+{"method": "vec-768", "query_id": "11-en-exact", "split": "evaluation", "confidence": 0.7574888616800308, "relevant": [12], "returned": [12, 18, 271, 7, 421]}
+{"method": "vec-768", "query_id": "11-en-paraphrase", "split": "evaluation", "confidence": 0.7984145134687424, "relevant": [12], "returned": [12, 24, 18, 11, 25]}
+{"method": "vec-768", "query_id": "11-es-exact", "split": "evaluation", "confidence": 0.758834183216095, "relevant": [12], "returned": [12, 25, 21, 17, 18]}
+{"method": "vec-768", "query_id": "11-es-paraphrase", "split": "evaluation", "confidence": 0.8256046026945114, "relevant": [12], "returned": [12, 25, 20, 24, 4]}
+{"method": "vec-768", "query_id": "11-pt-BR-exact", "split": "evaluation", "confidence": 0.7586715072393417, "relevant": [12], "returned": [12, 25, 17, 21, 18]}
+{"method": "vec-768", "query_id": "11-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8411902189254761, "relevant": [12], "returned": [12, 25, 11, 24, 4]}
+{"method": "vec-768", "query_id": "12-en-exact", "split": "evaluation", "confidence": 0.7413501441478729, "relevant": [13], "returned": [13, 7, 17, 18, 3]}
+{"method": "vec-768", "query_id": "12-en-paraphrase", "split": "evaluation", "confidence": 0.8447751551866531, "relevant": [13], "returned": [13, 21, 15, 4, 17]}
+{"method": "vec-768", "query_id": "12-es-exact", "split": "evaluation", "confidence": 0.7519606649875641, "relevant": [13], "returned": [13, 17, 25, 7, 3]}
+{"method": "vec-768", "query_id": "12-es-paraphrase", "split": "evaluation", "confidence": 0.8574102818965912, "relevant": [13], "returned": [13, 21, 15, 4, 17]}
+{"method": "vec-768", "query_id": "12-pt-BR-exact", "split": "evaluation", "confidence": 0.7477769255638123, "relevant": [13], "returned": [13, 17, 25, 7, 3]}
+{"method": "vec-768", "query_id": "12-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8373999148607254, "relevant": [13], "returned": [13, 15, 21, 4, 17]}
+{"method": "vec-768", "query_id": "13-en-exact", "split": "evaluation", "confidence": 0.778752788901329, "relevant": [14], "returned": [14, 16, 23, 4, 25]}
+{"method": "vec-768", "query_id": "13-en-paraphrase", "split": "evaluation", "confidence": 0.8408267945051193, "relevant": [14], "returned": [14, 10, 11, 4, 7]}
+{"method": "vec-768", "query_id": "13-es-exact", "split": "evaluation", "confidence": 0.7686669677495956, "relevant": [14], "returned": [14, 16, 25, 17, 4]}
+{"method": "vec-768", "query_id": "13-es-paraphrase", "split": "evaluation", "confidence": 0.8450084179639816, "relevant": [14], "returned": [14, 10, 21, 7, 11]}
+{"method": "vec-768", "query_id": "13-pt-BR-exact", "split": "evaluation", "confidence": 0.7661243081092834, "relevant": [14], "returned": [14, 16, 17, 23, 25]}
+{"method": "vec-768", "query_id": "13-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8276003003120422, "relevant": [14], "returned": [14, 4, 21, 11, 18]}
+{"method": "vec-768", "query_id": "14-en-exact", "split": "evaluation", "confidence": 0.8004665970802307, "relevant": [15], "returned": [15, 18, 7, 4, 12]}
+{"method": "vec-768", "query_id": "14-en-paraphrase", "split": "evaluation", "confidence": 0.8257397264242172, "relevant": [15], "returned": [15, 25, 18, 3, 13]}
+{"method": "vec-768", "query_id": "14-es-exact", "split": "evaluation", "confidence": 0.7726304084062576, "relevant": [15], "returned": [15, 21, 25, 12, 17]}
+{"method": "vec-768", "query_id": "14-es-paraphrase", "split": "evaluation", "confidence": 0.853754997253418, "relevant": [15], "returned": [15, 18, 13, 2, 25]}
+{"method": "vec-768", "query_id": "14-pt-BR-exact", "split": "evaluation", "confidence": 0.7770791798830032, "relevant": [15], "returned": [15, 21, 12, 17, 18]}
+{"method": "vec-768", "query_id": "14-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8417477607727051, "relevant": [15], "returned": [15, 18, 2, 3, 13]}
+{"method": "vec-768", "query_id": "15-en-exact", "split": "evaluation", "confidence": 0.7585164308547974, "relevant": [16], "returned": [16, 14, 22, 4, 8]}
+{"method": "vec-768", "query_id": "15-en-paraphrase", "split": "evaluation", "confidence": 0.7961396872997284, "relevant": [16], "returned": [16, 14, 19, 24, 18]}
+{"method": "vec-768", "query_id": "15-es-exact", "split": "evaluation", "confidence": 0.7380033135414124, "relevant": [16], "returned": [16, 14, 22, 8, 4]}
+{"method": "vec-768", "query_id": "15-es-paraphrase", "split": "evaluation", "confidence": 0.8425984084606171, "relevant": [16], "returned": [16, 22, 3, 24, 18]}
+{"method": "vec-768", "query_id": "15-pt-BR-exact", "split": "evaluation", "confidence": 0.7333225309848785, "relevant": [16], "returned": [16, 22, 14, 8, 4]}
+{"method": "vec-768", "query_id": "15-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8226742297410965, "relevant": [16], "returned": [16, 22, 3, 24, 18]}
+{"method": "vec-768", "query_id": "16-en-exact", "split": "evaluation", "confidence": 0.8226662129163742, "relevant": [17], "returned": [17, 22, 25, 7, 16]}
+{"method": "vec-768", "query_id": "16-en-paraphrase", "split": "evaluation", "confidence": 0.827434852719307, "relevant": [17], "returned": [17, 13, 21, 8, 10]}
+{"method": "vec-768", "query_id": "16-es-exact", "split": "evaluation", "confidence": 0.8159177899360657, "relevant": [17], "returned": [17, 25, 22, 7, 20]}
+{"method": "vec-768", "query_id": "16-es-paraphrase", "split": "evaluation", "confidence": 0.8416351974010468, "relevant": [17], "returned": [17, 4, 13, 21, 25]}
+{"method": "vec-768", "query_id": "16-pt-BR-exact", "split": "evaluation", "confidence": 0.8107247948646545, "relevant": [17], "returned": [17, 22, 25, 20, 7]}
+{"method": "vec-768", "query_id": "16-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8414696305990219, "relevant": [17], "returned": [17, 13, 25, 4, 21]}
+{"method": "vec-768", "query_id": "17-en-exact", "split": "evaluation", "confidence": 0.7839560955762863, "relevant": [18], "returned": [18, 15, 7, 4, 10]}
+{"method": "vec-768", "query_id": "17-en-paraphrase", "split": "evaluation", "confidence": 0.766328901052475, "relevant": [18], "returned": [18, 24, 2, 16, 3]}
+{"method": "vec-768", "query_id": "17-es-exact", "split": "evaluation", "confidence": 0.756852775812149, "relevant": [18], "returned": [18, 15, 21, 4, 7]}
+{"method": "vec-768", "query_id": "17-es-paraphrase", "split": "evaluation", "confidence": 0.8142948001623154, "relevant": [18], "returned": [18, 24, 2, 12, 16]}
+{"method": "vec-768", "query_id": "17-pt-BR-exact", "split": "evaluation", "confidence": 0.7563673406839371, "relevant": [18], "returned": [18, 15, 4, 21, 12]}
+{"method": "vec-768", "query_id": "17-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8124453872442245, "relevant": [18], "returned": [18, 24, 2, 12, 16]}
+{"method": "vec-768", "query_id": "18-en-exact", "split": "evaluation", "confidence": 0.7715401649475098, "relevant": [19], "returned": [19, 25, 7, 16, 4]}
+{"method": "vec-768", "query_id": "18-en-paraphrase", "split": "evaluation", "confidence": 0.8200627565383911, "relevant": [19], "returned": [19, 2, 24, 25, 23]}
+{"method": "vec-768", "query_id": "18-es-exact", "split": "evaluation", "confidence": 0.7480400800704956, "relevant": [19], "returned": [19, 25, 15, 12, 17]}
+{"method": "vec-768", "query_id": "18-es-paraphrase", "split": "evaluation", "confidence": 0.8161784559488297, "relevant": [19], "returned": [19, 25, 3, 2, 8]}
+{"method": "vec-768", "query_id": "18-pt-BR-exact", "split": "evaluation", "confidence": 0.7417054176330566, "relevant": [19], "returned": [19, 25, 15, 17, 12]}
+{"method": "vec-768", "query_id": "18-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8071652203798294, "relevant": [19], "returned": [19, 2, 25, 3, 8]}
+{"method": "vec-768", "query_id": "19-en-exact", "split": "evaluation", "confidence": 0.763856053352356, "relevant": [20], "returned": [20, 25, 7, 17, 22]}
+{"method": "vec-768", "query_id": "19-en-paraphrase", "split": "evaluation", "confidence": 0.8530905246734619, "relevant": [20], "returned": [20, 9, 18, 24, 12]}
+{"method": "vec-768", "query_id": "19-es-exact", "split": "evaluation", "confidence": 0.7568138539791107, "relevant": [20], "returned": [20, 25, 17, 11, 22]}
+{"method": "vec-768", "query_id": "19-es-paraphrase", "split": "evaluation", "confidence": 0.8429850935935974, "relevant": [20], "returned": [20, 18, 9, 25, 13]}
+{"method": "vec-768", "query_id": "19-pt-BR-exact", "split": "evaluation", "confidence": 0.7508064210414886, "relevant": [20], "returned": [20, 25, 17, 11, 22]}
+{"method": "vec-768", "query_id": "19-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8376978039741516, "relevant": [20], "returned": [20, 9, 18, 12, 25]}
+{"method": "vec-768", "query_id": "20-en-exact", "split": "evaluation", "confidence": 0.7634759694337845, "relevant": [21], "returned": [21, 12, 18, 25, 4]}
+{"method": "vec-768", "query_id": "20-en-paraphrase", "split": "evaluation", "confidence": 0.7933592200279236, "relevant": [21], "returned": [21, 13, 25, 8, 17]}
+{"method": "vec-768", "query_id": "20-es-exact", "split": "evaluation", "confidence": 0.7567811608314514, "relevant": [21], "returned": [21, 25, 12, 4, 18]}
+{"method": "vec-768", "query_id": "20-es-paraphrase", "split": "evaluation", "confidence": 0.8369196504354477, "relevant": [21], "returned": [21, 13, 5, 14, 25]}
+{"method": "vec-768", "query_id": "20-pt-BR-exact", "split": "evaluation", "confidence": 0.7480263710021973, "relevant": [21], "returned": [21, 12, 25, 4, 10]}
+{"method": "vec-768", "query_id": "20-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8486287444829941, "relevant": [21], "returned": [21, 13, 14, 5, 15]}
+{"method": "vec-768", "query_id": "21-en-exact", "split": "evaluation", "confidence": 0.7906748652458191, "relevant": [22], "returned": [22, 16, 7, 25, 17]}
+{"method": "vec-768", "query_id": "21-en-paraphrase", "split": "evaluation", "confidence": 0.8056628704071045, "relevant": [22], "returned": [22, 1, 14, 10, 16]}
+{"method": "vec-768", "query_id": "21-es-exact", "split": "evaluation", "confidence": 0.7828104943037033, "relevant": [22], "returned": [22, 17, 25, 16, 7]}
+{"method": "vec-768", "query_id": "21-es-paraphrase", "split": "evaluation", "confidence": 0.8672894835472107, "relevant": [22], "returned": [22, 10, 1, 16, 14]}
+{"method": "vec-768", "query_id": "21-pt-BR-exact", "split": "evaluation", "confidence": 0.7805061340332031, "relevant": [22], "returned": [22, 17, 25, 16, 7]}
+{"method": "vec-768", "query_id": "21-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8607222735881805, "relevant": [22], "returned": [22, 16, 10, 3, 1]}
+{"method": "vec-768", "query_id": "22-en-exact", "split": "evaluation", "confidence": 0.7956292927265167, "relevant": [23], "returned": [23, 14, 25, 4, 16]}
+{"method": "vec-768", "query_id": "22-en-paraphrase", "split": "evaluation", "confidence": 0.7825352400541306, "relevant": [23], "returned": [23, 3, 2, 14, 11]}
+{"method": "vec-768", "query_id": "22-es-exact", "split": "evaluation", "confidence": 0.7816809117794037, "relevant": [23], "returned": [23, 25, 14, 17, 4]}
+{"method": "vec-768", "query_id": "22-es-paraphrase", "split": "evaluation", "confidence": 0.8655087053775787, "relevant": [23], "returned": [23, 3, 14, 5, 12]}
+{"method": "vec-768", "query_id": "22-pt-BR-exact", "split": "evaluation", "confidence": 0.778301328420639, "relevant": [23], "returned": [23, 14, 25, 17, 4]}
+{"method": "vec-768", "query_id": "22-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8465248793363571, "relevant": [23], "returned": [23, 5, 2, 14, 11]}
+{"method": "vec-768", "query_id": "23-en-exact", "split": "evaluation", "confidence": 0.7625270634889603, "relevant": [24], "returned": [24, 18, 25, 15, 12]}
+{"method": "vec-768", "query_id": "23-en-paraphrase", "split": "evaluation", "confidence": 0.8085524588823318, "relevant": [24], "returned": [24, 3, 18, 8, 10]}
+{"method": "vec-768", "query_id": "23-es-exact", "split": "evaluation", "confidence": 0.7405836284160614, "relevant": [24], "returned": [24, 25, 15, 17, 18]}
+{"method": "vec-768", "query_id": "23-es-paraphrase", "split": "evaluation", "confidence": 0.847805991768837, "relevant": [24], "returned": [24, 3, 8, 18, 19]}
+{"method": "vec-768", "query_id": "23-pt-BR-exact", "split": "evaluation", "confidence": 0.7314737439155579, "relevant": [24], "returned": []}
+{"method": "vec-768", "query_id": "23-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8438981026411057, "relevant": [24], "returned": [24, 3, 19, 8, 16]}
+{"method": "vec-768", "query_id": "24-en-exact", "split": "evaluation", "confidence": 0.7600968182086945, "relevant": [25], "returned": [25, 12, 17, 285, 544]}
+{"method": "vec-768", "query_id": "24-en-paraphrase", "split": "evaluation", "confidence": 0.77852863073349, "relevant": [25], "returned": [25, 12, 24, 15, 4]}
+{"method": "vec-768", "query_id": "24-es-exact", "split": "evaluation", "confidence": 0.7548458129167557, "relevant": [25], "returned": [25, 12, 17, 21, 4]}
+{"method": "vec-768", "query_id": "24-es-paraphrase", "split": "evaluation", "confidence": 0.8071671426296234, "relevant": [25], "returned": [25, 8, 24, 4, 15]}
+{"method": "vec-768", "query_id": "24-pt-BR-exact", "split": "evaluation", "confidence": 0.748776763677597, "relevant": [25], "returned": [25, 12, 17, 21, 4]}
+{"method": "vec-768", "query_id": "24-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8173364549875259, "relevant": [25], "returned": [25, 8, 24, 4, 12]}
+{"method": "vec-768", "query_id": "negative-0-en", "split": "calibration", "confidence": 0.7015780508518219, "relevant": [], "returned": []}
+{"method": "vec-768", "query_id": "negative-0-es", "split": "calibration", "confidence": 0.6653384864330292, "relevant": [], "returned": []}
+{"method": "vec-768", "query_id": "negative-0-pt-BR", "split": "calibration", "confidence": 0.6738393306732178, "relevant": [], "returned": []}
+{"method": "vec-768", "query_id": "negative-1-en", "split": "calibration", "confidence": 0.6990086138248444, "relevant": [], "returned": []}
+{"method": "vec-768", "query_id": "negative-1-es", "split": "calibration", "confidence": 0.6684167683124542, "relevant": [], "returned": []}
+{"method": "vec-768", "query_id": "negative-1-pt-BR", "split": "calibration", "confidence": 0.6708662509918213, "relevant": [], "returned": []}
+{"method": "vec-768", "query_id": "negative-2-en", "split": "calibration", "confidence": 0.723077118396759, "relevant": [], "returned": []}
+{"method": "vec-768", "query_id": "negative-2-es", "split": "calibration", "confidence": 0.6916345655918121, "relevant": [], "returned": []}
+{"method": "vec-768", "query_id": "negative-2-pt-BR", "split": "calibration", "confidence": 0.6877729296684265, "relevant": [], "returned": []}
+{"method": "vec-768", "query_id": "negative-3-en", "split": "calibration", "confidence": 0.7110502123832703, "relevant": [], "returned": []}
+{"method": "vec-768", "query_id": "negative-3-es", "split": "calibration", "confidence": 0.6837487816810608, "relevant": [], "returned": []}
+{"method": "vec-768", "query_id": "negative-3-pt-BR", "split": "calibration", "confidence": 0.6777925789356232, "relevant": [], "returned": []}
+{"method": "vec-768", "query_id": "negative-4-en", "split": "evaluation", "confidence": 0.7541508972644806, "relevant": [], "returned": [1, 25, 16, 20, 22]}
+{"method": "vec-768", "query_id": "negative-4-es", "split": "evaluation", "confidence": 0.719138115644455, "relevant": [], "returned": []}
+{"method": "vec-768", "query_id": "negative-4-pt-BR", "split": "evaluation", "confidence": 0.7097988724708557, "relevant": [], "returned": []}
+{"method": "vec-768", "query_id": "negative-5-en", "split": "evaluation", "confidence": 0.7131648361682892, "relevant": [], "returned": []}
+{"method": "vec-768", "query_id": "negative-5-es", "split": "evaluation", "confidence": 0.6978400945663452, "relevant": [], "returned": []}
+{"method": "vec-768", "query_id": "negative-5-pt-BR", "split": "evaluation", "confidence": 0.6803749799728394, "relevant": [], "returned": []}
+{"method": "vec-768", "query_id": "negative-6-en", "split": "evaluation", "confidence": 0.6996051073074341, "relevant": [], "returned": []}
+{"method": "vec-768", "query_id": "negative-6-es", "split": "evaluation", "confidence": 0.6708228886127472, "relevant": [], "returned": []}
+{"method": "vec-768", "query_id": "negative-6-pt-BR", "split": "evaluation", "confidence": 0.6710214912891388, "relevant": [], "returned": []}
+{"method": "vec-768", "query_id": "negative-7-en", "split": "evaluation", "confidence": 0.7222557961940765, "relevant": [], "returned": []}
+{"method": "vec-768", "query_id": "negative-7-es", "split": "evaluation", "confidence": 0.6587282121181488, "relevant": [], "returned": []}
+{"method": "vec-768", "query_id": "negative-7-pt-BR", "split": "evaluation", "confidence": 0.7004406154155731, "relevant": [], "returned": []}
+{"method": "vec-768", "query_id": "negative-8-en", "split": "evaluation", "confidence": 0.6329358220100403, "relevant": [], "returned": []}
+{"method": "vec-768", "query_id": "negative-8-es", "split": "evaluation", "confidence": 0.594756543636322, "relevant": [], "returned": []}
+{"method": "vec-768", "query_id": "negative-8-pt-BR", "split": "evaluation", "confidence": 0.5844583809375763, "relevant": [], "returned": []}
+{"method": "vec-768", "query_id": "negative-9-en", "split": "evaluation", "confidence": 0.6903912425041199, "relevant": [], "returned": []}
+{"method": "vec-768", "query_id": "negative-9-es", "split": "evaluation", "confidence": 0.6517125964164734, "relevant": [], "returned": []}
+{"method": "vec-768", "query_id": "negative-9-pt-BR", "split": "evaluation", "confidence": 0.6483342945575714, "relevant": [], "returned": []}
+{"method": "hybrid-768", "query_id": "0-en-exact", "split": "calibration", "confidence": 0.799960121512413, "relevant": [1], "returned": [1, 10, 25, 2, 17]}
+{"method": "hybrid-768", "query_id": "0-en-paraphrase", "split": "calibration", "confidence": 0.7402432858943939, "relevant": [1], "returned": [22, 27, 44, 32, 42]}
+{"method": "hybrid-768", "query_id": "0-es-exact", "split": "calibration", "confidence": 0.7831357419490814, "relevant": [1], "returned": [1, 25, 17, 21, 20]}
+{"method": "hybrid-768", "query_id": "0-es-paraphrase", "split": "calibration", "confidence": 0.7325739562511444, "relevant": [1], "returned": [1, 22, 10, 16, 14]}
+{"method": "hybrid-768", "query_id": "0-pt-BR-exact", "split": "calibration", "confidence": 0.7803295701742172, "relevant": [1], "returned": [1, 25, 17, 21, 10]}
+{"method": "hybrid-768", "query_id": "0-pt-BR-paraphrase", "split": "calibration", "confidence": 0.7074365615844727, "relevant": [1], "returned": []}
+{"method": "hybrid-768", "query_id": "1-en-exact", "split": "calibration", "confidence": 0.7658174335956573, "relevant": [2], "returned": [2, 6, 19, 10, 17]}
+{"method": "hybrid-768", "query_id": "1-en-paraphrase", "split": "calibration", "confidence": 0.7695335149765015, "relevant": [2], "returned": [6, 16, 3, 5, 12]}
+{"method": "hybrid-768", "query_id": "1-es-exact", "split": "calibration", "confidence": 0.7568422108888626, "relevant": [2], "returned": [2, 17, 22, 25, 11]}
+{"method": "hybrid-768", "query_id": "1-es-paraphrase", "split": "calibration", "confidence": 0.7694213390350342, "relevant": [2], "returned": [22, 44, 39, 2, 24]}
+{"method": "hybrid-768", "query_id": "1-pt-BR-exact", "split": "calibration", "confidence": 0.7506687641143799, "relevant": [2], "returned": [2, 17, 22, 11, 25]}
+{"method": "hybrid-768", "query_id": "1-pt-BR-paraphrase", "split": "calibration", "confidence": 0.7905987948179245, "relevant": [2], "returned": [2, 24, 19, 3, 16]}
+{"method": "hybrid-768", "query_id": "2-en-exact", "split": "calibration", "confidence": 0.7151201367378235, "relevant": [3], "returned": []}
+{"method": "hybrid-768", "query_id": "2-en-paraphrase", "split": "calibration", "confidence": 0.8087474554777145, "relevant": [3], "returned": [6, 16, 18, 14, 19]}
+{"method": "hybrid-768", "query_id": "2-es-exact", "split": "calibration", "confidence": 0.6878111362457275, "relevant": [3], "returned": []}
+{"method": "hybrid-768", "query_id": "2-es-paraphrase", "split": "calibration", "confidence": 0.826731726527214, "relevant": [3], "returned": [22, 3, 16, 26, 24]}
+{"method": "hybrid-768", "query_id": "2-pt-BR-exact", "split": "calibration", "confidence": 0.684766560792923, "relevant": [3], "returned": []}
+{"method": "hybrid-768", "query_id": "2-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8242314159870148, "relevant": [3], "returned": [3, 16, 18, 11, 24]}
+{"method": "hybrid-768", "query_id": "3-en-exact", "split": "calibration", "confidence": 0.7665607333183289, "relevant": [4], "returned": [4, 10, 2, 16, 18]}
+{"method": "hybrid-768", "query_id": "3-en-paraphrase", "split": "calibration", "confidence": 0.8013463318347931, "relevant": [4], "returned": [4, 24, 12, 2, 14]}
+{"method": "hybrid-768", "query_id": "3-es-exact", "split": "calibration", "confidence": 0.7481133341789246, "relevant": [4], "returned": [4, 10, 14, 25, 16]}
+{"method": "hybrid-768", "query_id": "3-es-paraphrase", "split": "calibration", "confidence": 0.8340218365192413, "relevant": [4], "returned": [4, 25, 24, 15, 19]}
+{"method": "hybrid-768", "query_id": "3-pt-BR-exact", "split": "calibration", "confidence": 0.740762323141098, "relevant": [4], "returned": [4, 10, 14, 25, 16]}
+{"method": "hybrid-768", "query_id": "3-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8503227084875107, "relevant": [4], "returned": [22, 42, 44, 4, 24]}
+{"method": "hybrid-768", "query_id": "4-en-exact", "split": "calibration", "confidence": 0.7567173391580582, "relevant": [5], "returned": [5, 10, 6, 25, 2]}
+{"method": "hybrid-768", "query_id": "4-en-paraphrase", "split": "calibration", "confidence": 0.8250071108341217, "relevant": [5], "returned": [5, 13, 21, 12, 20]}
+{"method": "hybrid-768", "query_id": "4-es-exact", "split": "calibration", "confidence": 0.7395570576190948, "relevant": [5], "returned": [5, 25, 17, 22, 20]}
+{"method": "hybrid-768", "query_id": "4-es-paraphrase", "split": "calibration", "confidence": 0.8285923451185226, "relevant": [5], "returned": [22, 41, 44, 42, 55]}
+{"method": "hybrid-768", "query_id": "4-pt-BR-exact", "split": "calibration", "confidence": 0.7410211861133575, "relevant": [5], "returned": [5, 25, 17, 22, 20]}
+{"method": "hybrid-768", "query_id": "4-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8145615309476852, "relevant": [5], "returned": [22, 42, 55, 56, 5]}
+{"method": "hybrid-768", "query_id": "5-en-exact", "split": "calibration", "confidence": 0.7380644679069519, "relevant": [6], "returned": [6, 19, 10, 2, 4]}
+{"method": "hybrid-768", "query_id": "5-en-paraphrase", "split": "calibration", "confidence": 0.7915560603141785, "relevant": [6], "returned": [6, 14, 12, 16, 3]}
+{"method": "hybrid-768", "query_id": "5-es-exact", "split": "calibration", "confidence": 0.7166611850261688, "relevant": [6], "returned": []}
+{"method": "hybrid-768", "query_id": "5-es-paraphrase", "split": "calibration", "confidence": 0.8357890099287033, "relevant": [6], "returned": [22, 28, 39, 44, 6]}
+{"method": "hybrid-768", "query_id": "5-pt-BR-exact", "split": "calibration", "confidence": 0.7131557464599609, "relevant": [6], "returned": []}
+{"method": "hybrid-768", "query_id": "5-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8373239189386368, "relevant": [6], "returned": [6, 12, 25, 14, 11]}
+{"method": "hybrid-768", "query_id": "6-en-exact", "split": "calibration", "confidence": 0.7844991683959961, "relevant": [7], "returned": [7, 10, 22, 2, 18]}
+{"method": "hybrid-768", "query_id": "6-en-paraphrase", "split": "calibration", "confidence": 0.7976332008838654, "relevant": [7], "returned": [12, 11, 13, 24, 27]}
+{"method": "hybrid-768", "query_id": "6-es-exact", "split": "calibration", "confidence": 0.7771986126899719, "relevant": [7], "returned": [7, 22, 17, 25, 20]}
+{"method": "hybrid-768", "query_id": "6-es-paraphrase", "split": "calibration", "confidence": 0.8544252663850784, "relevant": [7], "returned": [7, 18, 13, 20, 12]}
+{"method": "hybrid-768", "query_id": "6-pt-BR-exact", "split": "calibration", "confidence": 0.7747277766466141, "relevant": [7], "returned": [7, 22, 17, 25, 12]}
+{"method": "hybrid-768", "query_id": "6-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8389817625284195, "relevant": [7], "returned": [7, 12, 20, 18, 11]}
+{"method": "hybrid-768", "query_id": "7-en-exact", "split": "calibration", "confidence": 0.7913515567779541, "relevant": [8], "returned": [8, 10, 2, 6, 4]}
+{"method": "hybrid-768", "query_id": "7-en-paraphrase", "split": "calibration", "confidence": 0.792376846075058, "relevant": [8], "returned": [24, 18, 5, 16, 21]}
+{"method": "hybrid-768", "query_id": "7-es-exact", "split": "calibration", "confidence": 0.7419141829013824, "relevant": [8], "returned": [8, 25, 17, 4, 12]}
+{"method": "hybrid-768", "query_id": "7-es-paraphrase", "split": "calibration", "confidence": 0.8261662125587463, "relevant": [8], "returned": [26, 32, 8, 22, 25]}
+{"method": "hybrid-768", "query_id": "7-pt-BR-exact", "split": "calibration", "confidence": 0.735542893409729, "relevant": [8], "returned": [8, 17, 25, 12, 4]}
+{"method": "hybrid-768", "query_id": "7-pt-BR-paraphrase", "split": "calibration", "confidence": 0.8035564124584198, "relevant": [8], "returned": [8, 22, 25, 26, 24]}
+{"method": "hybrid-768", "query_id": "8-en-exact", "split": "evaluation", "confidence": 0.7458968758583069, "relevant": [9], "returned": [9, 10, 25, 2, 20]}
+{"method": "hybrid-768", "query_id": "8-en-paraphrase", "split": "evaluation", "confidence": 0.8206082135438919, "relevant": [9], "returned": [9, 5, 18, 16, 24]}
+{"method": "hybrid-768", "query_id": "8-es-exact", "split": "evaluation", "confidence": 0.7504364848136902, "relevant": [9], "returned": [9, 25, 20, 17, 21]}
+{"method": "hybrid-768", "query_id": "8-es-paraphrase", "split": "evaluation", "confidence": 0.8105040341615677, "relevant": [9], "returned": [9, 7, 16, 18, 3]}
+{"method": "hybrid-768", "query_id": "8-pt-BR-exact", "split": "evaluation", "confidence": 0.7505206614732742, "relevant": [9], "returned": [9, 25, 17, 20, 21]}
+{"method": "hybrid-768", "query_id": "8-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8138696700334549, "relevant": [9], "returned": [22, 9, 16, 26, 20]}
+{"method": "hybrid-768", "query_id": "9-en-exact", "split": "evaluation", "confidence": 0.7977699488401413, "relevant": [10], "returned": [10, 2, 4, 18, 19]}
+{"method": "hybrid-768", "query_id": "9-en-paraphrase", "split": "evaluation", "confidence": 0.781707763671875, "relevant": [10], "returned": [21, 10, 24, 22, 14]}
+{"method": "hybrid-768", "query_id": "9-es-exact", "split": "evaluation", "confidence": 0.7818203270435333, "relevant": [10], "returned": [10, 4, 25, 14, 7]}
+{"method": "hybrid-768", "query_id": "9-es-paraphrase", "split": "evaluation", "confidence": 0.7989649474620819, "relevant": [10], "returned": [22, 42, 10, 21, 26]}
+{"method": "hybrid-768", "query_id": "9-pt-BR-exact", "split": "evaluation", "confidence": 0.7834868878126144, "relevant": [10], "returned": [10, 4, 25, 14, 12]}
+{"method": "hybrid-768", "query_id": "9-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8127687126398087, "relevant": [10], "returned": [22, 42, 10, 24, 26]}
+{"method": "hybrid-768", "query_id": "10-en-exact", "split": "evaluation", "confidence": 0.7483750879764557, "relevant": [11], "returned": [11, 10, 2, 19, 6]}
+{"method": "hybrid-768", "query_id": "10-en-paraphrase", "split": "evaluation", "confidence": 0.7916039973497391, "relevant": [11], "returned": [11, 8, 4, 25, 23]}
+{"method": "hybrid-768", "query_id": "10-es-exact", "split": "evaluation", "confidence": 0.7465937733650208, "relevant": [11], "returned": [11, 25, 20, 4, 17]}
+{"method": "hybrid-768", "query_id": "10-es-paraphrase", "split": "evaluation", "confidence": 0.8345290571451187, "relevant": [11], "returned": [11, 14, 12, 24, 3]}
+{"method": "hybrid-768", "query_id": "10-pt-BR-exact", "split": "evaluation", "confidence": 0.728879988193512, "relevant": [11], "returned": []}
+{"method": "hybrid-768", "query_id": "10-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8305356055498123, "relevant": [11], "returned": [22, 59, 11, 14, 26]}
+{"method": "hybrid-768", "query_id": "11-en-exact", "split": "evaluation", "confidence": 0.7574888616800308, "relevant": [12], "returned": [12, 10, 18, 2, 271]}
+{"method": "hybrid-768", "query_id": "11-en-paraphrase", "split": "evaluation", "confidence": 0.7984145134687424, "relevant": [12], "returned": [24, 12, 25, 18, 3]}
+{"method": "hybrid-768", "query_id": "11-es-exact", "split": "evaluation", "confidence": 0.758834183216095, "relevant": [12], "returned": [12, 25, 21, 17, 18]}
+{"method": "hybrid-768", "query_id": "11-es-paraphrase", "split": "evaluation", "confidence": 0.8256046026945114, "relevant": [12], "returned": [12, 25, 20, 24, 4]}
+{"method": "hybrid-768", "query_id": "11-pt-BR-exact", "split": "evaluation", "confidence": 0.7586715072393417, "relevant": [12], "returned": [12, 25, 17, 21, 18]}
+{"method": "hybrid-768", "query_id": "11-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8411902189254761, "relevant": [12], "returned": [12, 25, 11, 24, 4]}
+{"method": "hybrid-768", "query_id": "12-en-exact", "split": "evaluation", "confidence": 0.7413501441478729, "relevant": [13], "returned": [13, 2, 7, 10, 17]}
+{"method": "hybrid-768", "query_id": "12-en-paraphrase", "split": "evaluation", "confidence": 0.8447751551866531, "relevant": [13], "returned": [25, 13, 4, 17, 12]}
+{"method": "hybrid-768", "query_id": "12-es-exact", "split": "evaluation", "confidence": 0.7519606649875641, "relevant": [13], "returned": [13, 17, 25, 7, 3]}
+{"method": "hybrid-768", "query_id": "12-es-paraphrase", "split": "evaluation", "confidence": 0.8574102818965912, "relevant": [13], "returned": [13, 21, 15, 4, 17]}
+{"method": "hybrid-768", "query_id": "12-pt-BR-exact", "split": "evaluation", "confidence": 0.7477769255638123, "relevant": [13], "returned": [13, 17, 25, 7, 3]}
+{"method": "hybrid-768", "query_id": "12-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8373999148607254, "relevant": [13], "returned": [13, 15, 21, 4, 17]}
+{"method": "hybrid-768", "query_id": "13-en-exact", "split": "evaluation", "confidence": 0.778752788901329, "relevant": [14], "returned": [14, 10, 16, 2, 23]}
+{"method": "hybrid-768", "query_id": "13-en-paraphrase", "split": "evaluation", "confidence": 0.8408267945051193, "relevant": [14], "returned": [14, 10, 4, 2, 22]}
+{"method": "hybrid-768", "query_id": "13-es-exact", "split": "evaluation", "confidence": 0.7686669677495956, "relevant": [14], "returned": [14, 16, 25, 17, 4]}
+{"method": "hybrid-768", "query_id": "13-es-paraphrase", "split": "evaluation", "confidence": 0.8450084179639816, "relevant": [14], "returned": [14, 10, 21, 7, 11]}
+{"method": "hybrid-768", "query_id": "13-pt-BR-exact", "split": "evaluation", "confidence": 0.7661243081092834, "relevant": [14], "returned": [14, 16, 17, 23, 25]}
+{"method": "hybrid-768", "query_id": "13-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8276003003120422, "relevant": [14], "returned": [3, 14, 4, 21, 11]}
+{"method": "hybrid-768", "query_id": "14-en-exact", "split": "evaluation", "confidence": 0.8004665970802307, "relevant": [15], "returned": [15, 10, 18, 2, 7]}
+{"method": "hybrid-768", "query_id": "14-en-paraphrase", "split": "evaluation", "confidence": 0.8257397264242172, "relevant": [15], "returned": [13, 11, 12, 56, 66]}
+{"method": "hybrid-768", "query_id": "14-es-exact", "split": "evaluation", "confidence": 0.7726304084062576, "relevant": [15], "returned": [15, 21, 25, 12, 17]}
+{"method": "hybrid-768", "query_id": "14-es-paraphrase", "split": "evaluation", "confidence": 0.853754997253418, "relevant": [15], "returned": [15, 18, 13, 2, 25]}
+{"method": "hybrid-768", "query_id": "14-pt-BR-exact", "split": "evaluation", "confidence": 0.7770791798830032, "relevant": [15], "returned": [15, 21, 12, 17, 18]}
+{"method": "hybrid-768", "query_id": "14-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8417477607727051, "relevant": [15], "returned": [15, 18, 2, 3, 13]}
+{"method": "hybrid-768", "query_id": "15-en-exact", "split": "evaluation", "confidence": 0.7585164308547974, "relevant": [16], "returned": [16, 10, 14, 2, 22]}
+{"method": "hybrid-768", "query_id": "15-en-paraphrase", "split": "evaluation", "confidence": 0.7961396872997284, "relevant": [16], "returned": [16, 24, 6, 18, 10]}
+{"method": "hybrid-768", "query_id": "15-es-exact", "split": "evaluation", "confidence": 0.7380033135414124, "relevant": [16], "returned": [16, 14, 22, 8, 4]}
+{"method": "hybrid-768", "query_id": "15-es-paraphrase", "split": "evaluation", "confidence": 0.8425984084606171, "relevant": [16], "returned": [22, 71, 72, 16, 26]}
+{"method": "hybrid-768", "query_id": "15-pt-BR-exact", "split": "evaluation", "confidence": 0.7333225309848785, "relevant": [16], "returned": [16, 22, 14, 8, 4]}
+{"method": "hybrid-768", "query_id": "15-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8226742297410965, "relevant": [16], "returned": [22, 28, 71, 72, 74]}
+{"method": "hybrid-768", "query_id": "16-en-exact", "split": "evaluation", "confidence": 0.8226662129163742, "relevant": [17], "returned": [17, 10, 22, 2, 25]}
+{"method": "hybrid-768", "query_id": "16-en-paraphrase", "split": "evaluation", "confidence": 0.827434852719307, "relevant": [17], "returned": [17, 5, 21, 18, 24]}
+{"method": "hybrid-768", "query_id": "16-es-exact", "split": "evaluation", "confidence": 0.8159177899360657, "relevant": [17], "returned": [17, 25, 22, 7, 20]}
+{"method": "hybrid-768", "query_id": "16-es-paraphrase", "split": "evaluation", "confidence": 0.8416351974010468, "relevant": [17], "returned": [17, 4, 13, 21, 25]}
+{"method": "hybrid-768", "query_id": "16-pt-BR-exact", "split": "evaluation", "confidence": 0.8107247948646545, "relevant": [17], "returned": [17, 22, 25, 20, 7]}
+{"method": "hybrid-768", "query_id": "16-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8414696305990219, "relevant": [17], "returned": [17, 13, 25, 4, 21]}
+{"method": "hybrid-768", "query_id": "17-en-exact", "split": "evaluation", "confidence": 0.7839560955762863, "relevant": [18], "returned": [18, 10, 2, 15, 7]}
+{"method": "hybrid-768", "query_id": "17-en-paraphrase", "split": "evaluation", "confidence": 0.766328901052475, "relevant": [18], "returned": [3, 16, 12, 22, 6]}
+{"method": "hybrid-768", "query_id": "17-es-exact", "split": "evaluation", "confidence": 0.756852775812149, "relevant": [18], "returned": [18, 15, 21, 4, 7]}
+{"method": "hybrid-768", "query_id": "17-es-paraphrase", "split": "evaluation", "confidence": 0.8142948001623154, "relevant": [18], "returned": [18, 24, 2, 12, 16]}
+{"method": "hybrid-768", "query_id": "17-pt-BR-exact", "split": "evaluation", "confidence": 0.7563673406839371, "relevant": [18], "returned": [18, 15, 4, 21, 12]}
+{"method": "hybrid-768", "query_id": "17-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8124453872442245, "relevant": [18], "returned": [18, 24, 2, 12, 16]}
+{"method": "hybrid-768", "query_id": "18-en-exact", "split": "evaluation", "confidence": 0.7715401649475098, "relevant": [19], "returned": [19, 10, 2, 6, 25]}
+{"method": "hybrid-768", "query_id": "18-en-paraphrase", "split": "evaluation", "confidence": 0.8200627565383911, "relevant": [19], "returned": [2, 23, 19, 14, 25]}
+{"method": "hybrid-768", "query_id": "18-es-exact", "split": "evaluation", "confidence": 0.7480400800704956, "relevant": [19], "returned": [19, 25, 15, 12, 17]}
+{"method": "hybrid-768", "query_id": "18-es-paraphrase", "split": "evaluation", "confidence": 0.8161784559488297, "relevant": [19], "returned": [19, 25, 3, 2, 8]}
+{"method": "hybrid-768", "query_id": "18-pt-BR-exact", "split": "evaluation", "confidence": 0.7417054176330566, "relevant": [19], "returned": [19, 25, 15, 17, 12]}
+{"method": "hybrid-768", "query_id": "18-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8071652203798294, "relevant": [19], "returned": [19, 2, 25, 3, 8]}
+{"method": "hybrid-768", "query_id": "19-en-exact", "split": "evaluation", "confidence": 0.763856053352356, "relevant": [20], "returned": [20, 10, 6, 25, 2]}
+{"method": "hybrid-768", "query_id": "19-en-paraphrase", "split": "evaluation", "confidence": 0.8530905246734619, "relevant": [20], "returned": [24, 20, 13, 7, 17]}
+{"method": "hybrid-768", "query_id": "19-es-exact", "split": "evaluation", "confidence": 0.7568138539791107, "relevant": [20], "returned": [20, 25, 17, 11, 22]}
+{"method": "hybrid-768", "query_id": "19-es-paraphrase", "split": "evaluation", "confidence": 0.8429850935935974, "relevant": [20], "returned": [20, 18, 9, 25, 13]}
+{"method": "hybrid-768", "query_id": "19-pt-BR-exact", "split": "evaluation", "confidence": 0.7508064210414886, "relevant": [20], "returned": [20, 25, 17, 11, 22]}
+{"method": "hybrid-768", "query_id": "19-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8376978039741516, "relevant": [20], "returned": [20, 9, 18, 12, 25]}
+{"method": "hybrid-768", "query_id": "20-en-exact", "split": "evaluation", "confidence": 0.7634759694337845, "relevant": [21], "returned": [21, 10, 12, 2, 18]}
+{"method": "hybrid-768", "query_id": "20-en-paraphrase", "split": "evaluation", "confidence": 0.7933592200279236, "relevant": [21], "returned": [13, 22, 44, 21, 1]}
+{"method": "hybrid-768", "query_id": "20-es-exact", "split": "evaluation", "confidence": 0.7567811608314514, "relevant": [21], "returned": [21, 25, 12, 4, 18]}
+{"method": "hybrid-768", "query_id": "20-es-paraphrase", "split": "evaluation", "confidence": 0.8369196504354477, "relevant": [21], "returned": [21, 13, 5, 14, 25]}
+{"method": "hybrid-768", "query_id": "20-pt-BR-exact", "split": "evaluation", "confidence": 0.7480263710021973, "relevant": [21], "returned": [21, 12, 25, 4, 10]}
+{"method": "hybrid-768", "query_id": "20-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8486287444829941, "relevant": [21], "returned": [21, 13, 14, 5, 15]}
+{"method": "hybrid-768", "query_id": "21-en-exact", "split": "evaluation", "confidence": 0.7906748652458191, "relevant": [22], "returned": [22, 10, 16, 2, 7]}
+{"method": "hybrid-768", "query_id": "21-en-paraphrase", "split": "evaluation", "confidence": 0.8056628704071045, "relevant": [22], "returned": [14, 1, 22, 15, 6]}
+{"method": "hybrid-768", "query_id": "21-es-exact", "split": "evaluation", "confidence": 0.7828104943037033, "relevant": [22], "returned": [22, 17, 25, 16, 7]}
+{"method": "hybrid-768", "query_id": "21-es-paraphrase", "split": "evaluation", "confidence": 0.8672894835472107, "relevant": [22], "returned": [22, 10, 1, 16, 14]}
+{"method": "hybrid-768", "query_id": "21-pt-BR-exact", "split": "evaluation", "confidence": 0.7805061340332031, "relevant": [22], "returned": [22, 17, 25, 16, 7]}
+{"method": "hybrid-768", "query_id": "21-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8607222735881805, "relevant": [22], "returned": [22, 16, 10, 3, 1]}
+{"method": "hybrid-768", "query_id": "22-en-exact", "split": "evaluation", "confidence": 0.7956292927265167, "relevant": [23], "returned": [23, 2, 10, 14, 25]}
+{"method": "hybrid-768", "query_id": "22-en-paraphrase", "split": "evaluation", "confidence": 0.7825352400541306, "relevant": [23], "returned": [3, 23, 11, 19, 13]}
+{"method": "hybrid-768", "query_id": "22-es-exact", "split": "evaluation", "confidence": 0.7816809117794037, "relevant": [23], "returned": [23, 25, 14, 17, 4]}
+{"method": "hybrid-768", "query_id": "22-es-paraphrase", "split": "evaluation", "confidence": 0.8655087053775787, "relevant": [23], "returned": [23, 3, 14, 5, 12]}
+{"method": "hybrid-768", "query_id": "22-pt-BR-exact", "split": "evaluation", "confidence": 0.778301328420639, "relevant": [23], "returned": [23, 14, 25, 17, 4]}
+{"method": "hybrid-768", "query_id": "22-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8465248793363571, "relevant": [23], "returned": [22, 23, 5, 26, 2]}
+{"method": "hybrid-768", "query_id": "23-en-exact", "split": "evaluation", "confidence": 0.7625270634889603, "relevant": [24], "returned": [24, 10, 18, 2, 25]}
+{"method": "hybrid-768", "query_id": "23-en-paraphrase", "split": "evaluation", "confidence": 0.8085524588823318, "relevant": [24], "returned": [3, 16, 6, 12, 22]}
+{"method": "hybrid-768", "query_id": "23-es-exact", "split": "evaluation", "confidence": 0.7405836284160614, "relevant": [24], "returned": [24, 25, 15, 17, 18]}
+{"method": "hybrid-768", "query_id": "23-es-paraphrase", "split": "evaluation", "confidence": 0.847805991768837, "relevant": [24], "returned": [24, 3, 8, 18, 19]}
+{"method": "hybrid-768", "query_id": "23-pt-BR-exact", "split": "evaluation", "confidence": 0.7314737439155579, "relevant": [24], "returned": []}
+{"method": "hybrid-768", "query_id": "23-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8438981026411057, "relevant": [24], "returned": [24, 3, 19, 8, 16]}
+{"method": "hybrid-768", "query_id": "24-en-exact", "split": "evaluation", "confidence": 0.7600968182086945, "relevant": [25], "returned": [25, 10, 12, 2, 17]}
+{"method": "hybrid-768", "query_id": "24-en-paraphrase", "split": "evaluation", "confidence": 0.77852863073349, "relevant": [25], "returned": [25, 12, 24, 19, 11]}
+{"method": "hybrid-768", "query_id": "24-es-exact", "split": "evaluation", "confidence": 0.7548458129167557, "relevant": [25], "returned": [25, 12, 17, 21, 4]}
+{"method": "hybrid-768", "query_id": "24-es-paraphrase", "split": "evaluation", "confidence": 0.8071671426296234, "relevant": [25], "returned": [25, 8, 24, 4, 15]}
+{"method": "hybrid-768", "query_id": "24-pt-BR-exact", "split": "evaluation", "confidence": 0.748776763677597, "relevant": [25], "returned": [25, 12, 17, 21, 4]}
+{"method": "hybrid-768", "query_id": "24-pt-BR-paraphrase", "split": "evaluation", "confidence": 0.8173364549875259, "relevant": [25], "returned": [25, 8, 24, 4, 12]}
+{"method": "hybrid-768", "query_id": "negative-0-en", "split": "calibration", "confidence": 0.7015780508518219, "relevant": [], "returned": []}
+{"method": "hybrid-768", "query_id": "negative-0-es", "split": "calibration", "confidence": 0.6653384864330292, "relevant": [], "returned": []}
+{"method": "hybrid-768", "query_id": "negative-0-pt-BR", "split": "calibration", "confidence": 0.6738393306732178, "relevant": [], "returned": []}
+{"method": "hybrid-768", "query_id": "negative-1-en", "split": "calibration", "confidence": 0.6990086138248444, "relevant": [], "returned": []}
+{"method": "hybrid-768", "query_id": "negative-1-es", "split": "calibration", "confidence": 0.6684167683124542, "relevant": [], "returned": []}
+{"method": "hybrid-768", "query_id": "negative-1-pt-BR", "split": "calibration", "confidence": 0.6708662509918213, "relevant": [], "returned": []}
+{"method": "hybrid-768", "query_id": "negative-2-en", "split": "calibration", "confidence": 0.723077118396759, "relevant": [], "returned": []}
+{"method": "hybrid-768", "query_id": "negative-2-es", "split": "calibration", "confidence": 0.6916345655918121, "relevant": [], "returned": []}
+{"method": "hybrid-768", "query_id": "negative-2-pt-BR", "split": "calibration", "confidence": 0.6877729296684265, "relevant": [], "returned": []}
+{"method": "hybrid-768", "query_id": "negative-3-en", "split": "calibration", "confidence": 0.7110502123832703, "relevant": [], "returned": []}
+{"method": "hybrid-768", "query_id": "negative-3-es", "split": "calibration", "confidence": 0.6837487816810608, "relevant": [], "returned": []}
+{"method": "hybrid-768", "query_id": "negative-3-pt-BR", "split": "calibration", "confidence": 0.6777925789356232, "relevant": [], "returned": []}
+{"method": "hybrid-768", "query_id": "negative-4-en", "split": "evaluation", "confidence": 0.7541508972644806, "relevant": [], "returned": [1, 25, 16, 20, 22]}
+{"method": "hybrid-768", "query_id": "negative-4-es", "split": "evaluation", "confidence": 0.719138115644455, "relevant": [], "returned": []}
+{"method": "hybrid-768", "query_id": "negative-4-pt-BR", "split": "evaluation", "confidence": 0.7097988724708557, "relevant": [], "returned": []}
+{"method": "hybrid-768", "query_id": "negative-5-en", "split": "evaluation", "confidence": 0.7131648361682892, "relevant": [], "returned": []}
+{"method": "hybrid-768", "query_id": "negative-5-es", "split": "evaluation", "confidence": 0.6978400945663452, "relevant": [], "returned": []}
+{"method": "hybrid-768", "query_id": "negative-5-pt-BR", "split": "evaluation", "confidence": 0.6803749799728394, "relevant": [], "returned": []}
+{"method": "hybrid-768", "query_id": "negative-6-en", "split": "evaluation", "confidence": 0.6996051073074341, "relevant": [], "returned": []}
+{"method": "hybrid-768", "query_id": "negative-6-es", "split": "evaluation", "confidence": 0.6708228886127472, "relevant": [], "returned": []}
+{"method": "hybrid-768", "query_id": "negative-6-pt-BR", "split": "evaluation", "confidence": 0.6710214912891388, "relevant": [], "returned": []}
+{"method": "hybrid-768", "query_id": "negative-7-en", "split": "evaluation", "confidence": 0.7222557961940765, "relevant": [], "returned": []}
+{"method": "hybrid-768", "query_id": "negative-7-es", "split": "evaluation", "confidence": 0.6587282121181488, "relevant": [], "returned": []}
+{"method": "hybrid-768", "query_id": "negative-7-pt-BR", "split": "evaluation", "confidence": 0.7004406154155731, "relevant": [], "returned": []}
+{"method": "hybrid-768", "query_id": "negative-8-en", "split": "evaluation", "confidence": 0.6329358220100403, "relevant": [], "returned": []}
+{"method": "hybrid-768", "query_id": "negative-8-es", "split": "evaluation", "confidence": 0.594756543636322, "relevant": [], "returned": []}
+{"method": "hybrid-768", "query_id": "negative-8-pt-BR", "split": "evaluation", "confidence": 0.5844583809375763, "relevant": [], "returned": []}
+{"method": "hybrid-768", "query_id": "negative-9-en", "split": "evaluation", "confidence": 0.6903912425041199, "relevant": [], "returned": []}
+{"method": "hybrid-768", "query_id": "negative-9-es", "split": "evaluation", "confidence": 0.6517125964164734, "relevant": [], "returned": []}
+{"method": "hybrid-768", "query_id": "negative-9-pt-BR", "split": "evaluation", "confidence": 0.6483342945575714, "relevant": [], "returned": []}

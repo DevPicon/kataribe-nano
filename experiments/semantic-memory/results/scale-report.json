@@ -1,0 +1,72 @@
+{
+  "scope": "host-only seeded random vectors; no embedding inference or relevance evaluation",
+  "sqlite": "3.53.1",
+  "runs": [
+    {
+      "main_facts": 1000,
+      "dimensions": 256,
+      "insert_ms": 33.305207965895534,
+      "vector_query": {
+        "n": 100,
+        "p50_ms": 0.32699998700991273,
+        "p95_ms": 0.4513337276875973
+      },
+      "database_bytes": 1363968
+    },
+    {
+      "main_facts": 1000,
+      "dimensions": 768,
+      "insert_ms": 99.369041970931,
+      "vector_query": {
+        "n": 100,
+        "p50_ms": 1.5101670287549496,
+        "p95_ms": 1.7521579226013273
+      },
+      "database_bytes": 3461120
+    },
+    {
+      "main_facts": 10000,
+      "dimensions": 256,
+      "insert_ms": 396.5639580274001,
+      "vector_query": {
+        "n": 100,
+        "p50_ms": 4.370125476270914,
+        "p95_ms": 5.445722921285777
+      },
+      "database_bytes": 12955648
+    },
+    {
+      "main_facts": 10000,
+      "dimensions": 768,
+      "insert_ms": 1317.3977909609675,
+      "vector_query": {
+        "n": 100,
+        "p50_ms": 13.871375063899904,
+        "p95_ms": 19.677416351623833
+      },
+      "database_bytes": 33951744
+    },
+    {
+      "main_facts": 50000,
+      "dimensions": 256,
+      "insert_ms": 2100.4220419563353,
+      "vector_query": {
+        "n": 100,
+        "p50_ms": 22.510228503961116,
+        "p95_ms": 26.333358354168013
+      },
+      "database_bytes": 63807488
+    },
+    {
+      "main_facts": 50000,
+      "dimensions": 768,
+      "insert_ms": 5527.730542002246,
+      "vector_query": {
+        "n": 100,
+        "p50_ms": 68.28972900984809,
+        "p95_ms": 85.32713327440433
+      },
+      "database_bytes": 166699008
+    }
+  ]
+}

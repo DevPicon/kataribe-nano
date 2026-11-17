@@ -5175,3 +5175,14 @@ A task is not complete until all of the following are true:
 - Task state is updated.
 - Commit hash is recorded.
 - Changes are committed using Conventional Commits.
+
+
+### Experiment E-MEM-01 — Semantic memory candidate evaluation (2026-11-17)
+
+User-authorized isolated experiment on `codex/semantic-memory-experiment`, against baseline `cc4ee81`.
+Stories, scope and test cases were defined in [SPEC](../../experiments/semantic-memory/SPEC.md) before implementation.
+The [harness and reproduction guide](../../experiments/semantic-memory/README.md) compare the Kotlin-compatible hash baseline, FTS5, real EmbeddingGemma 2 text embeddings and sqlite-vec exact/hybrid retrieval.
+
+**Host experiment implemented and measured:** synthetic multilingual quality, 1k/10k/50k vector load, transaction/deletion/profile tests, 100 abrupt process exits and backups, C-core host execution and iOS device/simulator compilation/linking. See [results and remaining gates](../../experiments/semantic-memory/RESULTS.md).
+
+**Not a gameplay integration or Task 051 closure.** No app source, native runtime pin or Gradle dependency changed. Physical Android/iOS validation, Android extension packaging/16KB checks, KMP-driver registration, real extraction quality, memory scheduling and migration remain open. Current app Android assembleDebug passes; host quality success is not production readiness.

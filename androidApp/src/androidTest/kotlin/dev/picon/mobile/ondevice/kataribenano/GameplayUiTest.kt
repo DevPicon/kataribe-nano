@@ -8,6 +8,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -19,8 +22,10 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInputSelection
@@ -28,6 +33,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.test.espresso.Espresso
 import dev.picon.mobile.ondevice.kataribenano.app.navigation.AppScreen
 import dev.picon.mobile.ondevice.kataribenano.app.navigation.KataribeNanoNavigationState
 import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterClass
@@ -44,6 +50,8 @@ import dev.picon.mobile.ondevice.kataribenano.ui.model.ModelSetupUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.model.StoryUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.screens.KataribeNanoAppRoot
 import dev.picon.mobile.ondevice.kataribenano.ui.theme.ArcaneConsoleTheme
+import dev.picon.mobile.ondevice.kataribenano.ui.window.FoldOrientation
+import dev.picon.mobile.ondevice.kataribenano.ui.window.WindowFold
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -60,6 +68,8 @@ class GameplayUiTest {
     private var height by mutableStateOf(840)
     private var scale by mutableStateOf(1f)
     private var submitted = 0
+    private var fold by mutableStateOf<WindowFold?>(null)
+    private var viewportInWindow = Rect.Zero
 
     @Test
     fun handsetKeepsNarrativeAndInputVisibleAndDetailsAccessible() {
@@ -163,11 +173,149 @@ class GameplayUiTest {
         assertTrue("Narrative viewport must remain useful at 200% text", viewport.height >= 100f)
     }
 
+    @Test
+    fun bookKeepsHeaderStoryAndDraftOnTheCorrectSideOfAnOffCentreHinge() {
+        width = 960
+        compose.setContent { Screen() }
+        compose.onNodeWithTag("gameplay-action-input").performTextReplacement("Wait beside the sigils")
+        compose.onNodeWithTag("gameplay-action-input").performTextInputSelection(TextRange(5))
+        compose.runOnIdle { fold = verticalFold() }
+        compose.onNodeWithTag("gameplay-fold-book").assertIsDisplayed()
+        for (tag in listOf("gameplay-header", "gameplay-narrative", "gameplay-action-input", "gameplay-send")) {
+            assertAvoidsFold(tag)
+        }
+        compose.onNodeWithTag("gameplay-action-input").assertTextContains("Wait beside the sigils")
+        compose.runOnIdle { fold = horizontalFold() }
+        compose.onNodeWithTag("gameplay-fold-tabletop").assertIsDisplayed()
+        assertAvoidsFold("gameplay-narrative")
+        assertAvoidsFold("gameplay-action-input")
+        compose.runOnIdle { state = state.copy(isGeneratingNarration = true) }
+        compose.onNodeWithTag("gameplay-action-input").assertIsNotEnabled()
+        compose.onNodeWithTag("gameplay-action-type").assertIsNotEnabled()
+        compose.onNodeWithTag("gameplay-send").assertIsNotEnabled()
+        compose.runOnIdle {
+            state =
+                state.copy(
+                    isGeneratingNarration = false,
+                    storyLog =
+                        state.storyLog +
+                            StoryEntry(
+                                id = "after-fold",
+                                type = StoryEntryType.NARRATION,
+                                text = "New narration after folding.",
+                            ),
+                )
+        }
+        compose.onNodeWithText("New narration after folding.").assertIsDisplayed()
+        compose.runOnIdle { fold = null }
+        compose.onNodeWithTag("gameplay-action-input").assertIsEnabled()
+        compose.onNodeWithTag("gameplay-action-input").assert(
+            SemanticsMatcher.expectValue(SemanticsProperties.TextSelectionRange, TextRange(5)),
+        )
+        compose.runOnIdle { assertEquals(0, submitted) }
+    }
+
+    @Test
+    fun tabletopPlacesReadingAboveAndControlsBelowTheFold() {
+        width = 960
+        height = 1000
+        compose.setContent { Screen() }
+        compose.runOnIdle { fold = horizontalFold() }
+        compose.onNodeWithTag("gameplay-fold-tabletop").assertIsDisplayed()
+        val crease = fold!!.boundsInWindow
+        assertTrue(
+            compose
+                .onNodeWithTag("gameplay-narrative")
+                .fetchSemanticsNode()
+                .boundsInWindow.bottom < crease.top,
+        )
+        assertTrue(
+            compose
+                .onNodeWithTag("gameplay-action-input")
+                .fetchSemanticsNode()
+                .boundsInWindow.top > crease.bottom,
+        )
+        assertAvoidsFold("gameplay-header")
+        assertAvoidsFold("gameplay-send")
+    }
+
+    @Test
+    fun largeTextUsesOneSafeRegionRatherThanCombiningSpaceAcrossTheHinge() {
+        width = 960
+        scale = 2f
+        state = state.copy(actionInput = "Read the inscriptions")
+        compose.setContent { Screen() }
+        compose.runOnIdle { fold = verticalFold() }
+        compose.onNodeWithTag("gameplay-fold-single_region").assertIsDisplayed()
+        compose.onNodeWithTag("gameplay-fold-secondary").assertDoesNotExist()
+        assertAvoidsFold("gameplay-header")
+        assertAvoidsFold("gameplay-action-input")
+        compose.onNodeWithTag("gameplay-send").assertIsDisplayed()
+    }
+
+    @Test
+    fun foldedMenusAndDetailsStayInTheReadingOrComposerRegion() {
+        width = 960
+        compose.setContent { Screen() }
+        compose.onNodeWithTag("gameplay-action-input").performTextReplacement("Inspect the gate")
+        compose.runOnIdle { fold = verticalFold() }
+        compose.onNodeWithTag("gameplay-action-type").performSemanticsAction(SemanticsActions.OnClick) { it() }
+        compose.onNodeWithText("Inspect").performScrollTo().assertIsDisplayed()
+        assertAvoidsFold("gameplay-inline-action-menu")
+        compose.onNodeWithText("Inspect").performSemanticsAction(SemanticsActions.OnClick) { it() }
+        compose.onNodeWithText("Details").performSemanticsAction(SemanticsActions.OnClick) { it() }
+        compose.onNodeWithTag("gameplay-tool-panel").assertIsDisplayed()
+        assertAvoidsFold("gameplay-tool-panel")
+        compose.runOnIdle { fold = horizontalFold() }
+        assertAvoidsFold("gameplay-tool-panel")
+        Espresso.pressBack()
+        compose.onNodeWithTag("gameplay-tool-panel").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Tools").performSemanticsAction(SemanticsActions.OnClick) { it() }
+        compose.onNodeWithText("PROMPT").performScrollTo().assertIsDisplayed()
+        assertAvoidsFold("gameplay-inline-tools-menu")
+        Espresso.pressBack()
+        compose.onNodeWithTag("gameplay-inline-tools-menu").assertDoesNotExist()
+        compose.onNodeWithTag("gameplay-action-input").assertTextContains("Inspect the gate")
+    }
+
+    private fun verticalFold(): WindowFold =
+        WindowFold(
+            Rect(viewportInWindow.left + 380f, 0f, viewportInWindow.left + 404f, 10000f),
+            FoldOrientation.VERTICAL,
+        )
+
+    private fun horizontalFold(): WindowFold =
+        WindowFold(
+            Rect(0f, viewportInWindow.top + 450f, 10000f, viewportInWindow.top + 474f),
+            FoldOrientation.HORIZONTAL,
+        )
+
+    private fun assertAvoidsFold(tag: String) {
+        val bounds = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInWindow
+        val cut = fold!!.boundsInWindow
+        val safe =
+            if (fold!!.orientation ==
+                FoldOrientation.VERTICAL
+            ) {
+                bounds.right <= cut.left || bounds.left >= cut.right
+            } else {
+                bounds.bottom <= cut.top || bounds.top >= cut.bottom
+            }
+        assertTrue("$tag overlaps fold: $bounds vs $cut", safe)
+    }
+
     @Composable
     private fun Screen() {
         CompositionLocalProvider(LocalDensity provides Density(1f, scale)) {
             ArcaneConsoleTheme {
-                Box(modifier = Modifier.requiredSize(width.dp, height.dp)) {
+                Box(
+                    modifier =
+                        Modifier.requiredSize(width.dp, height.dp).onGloballyPositioned {
+                            val origin = it.positionInWindow()
+                            viewportInWindow =
+                                Rect(origin.x, origin.y, origin.x + it.size.width, origin.y + it.size.height)
+                        },
+                ) {
                     KataribeNanoAppRoot(
                         navigationState =
                             KataribeNanoNavigationState(
@@ -178,6 +326,7 @@ class GameplayUiTest {
                         modelSetupState = ModelSetupUiState(),
                         characterCreationState = CharacterCreationUiState(),
                         storyState = state,
+                        windowFold = fold,
                         languageState = AppLanguageState(AppLanguageSelection.ENGLISH, AppLanguage.ENGLISH),
                         currentCharacter =
                             PlayerCharacter.create(

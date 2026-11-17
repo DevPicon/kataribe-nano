@@ -24,6 +24,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
+import dev.picon.mobile.ondevice.kataribenano.ui.window.WindowFold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -92,6 +93,7 @@ fun KataribeNanoAppRoot(
     onLanguageSelectionChange: (AppLanguageSelection) -> Unit,
     lastRetrievalDebug: List<RetrievalExplanation> = emptyList(),
     modifier: Modifier = Modifier,
+    windowFold: WindowFold? = null,
 ) {
     val strings = AppStrings.forLanguage(languageState.effectiveLanguage)
     val mainMenuState =
@@ -138,6 +140,7 @@ fun KataribeNanoAppRoot(
                     currentCharacter = currentCharacter,
                     strings = strings,
                     lastRetrievalDebug = lastRetrievalDebug,
+                    windowFold = windowFold,
                     language = languageState.effectiveLanguage,
                     actions =
                         StoryGameplayActions(

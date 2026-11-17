@@ -10,12 +10,14 @@ import dev.picon.mobile.ondevice.kataribenano.narration.engine.FakeLocalNarrator
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.LocalNarrator
 import dev.picon.mobile.ondevice.kataribenano.ui.screens.KataribeNanoAppRoot
 import dev.picon.mobile.ondevice.kataribenano.ui.theme.ArcaneConsoleTheme
+import dev.picon.mobile.ondevice.kataribenano.ui.window.WindowFold
 
 @Composable
 @Preview
 fun App(
     localNarrator: LocalNarrator = FakeLocalNarrator(),
     modelManager: LocalModelManager? = null,
+    windowFold: WindowFold? = null,
 ) {
     ArcaneConsoleTheme {
         val viewModel = viewModel { KataribeNanoAppViewModel(localNarrator, modelManager) }
@@ -52,6 +54,7 @@ fun App(
             onSubmitAction = viewModel::onSubmitAction,
             onLanguageSelectionChange = viewModel::setLanguageSelection,
             lastRetrievalDebug = lastRetrievalDebug,
+            windowFold = windowFold,
         )
     }
 }

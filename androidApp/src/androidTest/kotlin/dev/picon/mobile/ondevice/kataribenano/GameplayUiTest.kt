@@ -21,6 +21,7 @@ import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTextReplacement
@@ -36,6 +37,8 @@ import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.ModelReadinessSta
 import dev.picon.mobile.ondevice.kataribenano.settings.AppLanguage
 import dev.picon.mobile.ondevice.kataribenano.settings.AppLanguageSelection
 import dev.picon.mobile.ondevice.kataribenano.settings.AppLanguageState
+import dev.picon.mobile.ondevice.kataribenano.story.model.StoryEntry
+import dev.picon.mobile.ondevice.kataribenano.story.model.StoryEntryType
 import dev.picon.mobile.ondevice.kataribenano.ui.model.CharacterCreationUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.model.ModelSetupUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.model.StoryUiState
@@ -95,6 +98,32 @@ class GameplayUiTest {
             SemanticsMatcher.expectValue(SemanticsProperties.TextSelectionRange, TextRange(5)),
         )
         compose.runOnIdle { assertEquals(0, submitted) }
+    }
+
+    @Test
+    fun returningFromAWindowThatFitsTheLogRetainsTheReadingEntry() {
+        val entries =
+            List(8) { index ->
+                StoryEntry(
+                    id = "reading-$index",
+                    type = StoryEntryType.NARRATION,
+                    text = "Entry $index: " + "The custodian waits beside the old obsidian gate. ".repeat(8),
+                )
+            }
+        state = state.copy(storyLog = entries)
+        compose.setContent { Screen() }
+        compose.onNodeWithTag("gameplay-narrative").performScrollToIndex(7)
+        compose.onNodeWithText(entries.last().text).assertIsDisplayed()
+        compose.runOnIdle {
+            width = 960
+            height = 1600
+        }
+        compose.onNodeWithTag("gameplay-supporting-pane").assertIsDisplayed()
+        compose.runOnIdle {
+            width = 411
+            height = 840
+        }
+        compose.onNodeWithText(entries.last().text).assertIsDisplayed()
     }
 
     @Test

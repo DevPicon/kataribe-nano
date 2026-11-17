@@ -137,14 +137,18 @@ internal fun StoryGameplayScreen(
     val narrativeContent =
         remember {
             movableContentOf {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.fillMaxSize().testTag("gameplay-narrative"),
-                    contentPadding = PaddingValues(vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    itemsIndexed(latestState.storyLog, key = { index, entry -> "$index:${entry.id}" }) { _, entry ->
-                        StoryLogEntry(entry = entry, modifier = Modifier.fillMaxWidth())
+                BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                    // Keep an entry anchored near the top even when a larger window could fit the whole log.
+                    // Without trailing room, LazyColumn clamps to item zero and loses the phone reading position.
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxSize().testTag("gameplay-narrative"),
+                        contentPadding = PaddingValues(top = 12.dp, bottom = (maxHeight - 48.dp).coerceAtLeast(12.dp)),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        itemsIndexed(latestState.storyLog, key = { index, entry -> "$index:${entry.id}" }) { _, entry ->
+                            StoryLogEntry(entry = entry, modifier = Modifier.fillMaxWidth())
+                        }
                     }
                 }
             }

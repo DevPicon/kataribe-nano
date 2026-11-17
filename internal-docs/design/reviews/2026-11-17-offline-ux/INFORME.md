@@ -165,9 +165,84 @@ Son un backlog de UX, **no cambios de aplicación autorizados por este informe**
 | HU-UX-09 | Como usuario de TalkBack quiero reconocer selección y estados. | Grupo/clase/acción seleccionada anunciados; progreso y errores oportunos; no robo de foco por narración. |
 | HU-UX-10 | Como viajero quiero proteger mi partida y mi modelo descargado. | Guardado verificable; borrado diferenciado/confirmado; exportar/restaurar offline; política de backups clara. |
 
+## Propuesta adaptativa: handset, plegables y tablets
+
+**Añadido a partir del boceto del usuario.** Esta propuesta amplía UX-01 y UX-24. Describe una dirección de diseño; los layouts plegables/tablet todavía no se han implementado ni probado en esta auditoría.
+
+![Boceto del usuario: relato a la izquierda; personaje, dados y minimapa a la derecha](references/user-adaptive-layout-sketch.jpg)
+
+La imagen es una referencia de diseño aportada por el usuario, no una captura de la aplicación. Su distribución separa el relato y la entrada de acciones de la información de apoyo. Puede aplicarse a una ventana amplia de tablet o plegable, con adaptación a las zonas útiles de cada dispositivo.
+
+### Distribución candidata
+
+```text
+┌───────────────────────────┬─────────────────────┐
+│ Escena y objetivo actual  │ Personaje resumido  │
+│                           ├─────────────────────┤
+│ Relato e historial        │ Última tirada       │
+│                           │ y sus consecuencias │
+│                           ├─────────────────────┤
+│                           │ Ruta descubierta    │
+│                           │ ○──○──●             │
+├───────────────────────────┤                     │
+│ Tu acción          Enviar │                     │
+└───────────────────────────┴─────────────────────┘
+```
+
+El relato es el contenido principal. Cuando no haya una bisagra que determine la división, conviene darle más ancho que al panel auxiliar y limitar la longitud de línea para una lectura cómoda. Las proporciones se validarán con contenido real; no se fija un reparto universal 50/50 o 60/40.
+
+El panel auxiliar contiene una ficha resumida, el resultado de la última tirada y la ruta conocida. La ficha completa y el cálculo de dados se expanden bajo demanda. Si la altura no permite mostrar las tres secciones cómodamente, se alternan mediante accesos Ficha/Dados/Ruta. El mapa no debe reservar espacio vacío ni desplazar la lectura cuando todavía no exista información útil.
+
+### Comportamiento por espacio y postura
+
+| Situación | Distribución propuesta | Comportamiento que debe preservarse |
+| --- | --- | --- |
+| Handset o plegable cerrado | Relato y compositor compacto; información de apoyo en vistas secundarias. | Leer, escribir y volver al relato sin perder contexto ni borrador. |
+| Plegable abierto en postura de libro | Relato a un lado, apoyo al otro; división compatible con la bisagra o separación real. | Ninguna línea, botón o ruta interactiva queda atravesada por una zona no utilizable. |
+| Tablet o ventana amplia sin bisagra | Mismos dos paneles; proporciones y ancho de prosa ajustados al espacio. | Evitar estirar el texto a todo el ancho o duplicar controles para llenar la pantalla. |
+| Plegado tipo portátil, con separación horizontal | Explorar relato en la parte superior y acciones/apoyo en la inferior, si ambas zonas son utilizables. | La postura y el teclado determinan cuánto apoyo cabe; no se imponen tres bloques verticales. |
+| Ventana pequeña, multitarea o altura compacta | Reducir o esconder apoyo; escoger la distribución que conserve lectura y envío. | Una tablet en pantalla dividida puede necesitar la vista handset. Un teléfono horizontal no obliga a mostrar dos paneles. |
+| Teclado abierto o texto ampliado | Recalcular el espacio útil y compactar información secundaria. | Mantener una zona de lectura utilizable y controles alcanzables, sin reducir la escala elegida por el usuario. |
+
+La selección del layout se basa en **ancho y altura disponibles, insets, postura y zonas de separación**, además de la orientación. El nombre comercial o la categoría «tablet» no bastan. Se diseñan dos áreas dentro de la ventana de la app; no se presupone que pantalla exterior e interior puedan usarse simultáneamente.
+
+La relación entre relato e información contextual corresponde al patrón de panel de apoyo documentado para pantallas adaptativas. Compose Multiplatform permite compartir adaptación por tamaño de ventana; el acceso a postura/bisagra y su integración efectiva deben verificarse por plataforma antes de elegir APIs o dependencias. [Layouts canónicos de Android](https://developer.android.com/develop/adaptive-apps/guides/canonical-layouts), [layouts adaptativos de Compose Multiplatform](https://kotlinlang.org/docs/multiplatform/compose-adaptive-layouts.html).
+
+### Continuidad y ejecución local
+
+Plegar, desplegar, rotar, abrir el teclado o redimensionar la ventana solo cambia la presentación. Debe conservar:
+
+- Borrador y selección del texto, foco y panel auxiliar seleccionado.
+- Posición de lectura y anclaje al pasaje actual.
+- Partida, objetivo de la acción, tirada ya resuelta y narración pendiente.
+- Una única sesión de juego y un único propietario del runtime: mostrar dos paneles no crea dos modelos ni dos generaciones.
+
+La política de continuidad debe evitar recargar el modelo o repetir el turno por un cambio de distribución. Cualquier suspensión impuesta por el sistema se trata mediante el contrato de recuperación, sin asumir que la postura garantiza mantener el proceso vivo.
+
+### Ruta o minimapa
+
+El dibujo de nodos puede representar una **ruta de escenas descubiertas**. Cada nodo necesita una identidad persistente y un estado verificable: actual, visitado y conexiones conocidas. Las zonas no descubiertas no deben revelar secretos por el simple hecho de abrir el panel.
+
+No se presupone que hoy exista un grafo navegable de campaña. Hay que definir qué datos produce el motor, cómo se guardan y qué significa tocar un nodo. Consultar una escena conocida y desplazarse hasta ella son acciones diferentes; el mapa no autoriza un viaje que las reglas no soporten. La narración generada no establece por sí sola conexiones, coordenadas ni estados de visita.
+
+### Entregas y nuevas historias propuestas
+
+**Entrega 1 — Adaptar componentes existentes.** Redistribuir relato, compositor, ficha y dados; ofrecer apoyo secundario en handset y panel lateral cuando quepa. Resolver los fallos de lectura ya observados sin hacer depender la mejora de un mapa nuevo.
+
+**Entrega 2 — Incorporar la ruta.** Definir primero el modelo de escenas/conexiones, su persistencia, descubrimiento e interacción. Añadir el minimapa cuando pueda mostrar estado real y tenga una función de juego clara.
+
+| Historia | Definición y alcance | Casos de aceptación |
+| --- | --- | --- |
+| HU-UX-11 | Como jugador quiero una distribución que aproveche el espacio disponible para leer y consultar información de apoyo. Incluye handset, ventana amplia y multitarea. | Un panel en espacio compacto; dos cuando caben; misma partida y contenido; Ficha/Dados accesibles en ambos modos; texto real y localizaciones largas sin recortes. |
+| HU-UX-12 | Como viajero quiero plegar, rotar o cambiar de ventana sin perder lo que estaba haciendo. Incluye teclado, foco, lectura y generación en curso. | Cambiar de postura durante edición y generación; conservar borrador/cursor; no repetir tirada ni generación; bisagra libre; texto al 200% y altura compacta utilizables. |
+| HU-UX-13 | Como jugador quiero consultar mi ruta descubierta para orientarme sin recibir información que mi personaje desconoce. Incluye datos persistentes de escenas y conexiones conocidas. | Escena actual identificable; visitas conservadas tras reiniciar offline; nodos táctiles/accesibles; secretos ocultos; tocar un nodo cumple la función definida y no altera el mundo sin resolución del motor. |
+
+Estas historias amplían el backlog de diseño del informe; no representan implementación realizada. La validación necesita un emulador plegable, una tablet, pruebas de redimensionamiento y dispositivos físicos de las plataformas soportadas. Los resultados handset de esta auditoría no certifican esos formatos.
+
+
 ## Orden recomendado de trabajo
 
-1. **Fiabilidad de interacción:** UX-01, 02, 03 y 06. Son correcciones del ciclo que más afectan leer, escribir y entender lo que ocurrió. Validarlas con narrador controlado y con modelo real.
+1. **Fiabilidad de interacción:** UX-01, 02, 03 y 06. La propuesta adaptativa anterior amplía UX-01; su primera entrega reorganiza lo existente y deja la ruta para una entrega separada. Son correcciones del ciclo que más afectan leer, escribir y entender lo que ocurrió. Validarlas con narrador controlado y con modelo real.
 2. **Viaje y continuidad:** UX-04, 05, 07, 17, 18 y 22. Preparar antes de salir, continuar sin comprender el runtime y conservar progreso.
 3. **Comprensión y accesibilidad:** UX-08 a 16. Localización, anclaje de lectura, estados, personaje, controles y navegación de sistema.
 4. **Profundidad de experiencia:** UX-19 a 24. Probar objetivos, sugerencias, diario y preferencias con jugadores; mantener las herramientas de desarrollo disponibles en segundo plano.

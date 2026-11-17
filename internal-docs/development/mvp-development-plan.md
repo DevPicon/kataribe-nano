@@ -5207,3 +5207,11 @@ Native Android fold collection, common geometry and book/tabletop layouts, safe 
 Preparation/Settings, minimap and game/model changes are out of scope. Task 051 remains open.
 Status: complete within UI-02 scope. Android/iOS shared compilation, 444 host tests, 15 Android tests and Kotlin quality passed; native Pixel Fold/Tablet emulator validation recorded.
 See [results, captures and remaining limits](increments/ui-02-validation.md).
+
+
+### UI increment 3 — Narration wait and independent draft (2026-11-17)
+
+User-authorized follow-up to UI-02. [Stories, scope and acceptance](increments/ui-03-narration-wait.md) recorded before application code.
+Freeze action/outcome once, allow a separate next draft, show elapsed wait, retry narration/save without duplicate dice or history.
+No native cancellation, process-death queue, model upgrade, minimap or Task 051 closure.
+Status: in progress; state/concurrency/UI checks and offline smoke required before closure.

@@ -58,21 +58,27 @@ fun StoryLog(
 }
 
 @Composable
-private fun StoryLogEntry(entry: StoryEntry) {
-    val accentColor = when (entry.type) {
-        StoryEntryType.NARRATION -> MaterialTheme.colorScheme.onSurface
-        StoryEntryType.PLAYER_ACTION -> MaterialTheme.colorScheme.secondary
-        StoryEntryType.SYSTEM_PROMPT -> MaterialTheme.colorScheme.onSurfaceVariant
-        StoryEntryType.DICE_RESULT -> MaterialTheme.colorScheme.primaryContainer
-    }
-    val prefix = when (entry.type) {
-        StoryEntryType.NARRATION -> "[NARRATION]"
-        StoryEntryType.PLAYER_ACTION -> "[ACTION]"
-        StoryEntryType.SYSTEM_PROMPT -> "[SYSTEM]"
-        StoryEntryType.DICE_RESULT -> "[ROLL]"
-    }
+internal fun StoryLogEntry(
+    entry: StoryEntry,
+    modifier: Modifier = Modifier,
+) {
+    val accentColor =
+        when (entry.type) {
+            StoryEntryType.NARRATION -> MaterialTheme.colorScheme.onSurface
+            StoryEntryType.PLAYER_ACTION -> MaterialTheme.colorScheme.secondary
+            StoryEntryType.SYSTEM_PROMPT -> MaterialTheme.colorScheme.onSurfaceVariant
+            StoryEntryType.DICE_RESULT -> MaterialTheme.colorScheme.primaryContainer
+        }
+    val prefix =
+        when (entry.type) {
+            StoryEntryType.NARRATION -> "[NARRATION]"
+            StoryEntryType.PLAYER_ACTION -> "[ACTION]"
+            StoryEntryType.SYSTEM_PROMPT -> "[SYSTEM]"
+            StoryEntryType.DICE_RESULT -> "[ROLL]"
+        }
 
     Column(
+        modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.xSmall),
     ) {
         Text(
@@ -95,29 +101,31 @@ private fun StoryLogEntry(entry: StoryEntry) {
     }
 }
 
-private val previewEntries = listOf(
-    StoryEntry(
-        id = "1",
-        type = StoryEntryType.NARRATION,
-        text = "The iron door looms before you, its ancient lock caked with rust.",
-    ),
-    StoryEntry(
-        id = "2",
-        type = StoryEntryType.PLAYER_ACTION,
-        text = "I attempt to pick the lock using my thieves' tools.",
-        action = PlayerAction(rawInput = "Pick the lock"),
-    ),
-    StoryEntry(
-        id = "3",
-        type = StoryEntryType.DICE_RESULT,
-        text = "Dexterity check rolled.",
-        diceResolution = DiceRollResult(
-            roll = DiceRoll(diceCount = 1, sides = 20, modifier = 3),
-            dice = listOf(DieRoll(20, 11)),
-            total = 14,
+private val previewEntries =
+    listOf(
+        StoryEntry(
+            id = "1",
+            type = StoryEntryType.NARRATION,
+            text = "The iron door looms before you, its ancient lock caked with rust.",
         ),
-    ),
-)
+        StoryEntry(
+            id = "2",
+            type = StoryEntryType.PLAYER_ACTION,
+            text = "I attempt to pick the lock using my thieves' tools.",
+            action = PlayerAction(rawInput = "Pick the lock"),
+        ),
+        StoryEntry(
+            id = "3",
+            type = StoryEntryType.DICE_RESULT,
+            text = "Dexterity check rolled.",
+            diceResolution =
+                DiceRollResult(
+                    roll = DiceRoll(diceCount = 1, sides = 20, modifier = 3),
+                    dice = listOf(DieRoll(20, 11)),
+                    total = 14,
+                ),
+        ),
+    )
 
 @Preview
 @Composable

@@ -3,21 +3,19 @@ package dev.picon.mobile.ondevice.kataribenano.ui.screens
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
@@ -33,42 +31,36 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
-import dev.picon.mobile.ondevice.kataribenano.DebugBuild
+import androidx.compose.ui.unit.dp
 import dev.picon.mobile.ondevice.kataribenano.app.navigation.AppScreen
 import dev.picon.mobile.ondevice.kataribenano.app.navigation.KataribeNanoNavigationState
 import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterClass
 import dev.picon.mobile.ondevice.kataribenano.character.model.PlayerCharacter
+import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievalExplanation
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.ModelReadinessState
+import dev.picon.mobile.ondevice.kataribenano.settings.AppLanguageSelection
+import dev.picon.mobile.ondevice.kataribenano.settings.AppLanguageState
+import dev.picon.mobile.ondevice.kataribenano.settings.AppStrings
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
-import dev.picon.mobile.ondevice.kataribenano.story.model.Scene
 import dev.picon.mobile.ondevice.kataribenano.ui.components.ActionChip
 import dev.picon.mobile.ondevice.kataribenano.ui.components.AttributeRollBreakdownPanel
 import dev.picon.mobile.ondevice.kataribenano.ui.components.BadgeTone
 import dev.picon.mobile.ondevice.kataribenano.ui.components.CharacterLoadoutPanel
 import dev.picon.mobile.ondevice.kataribenano.ui.components.CharacterStatsPanel
 import dev.picon.mobile.ondevice.kataribenano.ui.components.ClassSelectionGrid
-import dev.picon.mobile.ondevice.kataribenano.ui.components.DiceResultCard
 import dev.picon.mobile.ondevice.kataribenano.ui.components.ModelStatusCard
 import dev.picon.mobile.ondevice.kataribenano.ui.components.StatusBadge
-import dev.picon.mobile.ondevice.kataribenano.ui.components.StoryLog
 import dev.picon.mobile.ondevice.kataribenano.ui.components.TerminalButton
 import dev.picon.mobile.ondevice.kataribenano.ui.components.TerminalButtonTone
 import dev.picon.mobile.ondevice.kataribenano.ui.components.TerminalCard
 import dev.picon.mobile.ondevice.kataribenano.ui.components.TerminalInput
-import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievalExplanation
 import dev.picon.mobile.ondevice.kataribenano.ui.model.CharacterCreationUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.model.MainMenuUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.model.ModelSetupUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.model.StoryUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.theme.ArcaneTheme
-import dev.picon.mobile.ondevice.kataribenano.settings.AppLanguageSelection
-import dev.picon.mobile.ondevice.kataribenano.settings.AppLanguageState
-import dev.picon.mobile.ondevice.kataribenano.settings.AppStrings
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Suppress("LongParameterList", "LongMethod")
@@ -146,10 +138,14 @@ fun KataribeNanoAppRoot(
                     currentCharacter = currentCharacter,
                     strings = strings,
                     lastRetrievalDebug = lastRetrievalDebug,
-                    onActionChange = onPendingActionChange,
-                    onQuickActionSelected = onQuickActionSelected,
-                    onSubmitAction = onSubmitAction,
-                    onBackClick = { onNavigate(AppScreen.MAIN_MENU) },
+                    language = languageState.effectiveLanguage,
+                    actions =
+                        StoryGameplayActions(
+                            onActionChange = onPendingActionChange,
+                            onQuickActionSelected = onQuickActionSelected,
+                            onSubmitAction = onSubmitAction,
+                            onBackClick = { onNavigate(AppScreen.MAIN_MENU) },
+                        ),
                     modifier =
                         Modifier
                             .fillMaxSize()
@@ -691,377 +687,8 @@ private fun CharacterCreationSheetContent(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
-@Suppress("LongMethod")
 @Composable
-private fun StoryGameplayScreen(
-    state: StoryUiState,
-    currentCharacter: PlayerCharacter?,
-    strings: AppStrings,
-    lastRetrievalDebug: List<RetrievalExplanation>,
-    onActionChange: (String) -> Unit,
-    onQuickActionSelected: (ActionType) -> Unit,
-    onSubmitAction: () -> Unit,
-    onBackClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    var isDossierOpen by remember { mutableStateOf(false) }
-    var isPromptSheetOpen by remember { mutableStateOf(false) }
-    var isLoreDebugOpen by remember { mutableStateOf(false) }
-    val clipboardManager = LocalClipboardManager.current
-
-    Column(modifier = modifier.imePadding()) {
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        horizontal = ArcaneTheme.spacing.large,
-                        vertical = ArcaneTheme.spacing.small,
-                    ),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.medium),
-        ) {
-            TerminalButton(
-                onClick = onBackClick,
-                tone = TerminalButtonTone.SECONDARY,
-            ) {
-                Text(strings.back)
-            }
-            Text(
-                text = strings.storyGameplay,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
-        }
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .padding(horizontal = ArcaneTheme.spacing.large),
-            verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.medium),
-        ) {
-            SceneHeaderCard(scene = state.scene, modifier = Modifier.fillMaxWidth())
-            val logScrollState = rememberScrollState()
-            LaunchedEffect(state.storyLog.size) {
-                logScrollState.animateScrollTo(Int.MAX_VALUE)
-            }
-            var isDiceExpanded by remember(state.storyLog.size) { mutableStateOf(false) }
-            val resolution = state.latestResolution
-            val diceResolution = resolution?.diceResolution
-            Column(
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .verticalScroll(logScrollState)
-                        .padding(bottom = ArcaneTheme.spacing.small),
-                verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.medium),
-            ) {
-                StoryLog(
-                    entries = state.storyLog,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                if (resolution != null && diceResolution != null) {
-                    if (isDiceExpanded) {
-                        DiceResultCard(
-                            formula = "1d20 ${modifierLabel(diceResolution.roll.modifier)}",
-                            result = diceResolution,
-                            outcomeLabel = if (resolution.success) "Success" else "Failure",
-                            difficultyClass = resolution.difficultyClass,
-                            success = resolution.success,
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clickable { isDiceExpanded = false },
-                        )
-                    } else {
-                        TerminalCard(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clickable { isDiceExpanded = true },
-                            headlineContent = {
-                                Text(
-                                    text = "[ROLL RESOLUTION]",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
-                            },
-                            trailingContent = {
-                                StatusBadge(
-                                    label = if (resolution.success) "SUCCESS" else "FAILURE",
-                                    tone = if (resolution.success) BadgeTone.READY else BadgeTone.ERROR,
-                                )
-                            },
-                        ) {
-                            val dcText = resolution.difficultyClass?.let { dc -> " vs DC $dc" } ?: ""
-                            Text(
-                                text = "${diceResolution.total}$dcText",
-                                style = MaterialTheme.typography.titleLarge,
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                            )
-                            Text(
-                                text = "Tap to expand",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-        DeclareActionSection(
-            state = state,
-            currentCharacter = currentCharacter,
-            strings = strings,
-            onActionChange = onActionChange,
-            onQuickActionSelected = onQuickActionSelected,
-            onSubmitAction = onSubmitAction,
-            onOpenDossier = { isDossierOpen = true },
-            onOpenPromptPreview = { isPromptSheetOpen = true },
-            onOpenLoreDebug =
-                if (DebugBuild.enabled) {
-                    { isLoreDebugOpen = true }
-                } else {
-                    null
-                },
-            onCopyStoryLog =
-                if (DebugBuild.enabled) {
-                    {
-                        val logText = state.storyLog.joinToString("\n---\n") { it.text }
-                        clipboardManager.setText(AnnotatedString(logText))
-                    }
-                } else {
-                    null
-                },
-        )
-    }
-
-    if (isDossierOpen) {
-        ModalBottomSheet(
-            onDismissRequest = { isDossierOpen = false },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp),
-        ) {
-            DossierSheetContent(
-                character = currentCharacter,
-                onDismiss = { isDossierOpen = false },
-            )
-        }
-    }
-
-    if (isPromptSheetOpen) {
-        ModalBottomSheet(
-            onDismissRequest = { isPromptSheetOpen = false },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp),
-        ) {
-            PromptPreviewSheetContent(
-                prompt = state.latestPrompt,
-                onDismiss = { isPromptSheetOpen = false },
-                onCopyPrompt =
-                    if (DebugBuild.enabled) {
-                        { clipboardManager.setText(AnnotatedString(state.latestPrompt)) }
-                    } else {
-                        null
-                    },
-            )
-        }
-    }
-
-    if (DebugBuild.enabled && isLoreDebugOpen) {
-        ModalBottomSheet(
-            onDismissRequest = { isLoreDebugOpen = false },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp),
-        ) {
-            LoreDebugSheetContent(
-                entries = lastRetrievalDebug,
-                onDismiss = { isLoreDebugOpen = false },
-                onCopyLore = {
-                    val text =
-                        lastRetrievalDebug.joinToString("\n---\n") { ex ->
-                            "[${ex.entryId}] (${ex.mode})\n" +
-                                "keyword=${ex.keywordScore} | semantic=${ex.semanticScore} | final=${ex.finalScore}"
-                        }
-                    clipboardManager.setText(AnnotatedString(text))
-                },
-            )
-        }
-    }
-}
-
-@Composable
-private fun SceneHeaderCard(
-    scene: Scene,
-    modifier: Modifier = Modifier,
-) {
-    var isExpanded by remember { mutableStateOf(false) }
-    TerminalCard(
-        modifier = modifier.clickable { isExpanded = !isExpanded },
-        headlineContent = {
-            Text(
-                text = "[CURRENT SCENE]",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
-        },
-        supportingContent = {
-            Text(
-                text = scene.title,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.secondary,
-            )
-        },
-    ) {
-        if (isExpanded) {
-            Text(
-                text = scene.description,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            if (scene.suggestedTargets.isNotEmpty()) {
-                Text(
-                    text = "Targets: ${scene.suggestedTargets.joinToString { it.displayName }}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        } else {
-            Text(
-                text = "Tap to expand scene details",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Suppress("LongParameterList", "LongMethod")
-@Composable
-private fun DeclareActionSection(
-    state: StoryUiState,
-    currentCharacter: PlayerCharacter?,
-    strings: AppStrings,
-    onActionChange: (String) -> Unit,
-    onQuickActionSelected: (ActionType) -> Unit,
-    onSubmitAction: () -> Unit,
-    onOpenDossier: () -> Unit,
-    onOpenPromptPreview: () -> Unit,
-    onOpenLoreDebug: (() -> Unit)? = null,
-    onCopyStoryLog: (() -> Unit)? = null,
-) {
-    TerminalCard(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(ArcaneTheme.spacing.large),
-        headlineContent = {
-            Text(
-                text = strings.declareAction,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
-        },
-        supportingContent =
-            state.validationMessage?.let { msg ->
-                {
-                    Text(
-                        text = msg,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            },
-    ) {
-        TerminalInput(
-            value = state.actionInput,
-            onValueChange = { input -> input.also(onActionChange) },
-            label = strings.actionInput,
-            placeholder = strings.actionPlaceholder,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
-            verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
-        ) {
-            ActionType.entries.forEach { actionType ->
-                ActionChip(
-                    label = actionType.displayLabel,
-                    onClick = { onQuickActionSelected(actionType) },
-                    selected = state.selectedActionType == actionType,
-                )
-            }
-        }
-        if (state.isGeneratingNarration) {
-            Text(
-                text = strings.narratorGenerating,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.secondary,
-            )
-        }
-        Column(
-            verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
-        ) {
-            if (onOpenLoreDebug != null || onCopyStoryLog != null) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
-                ) {
-                    if (onOpenLoreDebug != null) {
-                        TerminalButton(
-                            onClick = onOpenLoreDebug,
-                            tone = TerminalButtonTone.SECONDARY,
-                        ) {
-                            Text(strings.lore)
-                        }
-                    }
-                    if (onCopyStoryLog != null) {
-                        TerminalButton(
-                            onClick = onCopyStoryLog,
-                            tone = TerminalButtonTone.SECONDARY,
-                        ) {
-                            Text(strings.copyLog)
-                        }
-                    }
-                }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
-                ) {
-                    TerminalButton(
-                        onClick = onOpenDossier,
-                        tone = TerminalButtonTone.SECONDARY,
-                        enabled = currentCharacter != null,
-                    ) {
-                        Text(strings.dossier)
-                    }
-                    TerminalButton(
-                        onClick = onOpenPromptPreview,
-                        tone = TerminalButtonTone.SECONDARY,
-                    ) {
-                        Text(strings.prompt)
-                    }
-                }
-                TerminalButton(
-                    onClick = onSubmitAction,
-                    enabled = state.canSubmitAction && currentCharacter != null && !state.isGeneratingNarration,
-                ) {
-                    Text("Send >")
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun DossierSheetContent(
+internal fun DossierSheetContent(
     character: PlayerCharacter?,
     onDismiss: () -> Unit,
 ) {
@@ -1144,7 +771,7 @@ private fun DossierSheetContent(
 }
 
 @Composable
-private fun PromptPreviewSheetContent(
+internal fun PromptPreviewSheetContent(
     prompt: String,
     onDismiss: () -> Unit,
     onCopyPrompt: (() -> Unit)? = null,
@@ -1214,7 +841,7 @@ private fun PromptPreviewSheetContent(
 }
 
 @Composable
-private fun LoreDebugSheetContent(
+internal fun LoreDebugSheetContent(
     entries: List<RetrievalExplanation>,
     onDismiss: () -> Unit,
     onCopyLore: () -> Unit,
@@ -1289,23 +916,9 @@ private fun LoreDebugSheetContent(
     }
 }
 
-private fun modifierLabel(modifier: Int): String = if (modifier >= 0) "+$modifier" else modifier.toString()
-
 private fun AppScreen.displayLabel(strings: AppStrings): String =
     when (this) {
         AppScreen.MAIN_MENU -> strings.mainMenu
         AppScreen.STORY_GAMEPLAY -> strings.storyGameplay
         AppScreen.SETTINGS -> strings.settings
     }
-
-private val ActionType.displayLabel: String
-    get() =
-        when (this) {
-            ActionType.ATTACK -> "Attack"
-            ActionType.INSPECT -> "Inspect"
-            ActionType.TALK -> "Talk"
-            ActionType.USE_ITEM -> "Use Item"
-            ActionType.CAST_SPELL -> "Cast Spell"
-            ActionType.SNEAK -> "Sneak"
-            ActionType.CUSTOM -> "Custom"
-        }

@@ -9,7 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -27,8 +27,11 @@ fun TerminalInput(
     promptMarker: String = ">",
     enabled: Boolean = true,
     singleLine: Boolean = false,
+    maxLines: Int = Int.MAX_VALUE,
 ) {
-    var inputState by remember { mutableStateOf(TerminalInputState.initial(value)) }
+    var inputState by rememberSaveable(stateSaver = TerminalInputState.Saver) {
+        mutableStateOf(TerminalInputState.initial(value))
+    }
 
     // Parent state may lag one frame behind an IME callback. Reconcile only in
     // an effect, and let TerminalInputState ignore that stale value until the
@@ -46,6 +49,7 @@ fun TerminalInput(
         modifier = modifier,
         enabled = enabled,
         singleLine = singleLine,
+        maxLines = maxLines,
         shape = RoundedCornerShape(0.dp),
         textStyle = MaterialTheme.typography.bodyMedium,
         label =

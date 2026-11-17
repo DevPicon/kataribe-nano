@@ -51,19 +51,11 @@ data class StoryUiState(
         validationMessage = null,
     )
 
-    fun withSelectedActionType(actionType: ActionType): StoryUiState {
-        val nextInput = when {
-            actionInput.isNotBlank() -> actionInput
-            actionType == ActionType.CUSTOM -> ""
-            else -> actionType.displayLabel
-        }
-
-        return copy(
+    fun withSelectedActionType(actionType: ActionType): StoryUiState =
+        copy(
             selectedActionType = actionType,
-            actionInput = nextInput,
             validationMessage = null,
         )
-    }
 
     suspend fun submitAction(
         character: PlayerCharacter?,
@@ -71,72 +63,80 @@ data class StoryUiState(
         narrationOrchestrator: NarrationOrchestrator,
         targetResolver: TargetResolver = SceneTargetResolver(),
     ): StoryUiState {
-        val resolvedAction = pendingAction
-            ?: return copy(validationMessage = "Enter an action before resolving the scene.")
-        val playerCharacter = character
-            ?: return copy(validationMessage = "Create a character before entering story gameplay.")
+        val resolvedAction =
+            pendingAction
+                ?: return copy(validationMessage = "Enter an action before resolving the scene.")
+        val playerCharacter =
+            character
+                ?: return copy(validationMessage = "Create a character before entering story gameplay.")
 
         // Attach a target from the scene when the player's input names a known entity.
-        val actionWithTarget = if (resolvedAction.target == null) {
-            val target = targetResolver.resolveTarget(resolvedAction.rawInput, resolvedAction.type, scene)
-            if (target != null) resolvedAction.copy(target = target) else resolvedAction
-        } else {
-            resolvedAction
-        }
+        val actionWithTarget =
+            if (resolvedAction.target == null) {
+                val target = targetResolver.resolveTarget(resolvedAction.rawInput, resolvedAction.type, scene)
+                if (target != null) resolvedAction.copy(target = target) else resolvedAction
+            } else {
+                resolvedAction
+            }
 
-        val resolution = actionResolver.resolve(
-            SceneResolutionRequest(
-                scene = scene,
-                action = actionWithTarget,
-                character = playerCharacter,
-                recentEntries = storyLog.takeLast(6),
+        val resolution =
+            actionResolver.resolve(
+                SceneResolutionRequest(
+                    scene = scene,
+                    action = actionWithTarget,
+                    character = playerCharacter,
+                    recentEntries = storyLog.takeLast(6),
+                ),
             )
-        )
 
         // Use current recapState for this turn's prompt; new entry is added after narration.
         val recap = recapState.toRecapString()
 
-        val narration = try {
-            narrationOrchestrator.narrateIfAvailable(
-                resolution = resolution,
-                character = playerCharacter,
-                recap = recap,
-            ) ?: return this
-        } catch (exception: LocalNarrationException) {
-            return copy(
-                latestResolution = resolution,
-                validationMessage = exception.message ?: "Local narration is unavailable.",
-            )
-        }
+        val narration =
+            try {
+                narrationOrchestrator.narrateIfAvailable(
+                    resolution = resolution,
+                    character = playerCharacter,
+                    recap = recap,
+                ) ?: return this
+            } catch (exception: LocalNarrationException) {
+                return copy(
+                    latestResolution = resolution,
+                    validationMessage = exception.message ?: "Local narration is unavailable.",
+                )
+            }
 
-        val updatedLog = storyLog +
-            StoryEntry(
-                id = "action-${storyLog.size}",
-                type = StoryEntryType.PLAYER_ACTION,
-                text = resolvedAction.rawInput,
-                action = resolvedAction,
-            ) +
-            resolution.storyEntries +
-            StoryEntry(
-                id = "narration-${storyLog.size + resolution.storyEntries.size + 1}",
-                type = StoryEntryType.NARRATION,
-                text = narration.text,
-            )
+        val updatedLog =
+            storyLog +
+                StoryEntry(
+                    id = "action-${storyLog.size}",
+                    type = StoryEntryType.PLAYER_ACTION,
+                    text = resolvedAction.rawInput,
+                    action = resolvedAction,
+                ) +
+                resolution.storyEntries +
+                StoryEntry(
+                    id = "narration-${storyLog.size + resolution.storyEntries.size + 1}",
+                    type = StoryEntryType.NARRATION,
+                    text = narration.text,
+                )
 
         val turnNumber = storyLog.size
-        val updatedRecapState = if (RecapAdmissionFilter.shouldAdmit(resolution)) {
-            val recapEntry = RecapEntry(
-                id = "turn-recap-$turnNumber",
-                summary = buildTurnSummary(resolution),
-                importance = if (resolution.success) 0.5f else 0.4f,
-                sourceSceneId = scene.id,
-                sourceTurn = turnNumber,
-                createdAtTurn = turnNumber,
-            )
-            recapState.withEntry(recapEntry).copy(currentSceneId = scene.id)
-        } else {
-            recapState.copy(currentSceneId = scene.id)
-        }
+        val updatedRecapState =
+            if (RecapAdmissionFilter.shouldAdmit(resolution)) {
+                val recapEntry =
+                    RecapEntry(
+                        id = "turn-recap-$turnNumber",
+                        summary = buildTurnSummary(resolution),
+                        importance = if (resolution.success) 0.5f else 0.4f,
+                        sourceSceneId = scene.id,
+                        sourceTurn = turnNumber,
+                        createdAtTurn = turnNumber,
+                    )
+                recapState.withEntry(recapEntry).copy(currentSceneId = scene.id)
+            } else {
+                recapState.copy(currentSceneId = scene.id)
+            }
 
         return copy(
             storyLog = updatedLog,
@@ -156,35 +156,44 @@ data class StoryUiState(
                 val subject = target ?: "the adversary"
                 if (resolution.success) "Attacked $subject" else "Failed to defeat $subject"
             }
+
             ActionType.INSPECT -> {
                 val subject = target ?: "the area"
                 "Examined $subject"
             }
+
             ActionType.TALK -> {
                 val subject = target ?: "an NPC"
                 "Spoke with $subject"
             }
+
             ActionType.USE_ITEM -> {
                 val subject = target ?: "an item"
                 if (resolution.success) "Used $subject" else "Failed to use $subject"
             }
+
             ActionType.CAST_SPELL -> {
                 if (resolution.success) "Cast a spell" else "Failed to cast the spell"
             }
+
             ActionType.SNEAK -> {
                 if (resolution.success) "Moved stealthily" else "Failed to sneak"
             }
-            ActionType.CUSTOM -> resolution.action.rawInput.take(50).trimEnd()
+
+            ActionType.CUSTOM -> {
+                resolution.action.rawInput
+                    .take(50)
+                    .trimEnd()
+            }
         }
     }
 
     companion object {
-        fun createMock(
-            scene: Scene = defaultStoryScene(),
-        ): StoryUiState = StoryUiState(
-            scene = scene,
-            storyLog = defaultStoryLog(scene),
-        )
+        fun createMock(scene: Scene = defaultStoryScene()): StoryUiState =
+            StoryUiState(
+                scene = scene,
+                storyLog = defaultStoryLog(scene),
+            )
 
         /**
          * Restores story UI state from a persisted [GameSnapshot].
@@ -202,50 +211,44 @@ data class StoryUiState(
     }
 }
 
-private fun defaultStoryScene(): Scene = Scene.create(
-    id = "vault-antechamber",
-    title = "Vault Antechamber",
-    description = "A damp archive chamber opens around a sealed obsidian gate, a whispering custodian, and sigils that flare when touched.",
-    availableActions = ActionType.entries,
-    suggestedTargets = listOf(
-        ActionTarget(
-            type = ActionTargetType.OBJECT,
-            id = "obsidian-gate",
-            displayName = "Obsidian gate",
-        ),
-        ActionTarget(
-            type = ActionTargetType.NPC,
-            id = "whispering-custodian",
-            displayName = "Whispering custodian",
-        ),
-        ActionTarget(
-            type = ActionTargetType.PLACE,
-            id = "sigil-floor",
-            displayName = "Sigil floor",
-        ),
-    ),
-)
+private fun defaultStoryScene(): Scene =
+    Scene.create(
+        id = "vault-antechamber",
+        title = "Vault Antechamber",
+        description =
+            "A damp archive chamber opens around a sealed obsidian gate, " +
+                "a whispering custodian, and sigils that flare when touched.",
+        availableActions = ActionType.entries,
+        suggestedTargets =
+            listOf(
+                ActionTarget(
+                    type = ActionTargetType.OBJECT,
+                    id = "obsidian-gate",
+                    displayName = "Obsidian gate",
+                ),
+                ActionTarget(
+                    type = ActionTargetType.NPC,
+                    id = "whispering-custodian",
+                    displayName = "Whispering custodian",
+                ),
+                ActionTarget(
+                    type = ActionTargetType.PLACE,
+                    id = "sigil-floor",
+                    displayName = "Sigil floor",
+                ),
+            ),
+    )
 
-private fun defaultStoryLog(scene: Scene): List<StoryEntry> = listOf(
-    StoryEntry(
-        id = "scene-0",
-        type = StoryEntryType.NARRATION,
-        text = scene.description,
-    ),
-    StoryEntry(
-        id = "scene-1",
-        type = StoryEntryType.SYSTEM_PROMPT,
-        text = "Declare your next action in the antechamber.",
-    ),
-)
-
-private val ActionType.displayLabel: String
-    get() = when (this) {
-        ActionType.ATTACK -> "Attack"
-        ActionType.INSPECT -> "Inspect"
-        ActionType.TALK -> "Talk"
-        ActionType.USE_ITEM -> "Use Item"
-        ActionType.CAST_SPELL -> "Cast Spell"
-        ActionType.SNEAK -> "Sneak"
-        ActionType.CUSTOM -> "Custom"
-    }
+private fun defaultStoryLog(scene: Scene): List<StoryEntry> =
+    listOf(
+        StoryEntry(
+            id = "scene-0",
+            type = StoryEntryType.NARRATION,
+            text = scene.description,
+        ),
+        StoryEntry(
+            id = "scene-1",
+            type = StoryEntryType.SYSTEM_PROMPT,
+            text = "Declare your next action in the antechamber.",
+        ),
+    )

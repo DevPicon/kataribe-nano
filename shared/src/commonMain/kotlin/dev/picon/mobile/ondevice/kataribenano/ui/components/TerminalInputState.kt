@@ -1,5 +1,6 @@
 package dev.picon.mobile.ondevice.kataribenano.ui.components
 
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 
@@ -53,6 +54,15 @@ internal data class TerminalInputState(
         }
 
     companion object {
+        // Restore text/selection after activity recreation; an IME composition restarts with the keyboard.
+        val Saver =
+            listSaver<TerminalInputState, Any>(
+                save = { listOf(it.fieldValue.text, it.fieldValue.selection.start, it.fieldValue.selection.end) },
+                restore = {
+                    TerminalInputState(TextFieldValue(it[0] as String, TextRange(it[1] as Int, it[2] as Int)))
+                },
+            )
+
         fun initial(text: String): TerminalInputState =
             TerminalInputState(
                 fieldValue =

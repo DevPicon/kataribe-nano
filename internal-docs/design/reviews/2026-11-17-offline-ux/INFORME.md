@@ -284,3 +284,12 @@ La auditoría anterior conserva su carácter histórico. Posteriormente se imple
 [Historias y alcance](../../../development/increments/ui-01-adaptive-gameplay.md) · [Validación y capturas](../../../development/increments/ui-01-validation.md). Se verificaron 436 pruebas compartidas, 6 de interfaz Android, compilación Android/iOS simulator y un turno real sin conexión.
 
 La vista amplia es una simulación de ventana; postura/bisagra, tablet física, minimapa, cola de borradores y el resto de hallazgos siguen pendientes.
+
+
+## Seguimiento: segundo incremento UI-02
+
+La partida incorpora datos nativos de bisagra de Android y distribuciones libro/mesa, con regreso a cubierta, tablet y fuente grande. Sus menús/detalles permanecen dentro de regiones seguras. Se corrigieron refresco del contenido movible y pérdida de foco al abrir teclado en mesa.
+
+[Historias](../../../development/increments/ui-02-fold-aware-gameplay.md) · [Informe de validación y capturas nativas](../../../development/increments/ui-02-validation.md). Pasaron 444 pruebas compartidas y 15 Android; se verificaron posturas del emulador Pixel Fold y la distribución en Pixel Tablet.
+
+Un turno local tomó 74 s en este AVD y se completó una sola vez al desplegar durante generación. La espera merece prioridad en el siguiente incremento. Preparación/Settings, prueba física, iOS nativo y minimapa permanecen pendientes.

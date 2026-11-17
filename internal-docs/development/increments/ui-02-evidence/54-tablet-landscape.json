@@ -1,0 +1,389 @@
+{
+  "label": "54-tablet-landscape",
+  "pid": "4683",
+  "native_window_event": "11-17 18:07:12.206  4683  4683 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[] }",
+  "excluded_fold": null,
+  "density": 2.0,
+  "font_scale": "1.0",
+  "rotation": "0",
+  "ime_shown": false,
+  "image_size": [
+    2560,
+    1600
+  ],
+  "capture_display": "screencap default physical display",
+  "snapshot_sha256": "3a84bf3ac23f784e7a6bec958529492992fc06e9c62a317b408e82cd87798b3f",
+  "story_entries": 16,
+  "checked_nodes": [
+    {
+      "label": "android.view.View",
+      "bounds": [
+        32,
+        48,
+        167,
+        144
+      ]
+    },
+    {
+      "label": "< BACK",
+      "bounds": [
+        56,
+        78,
+        143,
+        114
+      ]
+    },
+    {
+      "label": "Vault Antechamber",
+      "bounds": [
+        167,
+        81,
+        1256,
+        111
+      ]
+    },
+    {
+      "label": "[NARRATION]",
+      "bounds": [
+        32,
+        168,
+        185,
+        192
+      ]
+    },
+    {
+      "label": "As Akira inspects the sigil floor again, the faint, almost imperceptible energy ",
+      "bounds": [
+        32,
+        200,
+        1256,
+        448
+      ]
+    },
+    {
+      "label": "Akira",
+      "bounds": [
+        1328,
+        72,
+        1413,
+        102
+      ]
+    },
+    {
+      "label": "Fighter",
+      "bounds": [
+        1328,
+        134,
+        1426,
+        162
+      ]
+    },
+    {
+      "label": "[ROLL RESOLUTION]",
+      "bounds": [
+        1360,
+        226,
+        1649,
+        256
+      ]
+    },
+    {
+      "label": "1d20 +0",
+      "bounds": [
+        1360,
+        264,
+        1458,
+        292
+      ]
+    },
+    {
+      "label": "[TOTAL 20]",
+      "bounds": [
+        2317,
+        234,
+        2456,
+        258
+      ]
+    },
+    {
+      "label": "Dice: 20",
+      "bounds": [
+        1360,
+        316,
+        1472,
+        344
+      ]
+    },
+    {
+      "label": "Modifier: 0",
+      "bounds": [
+        1360,
+        368,
+        1514,
+        396
+      ]
+    },
+    {
+      "label": "Total: 20",
+      "bounds": [
+        1360,
+        420,
+        1542,
+        458
+      ]
+    },
+    {
+      "label": "[ATTRIBUTE MATRIX]",
+      "bounds": [
+        1360,
+        554,
+        1666,
+        584
+      ]
+    },
+    {
+      "label": "Six classic attributes generated with 4d6, dropping the lowest die.",
+      "bounds": [
+        1360,
+        592,
+        2298,
+        620
+      ]
+    },
+    {
+      "label": "Strength",
+      "bounds": [
+        1360,
+        644,
+        1472,
+        672
+      ]
+    },
+    {
+      "label": "11",
+      "bounds": [
+        2438,
+        644,
+        2472,
+        674
+      ]
+    },
+    {
+      "label": "Dexterity",
+      "bounds": [
+        1360,
+        698,
+        1486,
+        726
+      ]
+    },
+    {
+      "label": "6",
+      "bounds": [
+        2455,
+        698,
+        2472,
+        728
+      ]
+    },
+    {
+      "label": "Constitution",
+      "bounds": [
+        1360,
+        752,
+        1528,
+        780
+      ]
+    },
+    {
+      "label": "10",
+      "bounds": [
+        2438,
+        752,
+        2472,
+        782
+      ]
+    },
+    {
+      "label": "Intelligence",
+      "bounds": [
+        1360,
+        806,
+        1528,
+        834
+      ]
+    },
+    {
+      "label": "7",
+      "bounds": [
+        2455,
+        806,
+        2472,
+        836
+      ]
+    },
+    {
+      "label": "Wisdom",
+      "bounds": [
+        1360,
+        860,
+        1444,
+        888
+      ]
+    },
+    {
+      "label": "10",
+      "bounds": [
+        2438,
+        860,
+        2472,
+        890
+      ]
+    },
+    {
+      "label": "Charisma",
+      "bounds": [
+        1360,
+        914,
+        1472,
+        942
+      ]
+    },
+    {
+      "label": "10",
+      "bounds": [
+        2438,
+        914,
+        2472,
+        944
+      ]
+    },
+    {
+      "label": "Scene",
+      "bounds": [
+        1328,
+        1008,
+        1413,
+        1038
+      ]
+    },
+    {
+      "label": "A damp archive chamber opens around a sealed obsidian gate, a whispering custodi",
+      "bounds": [
+        1328,
+        1070,
+        2504,
+        1142
+      ]
+    },
+    {
+      "label": "Longsword",
+      "bounds": [
+        1328,
+        1174,
+        1454,
+        1202
+      ]
+    },
+    {
+      "label": "Second Wind, Shield Drill",
+      "bounds": [
+        1328,
+        1234,
+        1678,
+        1262
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        32,
+        1296,
+        192,
+        1392
+      ]
+    },
+    {
+      "label": "Custom ▾",
+      "bounds": [
+        56,
+        1326,
+        168,
+        1362
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        990,
+        1296,
+        1140,
+        1392
+      ]
+    },
+    {
+      "label": "Details",
+      "bounds": [
+        1014,
+        1326,
+        1116,
+        1362
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        1140,
+        1296,
+        1256,
+        1392
+      ]
+    },
+    {
+      "label": "⋯",
+      "bounds": [
+        1189,
+        1326,
+        1208,
+        1362
+      ]
+    },
+    {
+      "label": "android.widget.EditText",
+      "bounds": [
+        32,
+        1392,
+        1118,
+        1520
+      ]
+    },
+    {
+      "label": "ACTION INPUT",
+      "bounds": [
+        64,
+        1452,
+        231,
+        1476
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        1134,
+        1408,
+        1256,
+        1504
+      ]
+    },
+    {
+      "label": "Send",
+      "bounds": [
+        1166,
+        1438,
+        1224,
+        1474
+      ]
+    }
+  ],
+  "overlaps_excluded_band": []
+}

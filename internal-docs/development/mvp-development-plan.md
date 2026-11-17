@@ -5205,4 +5205,5 @@ See [validation, evidence and remaining limitations](increments/ui-01-validation
 User-authorized follow-up to UI-01. See [stories, scope and test cases](increments/ui-02-fold-aware-gameplay.md), recorded before application code.
 Native Android fold collection, common geometry and book/tabletop layouts, safe game menus/details, session continuity and tablet fallback.
 Preparation/Settings, minimap and game/model changes are out of scope. Task 051 remains open.
-Status: in progress; actual native foldable/tablet evidence required before closure.
+Status: complete within UI-02 scope. Android/iOS shared compilation, 444 host tests, 15 Android tests and Kotlin quality passed; native Pixel Fold/Tablet emulator validation recorded.
+See [results, captures and remaining limits](increments/ui-02-validation.md).

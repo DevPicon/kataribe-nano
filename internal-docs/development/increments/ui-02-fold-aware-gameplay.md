@@ -1,7 +1,8 @@
 # UI increment 2 — Fold-aware gameplay
 
 Date: 2026-11-17. Branch: `codex/fold-aware-gameplay-increment-2`, base `69c8532`.
-Status: user authorized implementation after UI-01; stories defined before application code.
+Status: implemented and verified within the stated boundary. Stories were defined before application code.
+[Validation, native observations and limits](ui-02-validation.md).
 
 ## User stories, scope and acceptance
 

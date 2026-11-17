@@ -1,0 +1,164 @@
+{
+  "label": "57-tablet-200",
+  "pid": "4683",
+  "native_window_event": "11-17 18:14:43.946  4683  4683 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[] }",
+  "excluded_fold": null,
+  "density": 2.0,
+  "font_scale": "2.0",
+  "rotation": "1",
+  "ime_shown": false,
+  "image_size": [
+    1600,
+    2560
+  ],
+  "capture_display": "screencap default physical display",
+  "snapshot_sha256": "3a84bf3ac23f784e7a6bec958529492992fc06e9c62a317b408e82cd87798b3f",
+  "story_entries": 16,
+  "checked_nodes": [
+    {
+      "label": "android.view.View",
+      "bounds": [
+        32,
+        48,
+        253,
+        152
+      ]
+    },
+    {
+      "label": "< BACK",
+      "bounds": [
+        56,
+        64,
+        229,
+        136
+      ]
+    },
+    {
+      "label": "Vault Antechamber",
+      "bounds": [
+        253,
+        71,
+        1568,
+        129
+      ]
+    },
+    {
+      "label": "[NARRATION]",
+      "bounds": [
+        32,
+        176,
+        337,
+        223
+      ]
+    },
+    {
+      "label": "As Akira inspects the sigil floor again, the faint, almost imperceptible energy ",
+      "bounds": [
+        32,
+        231,
+        1568,
+        992
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        32,
+        2226,
+        302,
+        2330
+      ]
+    },
+    {
+      "label": "Custom ▾",
+      "bounds": [
+        56,
+        2242,
+        278,
+        2314
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        1201,
+        2226,
+        1452,
+        2330
+      ]
+    },
+    {
+      "label": "Details",
+      "bounds": [
+        1225,
+        2242,
+        1428,
+        2314
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        1452,
+        2226,
+        1568,
+        2330
+      ]
+    },
+    {
+      "label": "⋯",
+      "bounds": [
+        1491,
+        2242,
+        1529,
+        2314
+      ]
+    },
+    {
+      "label": "Continue offline on the tablet.",
+      "bounds": [
+        32,
+        2330,
+        1373,
+        2480
+      ]
+    },
+    {
+      "label": "ACTION INPUT",
+      "bounds": [
+        64,
+        2335,
+        397,
+        2382
+      ]
+    },
+    {
+      "label": ">",
+      "bounds": [
+        64,
+        2390,
+        95,
+        2448
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        1389,
+        2345,
+        1568,
+        2465
+      ]
+    },
+    {
+      "label": "Send",
+      "bounds": [
+        1421,
+        2369,
+        1536,
+        2441
+      ]
+    }
+  ],
+  "overlaps_excluded_band": []
+}

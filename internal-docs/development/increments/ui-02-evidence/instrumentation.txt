@@ -1,0 +1,9 @@
+
+dev.picon.mobile.ondevice.kataribenano.AndroidWindowFoldTest:....
+dev.picon.mobile.ondevice.kataribenano.GameplayUiTest:...........
+
+Time: 56.691
+
+OK (15 tests)
+
+

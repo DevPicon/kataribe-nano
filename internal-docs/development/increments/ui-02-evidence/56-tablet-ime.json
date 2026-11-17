@@ -1,0 +1,398 @@
+{
+  "label": "56-tablet-ime",
+  "pid": "4683",
+  "native_window_event": "11-17 18:14:21.827  4683  4683 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[] }",
+  "excluded_fold": null,
+  "density": 2.0,
+  "font_scale": "1.0",
+  "rotation": "1",
+  "ime_shown": true,
+  "image_size": [
+    1600,
+    2560
+  ],
+  "capture_display": "screencap default physical display",
+  "snapshot_sha256": "3a84bf3ac23f784e7a6bec958529492992fc06e9c62a317b408e82cd87798b3f",
+  "story_entries": 16,
+  "checked_nodes": [
+    {
+      "label": "android.view.View",
+      "bounds": [
+        32,
+        48,
+        167,
+        144
+      ]
+    },
+    {
+      "label": "< BACK",
+      "bounds": [
+        56,
+        78,
+        143,
+        114
+      ]
+    },
+    {
+      "label": "Vault Antechamber",
+      "bounds": [
+        167,
+        81,
+        776,
+        111
+      ]
+    },
+    {
+      "label": "[NARRATION]",
+      "bounds": [
+        32,
+        168,
+        185,
+        192
+      ]
+    },
+    {
+      "label": "As Akira inspects the sigil floor again, the faint, almost imperceptible energy ",
+      "bounds": [
+        32,
+        200,
+        776,
+        580
+      ]
+    },
+    {
+      "label": "Akira",
+      "bounds": [
+        848,
+        72,
+        933,
+        102
+      ]
+    },
+    {
+      "label": "Fighter",
+      "bounds": [
+        848,
+        134,
+        946,
+        162
+      ]
+    },
+    {
+      "label": "[ROLL RESOLUTION]",
+      "bounds": [
+        880,
+        226,
+        1169,
+        256
+      ]
+    },
+    {
+      "label": "1d20 +0",
+      "bounds": [
+        880,
+        264,
+        978,
+        292
+      ]
+    },
+    {
+      "label": "[TOTAL 20]",
+      "bounds": [
+        1357,
+        234,
+        1496,
+        258
+      ]
+    },
+    {
+      "label": "Dice: 20",
+      "bounds": [
+        880,
+        316,
+        992,
+        344
+      ]
+    },
+    {
+      "label": "Modifier: 0",
+      "bounds": [
+        880,
+        368,
+        1034,
+        396
+      ]
+    },
+    {
+      "label": "Total: 20",
+      "bounds": [
+        880,
+        420,
+        1062,
+        458
+      ]
+    },
+    {
+      "label": "[ATTRIBUTE MATRIX]",
+      "bounds": [
+        880,
+        554,
+        1186,
+        584
+      ]
+    },
+    {
+      "label": "Six classic attributes generated with 4d6, dropping the lowest die.",
+      "bounds": [
+        880,
+        592,
+        1512,
+        664
+      ]
+    },
+    {
+      "label": "Strength",
+      "bounds": [
+        880,
+        688,
+        992,
+        716
+      ]
+    },
+    {
+      "label": "11",
+      "bounds": [
+        1478,
+        688,
+        1512,
+        718
+      ]
+    },
+    {
+      "label": "Dexterity",
+      "bounds": [
+        880,
+        742,
+        1006,
+        770
+      ]
+    },
+    {
+      "label": "6",
+      "bounds": [
+        1495,
+        742,
+        1512,
+        772
+      ]
+    },
+    {
+      "label": "Constitution",
+      "bounds": [
+        880,
+        796,
+        1048,
+        824
+      ]
+    },
+    {
+      "label": "10",
+      "bounds": [
+        1478,
+        796,
+        1512,
+        826
+      ]
+    },
+    {
+      "label": "Intelligence",
+      "bounds": [
+        880,
+        850,
+        1048,
+        878
+      ]
+    },
+    {
+      "label": "7",
+      "bounds": [
+        1495,
+        850,
+        1512,
+        880
+      ]
+    },
+    {
+      "label": "Wisdom",
+      "bounds": [
+        880,
+        904,
+        964,
+        932
+      ]
+    },
+    {
+      "label": "10",
+      "bounds": [
+        1478,
+        904,
+        1512,
+        934
+      ]
+    },
+    {
+      "label": "Charisma",
+      "bounds": [
+        880,
+        958,
+        992,
+        986
+      ]
+    },
+    {
+      "label": "10",
+      "bounds": [
+        1478,
+        958,
+        1512,
+        988
+      ]
+    },
+    {
+      "label": "Scene",
+      "bounds": [
+        848,
+        1052,
+        933,
+        1082
+      ]
+    },
+    {
+      "label": "A damp archive chamber opens around a sealed obsidian gate, a whispering custodi",
+      "bounds": [
+        848,
+        1114,
+        1544,
+        1230
+      ]
+    },
+    {
+      "label": "Longsword",
+      "bounds": [
+        848,
+        1262,
+        974,
+        1290
+      ]
+    },
+    {
+      "label": "Second Wind, Shield Drill",
+      "bounds": [
+        848,
+        1322,
+        1198,
+        1350
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        32,
+        1504,
+        192,
+        1600
+      ]
+    },
+    {
+      "label": "Custom ▾",
+      "bounds": [
+        56,
+        1534,
+        168,
+        1570
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        510,
+        1504,
+        660,
+        1600
+      ]
+    },
+    {
+      "label": "Details",
+      "bounds": [
+        534,
+        1534,
+        636,
+        1570
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        660,
+        1504,
+        776,
+        1600
+      ]
+    },
+    {
+      "label": "⋯",
+      "bounds": [
+        709,
+        1534,
+        728,
+        1570
+      ]
+    },
+    {
+      "label": "Continue offline on the tablet.",
+      "bounds": [
+        32,
+        1600,
+        638,
+        1728
+      ]
+    },
+    {
+      "label": "ACTION INPUT",
+      "bounds": [
+        64,
+        1604,
+        231,
+        1628
+      ]
+    },
+    {
+      "label": ">",
+      "bounds": [
+        64,
+        1657,
+        81,
+        1687
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        654,
+        1616,
+        776,
+        1712
+      ]
+    },
+    {
+      "label": "Send",
+      "bounds": [
+        686,
+        1646,
+        744,
+        1682
+      ]
+    }
+  ],
+  "overlaps_excluded_band": []
+}

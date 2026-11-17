@@ -5186,3 +5186,13 @@ The [harness and reproduction guide](../../experiments/semantic-memory/README.md
 **Host experiment implemented and measured:** synthetic multilingual quality, 1k/10k/50k vector load, transaction/deletion/profile tests, 100 abrupt process exits and backups, C-core host execution and iOS device/simulator compilation/linking. See [results and remaining gates](../../experiments/semantic-memory/RESULTS.md).
 
 **Not a gameplay integration or Task 051 closure.** No app source, native runtime pin or Gradle dependency changed. Physical Android/iOS validation, Android extension packaging/16KB checks, KMP-driver registration, real extraction quality, memory scheduling and migration remain open. Current app Android assembleDebug passes; host quality success is not production readiness.
+
+
+### UI increment 1 — Adaptive gameplay foundation (2026-11-17)
+
+User-authorized active scoped UI work, following the UX audit and adaptive proposal.
+See [stories, boundaries and acceptance cases](increments/ui-01-adaptive-gameplay.md), defined before application code.
+Scope: readable narrative, compact composer, supporting character/dice pane where space permits,
+font/IME-aware layout policy and temporary read-only input during generation.
+No model/vector rewrite or closure of Task 051; no minimap or native hinge/posture integration.
+Status: in progress; verification and completion evidence must be recorded before closure.

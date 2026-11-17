@@ -5195,4 +5195,6 @@ See [stories, boundaries and acceptance cases](increments/ui-01-adaptive-gamepla
 Scope: readable narrative, compact composer, supporting character/dice pane where space permits,
 font/IME-aware layout policy and temporary read-only input during generation.
 No model/vector rewrite or closure of Task 051; no minimap or native hinge/posture integration.
-Status: in progress; verification and completion evidence must be recorded before closure.
+Status: completed within UI-01 scope. Android/iOS simulator compilation, 436 host tests,
+6 Android UI tests, Kotlin quality checks and offline emulator smoke passed.
+See [validation, evidence and remaining limitations](increments/ui-01-validation.md).

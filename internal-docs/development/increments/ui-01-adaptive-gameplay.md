@@ -1,7 +1,8 @@
 # UI increment 1 — Adaptive reading and action composition
 
 Date: 2026-11-17. Branch: `codex/adaptive-gameplay-increment-1`, base `ae196ab`.
-Status: implementation authorized by the user; stories defined before application code.
+Status: implemented and verified within the boundaries below. Stories were defined before application code.
+Results and evidence: [UI-01 validation](ui-01-validation.md).
 
 ## Scope and user stories
 

@@ -275,3 +275,12 @@ Puntos de código inspeccionados, sin modificarlos:
 **Observación provisional de entrada:** una inyección rápida `adb input text Karmon` produjo «KKarmon» en la primera pasada. Sustituir por «Akira» mediante seleccionar todo funcionó. Esto requiere reproducción con Gboard por pulsaciones normales y en dispositivo físico; no se presenta como regresión confirmada ni se mezcla con la pérdida de borrador, que sí fue reproducida.
 
 Esta revisión documenta el alcance probado y propuestas amplias; no certifica haber encontrado todos los problemas posibles ni sustituye pruebas con jugadores. La app quedó en un AVD temporal, sin red, orientación vertical y escala de texto normal, con la partida recuperada.
+
+
+## Seguimiento: primer incremento UI-01
+
+La auditoría anterior conserva su carácter histórico. Posteriormente se implementó la base de lectura y composición adaptable: historia prioritaria, compositor compacto, detalles en móvil y panel de personaje/dados con espacio suficiente. Incluye protección del texto durante generación y conservación de borrador/cursor/lectura al redimensionar.
+
+[Historias y alcance](../../../development/increments/ui-01-adaptive-gameplay.md) · [Validación y capturas](../../../development/increments/ui-01-validation.md). Se verificaron 436 pruebas compartidas, 6 de interfaz Android, compilación Android/iOS simulator y un turno real sin conexión.
+
+La vista amplia es una simulación de ventana; postura/bisagra, tablet física, minimapa, cola de borradores y el resto de hallazgos siguen pendientes.

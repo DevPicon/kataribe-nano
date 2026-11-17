@@ -1,0 +1,48 @@
+{
+  "date": "2026-11-17",
+  "implementation": "f5e2f6b",
+  "reading_fix": "33d7a2e",
+  "host_tests": {
+    "tests": 436,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "android_ui_tests": {
+    "tests": 6,
+    "failures": 0,
+    "runner": "adb am instrument, manual install -r; no automatic uninstall"
+  },
+  "static_checks": "quality-kotlin verify exit 0; also commit hook",
+  "android": "Android 16 API36 arm64, isolated Kataribe_UX_Review AVD, 1080x2400, density420, 6GB RAM",
+  "wide_simulation": "same AVD at density200: 864dp portrait; no hinge/posture validation",
+  "offline": {
+    "airplane_mode": true,
+    "wifi": false,
+    "mobile_data": false
+  },
+  "real_turn": {
+    "input": "I inspect the sigil floor.",
+    "type": "INSPECT",
+    "total": 16,
+    "dc": 11,
+    "runtime_ms": 9703,
+    "narrator_ms": 9708,
+    "prompt_chars": 2011,
+    "output_chars": 461,
+    "entries_before": 10,
+    "entries_after": 13
+  },
+  "viewport_px": {
+    "phone_ime": 929,
+    "phone_200_ime": 537,
+    "landscape_ime": 142
+  },
+  "notes": [
+    "IME/draft/generation captures: f5e2f6b; final-phone/wide/returned/details: 33d7a2e.",
+    "Default Gradle connected tests uninstall the application from this dedicated AVD. Test save restored from audit backup; same configured model downloaded on host, verified, copied into sandbox and loaded offline.",
+    "Final regression suite used adb instrumentation with install -r and preserved model/save.",
+    "One manual model mount per application process; no extra mounts/generations during resizing.",
+    "Snapshot after real turn equals final snapshot byte-for-byte after instrumentation and resizing."
+  ]
+}

@@ -1,0 +1,13 @@
+--------- beginning of main
+11-17 16:40:07.564  4737  4771 I System.out: D/LiteRtRuntime: prepare: sidecar invalid or missing — re-verifying
+11-17 16:40:07.564  4737  4771 I System.out: D/LiteRtRuntime: prepare: verifying SHA-256 for gemma-4-E2B-it.litertlm (2588147712 bytes)
+11-17 16:40:14.386  4737  4771 I System.out: D/LiteRtRuntime: prepare: SHA-256 verified in 6821ms
+11-17 16:40:14.391  4737  4771 I System.out: D/LiteRtRuntime: prepare: loading model from /data/user/0/dev.picon.mobile.ondevice.kataribenano/files/models/gemma-4-E2B-it.litertlm
+11-17 16:40:18.567  4737  4771 I System.out: D/LiteRtRuntime: prepare: model READY — load took 4176ms
+11-17 16:45:26.341  4737  4737 I System.out: D/LiteRtNarrator: narrate: start — prompt 2011 chars
+11-17 16:45:26.344  4737  4771 I System.out: D/LiteRtRuntime: generate: sending prompt (2011 chars)
+11-17 16:45:36.047  4737  4771 I System.out: D/LiteRtRuntime: generate: response received in 9703ms (461 chars output)
+11-17 16:45:36.050  4737  4737 I System.out: D/LiteRtNarrator: narrate: complete — 461 chars output in 9708ms total
+11-17 16:47:13.682  5851  5888 I System.out: D/LiteRtRuntime: prepare: SHA-256 skipped — sidecar valid (saved verification)
+11-17 16:47:13.683  5851  5888 I System.out: D/LiteRtRuntime: prepare: loading model from /data/user/0/dev.picon.mobile.ondevice.kataribenano/files/models/gemma-4-E2B-it.litertlm
+11-17 16:47:15.256  5851  5888 I System.out: D/LiteRtRuntime: prepare: model READY — load took 1573ms

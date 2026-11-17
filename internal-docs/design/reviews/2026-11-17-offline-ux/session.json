@@ -1,0 +1,137 @@
+{
+  "date": "2026-11-17",
+  "timezone": "America/Santiago",
+  "baseline_commit": "4ac7b6c",
+  "build": "debug 1.0 (1)",
+  "apk_sha256": "0abefd237d2be902b816491418e7cbc33e59b7f0a1a9c34547d222dce595087d",
+  "environment": {
+    "android_release": "16",
+    "sdk": 36,
+    "image": "android-36.1/google_apis_playstore/arm64-v8a",
+    "build": "14574095",
+    "emulator_version": "36.4.9.0",
+    "pixels": [
+      1080,
+      2400
+    ],
+    "density": 420,
+    "ram_mib": 6144,
+    "first_avd_cpu_cores": 1,
+    "second_avd_cpu_cores": 4,
+    "second_avd_data_partition": "8G",
+    "gpu": "swiftshader"
+  },
+  "model": {
+    "name": "Gemma 4 E2B",
+    "runtime_android": "LiteRT-LM 0.15.0",
+    "bytes": 2588147712,
+    "sha256": "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c",
+    "revision": "2d74ac41a33d7da82f39f7d5720a04c68514a103",
+    "provisioned_to_second_avd": true,
+    "real_app_verification_and_load": true
+  },
+  "offline": {
+    "airplane_mode": "enabled",
+    "wifi_on": 0,
+    "mobile_data": "disabled",
+    "enabled_before_load_and_all_three_actions": true,
+    "not_a_packet_capture": true
+  },
+  "actions": [
+    "Inspect the sigil floor",
+    "Talk to the custodian about the gate",
+    "Escucho al custodio y es pero junto a la puerta"
+  ],
+  "native_generation_ms": [
+    14350,
+    10905,
+    13690
+  ],
+  "native_output_chars": [
+    458,
+    607,
+    882
+  ],
+  "first_sha256_verification_ms": 23715,
+  "first_native_load_ms": 7497,
+  "post_restart_native_load_ms": 1808,
+  "post_restart_sha256": "skipped: valid saved verification",
+  "recovery": {
+    "test": "force-stop and restart while offline, reload local model, reopen story",
+    "snapshot_bytes_equal": true,
+    "snapshot_sha256": "3713160f6f638a58d621df095cb39d32166fb2c056b30f7eb5ad545812eac6f8",
+    "story_entries": 10,
+    "recap_entries": 3,
+    "character": "Akira"
+  },
+  "confirmed_cases": [
+    "download_allowed_with_insufficient_storage_then_ENOSPC",
+    "draft_entered_during_generation_discarded_at_completion",
+    "keyboard_hides_story",
+    "font_scale_2_hides_story",
+    "landscape_hides_story",
+    "settings_system_back_exits_to_launcher",
+    "manual_model_reload_required_after_force_stop",
+    "mixed_ES_EN_interface",
+    "talk_to_custodian_about_gate_recapped_as_spoke_with_gate"
+  ],
+  "provisional": [
+    "bulk adb text Karmon became KKarmon once; normal keyboard reproduction pending"
+  ],
+  "not_tested": [
+    "physical hardware latency battery thermal",
+    "iOS",
+    "release UI",
+    "TalkBack traversal and speech",
+    "long campaigns",
+    "power loss or OS low-memory kill during generation",
+    "download pause/resume",
+    "destructive model deletion"
+  ],
+  "evidence_sha256": {
+    "04-menu.png": "38f81abf6d0c8981c0cced2288d194f0ae92926c98c9d17e47da226d671572c2",
+    "04-menu.xml": "0ae9023e4438ca90e3abb7f577cb5d8d3f981149555e1cf4d6abff68b55c5217",
+    "06-model-current.png": "a6f12e43f8ddd8f98f5eafc85ce22a037f4386904711b0867bea206491121022",
+    "08-download-state.png": "f9e3d91e5d493fdf8e037de3aeb3fc490687629ca0c0b2c6502dcce6787a4984",
+    "10-character-current.png": "e9cd8ebd46ae5235a025c4055a30b25778acbadd8894782569cc6b5c6c5accc6",
+    "12-name-keyboard.png": "fe31a7270c342c6978562418709958752482d9c039b4ec2c46833aa053cfcab1",
+    "12-name-keyboard.xml": "9549394501d2d350b9cf7acca5b41b162edf33be8b5ae563014eb9f657003856",
+    "13-character-selected.png": "ba754a0f0f7f94a28031ef86aa9822cc09b45916c61ccb02a04be773b20c1fec",
+    "13-character-selected.xml": "282466f95f3f60cbde4cf018bc19e7443f9f999e7c3cd60a922a287d3f394656",
+    "14-stats-scroll.png": "03f316b011972caa6896687c6913fe4e641d83028555e2925733f171ca8a7d48",
+    "14-stats-scroll.xml": "f74046fd3dd71c4cb003e56c14f3ba98e317e825d2311a9fd957f29bc209352b",
+    "17-model-after-failure.png": "f156cde06d5c09ed436994fa2ae9ea5c0e1e606c216bd5b7af30f7374082f9c7",
+    "17-model-after-failure.xml": "9ba3ff38471c29b532bc4e598abb438450424c3abd7edbfbe23b6604e8fb9af0",
+    "20-offline-model-load.png": "ad2ac52ebeef593eb8cb319a174e7455431e30cb4e7c8e1fc57ab5313269cd83",
+    "20-offline-model-load.xml": "366d1602a0e2b966d81b150026bd34d5b3111dda363549e4ba11bee79869fc82",
+    "23-offline-first-scene.png": "2dcd0eb1deee7daa743e3ec24e65f46d413d250276f017e8cbe8f8869205e4aa",
+    "23-offline-first-scene.xml": "2f97fefe0abbe9fb5104ee3032c430f7fadbde87c0cb6013c3f2e396ed1449d6",
+    "24-action-keyboard.png": "7148e07c8baae869d7708612ec55a2c2fce074cc0de1716f56b4929ebc0bc865",
+    "24-action-keyboard.xml": "f07de983262fe59aafca34cec8a470bd9fa395d00d9c94ab09cec964c1a29d66",
+    "25-offline-narrating.png": "6c3df10909abd0c7480eb6953581ca808fa70c3f922b6901b8a636f0041a21a2",
+    "25-offline-narrating.xml": "fed139d8b9b1a5f9902f41a08ca8656e41420ad2ad2bf065d2f408928ca94f3f",
+    "28-draft-during-generation.png": "dd62756aa22d96d6bf6549a7eaa68523642aa518acc56980553de3c318954c2a",
+    "28-draft-during-generation.xml": "490d14c7390449797a0949e41986fb8705853ee8aac30367420d231b5bf1cfbf",
+    "29-second-turn-result.png": "3b9ec1d57a6b82aa71147dcac31857df4961f75924a5540a3cbcbb11c004e358",
+    "29-second-turn-result.xml": "a54eae40563809034dfe125f182b8b94a21a8604f703d75d454754426184e177",
+    "30-game-font-200.png": "917cf208ab72653d45e834522bc5797e7a74dc835cc8204441a537ff5c6e8652",
+    "30-game-font-200.xml": "1ae7df3fe50ce48449b1f7d3a456398f7a04c87c5cca32a3cb8571e2a6890b81",
+    "33-settings-en.png": "8a24907d368a9672db0cecfc38399a7f457ae75702179bc06a6ef019eb823bb8",
+    "33-settings-en.xml": "446538f1ddbe3dedcb34de51c183c0548d2881f6ab8e648d4f3d8287810402f6",
+    "34-settings-es.png": "43cc70815689b1d1197d4808c126c52d19e00b7f0b0fd621b25d0de68e9d431a",
+    "34-settings-es.xml": "ff5a6911832b9008ba30bf3689edde7fd10eeaff8a5792e08d1f5789ab181ca8",
+    "35-spanish-return-menu.png": "527760f318572ef2c143f69a6e8e5d19f8170b7cde3e99fbad42aadb0dc23717",
+    "35-spanish-return-menu.xml": "a2902ca4489c7d780978885391bd855788b0b1ec5700110274e25dae9f7f7641",
+    "38-spanish-offline-result.png": "c72dc6edc50c47fc9b01a610450a46a8367ebf1e0ef3a11319ec4301dc0201fe",
+    "38-spanish-offline-result.xml": "853b6555a6d3308c488ff3484f1db9a4c16ba3fae7772bb15355dd03722d5a23",
+    "39-cold-restart-offline.png": "7a2245323c22e2061c8926c7bb4a1e7e298618a1c142cac449c443600eabd4cd",
+    "39-cold-restart-offline.xml": "57ceabf76bb6ca56c78793ef992671026ea4e782b871f991879a36772496bceb",
+    "43-offline-restored-story.png": "ab06347e621c181dfff1e1102410bd8679adf644dbedc1ad70c0c9b36840bf81",
+    "43-offline-restored-story.xml": "8742e7d570cecf38e9aac2cba943d16b86b60fe2021db6ccae10b61257fcd0e9",
+    "44-landscape.png": "32941b43c4631459c064fe6ce7165b047586664f3bd5c5566bb166777d824ff5",
+    "44-landscape.xml": "44213e822bc115349cc609a1b5668e136c028abef186062771f41585f216ad8f",
+    "45-final-offline-portrait.png": "267f903f1013579bb293c6b76cffcb474417f2dab9ff725c41dcb32aa1b54845",
+    "45-final-offline-portrait.xml": "8742e7d570cecf38e9aac2cba943d16b86b60fe2021db6ccae10b61257fcd0e9"
+  },
+  "native_session_sha256": "68bb89ab923bfc512a790d5a66f8609a4f056f25b57af19e321ebe5c034e9bee"
+}

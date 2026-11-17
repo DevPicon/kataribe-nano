@@ -66,3 +66,19 @@ ANDROID_USER_HOME="$PWD/build/android-home" \
 
 The debug build and state contracts pass locally. Release signing, physical accessibility, and
 store-account checks remain intentionally unresolved and are not inferred from the debug APK.
+
+
+## Manual Android emulator UX audit — 2026-11-17
+
+A user-requested offline travel review now records actual model loading and three narrated
+actions in airplane mode, EN/ES, force-stop/relaunch and snapshot preservation, keyboard,
+200% font scaling, landscape, navigation and low-storage download failure. See the
+[Spanish report, priorities and acceptance stories](../design/reviews/2026-11-17-offline-ux/INFORME.md)
+and its original screenshots/session manifest.
+
+Confirmed serious interaction gaps include story content disappearing with IME/large text/landscape,
+a draft entered during generation being discarded, ambiguous action targeting, manual model reload
+after cold start, and Settings back navigation exiting to the launcher. The app's actual native
+narrator ran locally; mobile hardware performance, release UI and full TalkBack traversal remain
+unverified. This is manual emulator evidence, not automated accessibility coverage or store approval.
+No application code or dependency changed in this audit.

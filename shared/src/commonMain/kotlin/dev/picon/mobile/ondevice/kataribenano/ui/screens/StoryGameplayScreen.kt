@@ -225,38 +225,29 @@ internal fun StoryGameplayScreen(
                 )
             }
         val plan = viewport?.let { gameplayFoldPlan(windowFold, it, density.density, density.fontScale) }
-        if (windowFold != null && viewport == null) {
-            // Wait for the actual viewport origin before placing content around a known fold.
-        } else if (plan != null) {
-            GameplayFoldLayout(
-                plan = plan,
+        val mode =
+            gameplayLayoutMode(
+                (maxWidth.value - 32f).coerceAtLeast(0f),
+                (maxHeight.value - 48f).coerceAtLeast(0f),
+                density.fontScale,
+            )
+        LaunchedEffect(mode, windowFold) {
+            if (windowFold == null && mode == GameplayLayoutMode.SUPPORTING_PANE &&
+                activeTool == GameplayTool.SUPPORT
+            ) {
+                activeTool = null
+            }
+        }
+        if (windowFold == null || viewport != null) {
+            GameplayWindowLayout(
+                mode = mode,
+                foldPlan = plan,
                 modifier = Modifier.fillMaxSize(),
                 headerContent = headerContent,
                 narrativeContent = readingContent,
                 composerContent = { composerContent(composerData) },
                 supportingContent = supportingContent,
             )
-        } else {
-            Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-                headerContent()
-                BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f)) {
-                    val mode = gameplayLayoutMode(maxWidth.value, maxHeight.value, density.fontScale)
-                    LaunchedEffect(mode) {
-                        if (windowFold == null && mode == GameplayLayoutMode.SUPPORTING_PANE &&
-                            activeTool == GameplayTool.SUPPORT
-                        ) {
-                            activeTool = null
-                        }
-                    }
-                    GameplayLayout(
-                        mode = mode,
-                        modifier = Modifier.fillMaxSize(),
-                        narrativeContent = readingContent,
-                        composerContent = { composerContent(composerData) },
-                        supportingContent = supportingContent,
-                    )
-                }
-            }
         }
     }
 

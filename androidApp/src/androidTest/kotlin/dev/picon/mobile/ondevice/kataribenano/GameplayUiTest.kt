@@ -1,16 +1,22 @@
 package dev.picon.mobile.ondevice.kataribenano
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -18,6 +24,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.StateRestorationTester
@@ -25,6 +32,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performSemanticsAction
@@ -52,6 +60,7 @@ import dev.picon.mobile.ondevice.kataribenano.ui.screens.KataribeNanoAppRoot
 import dev.picon.mobile.ondevice.kataribenano.ui.theme.ArcaneConsoleTheme
 import dev.picon.mobile.ondevice.kataribenano.ui.window.FoldOrientation
 import dev.picon.mobile.ondevice.kataribenano.ui.window.WindowFold
+import kotlinx.coroutines.awaitCancellation
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -70,6 +79,8 @@ class GameplayUiTest {
     private var submitted = 0
     private var fold by mutableStateOf<WindowFold?>(null)
     private var viewportInWindow = Rect.Zero
+    private var realWindow = false
+    private var imeBottom = 0
 
     @Test
     fun handsetKeepsNarrativeAndInputVisibleAndDetailsAccessible() {
@@ -278,6 +289,33 @@ class GameplayUiTest {
         compose.onNodeWithTag("gameplay-action-input").assertTextContains("Inspect the gate")
     }
 
+    @Test
+    fun tabletopImeKeepsFocusAndBackCanDismissTheKeyboard() {
+        realWindow = true
+        compose.setContent { Screen() }
+        compose.runOnIdle {
+            fold =
+                WindowFold(
+                    Rect(
+                        viewportInWindow.left,
+                        viewportInWindow.center.y,
+                        viewportInWindow.right,
+                        viewportInWindow.center.y,
+                    ),
+                    FoldOrientation.HORIZONTAL,
+                )
+        }
+        compose.onNodeWithTag("gameplay-fold-tabletop").assertIsDisplayed()
+        compose.onNodeWithTag("gameplay-action-input").performClick()
+        compose.waitUntil(10000) { imeBottom > 0 }
+        compose.onNodeWithTag("gameplay-action-input").assertIsFocused()
+        compose.onNodeWithTag("gameplay-action-input").performTextReplacement("Keep typing after the keyboard opens")
+        assertAvoidsFold("gameplay-action-input")
+        Espresso.pressBack()
+        compose.waitUntil(10000) { imeBottom == 0 }
+        compose.onNodeWithTag("gameplay-action-input").assertTextContains("Keep typing after the keyboard opens")
+    }
+
     private fun verticalFold(): WindowFold =
         WindowFold(
             Rect(viewportInWindow.left + 380f, 0f, viewportInWindow.left + 404f, 10000f),
@@ -304,13 +342,36 @@ class GameplayUiTest {
         assertTrue("$tag overlaps fold: $bounds vs $cut", safe)
     }
 
+    @OptIn(ExperimentalComposeUiApi::class)
     @Composable
     private fun Screen() {
-        CompositionLocalProvider(LocalDensity provides Density(1f, scale)) {
+        // Controlled viewport tests supply their own sizes; only the dedicated native-size test opens the real IME.
+        InterceptPlatformTextInput(interceptor = { request, next ->
+            if (realWindow) next.startInputMethod(request) else awaitCancellation()
+        }) {
+            ScreenContent()
+        }
+    }
+
+    @Composable
+    private fun ScreenContent() {
+        val actualDensity = LocalDensity.current.density
+        CompositionLocalProvider(LocalDensity provides Density(if (realWindow) actualDensity else 1f, scale)) {
+            val ime = WindowInsets.ime.getBottom(LocalDensity.current)
+            SideEffect { imeBottom = ime }
             ArcaneConsoleTheme {
                 Box(
                     modifier =
-                        Modifier.requiredSize(width.dp, height.dp).onGloballyPositioned {
+                        (
+                            if (realWindow) {
+                                Modifier.fillMaxSize()
+                            } else {
+                                Modifier.requiredSize(
+                                    width.dp,
+                                    height.dp,
+                                )
+                            }
+                        ).onGloballyPositioned {
                             val origin = it.positionInWindow()
                             viewportInWindow =
                                 Rect(origin.x, origin.y, origin.x + it.size.width, origin.y + it.size.height)

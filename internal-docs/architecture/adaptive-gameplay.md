@@ -18,7 +18,7 @@ The minimap remains absent until backed by real world/route state. Preparation/m
 
 ## UI state and secondary tools
 
-Movable content retains the input composition/selection when layout parents change; explicit immutable content arguments carry current render state. Do not capture updated render values implicitly in remembered movable-content closures: UI-02 regression tests exposed a menu that changed owner state without refreshing its moved UI. Tests now also check generation lock and incoming narration after moving the composer/list.
+A single common Layout keeps reading, supporting content and composer under stable parents across all modes, changing measurement and placement only. Reparenting the focused field when the tabletop IME opened made Android close the keyboard; the native-size IME regression covers this. The parameterized content retains input composition/selection; explicit immutable content arguments carry current render state. Do not capture updated render values implicitly in remembered movable-content closures: UI-02 regression tests exposed a menu that changed owner state without refreshing its moved UI. Tests now also check generation lock and incoming narration after moving the composer/list.
 
 List position and input selection remain saveable; the ViewModel owns the draft/game state. Fold changes never call model load, narration or action submission. UI-01's trailing reading room preserves the current anchor even when the expanded window can fit the entire history. Queued drafts and process-death draft restoration remain out of scope.
 

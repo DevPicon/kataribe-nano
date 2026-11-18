@@ -240,6 +240,33 @@ class GameplayUiTest {
     }
 
     @Test
+    fun waitingAndRetryControlsRemainReachableAtLargeText() {
+        scale = 2f
+        state =
+            state.copy(
+                actionInput = "Retain this draft",
+                turnWork =
+                    pendingWork().copy(
+                        phase = dev.picon.mobile.ondevice.kataribenano.ui.model.TurnPhase.NARRATION_FAILED,
+                    ),
+            )
+        compose.setContent { Screen() }
+        compose.onNodeWithTag("gameplay-retry").performScrollTo().assertIsDisplayed()
+        compose
+            .onNodeWithTag("gameplay-action-input")
+            .performScrollTo()
+            .assertIsDisplayed()
+            .assertIsEnabled()
+        compose
+            .onNodeWithTag("gameplay-send")
+            .performScrollTo()
+            .assertIsDisplayed()
+            .assertIsNotEnabled()
+        val viewport = compose.onNodeWithTag("gameplay-narrative").fetchSemanticsNode().boundsInRoot
+        assertTrue("Reading space remains bounded above the waiting composer", viewport.height >= 100f)
+    }
+
+    @Test
     fun largeTextStillLeavesAReadingViewportAndReachableSend() {
         scale = 2f
         compose.setContent { Screen() }

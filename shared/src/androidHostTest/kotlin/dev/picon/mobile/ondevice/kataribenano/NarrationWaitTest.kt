@@ -258,6 +258,7 @@ class NarrationWaitTest {
 
     private class Fixture(
         createCharacter: Boolean = true,
+        cancelExtraction: Boolean = false,
     ) {
         val narrator = ControlledNarrator()
         val store = RecordingStore()
@@ -277,6 +278,7 @@ class NarrationWaitTest {
                         override fun extract(request: MemoryExtractionRequest): List<MemoryEntry> {
                             assertNotNull(store.saved)
                             assertEquals(request.recapState, store.saved!!.recapState)
+                            if (cancelExtraction) throw CancellationException("memory cancelled")
                             extractions++
                             return emptyList()
                         }
@@ -332,6 +334,7 @@ class NarrationWaitTest {
         var saved: GameSnapshot? = null
         val attempts = mutableListOf<GameSnapshot>()
         var fail = false
+        var cancelSave = false
         var writeBeforeFailure = false
         var gate: CompletableDeferred<Unit>? = null
 
@@ -340,6 +343,7 @@ class NarrationWaitTest {
         override suspend fun save(snapshot: GameSnapshot) {
             attempts += snapshot
             gate?.await()
+            if (cancelSave) throw CancellationException("save cancelled")
             if (writeBeforeFailure) saved = snapshot
             check(!fail) { "disk failed" }
             saved = snapshot
@@ -351,4 +355,41 @@ class NarrationWaitTest {
 
         override suspend fun hasSnapshot(): Boolean = saved != null
     }
+
+    @Test
+    fun cancelledSaveCanRetryWithoutNarratingAgain() =
+        runTest {
+            val f = Fixture()
+            f.send()
+            f.store.cancelSave = true
+            f.narrator.complete()
+            assertEquals(
+                TurnPhase.SAVE_FAILED,
+                f.vm.storyState.value.turnWork!!
+                    .phase,
+            )
+            f.store.cancelSave = false
+            f.vm.onRetryPendingTurn()
+            assertNull(f.vm.storyState.value.turnWork)
+            assertEquals(1, f.dice.checks)
+            assertEquals(1, f.narrator.inputs.size)
+            assertEquals(1, f.extractions)
+        }
+
+    @Test
+    fun cancelledDerivedMemoryDoesNotBlockAnAlreadySavedTurn() =
+        runTest {
+            val f = Fixture(cancelExtraction = true)
+            f.send()
+            f.vm.onPendingActionChange("Next manual draft")
+            f.narrator.complete()
+            assertNull(f.vm.storyState.value.turnWork)
+            assertTrue(f.vm.storyState.value.canSubmitAction)
+            assertEquals(
+                1,
+                f.store.saved!!
+                    .storyLog
+                    .count { it.type == StoryEntryType.PLAYER_ACTION },
+            )
+        }
 }

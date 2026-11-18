@@ -72,6 +72,7 @@ internal data class StoryGameplayActions(
     val onQuickActionSelected: (ActionType) -> Unit,
     val onSubmitAction: () -> Unit,
     val onBackClick: () -> Unit,
+    val onRetryPendingTurn: () -> Unit = {},
 )
 
 internal enum class GameplayMenu { ACTIONS, TOOLS }
@@ -368,7 +369,6 @@ private fun GameplayComposer(
                     actions.onQuickActionSelected(type)
                     tools.onMenuChange(null)
                 },
-                enabled = !state.isGeneratingNarration,
                 modifier = Modifier.semantics { selected = type == state.selectedActionType },
             )
         }
@@ -405,7 +405,6 @@ private fun GameplayComposer(
                         if (inlineMenus) focusManager.clearFocus()
                         tools.onMenuChange(if (actionMenuOpen) null else GameplayMenu.ACTIONS)
                     },
-                    enabled = !state.isGeneratingNarration,
                     modifier = Modifier.heightIn(min = 48.dp).testTag("gameplay-action-type"),
                 ) {
                     Text(
@@ -443,13 +442,8 @@ private fun GameplayComposer(
         if (inlineMenus && toolsOpen) {
             Column(modifier = Modifier.fillMaxWidth().testTag("gameplay-inline-tools-menu")) { toolItems() }
         }
-        if (state.isGeneratingNarration) {
-            Text(
-                text = strings.narratorGenerating,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            )
+        state.turnWork?.let { work ->
+            NarrationWaitPanel(work, labels, actions.onRetryPendingTurn)
         }
         state.validationMessage?.let { message ->
             Text(message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
@@ -462,9 +456,8 @@ private fun GameplayComposer(
             TerminalInput(
                 value = state.actionInput,
                 onValueChange = { input -> input.also(actions.onActionChange) },
-                label = strings.actionInput,
+                label = if (state.turnWork != null) labels.wait.draft else strings.actionInput,
                 placeholder = strings.actionPlaceholder,
-                enabled = !state.isGeneratingNarration,
                 maxLines = 2,
                 modifier = Modifier.weight(1f).testTag("gameplay-action-input"),
             )

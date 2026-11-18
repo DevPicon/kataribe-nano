@@ -69,6 +69,9 @@ import org.junit.Test
 /** Controlled screen data: no model or save store is used by this screen fixture.
  * Run in a dedicated AVD: Gradle may uninstall the app and its data after instrumentation. */
 class GameplayUiTest {
+    private var retried = 0
+    private var screen by mutableStateOf(AppScreen.STORY_GAMEPLAY)
+
     @get:Rule
     val compose = createComposeRule()
 
@@ -162,14 +165,76 @@ class GameplayUiTest {
     }
 
     @Test
-    fun generationDisablesEditingAndSelectionInsteadOfAcceptingALostDraft() {
-        state = state.copy(actionInput = "Inspect the sigil floor", isGeneratingNarration = true)
+    fun narrationFailureOffersRetryAndKeepsDraftEditable() {
+        state =
+            state.copy(
+                actionInput = "Unsent draft",
+                turnWork =
+                    pendingWork().copy(
+                        phase = dev.picon.mobile.ondevice.kataribenano.ui.model.TurnPhase.NARRATION_FAILED,
+                    ),
+            )
         compose.setContent { Screen() }
-        compose.onNodeWithTag("gameplay-action-input").assertIsNotEnabled()
-        compose.onNodeWithTag("gameplay-action-type").assertIsNotEnabled()
+        compose.onNodeWithText("Narration paused. Retry the same roll.").assertIsDisplayed()
+        compose.onNodeWithTag("gameplay-retry").performSemanticsAction(SemanticsActions.OnClick) { it() }
+        compose.onNodeWithTag("gameplay-action-input").performTextReplacement("Edited after failure")
+        compose.onNodeWithTag("gameplay-send").assertIsNotEnabled()
+        compose.runOnIdle {
+            assertEquals(1, retried)
+            assertEquals(0, submitted)
+        }
+        compose.onNodeWithTag("gameplay-action-input").assertTextContains("Edited after failure")
+    }
+
+    @Test
+    fun saveFailureOffersSaveRetryAndMenuExplainsPendingSession() {
+        state =
+            state.copy(
+                turnWork =
+                    pendingWork().copy(
+                        phase = dev.picon.mobile.ondevice.kataribenano.ui.model.TurnPhase.SAVE_FAILED,
+                    ),
+            )
+        compose.setContent { Screen() }
+        compose.onNodeWithText("Could not save. Retry saving this turn.").assertIsDisplayed()
+        compose.onNodeWithText("Retry save").performSemanticsAction(SemanticsActions.OnClick) { it() }
+        compose.runOnIdle { screen = AppScreen.MAIN_MENU }
+        compose
+            .onNodeWithText(
+                "This turn is pending in this session. Character changes are locked; model repair is " +
+                    "available after a narration error.",
+            ).assertIsDisplayed()
+        compose.runOnIdle { screen = AppScreen.STORY_GAMEPLAY }
+        compose.onNodeWithText("Retry save").assertIsDisplayed()
+        compose.runOnIdle { assertEquals(1, retried) }
+    }
+
+    @Test
+    fun elapsedTimerUsesSessionClockAcrossScreenReentry() {
+        val clock = kotlin.time.TestTimeSource()
+        state = state.copy(turnWork = pendingWork(clock))
+        compose.setContent { Screen() }
+        compose.onNodeWithTag("gameplay-elapsed").assertTextContains("Elapsed: 0:00")
+        compose.runOnIdle {
+            clock += kotlin.time.Duration.parse("65s")
+            screen = AppScreen.MAIN_MENU
+        }
+        compose.runOnIdle { screen = AppScreen.STORY_GAMEPLAY }
+        compose.onNodeWithTag("gameplay-elapsed").assertTextContains("Elapsed: 1:05")
+    }
+
+    @Test
+    fun generationAllowsNextDraftButBlocksSending() {
+        state = state.copy(actionInput = "Inspect the sigil floor", turnWork = pendingWork())
+        compose.setContent { Screen() }
+        compose.onNodeWithTag("gameplay-action-input").assertIsEnabled()
+        compose.onNodeWithTag("gameplay-action-type").assertIsEnabled()
         compose.onNodeWithText("Send").assertIsNotEnabled()
-        compose.onNodeWithText("NARRATOR GENERATING...").assertIsDisplayed()
-        compose.runOnIdle { state = state.copy(isGeneratingNarration = false) }
+        compose.onNodeWithText("Narrating on this device").assertIsDisplayed()
+        compose.onNodeWithTag("gameplay-action-input").performTextReplacement("Next draft")
+        compose.onNodeWithText("Custom: Inspect the floor").assertIsDisplayed()
+        compose.onNodeWithTag("gameplay-action-input").assertTextContains("Next draft")
+        compose.runOnIdle { state = state.copy(turnWork = null) }
         compose.onNodeWithTag("gameplay-action-input").assertIsEnabled()
         compose.onNodeWithText("Send").assertIsEnabled()
     }
@@ -200,14 +265,14 @@ class GameplayUiTest {
         compose.onNodeWithTag("gameplay-fold-tabletop").assertIsDisplayed()
         assertAvoidsFold("gameplay-narrative")
         assertAvoidsFold("gameplay-action-input")
-        compose.runOnIdle { state = state.copy(isGeneratingNarration = true) }
-        compose.onNodeWithTag("gameplay-action-input").assertIsNotEnabled()
-        compose.onNodeWithTag("gameplay-action-type").assertIsNotEnabled()
+        compose.runOnIdle { state = state.copy(turnWork = pendingWork()) }
+        compose.onNodeWithTag("gameplay-action-input").assertIsEnabled()
+        compose.onNodeWithTag("gameplay-action-type").assertIsEnabled()
         compose.onNodeWithTag("gameplay-send").assertIsNotEnabled()
         compose.runOnIdle {
             state =
                 state.copy(
-                    isGeneratingNarration = false,
+                    turnWork = null,
                     storyLog =
                         state.storyLog +
                             StoryEntry(
@@ -380,7 +445,7 @@ class GameplayUiTest {
                     KataribeNanoAppRoot(
                         navigationState =
                             KataribeNanoNavigationState(
-                                currentScreen = AppScreen.STORY_GAMEPLAY,
+                                currentScreen = screen,
                                 modelReadinessState = ModelReadinessState.READY,
                                 hasCreatedCharacter = true,
                             ),
@@ -395,7 +460,7 @@ class GameplayUiTest {
                                 characterClass = CharacterClass.FIGHTER,
                                 stats = CharacterStats(10, 10, 10, 10, 10, 10),
                             ),
-                        onNavigate = {},
+                        onNavigate = { screen = it },
                         onScanModel = {},
                         onLoadModel = {},
                         onDownloadModel = {},
@@ -412,10 +477,33 @@ class GameplayUiTest {
                         onPendingActionChange = { state = state.withActionInput(it) },
                         onQuickActionSelected = { state = state.withSelectedActionType(it) },
                         onSubmitAction = { submitted++ },
+                        onRetryPendingTurn = { retried++ },
                         onLanguageSelectionChange = {},
                     )
                 }
             }
         }
     }
+}
+
+private fun pendingWork(
+    clock: kotlin.time.TimeSource = kotlin.time.TimeSource.Monotonic,
+): dev.picon.mobile.ondevice.kataribenano.ui.model.TurnWork {
+    val action =
+        dev.picon.mobile.ondevice.kataribenano.story.model
+            .PlayerAction(rawInput = "Inspect the floor")
+    val prepared =
+        dev.picon.mobile.ondevice.kataribenano.ui.model.PreparedStoryTurn(
+            StoryUiState(),
+            dev.picon.mobile.ondevice.kataribenano.character.model
+                .PlayerCharacter(),
+            action,
+            dev.picon.mobile.ondevice.kataribenano.story.model
+                .SceneResolutionResult(action = action),
+        )
+    return dev.picon.mobile.ondevice.kataribenano.ui.model.TurnWork(
+        prepared,
+        dev.picon.mobile.ondevice.kataribenano.ui.model.TurnPhase.NARRATING,
+        clock.markNow(),
+    )
 }

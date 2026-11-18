@@ -11,6 +11,7 @@ import dev.picon.mobile.ondevice.kataribenano.narration.prompt.PromptBuilderFact
 import dev.picon.mobile.ondevice.kataribenano.narration.prompt.PromptFormat
 import dev.picon.mobile.ondevice.kataribenano.settings.AppLanguage
 import dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionResult
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -34,8 +35,8 @@ class NarrationOrchestrator(
         }
 
     /**
-     * Starts a turn only when this orchestrator is idle. A rapid duplicate action is ignored
-     * before resolution or narration, while direct callers that need back-pressure can use
+     * Starts narration only when this orchestrator is idle. Callers must gate dice resolution
+     * separately. Direct callers that need back-pressure can use
      * [narrate] and wait for the current turn to finish.
      */
     suspend fun narrateIfAvailable(
@@ -62,6 +63,8 @@ class NarrationOrchestrator(
         val retrievedLore =
             try {
                 retrievalEngine.retrieve(buildMemoryQuery(resolution))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (e: Exception) {
                 emptyList()
             }

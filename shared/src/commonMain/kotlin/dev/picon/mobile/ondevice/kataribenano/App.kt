@@ -52,6 +52,7 @@ fun App(
             onPendingActionChange = viewModel::onPendingActionChange,
             onQuickActionSelected = viewModel::onQuickActionSelected,
             onSubmitAction = viewModel::onSubmitAction,
+            onRetryPendingTurn = viewModel::onRetryPendingTurn,
             onLanguageSelectionChange = viewModel::setLanguageSelection,
             lastRetrievalDebug = lastRetrievalDebug,
             windowFold = windowFold,

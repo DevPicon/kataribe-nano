@@ -59,7 +59,21 @@ class UiStateContractTest {
         val state =
             StoryUiState(
                 actionInput = "Inspect the gate",
-                isGeneratingNarration = true,
+                turnWork =
+                    dev.picon.mobile.ondevice.kataribenano.ui.model.TurnWork(
+                        dev.picon.mobile.ondevice.kataribenano.ui.model.PreparedStoryTurn(
+                            StoryUiState(),
+                            dev.picon.mobile.ondevice.kataribenano.character.model
+                                .PlayerCharacter(),
+                            dev.picon.mobile.ondevice.kataribenano.story.model
+                                .PlayerAction(),
+                            dev.picon.mobile.ondevice.kataribenano.story.model
+                                .SceneResolutionResult(),
+                        ),
+                        dev.picon.mobile.ondevice.kataribenano.ui.model.TurnPhase.NARRATING,
+                        kotlin.time.TimeSource.Monotonic
+                            .markNow(),
+                    ),
             )
 
         assertFalse(state.canSubmitAction)

@@ -9,6 +9,7 @@ import dev.picon.mobile.ondevice.kataribenano.game.model.RecapState
 import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievedMemory
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.LocalNarrationException
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.NarrationOrchestrator
+import dev.picon.mobile.ondevice.kataribenano.narration.model.NarrationOutput
 import dev.picon.mobile.ondevice.kataribenano.story.engine.SceneTargetResolver
 import dev.picon.mobile.ondevice.kataribenano.story.engine.TargetResolver
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionTarget
@@ -30,26 +31,35 @@ data class StoryUiState(
     val latestPrompt: String = "",
     val lastRetrievedLore: List<RetrievedMemory> = emptyList(),
     val validationMessage: String? = null,
-    val isGeneratingNarration: Boolean = false,
+    val turnWork: TurnWork? = null,
     val recapState: RecapState = RecapState(),
 ) {
     val pendingAction: PlayerAction?
-        get() = actionInput.trim()
-            .takeIf { it.isNotBlank() }
-            ?.let { rawInput ->
-                PlayerAction.create(
-                    type = selectedActionType,
-                    rawInput = rawInput,
-                )
-            }
+        get() =
+            actionInput
+                .trim()
+                .takeIf { it.isNotBlank() }
+                ?.let { rawInput ->
+                    PlayerAction.create(
+                        type = selectedActionType,
+                        rawInput = rawInput,
+                    )
+                }
+
+    val isGeneratingNarration: Boolean
+        get() = turnWork?.phase == TurnPhase.NARRATING
+
+    val canChangeModel: Boolean
+        get() = turnWork == null || turnWork.phase == TurnPhase.NARRATION_FAILED
 
     val canSubmitAction: Boolean
-        get() = pendingAction != null && !isGeneratingNarration
+        get() = pendingAction != null && turnWork == null
 
-    fun withActionInput(rawInput: String): StoryUiState = copy(
-        actionInput = rawInput,
-        validationMessage = null,
-    )
+    fun withActionInput(rawInput: String): StoryUiState =
+        copy(
+            actionInput = rawInput,
+            validationMessage = null,
+        )
 
     fun withSelectedActionType(actionType: ActionType): StoryUiState =
         copy(
@@ -57,19 +67,13 @@ data class StoryUiState(
             validationMessage = null,
         )
 
-    suspend fun submitAction(
-        character: PlayerCharacter?,
+    suspend fun prepareTurn(
+        character: PlayerCharacter,
         actionResolver: ActionResolver,
-        narrationOrchestrator: NarrationOrchestrator,
         targetResolver: TargetResolver = SceneTargetResolver(),
-    ): StoryUiState {
-        val resolvedAction =
-            pendingAction
-                ?: return copy(validationMessage = "Enter an action before resolving the scene.")
-        val playerCharacter =
-            character
-                ?: return copy(validationMessage = "Create a character before entering story gameplay.")
-
+    ): PreparedStoryTurn? {
+        val resolvedAction = pendingAction ?: return null
+        val playerCharacter = character
         // Attach a target from the scene when the player's input names a known entity.
         val actionWithTarget =
             if (resolvedAction.target == null) {
@@ -89,23 +93,46 @@ data class StoryUiState(
                 ),
             )
 
-        // Use current recapState for this turn's prompt; new entry is added after narration.
-        val recap = recapState.toRecapString()
+        return PreparedStoryTurn(this, playerCharacter, resolvedAction, resolution)
+    }
 
+    suspend fun submitAction(
+        character: PlayerCharacter?,
+        actionResolver: ActionResolver,
+        narrationOrchestrator: NarrationOrchestrator,
+        targetResolver: TargetResolver = SceneTargetResolver(),
+    ): StoryUiState {
+        if (turnWork != null) return this
+        val validation =
+            when {
+                pendingAction == null -> "Enter an action before resolving the scene."
+                character == null -> "Create a character before entering story gameplay."
+                else -> null
+            }
+        if (validation != null) return copy(validationMessage = validation)
+        val prepared = checkNotNull(prepareTurn(checkNotNull(character), actionResolver, targetResolver))
         val narration =
             try {
                 narrationOrchestrator.narrateIfAvailable(
-                    resolution = resolution,
-                    character = playerCharacter,
-                    recap = recap,
+                    prepared.resolution,
+                    character,
+                    recapState.toRecapString(),
                 ) ?: return this
             } catch (exception: LocalNarrationException) {
-                return copy(
-                    latestResolution = resolution,
-                    validationMessage = exception.message ?: "Local narration is unavailable.",
-                )
+                return copy(latestResolution = prepared.resolution, validationMessage = exception.message)
             }
+        return copy(actionInput = "").appendNarration(prepared, narration)
+    }
 
+    /** Merge into the current draft; the submitted turn always uses its frozen history. */
+    fun appendNarration(
+        prepared: PreparedStoryTurn,
+        narration: NarrationOutput,
+    ): StoryUiState {
+        val resolution = prepared.resolution
+        val resolvedAction = prepared.action
+        val storyLog = prepared.base.storyLog
+        val recapState = prepared.base.recapState
         val updatedLog =
             storyLog +
                 StoryEntry(
@@ -143,7 +170,6 @@ data class StoryUiState(
             latestResolution = resolution,
             latestPrompt = narration.prompt,
             lastRetrievedLore = narration.retrievedLore,
-            actionInput = "",
             validationMessage = null,
             recapState = updatedRecapState,
         )

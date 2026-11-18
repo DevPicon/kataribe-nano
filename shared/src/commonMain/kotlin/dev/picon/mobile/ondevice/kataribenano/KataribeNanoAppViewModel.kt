@@ -6,6 +6,7 @@ import dev.picon.mobile.ondevice.kataribenano.app.navigation.AppScreen
 import dev.picon.mobile.ondevice.kataribenano.app.navigation.KataribeNanoNavigationState
 import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterClass
 import dev.picon.mobile.ondevice.kataribenano.dice.engine.DefaultDiceEngine
+import dev.picon.mobile.ondevice.kataribenano.dice.engine.DiceEngine
 import dev.picon.mobile.ondevice.kataribenano.game.engine.DefaultActionResolver
 import dev.picon.mobile.ondevice.kataribenano.game.model.GameProgress
 import dev.picon.mobile.ondevice.kataribenano.game.model.GameSnapshot
@@ -43,6 +44,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.sync.Mutex
+import kotlin.time.TimeSource
+import dev.picon.mobile.ondevice.kataribenano.ui.model.TurnWork
+import dev.picon.mobile.ondevice.kataribenano.ui.model.TurnPhase
 
 class KataribeNanoAppViewModel(
     private val localNarrator: LocalNarrator,
@@ -56,9 +63,11 @@ class KataribeNanoAppViewModel(
     private val embeddingStrategy: EmbeddingStrategy = DeterministicEmbeddingStrategy(),
     private val memoryExtractionEngine: MemoryExtractionEngine = DeterministicMemoryExtractionEngine(),
     private val appLanguageStore: AppLanguageStore = PlatformAppLanguageStore,
+    private val diceEngine: DiceEngine = DefaultDiceEngine(),
+    private val timeSource: TimeSource = TimeSource.Monotonic,
 ) : ViewModel() {
     private val defaultModel = DefaultLocalModels.gemma4E2B
-    private val diceEngine = DefaultDiceEngine()
+    private val turnMutex = Mutex()
     private val actionResolver = DefaultActionResolver(diceEngine)
     private val systemLanguageTag = platformSystemLanguageTag()
     private val _languageState =
@@ -128,6 +137,7 @@ class KataribeNanoAppViewModel(
     }
 
     fun onOpenModelSheet() {
+        if (!_storyState.value.canChangeModel) return
         _navigationState.update { it.openModelSheet() }
     }
 
@@ -136,6 +146,7 @@ class KataribeNanoAppViewModel(
     }
 
     fun onOpenCharacterSheet() {
+        if (_storyState.value.turnWork != null) return
         _navigationState.update { it.openCharacterSheet() }
     }
 
@@ -144,11 +155,13 @@ class KataribeNanoAppViewModel(
     }
 
     fun onCancelCharacterCreation() {
+        if (_storyState.value.turnWork != null) return
         _characterCreationState.value = CharacterCreationUiState()
         _navigationState.update { it.closeCharacterSheet() }
     }
 
     fun onScanModel() {
+        if (!_storyState.value.canChangeModel) return
         viewModelScope.launch {
             val selectedModel = modelManager?.getSelectedModel() ?: defaultModel
             val readinessState = modelManager?.checkReadinessState() ?: ModelReadinessState.UNKNOWN
@@ -162,6 +175,7 @@ class KataribeNanoAppViewModel(
     }
 
     fun loadModel() {
+        if (!_storyState.value.canChangeModel) return
         viewModelScope.launch {
             val selectedModel = modelManager?.getSelectedModel() ?: defaultModel
             _modelSetupState.value =
@@ -181,6 +195,7 @@ class KataribeNanoAppViewModel(
     }
 
     fun downloadModel() {
+        if (!_storyState.value.canChangeModel) return
         viewModelScope.launch {
             val selectedModel = modelManager?.getSelectedModel() ?: defaultModel
             _modelSetupState.value =
@@ -211,6 +226,7 @@ class KataribeNanoAppViewModel(
     }
 
     fun deleteModel() {
+        if (!_storyState.value.canChangeModel) return
         viewModelScope.launch {
             val selectedModel = modelManager?.getSelectedModel() ?: defaultModel
             val finalState = modelManager?.deleteModel() ?: ModelReadinessState.MISSING
@@ -224,6 +240,7 @@ class KataribeNanoAppViewModel(
     }
 
     fun onCharacterNameChange(name: String) {
+        if (_storyState.value.turnWork != null) return
         val nextState = _characterCreationState.value.withName(name)
         _characterCreationState.value = nextState
         _navigationState.update { it.withCharacterAvailability(nextState.createdCharacter != null) }
@@ -233,6 +250,7 @@ class KataribeNanoAppViewModel(
     }
 
     fun onCharacterClassSelected(characterClass: CharacterClass) {
+        if (_storyState.value.turnWork != null) return
         val nextState = _characterCreationState.value.withSelectedClass(characterClass)
         _characterCreationState.value = nextState
         _navigationState.update { it.withCharacterAvailability(nextState.createdCharacter != null) }
@@ -242,6 +260,7 @@ class KataribeNanoAppViewModel(
     }
 
     fun onRollCharacterStats() {
+        if (_storyState.value.turnWork != null) return
         val nextState = _characterCreationState.value.rollStats(diceEngine)
         _characterCreationState.value = nextState
         _navigationState.update { it.withCharacterAvailability(nextState.createdCharacter != null) }
@@ -251,6 +270,7 @@ class KataribeNanoAppViewModel(
     }
 
     fun onCreateCharacter() {
+        if (_storyState.value.turnWork != null) return
         val nextState = _characterCreationState.value.createCharacter()
         _characterCreationState.value = nextState
         _navigationState.update { nav ->
@@ -272,22 +292,99 @@ class KataribeNanoAppViewModel(
     }
 
     fun onSubmitAction() {
-        viewModelScope.launch {
-            _storyState.update { it.copy(isGeneratingNarration = true) }
-            val nextState =
-                _storyState.value
-                    .submitAction(
-                        character = _characterCreationState.value.createdCharacter,
-                        actionResolver = actionResolver,
-                        narrationOrchestrator = narrationOrchestrator,
-                    ).copy(isGeneratingNarration = false)
-            _storyState.value = nextState
-            _lastRetrievalDebug.value = nextState.lastRetrievedLore.mapNotNull { it.explanation }
-            // Autosave and memory extraction only after a fully completed turn.
-            if (nextState.validationMessage == null) {
-                nextState.latestResolution?.let { storeMemories(it, nextState) }
-                saveSnapshot()
+        runTurn {
+            val current = _storyState.value
+            if (!current.canSubmitAction) return@runTurn
+            val character = _characterCreationState.value.createdCharacter ?: return@runTurn
+            val prepared = current.prepareTurn(character, actionResolver) ?: return@runTurn
+            val work = TurnWork(prepared, TurnPhase.NARRATING, timeSource.markNow())
+            _storyState.update { it.copy(actionInput = "", latestResolution = prepared.resolution, turnWork = work) }
+            narrateTurn(work)
+        }
+    }
+
+    fun onRetryPendingTurn() {
+        runTurn {
+            val work = _storyState.value.turnWork ?: return@runTurn
+            when (work.phase) {
+                TurnPhase.NARRATION_FAILED -> {
+                    val retry = work.copy(phase = TurnPhase.NARRATING, startedAt = timeSource.markNow())
+                    _storyState.update { it.copy(turnWork = retry) }
+                    narrateTurn(retry)
+                }
+
+                TurnPhase.SAVE_FAILED -> {
+                    persistTurn(work.copy(phase = TurnPhase.SAVING))
+                }
+
+                else -> {
+                    Unit
+                }
             }
+        }
+    }
+
+    /** Reserve synchronously before dice resolution. Duplicate taps are dropped, never queued. */
+    private fun runTurn(block: suspend () -> Unit) {
+        if (!turnMutex.tryLock()) return
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            try {
+                block()
+            } finally {
+                turnMutex.unlock()
+            }
+        }
+    }
+
+    private suspend fun narrateTurn(work: TurnWork) {
+        val prepared = work.prepared
+        val output =
+            try {
+                narrationOrchestrator.narrate(
+                    prepared.resolution,
+                    prepared.character,
+                    prepared.base.recapState.toRecapString(),
+                )
+            } catch (cancelled: CancellationException) {
+                failNarration(work)
+                throw cancelled
+            } catch (_: Exception) {
+                failNarration(work)
+                return
+            }
+        _storyState.update { it.appendNarration(prepared, output) }
+        _lastRetrievalDebug.value = output.retrievedLore.mapNotNull { it.explanation }
+        val saving =
+            work.copy(
+                phase = TurnPhase.SAVING,
+                elapsed = work.startedAt.elapsedNow(),
+                snapshot = createSnapshot(),
+            )
+        persistTurn(saving)
+    }
+
+    private fun failNarration(work: TurnWork) {
+        val failed = work.copy(phase = TurnPhase.NARRATION_FAILED, elapsed = work.startedAt.elapsedNow())
+        _storyState.update { it.copy(turnWork = failed) }
+    }
+
+    private suspend fun persistTurn(work: TurnWork) {
+        _storyState.update { it.copy(turnWork = work) }
+        val snapshot = checkNotNull(work.snapshot)
+        try {
+            snapshotStore.save(snapshot)
+        } catch (cancelled: CancellationException) {
+            _storyState.update { it.copy(turnWork = work.copy(phase = TurnPhase.SAVE_FAILED)) }
+            throw cancelled
+        } catch (_: Exception) {
+            _storyState.update { it.copy(turnWork = work.copy(phase = TurnPhase.SAVE_FAILED)) }
+            return
+        }
+        try {
+            storeMemories(work.prepared.resolution, snapshot)
+        } finally {
+            // A derived-memory failure or cancellation cannot make a durable turn unsaved.
+            _storyState.update { it.copy(turnWork = null) }
         }
     }
 
@@ -295,15 +392,15 @@ class KataribeNanoAppViewModel(
 
     private suspend fun storeMemories(
         resolution: SceneResolutionResult,
-        state: StoryUiState,
+        snapshot: GameSnapshot,
     ) {
         try {
             val entries =
                 memoryExtractionEngine.extract(
                     MemoryExtractionRequest(
                         resolution = resolution,
-                        character = _characterCreationState.value.createdCharacter,
-                        recapState = state.recapState,
+                        character = snapshot.character,
+                        recapState = snapshot.recapState,
                     ),
                 )
             if (entries.isNotEmpty()) {
@@ -316,9 +413,11 @@ class KataribeNanoAppViewModel(
                     }
                 vectorStore.upsertAll(items)
             }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (e: Exception) {
             // Memory write failure is non-fatal. The turn has already completed and
-            // narration is visible. Snapshot save proceeds on the caller side.
+            // narration is visible and its authoritative snapshot is already saved.
             // TODO: log memory write failure when a logging framework is introduced.
         }
     }
@@ -335,6 +434,10 @@ class KataribeNanoAppViewModel(
     }
 
     private suspend fun saveSnapshot() {
+        snapshotStore.save(createSnapshot())
+    }
+
+    private fun createSnapshot(): GameSnapshot {
         val currentStory = _storyState.value
         val currentRecapState = currentStory.recapState
         val snapshot =
@@ -350,6 +453,6 @@ class KataribeNanoAppViewModel(
                 recapState = currentRecapState,
                 modelReadinessState = _modelSetupState.value.readinessState,
             )
-        snapshotStore.save(snapshot)
+        return snapshot
     }
 }

@@ -94,6 +94,7 @@ fun KataribeNanoAppRoot(
     lastRetrievalDebug: List<RetrievalExplanation> = emptyList(),
     modifier: Modifier = Modifier,
     windowFold: WindowFold? = null,
+    onRetryPendingTurn: () -> Unit = {},
 ) {
     val strings = AppStrings.forLanguage(languageState.effectiveLanguage)
     val mainMenuState =
@@ -128,6 +129,8 @@ fun KataribeNanoAppRoot(
                         currentCharacter = currentCharacter,
                         strings = strings,
                         onStartGameClick = { onNavigate(AppScreen.STORY_GAMEPLAY) },
+                        turnState = storyState,
+                        waitLabels = GameplayLabels.forLanguage(languageState.effectiveLanguage).wait,
                         onModelCardClick = onOpenModelSheet,
                         onCharacterCardClick = onOpenCharacterSheet,
                     )
@@ -147,6 +150,7 @@ fun KataribeNanoAppRoot(
                             onActionChange = onPendingActionChange,
                             onQuickActionSelected = onQuickActionSelected,
                             onSubmitAction = onSubmitAction,
+                            onRetryPendingTurn = onRetryPendingTurn,
                             onBackClick = { onNavigate(AppScreen.MAIN_MENU) },
                         ),
                     modifier =
@@ -329,6 +333,8 @@ private fun MainMenuScreen(
     onStartGameClick: () -> Unit,
     onModelCardClick: () -> Unit,
     onCharacterCardClick: () -> Unit,
+    turnState: StoryUiState,
+    waitLabels: NarrationWaitLabels,
 ) {
     Column(
         modifier =
@@ -337,17 +343,21 @@ private fun MainMenuScreen(
                 .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.large),
     ) {
+        if (turnState.turnWork != null) {
+            Text(waitLabels.pendingSession, style = MaterialTheme.typography.bodyMedium)
+        }
         ModelStatusCard(
             readinessState = state.modelReadinessState,
             modelDescriptor = state.selectedModel,
             modifier = Modifier.fillMaxWidth(),
-            onClick = onModelCardClick,
+            onClick = if (turnState.canChangeModel) onModelCardClick else null,
         )
         CharacterStatusCard(
             currentCharacter = currentCharacter,
             strings = strings,
             modifier = Modifier.fillMaxWidth(),
             onClick = onCharacterCardClick,
+            enabled = turnState.turnWork == null,
         )
         Column(
             verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
@@ -391,9 +401,10 @@ private fun CharacterStatusCard(
     strings: AppStrings,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
+    enabled: Boolean = true,
 ) {
     TerminalCard(
-        modifier = modifier.clickable(onClick = onClick),
+        modifier = modifier.clickable(enabled = enabled, onClick = onClick),
         headlineContent = {
             Text(
                 text = strings.characterDossier,

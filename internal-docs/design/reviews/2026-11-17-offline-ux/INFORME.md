@@ -293,3 +293,12 @@ La partida incorpora datos nativos de bisagra de Android y distribuciones libro/
 [Historias](../../../development/increments/ui-02-fold-aware-gameplay.md) · [Informe de validación y capturas nativas](../../../development/increments/ui-02-validation.md). Pasaron 444 pruebas compartidas y 15 Android; se verificaron posturas del emulador Pixel Fold y la distribución en Pixel Tablet.
 
 Un turno local tomó 74 s en este AVD y se completó una sola vez al desplegar durante generación. La espera merece prioridad en el siguiente incremento. Preparación/Settings, prueba física, iOS nativo y minimapa permanecen pendientes.
+
+
+## Seguimiento: tercer incremento UI-03
+
+La espera permite editar un próximo borrador y cambiar su tipo, mostrando la acción enviada y tiempo transcurrido. Los errores permiten reintentar la misma narración o el mismo guardado, sin volver a tirar dados ni duplicar el turno. El menú explica y protege el estado pendiente.
+
+[Historias](../../../development/increments/ui-03-narration-wait.md) · [Validación y evidencia offline](../../../development/increments/ui-03-validation.md). Pasaron 456 pruebas de lógica, 19 Android, compilación Android/iOS compartida y calidad Kotlin. Dos envíos reales sin conexión conservaron el próximo borrador; se probaron escritura con teclado, mesa/libro, menú, cubierta y 200%.
+
+Los tiempos observados fueron 14,6 y 19,9 s en esa sesión de emulador; no son evidencia de una optimización del modelo. El próximo borrador y el turno pendiente aún no sobreviven a muerte del proceso. Preparación/Settings siguen sin adaptación de bisagra: el menú conserva intersecciones, registradas expresamente en el informe del incremento.

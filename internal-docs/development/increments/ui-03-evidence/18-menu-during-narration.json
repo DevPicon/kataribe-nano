@@ -1,0 +1,269 @@
+{
+  "label": "18-menu-during-narration",
+  "pid": "3724",
+  "native_window_event": "11-17 21:04:58.506  3724  3724 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[HardwareFoldingFeature { Bounds { [1104,0,1104,1840] }, type=FOLD, state=HALF_OPENED }] }",
+  "excluded_fold": [
+    1104,
+    0,
+    1104,
+    1840
+  ],
+  "density": 2.625,
+  "font_scale": "1.0",
+  "rotation": "0",
+  "ime_shown": false,
+  "image_size": [
+    2208,
+    1840
+  ],
+  "capture_display": "screencap default physical display",
+  "snapshot_sha256": "ec8d15c7d5cee8c1a6f4ba2985aa3e8a9a08a099c17493cd31d67dc42744b2e3",
+  "story_entries": 19,
+  "checked_nodes": [
+    {
+      "label": "[KATARIBE NANO]",
+      "bounds": [
+        84,
+        158,
+        744,
+        238
+      ]
+    },
+    {
+      "label": "Arcane command shell for the offline RPG MVP.",
+      "bounds": [
+        84,
+        249,
+        939,
+        286
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        84,
+        319,
+        339,
+        445
+      ]
+    },
+    {
+      "label": "MAIN MENU",
+      "bounds": [
+        126,
+        365,
+        297,
+        399
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        360,
+        319,
+        710,
+        445
+      ]
+    },
+    {
+      "label": "STORY GAMEPLAY",
+      "bounds": [
+        402,
+        365,
+        668,
+        399
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        731,
+        319,
+        967,
+        445
+      ]
+    },
+    {
+      "label": "SETTINGS",
+      "bounds": [
+        773,
+        365,
+        925,
+        399
+      ]
+    },
+    {
+      "label": "This turn is pending in this session. Character changes are locked; model repair",
+      "bounds": [
+        42,
+        528,
+        2166,
+        623
+      ]
+    },
+    {
+      "label": "[MODEL STATUS]",
+      "bounds": [
+        84,
+        707,
+        382,
+        747
+      ]
+    },
+    {
+      "label": "Gemma 4 E2B it",
+      "bounds": [
+        84,
+        758,
+        350,
+        795
+      ]
+    },
+    {
+      "label": "[READY]",
+      "bounds": [
+        1974,
+        718,
+        2103,
+        748
+      ]
+    },
+    {
+      "label": "Inference path is available. The Start Game route is unlocked.",
+      "bounds": [
+        84,
+        827,
+        1262,
+        864
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        42,
+        948,
+        2166,
+        1258
+      ]
+    },
+    {
+      "label": "[CHARACTER DOSSIER]",
+      "bounds": [
+        84,
+        990,
+        489,
+        1030
+      ]
+    },
+    {
+      "label": "Akira — Fighter",
+      "bounds": [
+        84,
+        1041,
+        369,
+        1078
+      ]
+    },
+    {
+      "label": "[READY]",
+      "bounds": [
+        1974,
+        1001,
+        2103,
+        1031
+      ]
+    },
+    {
+      "label": "STR: 11 · DEX: 6 · CON: 10",
+      "bounds": [
+        84,
+        1110,
+        578,
+        1147
+      ]
+    },
+    {
+      "label": "INT: 7 · WIS: 10 · CHA: 10",
+      "bounds": [
+        84,
+        1179,
+        578,
+        1216
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        42,
+        1300,
+        2166,
+        1426
+      ]
+    },
+    {
+      "label": "START GAME",
+      "bounds": [
+        1009,
+        1339,
+        1199,
+        1387
+      ]
+    },
+    {
+      "label": "The shell is ready to route into story gameplay.",
+      "bounds": [
+        42,
+        1447,
+        954,
+        1484
+      ]
+    }
+  ],
+  "overlaps_excluded_band": [
+    {
+      "label": "This turn is pending in this session. Character changes are locked; model repair",
+      "bounds": [
+        42,
+        528,
+        2166,
+        623
+      ]
+    },
+    {
+      "label": "Inference path is available. The Start Game route is unlocked.",
+      "bounds": [
+        84,
+        827,
+        1262,
+        864
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        42,
+        948,
+        2166,
+        1258
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        42,
+        1300,
+        2166,
+        1426
+      ]
+    },
+    {
+      "label": "START GAME",
+      "bounds": [
+        1009,
+        1339,
+        1199,
+        1387
+      ]
+    }
+  ]
+}

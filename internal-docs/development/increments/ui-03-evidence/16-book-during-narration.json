@@ -1,0 +1,430 @@
+{
+  "label": "16-book-during-narration",
+  "pid": "3724",
+  "native_window_event": "11-17 21:04:58.506  3724  3724 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[HardwareFoldingFeature { Bounds { [1104,0,1104,1840] }, type=FOLD, state=HALF_OPENED }] }",
+  "excluded_fold": [
+    1104,
+    0,
+    1104,
+    1840
+  ],
+  "density": 2.625,
+  "font_scale": "1.0",
+  "rotation": "0",
+  "ime_shown": false,
+  "image_size": [
+    2208,
+    1840
+  ],
+  "capture_display": "screencap default physical display",
+  "snapshot_sha256": "ec8d15c7d5cee8c1a6f4ba2985aa3e8a9a08a099c17493cd31d67dc42744b2e3",
+  "story_entries": 19,
+  "checked_nodes": [
+    {
+      "label": "android.view.View",
+      "bounds": [
+        42,
+        74,
+        220,
+        200
+      ]
+    },
+    {
+      "label": "< BACK",
+      "bounds": [
+        74,
+        113,
+        188,
+        161
+      ]
+    },
+    {
+      "label": "Vault Antechamber",
+      "bounds": [
+        220,
+        117,
+        1031,
+        157
+      ]
+    },
+    {
+      "label": "[NARRATION]",
+      "bounds": [
+        42,
+        232,
+        246,
+        262
+      ]
+    },
+    {
+      "label": "Your inspection of the sigil floor yielded nothing conclusive. The damp stone fe",
+      "bounds": [
+        42,
+        273,
+        1031,
+        658
+      ]
+    },
+    {
+      "label": "Akira",
+      "bounds": [
+        1210,
+        106,
+        1317,
+        146
+      ]
+    },
+    {
+      "label": "Fighter",
+      "bounds": [
+        1210,
+        188,
+        1343,
+        225
+      ]
+    },
+    {
+      "label": "[ROLL RESOLUTION]",
+      "bounds": [
+        1252,
+        309,
+        1614,
+        349
+      ]
+    },
+    {
+      "label": "1d20 +0",
+      "bounds": [
+        1252,
+        360,
+        1385,
+        397
+      ]
+    },
+    {
+      "label": "[SUCCESS]",
+      "bounds": [
+        1906,
+        320,
+        2072,
+        350
+      ]
+    },
+    {
+      "label": "Dice: 16",
+      "bounds": [
+        1252,
+        429,
+        1404,
+        466
+      ]
+    },
+    {
+      "label": "Modifier: 0",
+      "bounds": [
+        1252,
+        498,
+        1461,
+        535
+      ]
+    },
+    {
+      "label": "Total: 16",
+      "bounds": [
+        1252,
+        567,
+        1491,
+        616
+      ]
+    },
+    {
+      "label": "DC: 10",
+      "bounds": [
+        1252,
+        648,
+        1366,
+        685
+      ]
+    },
+    {
+      "label": "Outcome: Success",
+      "bounds": [
+        1252,
+        717,
+        1556,
+        754
+      ]
+    },
+    {
+      "label": "[ATTRIBUTE MATRIX]",
+      "bounds": [
+        1252,
+        880,
+        1636,
+        920
+      ]
+    },
+    {
+      "label": "Six classic attributes generated with 4d6, dropping the lowest die.",
+      "bounds": [
+        1252,
+        931,
+        2093,
+        1026
+      ]
+    },
+    {
+      "label": "Strength",
+      "bounds": [
+        1252,
+        1058,
+        1404,
+        1095
+      ]
+    },
+    {
+      "label": "11",
+      "bounds": [
+        2050,
+        1058,
+        2093,
+        1098
+      ]
+    },
+    {
+      "label": "Dexterity",
+      "bounds": [
+        1252,
+        1130,
+        1423,
+        1167
+      ]
+    },
+    {
+      "label": "6",
+      "bounds": [
+        2072,
+        1130,
+        2093,
+        1170
+      ]
+    },
+    {
+      "label": "Constitution",
+      "bounds": [
+        1252,
+        1202,
+        1480,
+        1239
+      ]
+    },
+    {
+      "label": "10",
+      "bounds": [
+        2050,
+        1202,
+        2093,
+        1242
+      ]
+    },
+    {
+      "label": "Intelligence",
+      "bounds": [
+        1252,
+        1274,
+        1480,
+        1311
+      ]
+    },
+    {
+      "label": "7",
+      "bounds": [
+        2072,
+        1274,
+        2093,
+        1314
+      ]
+    },
+    {
+      "label": "Wisdom",
+      "bounds": [
+        1252,
+        1346,
+        1366,
+        1383
+      ]
+    },
+    {
+      "label": "10",
+      "bounds": [
+        2050,
+        1346,
+        2093,
+        1386
+      ]
+    },
+    {
+      "label": "Charisma",
+      "bounds": [
+        1252,
+        1418,
+        1404,
+        1455
+      ]
+    },
+    {
+      "label": "10",
+      "bounds": [
+        2050,
+        1418,
+        2093,
+        1458
+      ]
+    },
+    {
+      "label": "Scene",
+      "bounds": [
+        1210,
+        1542,
+        1317,
+        1582
+      ]
+    },
+    {
+      "label": "A damp archive chamber opens around a sealed obsidian gate, a whispering custodi",
+      "bounds": [
+        1210,
+        1624,
+        2135,
+        1756
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        42,
+        1351,
+        213,
+        1477
+      ]
+    },
+    {
+      "label": "Talk ▾",
+      "bounds": [
+        74,
+        1390,
+        181,
+        1438
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        682,
+        1351,
+        879,
+        1477
+      ]
+    },
+    {
+      "label": "Details",
+      "bounds": [
+        714,
+        1390,
+        847,
+        1438
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        879,
+        1351,
+        1031,
+        1477
+      ]
+    },
+    {
+      "label": "⋯",
+      "bounds": [
+        943,
+        1390,
+        967,
+        1438
+      ]
+    },
+    {
+      "label": "Narrating on this device",
+      "bounds": [
+        42,
+        1477,
+        426,
+        1507
+      ]
+    },
+    {
+      "label": "Talk: Wait beside the custodian",
+      "bounds": [
+        42,
+        1507,
+        538,
+        1537
+      ]
+    },
+    {
+      "label": "Elapsed: 0:09",
+      "bounds": [
+        42,
+        1537,
+        250,
+        1567
+      ]
+    },
+    {
+      "label": "Keep this next draft",
+      "bounds": [
+        42,
+        1567,
+        850,
+        1735
+      ]
+    },
+    {
+      "label": "NEXT ACTION · DRAFT",
+      "bounds": [
+        84,
+        1573,
+        436,
+        1603
+      ]
+    },
+    {
+      "label": ">",
+      "bounds": [
+        84,
+        1642,
+        105,
+        1682
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        871,
+        1588,
+        1031,
+        1714
+      ]
+    },
+    {
+      "label": "Send",
+      "bounds": [
+        913,
+        1627,
+        989,
+        1675
+      ]
+    }
+  ],
+  "overlaps_excluded_band": []
+}

@@ -5214,4 +5214,5 @@ See [results, captures and remaining limits](increments/ui-02-validation.md).
 User-authorized follow-up to UI-02. [Stories, scope and acceptance](increments/ui-03-narration-wait.md) recorded before application code.
 Freeze action/outcome once, allow a separate next draft, show elapsed wait, retry narration/save without duplicate dice or history.
 No native cancellation, process-death queue, model upgrade, minimap or Task 051 closure.
-Status: in progress; state/concurrency/UI checks and offline smoke required before closure.
+Status: complete within UI-03 scope. Android/iOS shared compilation, 456 host tests, 19 Android tests, Kotlin quality and two real offline turns passed.
+See [validation and limits](increments/ui-03-validation.md). Pending actions/drafts remain session-only; Task 051 remains open.

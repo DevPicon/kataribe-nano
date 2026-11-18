@@ -1,0 +1,164 @@
+{
+  "label": "23-cover-200",
+  "pid": "3724",
+  "native_window_event": "11-17 21:06:16.906  3724  3724 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[] }",
+  "excluded_fold": null,
+  "density": 2.625,
+  "font_scale": "2.0",
+  "rotation": "0",
+  "ime_shown": false,
+  "image_size": [
+    1080,
+    2092
+  ],
+  "capture_display": "4619827551948147201",
+  "snapshot_sha256": "c0875c333e62af132cc510687cbc328cb59e348d0054bd8385dec07130a30267",
+  "story_entries": 22,
+  "checked_nodes": [
+    {
+      "label": "android.view.View",
+      "bounds": [
+        42,
+        110,
+        332,
+        247
+      ]
+    },
+    {
+      "label": "< BACK",
+      "bounds": [
+        74,
+        131,
+        300,
+        226
+      ]
+    },
+    {
+      "label": "Vault Antechamber",
+      "bounds": [
+        332,
+        140,
+        1038,
+        217
+      ]
+    },
+    {
+      "label": "[NARRATION]",
+      "bounds": [
+        42,
+        279,
+        437,
+        341
+      ]
+    },
+    {
+      "label": "You wait beside the whispering custodian, the air in the damp antechamber growin",
+      "bounds": [
+        42,
+        352,
+        1038,
+        1540
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        42,
+        1561,
+        433,
+        1698
+      ]
+    },
+    {
+      "label": "Inspect ▾",
+      "bounds": [
+        74,
+        1582,
+        401,
+        1677
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        558,
+        1561,
+        886,
+        1698
+      ]
+    },
+    {
+      "label": "Details",
+      "bounds": [
+        590,
+        1582,
+        854,
+        1677
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        886,
+        1561,
+        1038,
+        1698
+      ]
+    },
+    {
+      "label": "⋯",
+      "bounds": [
+        938,
+        1582,
+        986,
+        1677
+      ]
+    },
+    {
+      "label": "Keep this next draft",
+      "bounds": [
+        42,
+        1698,
+        783,
+        2008
+      ]
+    },
+    {
+      "label": "ACTION INPUT",
+      "bounds": [
+        84,
+        1704,
+        515,
+        1766
+      ]
+    },
+    {
+      "label": ">",
+      "bounds": [
+        84,
+        1777,
+        124,
+        1854
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        804,
+        1774,
+        1038,
+        1933
+      ]
+    },
+    {
+      "label": "Send",
+      "bounds": [
+        846,
+        1806,
+        996,
+        1901
+      ]
+    }
+  ],
+  "overlaps_excluded_band": []
+}

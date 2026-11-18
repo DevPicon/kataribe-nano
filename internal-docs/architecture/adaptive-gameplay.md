@@ -18,9 +18,9 @@ The minimap remains absent until backed by real world/route state. Preparation/m
 
 ## UI state and secondary tools
 
-A single common Layout keeps reading, supporting content and composer under stable parents across all modes, changing measurement and placement only. Reparenting the focused field when the tabletop IME opened made Android close the keyboard; the native-size IME regression covers this. The parameterized content retains input composition/selection; explicit immutable content arguments carry current render state. Do not capture updated render values implicitly in remembered movable-content closures: UI-02 regression tests exposed a menu that changed owner state without refreshing its moved UI. Tests now also check generation lock and incoming narration after moving the composer/list.
+A single common Layout keeps reading, supporting content and composer under stable parents across all modes, changing measurement and placement only. Reparenting the focused field when the tabletop IME opened made Android close the keyboard; the native-size IME regression covers this. The parameterized content retains input composition/selection; explicit immutable content arguments carry current render state. Do not capture updated render values implicitly in remembered movable-content closures: UI-02 regression tests exposed a menu that changed owner state without refreshing its moved UI. Tests now also check the send lock, editable next draft and incoming narration after moving the composer/list.
 
-List position and input selection remain saveable; the ViewModel owns the draft/game state. Fold changes never call model load, narration or action submission. UI-01's trailing reading room preserves the current anchor even when the expanded window can fit the entire history. Queued drafts and process-death draft restoration remain out of scope.
+List position and input selection remain saveable; the ViewModel owns the draft/game state. Fold changes never call model load, narration or action submission. UI-01's trailing reading room preserves the current anchor even when the expanded window can fit the entire history. Automatic draft queues and process-death draft restoration remain out of scope.
 
 When a fold is reported, menu choices expand within the bounded composer. Detail tools occupy the safe reading viewport; they do not create an independent popup/dialog window over a hinge. Normal handset/tablet windows retain standard menus and sheets. The active menu/tool is screen-owned. A leaf expect/actual Back hook dismisses these inline tools on Android; iOS has no Android system Back action and uses a no-op actual. Existing screen Close controls remain available.
 
@@ -29,3 +29,14 @@ When a fold is reported, menu choices expand within the bounded composer. Detail
 Pure geometry, platform mapping and controlled-screen tests cover off-centre/thick/zero-width folds, window origins, font scaling, IME clipping, safe fallback, menus/Back, cursor/draft and current render data. Runtime foldable/tablet observations and their limits are recorded separately in the increment validation report; synthetic geometry is not physical-device certification.
 
 Primary API references: [WindowManager releases](https://developer.android.com/jetpack/androidx/releases/window), [DisplayFeature bounds](https://developer.android.com/reference/androidx/window/layout/DisplayFeature), [FoldingFeature](https://developer.android.com/reference/androidx/window/layout/FoldingFeature).
+
+
+## UI-03: pending turn and editable draft
+
+The ViewModel reserves a single-flight gate before resolving an action. A transient PreparedStoryTurn freezes character/action/resolution and the prior story/recap; TurnWork expresses narrating, narration-failed, saving or save-failed. The current input/type is a separate editable next draft. Completion merges into current StateFlow state and appends the frozen turn once. No next action is sent automatically.
+
+Narration retry reuses the same resolution. Save retry writes the same completed snapshot without narration or another history append. Authoritative snapshot save precedes best-effort derived memory extraction. Cancellation propagates; cancelling derived memory cannot leave a durable turn blocked as unsaved. There is no cross-store transaction or process-death recovery protocol.
+
+A monotonic TimeMark lives with the pending work; only the elapsed UI subtree ticks. Navigation and fold/IME remeasurement keep that session state. No native cancellation or inference optimization is introduced. Character replacement is guarded while unsettled; model mutation is guarded except after narration failure for repair.
+
+See [UI-03 stories](../development/increments/ui-03-narration-wait.md) and [validation](../development/increments/ui-03-validation.md).

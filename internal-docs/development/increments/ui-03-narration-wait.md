@@ -1,7 +1,8 @@
 # UI increment 3 — Narration wait and independent draft
 
 Date: 2026-11-17. Branch: `codex/narration-wait-increment-3`, base `4263444`.
-Status: user authorized the third increment; stories and test cases recorded before application code.
+Status: complete within the recorded scope. Stories and test cases were committed before application code.
+See [validation, evidence and remaining limits](ui-03-validation.md).
 
 ## Stories and acceptance
 

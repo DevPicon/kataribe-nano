@@ -98,12 +98,12 @@ and hardware-accelerated session management. Everything else is shared.
 **Android:**
 - Android Studio Meerkat or later
 - Android device or emulator (API 24+)
-- ~3 GB free storage for the model and verification workspace
+- At least 3 GB of free storage for the model and setup headroom
 
 **iOS:**
 - Xcode 16 or later
 - Physical iOS device running iOS 18.5+ (LiteRT-LM requires device hardware)
-- ~3 GB free storage for the model and verification workspace
+- At least 3 GB of free storage for the model and setup headroom
 - Apple Developer account (free tier is sufficient for personal device)
 
 ---
@@ -138,6 +138,8 @@ The model file is about 2.59 GB (2.41 GiB) and is downloaded directly to the
 device's sandboxed storage. SHA-256 integrity verification runs automatically
 after download; subsequent warm loads use a metadata-checked `.verify` sidecar
 and re-hash whenever the descriptor, size, or modification time changes.
+
+See the [Android offline CPU baseline and reproduction steps](internal-docs/testing/android-litert-validation.md#offline-cpu-baseline-2026-11-22).
 
 The model is governed by [Google's Gemma Terms of Use](https://ai.google.dev/gemma/terms),
 which are separate from this project's Apache 2.0 license.

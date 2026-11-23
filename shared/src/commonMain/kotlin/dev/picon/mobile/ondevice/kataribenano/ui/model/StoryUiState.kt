@@ -2,6 +2,7 @@ package dev.picon.mobile.ondevice.kataribenano.ui.model
 
 import dev.picon.mobile.ondevice.kataribenano.character.model.PlayerCharacter
 import dev.picon.mobile.ondevice.kataribenano.game.engine.ActionResolver
+import dev.picon.mobile.ondevice.kataribenano.game.engine.VaultRoute
 import dev.picon.mobile.ondevice.kataribenano.game.model.GameSnapshot
 import dev.picon.mobile.ondevice.kataribenano.game.model.RecapAdmissionFilter
 import dev.picon.mobile.ondevice.kataribenano.game.model.RecapEntry
@@ -38,9 +39,11 @@ data class StoryUiState(
 ) {
     internal val storyAnchorIndex: Int
         get() {
-            val narration = storyLog.indexOfLast { it.type == StoryEntryType.NARRATION }.coerceAtLeast(0)
-            val previous = narration - 1
-            return if (storyLog.getOrNull(previous)?.isConfirmedClue == true) previous else narration
+            var anchor = storyLog.indexOfLast { it.type == StoryEntryType.NARRATION }.coerceAtLeast(0)
+            while (storyLog.getOrNull(anchor - 1)?.type == StoryEntryType.SYSTEM_PROMPT) {
+                anchor--
+            }
+            return anchor
         }
 
     val pendingAction: PlayerAction?
@@ -143,7 +146,16 @@ data class StoryUiState(
         val resolvedAction = prepared.action
         val storyLog = prepared.base.storyLog
         val recapState = prepared.base.recapState
+        val resultingScene = resolution.destinationScene ?: prepared.base.scene
         val clueFeedback = confirmedClueFeedback(confirmedClue, resolution, storyLog)
+        val itemFeedback =
+            resolution.grantedItem?.let {
+                StoryEntry(
+                    id = "item-received-${it.id}",
+                    type = StoryEntryType.SYSTEM_PROMPT,
+                    text = "Item received: ${it.name}.",
+                )
+            }
         val updatedLog =
             storyLog +
                 StoryEntry(
@@ -153,7 +165,7 @@ data class StoryUiState(
                     action = resolvedAction,
                 ) +
                 resolution.storyEntries +
-                listOfNotNull(clueFeedback) +
+                listOfNotNull(clueFeedback, itemFeedback) +
                 StoryEntry(
                     id = "narration-${storyLog.size + resolution.storyEntries.size + 1}",
                     type = StoryEntryType.NARRATION,
@@ -172,12 +184,13 @@ data class StoryUiState(
                         sourceTurn = turnNumber,
                         createdAtTurn = turnNumber,
                     )
-                recapState.withEntry(recapEntry).copy(currentSceneId = scene.id)
+                recapState.withEntry(recapEntry).copy(currentSceneId = resultingScene.id)
             } else {
-                recapState.copy(currentSceneId = scene.id)
+                recapState.copy(currentSceneId = resultingScene.id)
             }
 
         return copy(
+            scene = resultingScene,
             storyLog = updatedLog,
             latestResolution = resolution,
             latestPrompt = narration.prompt,
@@ -195,7 +208,12 @@ data class StoryUiState(
         if (clue == null) return null
         val id = CONFIRMED_CLUE_ENTRY_PREFIX + clue.id
         val isAcquisition = resolution.learnedDialogueFact != null
-        val justShown = storyLog.getOrNull(storyLog.lastIndex - 1)?.id == id
+        val justShown =
+            storyLog
+                .asReversed()
+                .drop(1)
+                .takeWhile { it.type == StoryEntryType.SYSTEM_PROMPT }
+                .any { it.id == id }
         if (justShown || (isAcquisition && storyLog.any { it.id == id })) return null
 
         return StoryEntry(
@@ -220,12 +238,11 @@ data class StoryUiState(
 
             ActionType.TALK -> {
                 val subject = target ?: "an NPC"
-                "Spoke with $subject"
+                resolution.grantedItem?.let { "Received ${it.name} from $subject" } ?: "Spoke with $subject"
             }
 
             ActionType.USE_ITEM -> {
-                val subject = target ?: "an item"
-                if (resolution.success) "Used $subject" else "Failed to use $subject"
+                buildUseItemSummary(resolution, target)
             }
 
             ActionType.CAST_SPELL -> {
@@ -242,6 +259,15 @@ data class StoryUiState(
                     .trimEnd()
             }
         }
+    }
+
+    private fun buildUseItemSummary(
+        resolution: SceneResolutionResult,
+        target: String?,
+    ): String {
+        val subject = target ?: "an item"
+        return resolution.destinationScene?.let { "Entered ${it.title}" }
+            ?: if (resolution.success) "Used $subject" else "Failed to use $subject"
     }
 
     companion object {
@@ -279,7 +305,7 @@ private fun defaultStoryScene(): Scene =
             listOf(
                 ActionTarget(
                     type = ActionTargetType.OBJECT,
-                    id = "obsidian-gate",
+                    id = VaultRoute.GATE_ID,
                     displayName = "Obsidian gate",
                 ),
                 ActionTarget(
@@ -305,6 +331,11 @@ private fun defaultStoryLog(scene: Scene): List<StoryEntry> =
         StoryEntry(
             id = "scene-1",
             type = StoryEntryType.SYSTEM_PROMPT,
-            text = "Declare your next action in the antechamber.",
+            text =
+                if (scene.id == "vault-antechamber") {
+                    "Try Talk: Ask the Whispering custodian about the brass key."
+                } else {
+                    "Declare your next action."
+                },
         ),
     )

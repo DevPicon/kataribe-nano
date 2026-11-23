@@ -118,11 +118,11 @@ internal fun StoryGameplayScreen(
     val labels = GameplayLabels.forLanguage(language)
     val storyAnchor = state.storyAnchorIndex
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = storyAnchor)
-    var observedAnchor by rememberSaveable { mutableStateOf(state.storyLog.getOrNull(storyAnchor)?.id) }
-    val anchorId = state.storyLog.getOrNull(storyAnchor)?.id
-    LaunchedEffect(anchorId) {
-        if (observedAnchor != anchorId) listState.animateScrollToItem(storyAnchor)
-        observedAnchor = anchorId
+    val anchorKey = state.storyLog.getOrNull(storyAnchor)?.let { "$storyAnchor:${it.id}" }
+    var observedAnchor by rememberSaveable { mutableStateOf(anchorKey) }
+    LaunchedEffect(anchorKey) {
+        if (observedAnchor != anchorKey) listState.animateScrollToItem(storyAnchor)
+        observedAnchor = anchorKey
     }
 
     // Move the same input composition, but pass render values explicitly: remembered closures must not freeze them.

@@ -386,11 +386,12 @@ class KataribeNanoAppViewModel(
                 ?: VaultDialogueFacts.recalledFact(prepared.resolution, output.retrievedLore, memoryScopeId)
         _storyState.update { it.appendNarration(prepared, output, confirmedClue) }
         _lastRetrievalDebug.value = output.retrievedLore.mapNotNull { it.explanation }
+        val inventory = prepared.character.inventory + listOfNotNull(prepared.resolution.grantedItem)
         val saving =
             work.copy(
                 phase = TurnPhase.SAVING,
                 elapsed = work.startedAt.elapsedNow(),
-                snapshot = createSnapshot(),
+                snapshot = createSnapshot(character = prepared.character.copy(inventory = inventory)),
             )
         persistTurn(saving)
     }
@@ -411,6 +412,9 @@ class KataribeNanoAppViewModel(
         } catch (_: Exception) {
             _storyState.update { it.copy(turnWork = work.copy(phase = TurnPhase.SAVE_FAILED)) }
             return
+        }
+        if (work.prepared.resolution.grantedItem != null) {
+            _characterCreationState.update { it.copy(createdCharacter = snapshot.character) }
         }
         try {
             storeMemories(work.prepared.resolution, snapshot)

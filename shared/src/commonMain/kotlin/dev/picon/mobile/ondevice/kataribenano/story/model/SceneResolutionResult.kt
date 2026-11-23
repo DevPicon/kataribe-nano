@@ -1,5 +1,6 @@
 package dev.picon.mobile.ondevice.kataribenano.story.model
 
+import dev.picon.mobile.ondevice.kataribenano.character.model.InventoryItem
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DiceResolution
 
 data class SceneResolutionResult(
@@ -11,4 +12,6 @@ data class SceneResolutionResult(
     val mechanicalSummary: String = "",
     val storyEntries: List<StoryEntry> = emptyList(),
     val learnedDialogueFact: DialogueFact? = null,
+    val grantedItem: InventoryItem? = null,
+    val destinationScene: Scene? = null,
 )

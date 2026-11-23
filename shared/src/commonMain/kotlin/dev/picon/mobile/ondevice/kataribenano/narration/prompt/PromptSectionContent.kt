@@ -107,6 +107,8 @@ private fun formatResolvedDiceResultData(input: PromptBuildInput): String {
         appendLine("Outcome: ${if (resolution.success) "success" else "failure"}")
         appendLine("Mechanical summary: ${resolution.mechanicalSummary.ifBlank { "No mechanical summary provided." }}")
         resolution.learnedDialogueFact?.let { appendLine("Learned dialogue fact: ${it.statement}") }
+        resolution.grantedItem?.let { appendLine("Item granted by the game: ${it.name}") }
+        resolution.destinationScene?.let { appendLine("Destination reached: ${it.title}. ${it.description}") }
         appendLine("Difficulty class: ${resolution.difficultyClass?.toString() ?: "None"}")
         append(formatDiceResolution(diceResolution))
     }

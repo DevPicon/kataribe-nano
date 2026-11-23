@@ -611,6 +611,90 @@ class KataribeNanoAppViewModelTest {
         store.upsertAll(entries.map { VectorStoreItem(it, embedding.computeFor(it.content)) })
     }
 
+    @Test
+    fun playerCanGetKeyEnterInnerArchiveAndRecallVaultClueAfterReopen() =
+        runTest {
+            val directory = createTempDirectory("kataribe-playable-vault").toFile()
+            val snapshotStore = FileBackedGameSnapshotStore(HostJsonFile(directory.resolve("game.json")))
+            val missingKey = "The obsidian gate remains sealed. Ask the Whispering custodian about the brass key."
+            val recalled = "The Whispering custodian explained that a brass key opens the sealed obsidian gate."
+            val reopen = { clueFeedbackGame(directory, "The narrator only describes the shadows.") }
+
+            try {
+                val player = reopen()
+                buildCharacter(player)
+                useOnVaultGate(player, "brass")
+                advanceUntilIdle()
+                assertEquals("vault-antechamber", player.storyState.value.scene.id)
+                assertEquals(missingKey, anchoredFeedback(player))
+                assertFalse(assertNotNull(player.storyState.value.latestResolution).success)
+                assertTrue(assertNotNull(snapshotStore.load()).inventoryItemIds.isEmpty())
+
+                learnKey(player)
+                advanceUntilIdle()
+                val keySave = assertNotNull(snapshotStore.load())
+                assertEquals(listOf("brass-key"), keySave.inventoryItemIds)
+                assertEquals("Confirmed clue: $recalled", visibleClue(player))
+                val afterKey = player.storyState.value.storyLog
+                assertTrue(afterKey.any { it.text.startsWith("Item received: Brass key.") })
+
+                val withKey = reopen()
+                advanceUntilIdle()
+                learnKey(withKey)
+                advanceUntilIdle()
+                assertEquals(listOf("brass-key"), assertNotNull(snapshotStore.load()).inventoryItemIds)
+                useOnVaultGate(withKey, "iron")
+                advanceUntilIdle()
+                assertEquals("vault-antechamber", withKey.storyState.value.scene.id)
+                assertFalse(assertNotNull(withKey.storyState.value.latestResolution).success)
+
+                useOnVaultGate(withKey, "brass")
+                advanceUntilIdle()
+                assertEquals("inner-archive", withKey.storyState.value.scene.id)
+                assertContains(anchoredFeedback(withKey), "You enter the Inner Archive")
+                val arrival = assertNotNull(snapshotStore.load())
+                assertEquals("inner-archive", arrival.currentSceneId)
+                assertEquals("inner-archive", arrival.recapState.currentSceneId)
+                assertEquals(keySave.memoryScopeId, arrival.memoryScopeId)
+                assertEquals(listOf("brass-key"), arrival.inventoryItemIds)
+
+                val resumed = reopen()
+                advanceUntilIdle()
+                assertEquals("inner-archive", resumed.storyState.value.scene.id)
+                resumed.onQuickActionSelected(ActionType.INSPECT)
+                resumed.onPendingActionChange("Inspect the archive ledger.")
+                resumed.onSubmitAction()
+                advanceUntilIdle()
+                val ledger = assertNotNull(resumed.storyState.value.latestResolution)
+                assertEquals("archive-ledger", ledger.action.target?.id)
+                assertTrue(ledger.success)
+
+                recallKey(resumed)
+                advanceUntilIdle()
+                assertEquals("Confirmed clue: $recalled", visibleClue(resumed))
+                val prompt = resumed.storyState.value.latestPrompt
+                assertContains(prompt, "Title: Inner Archive")
+                assertContains(prompt, recalled)
+                assertEquals("inner-archive", assertNotNull(snapshotStore.load()).currentSceneId)
+            } finally {
+                directory.deleteRecursively()
+            }
+        }
+
+    private fun useOnVaultGate(
+        vm: KataribeNanoAppViewModel,
+        key: String,
+    ) {
+        vm.onQuickActionSelected(ActionType.USE_ITEM)
+        vm.onPendingActionChange("Use the $key key on the obsidian gate.")
+        vm.onSubmitAction()
+    }
+
+    private fun anchoredFeedback(vm: KataribeNanoAppViewModel): String {
+        val state = vm.storyState.value
+        return state.storyLog[state.storyAnchorIndex].text
+    }
+
     private fun clueFeedbackGame(
         directory: File,
         narration: String,

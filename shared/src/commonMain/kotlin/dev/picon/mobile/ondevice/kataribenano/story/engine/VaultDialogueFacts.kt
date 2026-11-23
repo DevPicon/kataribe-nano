@@ -9,6 +9,7 @@ import dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionResult
 internal object VaultDialogueFacts {
     const val SCENE_ID = "vault-antechamber"
     private const val FACT_PREFIX = "$SCENE_ID:whispering-custodian:"
+    const val BRASS_KEY_FACT_ID = FACT_PREFIX + "brass-key"
     private val floorWarning =
         DialogueFact(
             id = FACT_PREFIX + "sigil-floor-warning",
@@ -16,7 +17,7 @@ internal object VaultDialogueFacts {
         )
     private val brassKeyHint =
         DialogueFact(
-            id = FACT_PREFIX + "brass-key",
+            id = BRASS_KEY_FACT_ID,
             statement = "The Whispering custodian explained that a brass key opens the sealed obsidian gate.",
         )
     private val brassKey = Regex("""\bbrass[\s-]+key\b""", RegexOption.IGNORE_CASE)

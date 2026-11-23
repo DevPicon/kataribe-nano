@@ -24,6 +24,7 @@ class DefaultActionResolver(
 ) : ActionResolver {
 
     override suspend fun resolve(request: SceneResolutionRequest): SceneResolutionResult {
+        VaultRoute.resolveGateUse(request)?.let { return it }
         val action = request.action
         val rule = ruleFor(action, request.character)
 
@@ -52,6 +53,8 @@ class DefaultActionResolver(
             total = checkResult.total,
         )
 
+        val learnedFact = if (success && action.rawInput.isNotBlank()) authoredDialogueFact(request) else null
+        val grantedItem = VaultRoute.keyGrant(learnedFact, request.character)
         return SceneResolutionResult(
             scene = request.scene,
             action = action,
@@ -65,7 +68,8 @@ class DefaultActionResolver(
                 difficultyClass = rule.difficultyClass,
                 success = success,
             ),
-            learnedDialogueFact = if (success && action.rawInput.isNotBlank()) authoredDialogueFact(request) else null,
+            learnedDialogueFact = learnedFact,
+            grantedItem = grantedItem,
             storyEntries = listOf(
                 StoryEntry(
                     id = storyEntryId(action),

@@ -51,6 +51,41 @@ class DefaultActionResolverTest {
     }
 
     @Test
+    fun custodianSharesGateFactOnlyAfterSuccessfulTalkOnBrassKeyTopic() {
+        val scene = Scene.create(id = "vault-antechamber", title = "Vault", description = "A vault.")
+        val npc = ActionTarget(ActionTargetType.NPC, "whispering-custodian", "Whispering custodian")
+        val action =
+            PlayerAction.create(
+                type = ActionType.TALK,
+                rawInput = "Ask the whispering custodian about the BRASS key.",
+                target = npc,
+            )
+        val request = SceneResolutionRequest(scene = scene, action = action, character = rogue())
+        val resolver = DefaultActionResolver(FakeDiceEngine())
+        val failedResolver =
+            DefaultActionResolver(
+                FakeDiceEngine(
+                    D20CheckResult(
+                        dieRoll = DieRoll(sides = 20, value = 1),
+                        modifier = 0,
+                        total = 1,
+                        difficultyClass = 10,
+                        success = false,
+                    ),
+                ),
+            )
+
+        runSuspend {
+            val fact = resolver.resolve(request).learnedDialogueFact
+            assertEquals("vault-antechamber:whispering-custodian:brass-key", fact?.id)
+            assertNull(failedResolver.resolve(request).learnedDialogueFact)
+            val otherTopic = action.copy(rawInput = "Ask the custodian about the brass keyhole.")
+            val otherFact = resolver.resolve(request.copy(action = otherTopic)).learnedDialogueFact
+            assertEquals("vault-antechamber:whispering-custodian:sigil-floor-warning", otherFact?.id)
+        }
+    }
+
+    @Test
     fun sneakActionUsesDiceEngineWithDexterityModifier() {
         val diceEngine = FakeDiceEngine(
             checkResult = D20CheckResult(

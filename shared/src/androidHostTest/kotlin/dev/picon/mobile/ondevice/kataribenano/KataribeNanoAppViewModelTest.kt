@@ -262,10 +262,14 @@ class KataribeNanoAppViewModelTest {
     }
 
     @Test
-    fun successfulCustodianWarningSurvivesReopeningAndRetrieval() =
+    fun custodianFactsSurviveReopeningAndRankByTopic() =
         runTest {
             val directory = createTempDirectory("kataribe-dialogue-memory").toFile()
             val warning = "The Whispering custodian warned that the sigil floor's runes flare when touched."
+            val gateHint = "The Whispering custodian explained that a brass key opens the sealed obsidian gate."
+            val factPrefix = "dialogue:vault-antechamber:whispering-custodian:"
+            val warningId = "${factPrefix}sigil-floor-warning"
+            val gateHintId = "${factPrefix}brass-key"
 
             fun openGame(d20: Int): KataribeNanoAppViewModel =
                 KataribeNanoAppViewModel(
@@ -309,16 +313,22 @@ class KataribeNanoAppViewModelTest {
                 advanceUntilIdle()
                 assertContains(conversation.storyState.value.latestPrompt, "Learned dialogue fact: $warning")
 
+                conversation.onQuickActionSelected(ActionType.TALK)
+                conversation.onPendingActionChange("Ask the whispering custodian about the brass key.")
+                conversation.onSubmitAction()
+                advanceUntilIdle()
+                assertContains(conversation.storyState.value.latestPrompt, "Learned dialogue fact: $gateHint")
+                val persisted = directory.resolve("memory.json").readText()
+                assertContains(persisted, warningId)
+                assertContains(persisted, gateHintId)
+
                 val reopened = openGame(d20 = 20)
                 advanceUntilIdle()
                 reopened.onQuickActionSelected(ActionType.INSPECT)
                 reopened.onPendingActionChange("Catalog the lantern.")
                 reopened.onSubmitAction()
                 advanceUntilIdle()
-                assertFalse(
-                    reopened.storyState.value.latestPrompt
-                        .contains(warning),
-                )
+                assertTrue(reopened.lastRetrievalDebug.value.none { it.entryId.startsWith(factPrefix) })
 
                 reopened.onQuickActionSelected(ActionType.INSPECT)
                 reopened.onPendingActionChange("Check those floor runes for danger.")
@@ -330,12 +340,16 @@ class KataribeNanoAppViewModelTest {
                     reopened.storyState.value.latestPrompt
                         .contains("Learned dialogue fact: $warning"),
                 )
-                assertEquals(
-                    1,
-                    reopened.lastRetrievalDebug.value.count {
-                        it.entryId == "dialogue:vault-antechamber:whispering-custodian:sigil-floor-warning"
-                    },
-                )
+                val floorMatches = reopened.lastRetrievalDebug.value
+                assertEquals(warningId, floorMatches.first { it.entryId.startsWith(factPrefix) }.entryId)
+
+                reopened.onQuickActionSelected(ActionType.INSPECT)
+                reopened.onPendingActionChange("Could a brass key unlock this door?")
+                reopened.onSubmitAction()
+                advanceUntilIdle()
+                assertContains(reopened.storyState.value.latestPrompt, gateHint)
+                val gateMatches = reopened.lastRetrievalDebug.value
+                assertEquals(gateHintId, gateMatches.first { it.entryId.startsWith(factPrefix) }.entryId)
             } finally {
                 directory.deleteRecursively()
             }

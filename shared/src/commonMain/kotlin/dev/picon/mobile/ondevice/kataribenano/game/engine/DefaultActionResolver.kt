@@ -18,6 +18,8 @@ import dev.picon.mobile.ondevice.kataribenano.story.model.StoryEntry
 import dev.picon.mobile.ondevice.kataribenano.story.model.StoryEntryType
 import kotlin.math.floor
 
+private val brassKeyTopic = Regex("""\bbrass[\s-]+key\b""", RegexOption.IGNORE_CASE)
+
 class DefaultActionResolver(
     private val diceEngine: DiceEngine,
 ) : ActionResolver {
@@ -86,10 +88,17 @@ class DefaultActionResolver(
             return null
         }
 
-        return DialogueFact(
-            id = "vault-antechamber:whispering-custodian:sigil-floor-warning",
-            statement = "The Whispering custodian warned that the sigil floor's runes flare when touched.",
-        )
+        return if (brassKeyTopic.containsMatchIn(action.rawInput)) {
+            DialogueFact(
+                id = "vault-antechamber:whispering-custodian:brass-key",
+                statement = "The Whispering custodian explained that a brass key opens the sealed obsidian gate.",
+            )
+        } else {
+            DialogueFact(
+                id = "vault-antechamber:whispering-custodian:sigil-floor-warning",
+                statement = "The Whispering custodian warned that the sigil floor's runes flare when touched.",
+            )
+        }
     }
 
     private fun ruleFor(

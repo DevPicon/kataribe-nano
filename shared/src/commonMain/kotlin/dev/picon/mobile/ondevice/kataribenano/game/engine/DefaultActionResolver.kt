@@ -25,6 +25,7 @@ class DefaultActionResolver(
 
     override suspend fun resolve(request: SceneResolutionRequest): SceneResolutionResult {
         VaultRoute.resolveGateUse(request)?.let { return it }
+        NorthWeighstation.resolve(request)?.let { return it }
         ArchiveCaravanChoice.resolve(request)?.let { return it }
         val action = request.action
         val rule = ruleFor(action, request.character)

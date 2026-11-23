@@ -756,6 +756,110 @@ class KataribeNanoAppViewModelTest {
         }
     }
 
+    @Test
+    fun evidenceOpensYardPathAndRevealsHiddenFord() =
+        runTest {
+            verifyWeighstationRoute(
+                choice = keepCaravanPage,
+                command = showEvidence,
+                wrongCommand = presentWrit,
+                reward = "ford-directions",
+                hint = "hidden ford",
+                absentHint = "west-bank ferryman",
+            )
+        }
+
+    @Test
+    fun writOpensTowpathAndSecuresFerryCrossing() =
+        runTest {
+            verifyWeighstationRoute(
+                choice = handOverCaravanPage,
+                command = presentWrit,
+                wrongCommand = showEvidence,
+                reward = "ferry-counterseal",
+                hint = "west-bank ferryman",
+                absentHint = "hidden ford",
+            )
+        }
+
+    private suspend fun TestScope.verifyWeighstationRoute(
+        choice: String,
+        command: String,
+        wrongCommand: String,
+        reward: String,
+        hint: String,
+        absentHint: String,
+    ) {
+        val directory = createTempDirectory("kataribe-weighstation").toFile()
+        val store = FileBackedGameSnapshotStore(HostJsonFile(directory.resolve("game.json")))
+        val reopen = { clueFeedbackGame(directory, "The narrator offers no route.") }
+        try {
+            val player = reopen()
+            buildCharacter(player)
+            learnKey(player)
+            advanceUntilIdle()
+            useOnVaultGate(player, "brass")
+            advanceUntilIdle()
+            archiveAction(player, ActionType.INSPECT, "Inspect the archive ledger.")
+            advanceUntilIdle()
+            archiveAction(player, ActionType.CUSTOM, travelToWeighstation)
+            advanceUntilIdle()
+            assertContains(anchoredFeedback(player), "Choose what to do with the caravan page")
+            assertEquals("inner-archive", player.storyState.value.scene.id)
+            archiveAction(player, ActionType.USE_ITEM, command)
+            advanceUntilIdle()
+            assertEquals("inner-archive", player.storyState.value.scene.id)
+            archiveAction(player, ActionType.USE_ITEM, choice)
+            advanceUntilIdle()
+            assertContains(anchoredFeedback(player), travelToWeighstation)
+            val withChoice = reopen()
+            advanceUntilIdle()
+            archiveAction(withChoice, ActionType.CUSTOM, travelToWeighstation)
+            advanceUntilIdle()
+            assertContains(anchoredFeedback(withChoice), command)
+            val checkpoint = assertNotNull(store.load())
+            assertEquals("north-weighstation", checkpoint.currentSceneId)
+
+            val resumed = reopen()
+            advanceUntilIdle()
+            archiveAction(resumed, ActionType.USE_ITEM, wrongCommand)
+            advanceUntilIdle()
+            assertContains(anchoredFeedback(resumed), "does not clear the checkpoint")
+            assertEquals(checkpoint.inventoryItemIds, assertNotNull(store.load()).inventoryItemIds)
+            assertEquals("north-weighstation", resumed.storyState.value.scene.id)
+
+            archiveAction(resumed, ActionType.USE_ITEM, command)
+            advanceUntilIdle()
+            val ending = assertNotNull(store.load())
+            assertEquals("river-fork", ending.currentSceneId)
+            assertEquals(checkpoint.memoryScopeId, ending.memoryScopeId)
+            assertEquals(checkpoint.inventoryItemIds + reward, ending.inventoryItemIds)
+            assertContains(anchoredFeedback(resumed), hint)
+            assertFalse(anchoredFeedback(resumed).contains(absentHint))
+
+            val finished = reopen()
+            advanceUntilIdle()
+            assertEquals("river-fork", finished.storyState.value.scene.id)
+            val endingLog = finished.storyState.value.storyLog
+            assertTrue(endingLog.any { it.text.contains(hint) })
+            archiveAction(finished, ActionType.USE_ITEM, command)
+            advanceUntilIdle()
+            assertEquals(ending.inventoryItemIds, assertNotNull(store.load()).inventoryItemIds)
+
+            sealReplacementCharacter(finished)
+            advanceUntilIdle()
+            assertTrue(assertNotNull(store.load()).inventoryItemIds.isEmpty())
+            val replacementLog = finished.storyState.value.storyLog
+            assertFalse(replacementLog.any { it.text.contains(hint) })
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    private val travelToWeighstation = "Travel to North Weighstation"
+    private val showEvidence = "Show the caravan evidence to the weighmaster"
+    private val presentWrit = "Present the custodian's writ at the records hatch"
+
     private fun archiveAction(
         vm: KataribeNanoAppViewModel,
         type: ActionType,

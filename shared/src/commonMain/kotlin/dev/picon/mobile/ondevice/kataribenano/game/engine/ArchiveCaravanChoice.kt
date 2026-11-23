@@ -12,14 +12,16 @@ import dev.picon.mobile.ondevice.kataribenano.story.model.StoryEntryType
 internal object ArchiveCaravanChoice {
     const val SCENE_ID = "inner-archive"
     const val LEDGER_ID = "archive-ledger"
+    const val EVIDENCE_ID = "caravan-evidence"
+    const val WRIT_ID = "custodian-writ"
     private const val KEEP = "keep the caravan page at the archive ledger"
     private const val HAND_OVER = "hand the caravan page to the custodian at the archive ledger"
     private const val LEAD = "The missing caravan was last recorded at the North Weighstation."
     private val page = InventoryItem("caravan-page", "Caravan page", LEAD)
-    private val evidence = InventoryItem("caravan-evidence", "Filed caravan evidence", LEAD)
+    private val evidence = InventoryItem(EVIDENCE_ID, "Filed caravan evidence", LEAD)
     private val writ =
         InventoryItem(
-            "custodian-writ",
+            WRIT_ID,
             "Custodian's writ",
             "A stamped credential authorizing a records request in the custodian's name.",
         )
@@ -42,7 +44,12 @@ internal object ArchiveCaravanChoice {
         val decided = evidence.id in held || writ.id in held
         return when (action.type) {
             ActionType.INSPECT -> {
-                val summary = if (decided) "$LEAD Your decision is already recorded." else "$LEAD $OPTIONS"
+                val summary =
+                    if (decided) {
+                        "$LEAD Your decision is already recorded. ${NorthWeighstation.TRAVEL_HINT}"
+                    } else {
+                        "$LEAD $OPTIONS"
+                    }
                 request.feedback(summary, grant = page.takeUnless { pending || decided })
             }
 
@@ -79,12 +86,16 @@ internal object ArchiveCaravanChoice {
                 .lowercase()
         ) {
             KEEP -> {
-                request.feedback("You keep the original caravan page as evidence.", grant = evidence, consume = true)
+                request.feedback(
+                    "You keep the original caravan page as evidence. ${NorthWeighstation.TRAVEL_HINT}",
+                    grant = evidence,
+                    consume = true,
+                )
             }
 
             HAND_OVER -> {
                 request.feedback(
-                    "The custodian takes the original page and gives you a stamped writ.",
+                    "The custodian takes the page and gives you a stamped writ. ${NorthWeighstation.TRAVEL_HINT}",
                     grant = writ,
                     consume = true,
                 )

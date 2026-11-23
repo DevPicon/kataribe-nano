@@ -34,6 +34,7 @@ import dev.picon.mobile.ondevice.kataribenano.persistence.GameSnapshotPersistenc
 import dev.picon.mobile.ondevice.kataribenano.persistence.GameSnapshotStore
 import dev.picon.mobile.ondevice.kataribenano.persistence.InMemoryGameSnapshotStore
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
+import dev.picon.mobile.ondevice.kataribenano.story.model.Scene
 import dev.picon.mobile.ondevice.kataribenano.story.model.StoryEntryType
 import java.io.File
 import kotlin.io.path.createTempDirectory
@@ -525,6 +526,90 @@ class KataribeNanoAppViewModelTest {
                 directory.deleteRecursively()
             }
         }
+
+    @Test
+    fun vaultClueIsRecalledAfterRestoringAnotherSceneInSameCampaign() =
+        runTest {
+            val directory = createTempDirectory("kataribe-cross-scene-lore").toFile()
+            val snapshotStore = FileBackedGameSnapshotStore(HostJsonFile(directory.resolve("game.json")))
+            val prose = "The narrator describes the road without recalling the gate."
+
+            try {
+                val original = clueFeedbackGame(directory, prose)
+                buildCharacter(original)
+                learnKey(original)
+                advanceUntilIdle()
+                val learned = assertNotNull(snapshotStore.load())
+                assertEquals("vault-antechamber", learned.currentSceneId)
+                assertTrue(learned.memoryScopeId.isNotBlank())
+
+                // Ashwood Crossing is used by MemoryStorageIntegrationTest, not a playable travel route.
+                val ashwood =
+                    Scene.create(
+                        id = "ashwood-crossing",
+                        title = "Ashwood Crossing",
+                        description = "A quiet location.",
+                        availableActions = listOf(ActionType.INSPECT),
+                    )
+                snapshotStore.save(
+                    learned.copy(
+                        currentScene = ashwood,
+                        progress = learned.progress.copy(currentSceneId = ashwood.id),
+                    ),
+                )
+                seedCrossSceneDistractors(directory, learned.memoryScopeId)
+
+                val resumed = clueFeedbackGame(directory, prose)
+                advanceUntilIdle()
+                assertEquals(ashwood.id, resumed.storyState.value.scene.id)
+                resumed.onQuickActionSelected(ActionType.INSPECT)
+                resumed.onPendingActionChange("Recall the floor runes warning.")
+                resumed.onSubmitAction()
+                advanceUntilIdle()
+                assertNull(visibleClue(resumed))
+
+                recallKey(resumed)
+                advanceUntilIdle()
+                val canon = "The Whispering custodian explained that a brass key opens the sealed obsidian gate."
+                assertEquals("Confirmed clue: $canon", visibleClue(resumed))
+                assertEquals(prose, lastNarration(resumed))
+                val prompt = resumed.storyState.value.latestPrompt
+                assertContains(prompt, "Title: Ashwood Crossing")
+                assertContains(prompt, canon)
+                assertFalse(prompt.contains("FOREIGN_RECORD"))
+                val rankedIds = resumed.lastRetrievalDebug.value.map { it.entryId }
+                assertTrue(rankedIds.any { it.contains(":brass-key:") })
+                assertContains(rankedIds, "ashwood-brass-key-notice:${learned.memoryScopeId}")
+                assertFalse(rankedIds.any { it.endsWith(":foreign") })
+                assertEquals(learned.memoryScopeId, snapshotStore.load()?.memoryScopeId)
+            } finally {
+                directory.deleteRecursively()
+            }
+        }
+
+    private suspend fun seedCrossSceneDistractors(
+        directory: File,
+        currentScope: String,
+    ) {
+        val store = FileBackedVectorStore(HostJsonFile(directory.resolve("memory.json")))
+        val entries =
+            listOf(
+                MemoryEntry(
+                    id = "ashwood-brass-key-notice:$currentScope",
+                    content = "A brass key identification tag hangs at the Ashwood Crossing notice board.",
+                    sourceSceneId = "ashwood-crossing",
+                    memoryScopeId = currentScope,
+                ),
+                MemoryEntry(
+                    id = "ashwood-brass-key-notice:foreign",
+                    content = "FOREIGN_RECORD Could a brass key unlock this door? Ashwood Crossing.",
+                    sourceSceneId = "ashwood-crossing",
+                    memoryScopeId = "foreign",
+                ),
+            )
+        val embedding = DeterministicEmbeddingStrategy()
+        store.upsertAll(entries.map { VectorStoreItem(it, embedding.computeFor(it.content)) })
+    }
 
     private fun clueFeedbackGame(
         directory: File,

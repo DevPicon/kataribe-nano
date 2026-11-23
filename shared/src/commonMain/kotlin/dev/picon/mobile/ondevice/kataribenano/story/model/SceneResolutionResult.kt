@@ -14,4 +14,5 @@ data class SceneResolutionResult(
     val learnedDialogueFact: DialogueFact? = null,
     val grantedItem: InventoryItem? = null,
     val destinationScene: Scene? = null,
+    val consumedItemId: String? = null,
 )

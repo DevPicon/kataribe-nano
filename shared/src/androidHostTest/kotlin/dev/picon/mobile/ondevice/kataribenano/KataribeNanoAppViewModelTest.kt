@@ -44,11 +44,13 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -680,6 +682,92 @@ class KataribeNanoAppViewModelTest {
                 directory.deleteRecursively()
             }
         }
+
+    @Test
+    fun archiveChoiceKeepsEvidenceAcrossReopen() =
+        runTest {
+            verifyArchiveChoice(keepCaravanPage, "caravan-evidence", handOverCaravanPage)
+        }
+
+    @Test
+    fun archiveChoiceTradesOriginalForWritAcrossReopen() =
+        runTest {
+            verifyArchiveChoice(handOverCaravanPage, "custodian-writ", keepCaravanPage)
+        }
+
+    private suspend fun TestScope.verifyArchiveChoice(
+        choice: String,
+        item: String,
+        otherChoice: String,
+    ) {
+        val directory = createTempDirectory("kataribe-archive-choice").toFile()
+        val store = FileBackedGameSnapshotStore(HostJsonFile(directory.resolve("game.json")))
+        val reopen = { clueFeedbackGame(directory, "The custodian takes every scrap of paper.") }
+        try {
+            val player = reopen()
+            buildCharacter(player)
+            learnKey(player)
+            advanceUntilIdle()
+            useOnVaultGate(player, "brass")
+            advanceUntilIdle()
+            archiveAction(player, ActionType.USE_ITEM, choice)
+            advanceUntilIdle()
+            assertContains(anchoredFeedback(player), "Inspect the Archive ledger")
+            assertEquals(listOf("brass-key"), assertNotNull(store.load()).inventoryItemIds)
+
+            archiveAction(player, ActionType.INSPECT, "Inspect the archive ledger.")
+            advanceUntilIdle()
+            val lead = anchoredFeedback(player)
+            assertContains(lead, "North Weighstation")
+            assertContains(lead, keepCaravanPage)
+            assertContains(lead, handOverCaravanPage)
+            val pending = assertNotNull(store.load())
+            assertEquals(listOf("brass-key", "caravan-page"), pending.inventoryItemIds)
+
+            val resumed = reopen()
+            advanceUntilIdle()
+            archiveAction(resumed, ActionType.USE_ITEM, "Maybe give the page away at the Archive ledger.")
+            advanceUntilIdle()
+            assertEquals(pending.inventoryItemIds, assertNotNull(store.load()).inventoryItemIds)
+            archiveAction(resumed, ActionType.USE_ITEM, choice)
+            advanceUntilIdle()
+            val decided = assertNotNull(store.load())
+            assertEquals(listOf("brass-key", item), decided.inventoryItemIds)
+            assertEquals(pending.memoryScopeId, decided.memoryScopeId)
+
+            val afterDecision = reopen()
+            advanceUntilIdle()
+            archiveAction(afterDecision, ActionType.USE_ITEM, otherChoice)
+            advanceUntilIdle()
+            assertContains(anchoredFeedback(afterDecision), "cannot be changed")
+            archiveAction(afterDecision, ActionType.USE_ITEM, choice)
+            advanceUntilIdle()
+            archiveAction(afterDecision, ActionType.INSPECT, "Inspect the archive ledger.")
+            advanceUntilIdle()
+            assertEquals(decided.inventoryItemIds, assertNotNull(store.load()).inventoryItemIds)
+
+            sealReplacementCharacter(afterDecision)
+            advanceUntilIdle()
+            val newCampaign = assertNotNull(store.load())
+            assertNotEquals(decided.memoryScopeId, newCampaign.memoryScopeId)
+            assertTrue(newCampaign.inventoryItemIds.isEmpty())
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    private fun archiveAction(
+        vm: KataribeNanoAppViewModel,
+        type: ActionType,
+        input: String,
+    ) {
+        vm.onQuickActionSelected(type)
+        vm.onPendingActionChange(input)
+        vm.onSubmitAction()
+    }
+
+    private val keepCaravanPage = "Keep the caravan page at the Archive ledger"
+    private val handOverCaravanPage = "Hand the caravan page to the custodian at the Archive ledger"
 
     private fun useOnVaultGate(
         vm: KataribeNanoAppViewModel,

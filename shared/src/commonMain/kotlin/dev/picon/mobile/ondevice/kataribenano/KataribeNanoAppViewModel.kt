@@ -386,7 +386,9 @@ class KataribeNanoAppViewModel(
                 ?: VaultDialogueFacts.recalledFact(prepared.resolution, output.retrievedLore, memoryScopeId)
         _storyState.update { it.appendNarration(prepared, output, confirmedClue) }
         _lastRetrievalDebug.value = output.retrievedLore.mapNotNull { it.explanation }
-        val inventory = prepared.character.inventory + listOfNotNull(prepared.resolution.grantedItem)
+        val inventory =
+            prepared.character.inventory.filterNot { it.id == prepared.resolution.consumedItemId } +
+                listOfNotNull(prepared.resolution.grantedItem)
         val saving =
             work.copy(
                 phase = TurnPhase.SAVING,
@@ -413,7 +415,7 @@ class KataribeNanoAppViewModel(
             _storyState.update { it.copy(turnWork = work.copy(phase = TurnPhase.SAVE_FAILED)) }
             return
         }
-        if (work.prepared.resolution.grantedItem != null) {
+        if (snapshot.character?.inventory != work.prepared.character.inventory) {
             _characterCreationState.update { it.copy(createdCharacter = snapshot.character) }
         }
         try {

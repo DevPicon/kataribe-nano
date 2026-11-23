@@ -31,11 +31,12 @@ internal object VaultRoute {
         )
     private val innerArchive =
         Scene.create(
-            id = "inner-archive",
+            id = ArchiveCaravanChoice.SCENE_ID,
             title = "Inner Archive",
             description = "Beyond the obsidian gate, an open ledger rests on a stone reading desk among quiet shelves.",
             availableActions = ActionType.entries,
-            suggestedTargets = listOf(ActionTarget(ActionTargetType.OBJECT, "archive-ledger", "Archive ledger")),
+            suggestedTargets =
+                listOf(ActionTarget(ActionTargetType.OBJECT, ArchiveCaravanChoice.LEDGER_ID, "Archive ledger")),
         )
 
     fun keyGrant(

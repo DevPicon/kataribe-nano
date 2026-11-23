@@ -7,6 +7,7 @@ import dev.picon.mobile.ondevice.kataribenano.dice.engine.DiceEngine
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DiceCheck
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DiceRoll
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DiceRollResult
+import dev.picon.mobile.ondevice.kataribenano.story.engine.VaultDialogueFacts
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionTarget
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionTargetType
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
@@ -17,8 +18,6 @@ import dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionResult
 import dev.picon.mobile.ondevice.kataribenano.story.model.StoryEntry
 import dev.picon.mobile.ondevice.kataribenano.story.model.StoryEntryType
 import kotlin.math.floor
-
-private val brassKeyTopic = Regex("""\bbrass[\s-]+key\b""", RegexOption.IGNORE_CASE)
 
 class DefaultActionResolver(
     private val diceEngine: DiceEngine,
@@ -82,23 +81,13 @@ class DefaultActionResolver(
         val action = request.action
         val target = action.target
         if (
-            request.scene?.id != "vault-antechamber" || action.type != ActionType.TALK ||
+            request.scene?.id != VaultDialogueFacts.SCENE_ID || action.type != ActionType.TALK ||
             target?.type != ActionTargetType.NPC || target.id != "whispering-custodian"
         ) {
             return null
         }
 
-        return if (brassKeyTopic.containsMatchIn(action.rawInput)) {
-            DialogueFact(
-                id = "vault-antechamber:whispering-custodian:brass-key",
-                statement = "The Whispering custodian explained that a brass key opens the sealed obsidian gate.",
-            )
-        } else {
-            DialogueFact(
-                id = "vault-antechamber:whispering-custodian:sigil-floor-warning",
-                statement = "The Whispering custodian warned that the sigil floor's runes flare when touched.",
-            )
-        }
+        return VaultDialogueFacts.forConversation(action.rawInput)
     }
 
     private fun ruleFor(

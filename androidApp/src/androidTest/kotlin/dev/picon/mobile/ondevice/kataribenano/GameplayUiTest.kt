@@ -100,6 +100,23 @@ class GameplayUiTest {
     }
 
     @Test
+    fun confirmedClueIsDisplayedBeforeLongNarration() {
+        val clue = "Confirmed clue: A brass key opens the sealed obsidian gate."
+        val ending =
+            listOf(
+                StoryEntry(id = "confirmed-clue:brass-key", type = StoryEntryType.SYSTEM_PROMPT, text = clue),
+                StoryEntry(
+                    id = "long-narration",
+                    type = StoryEntryType.NARRATION,
+                    text = "The narrator looks elsewhere. ".repeat(60),
+                ),
+            )
+        state = state.copy(storyLog = state.storyLog + ending)
+        compose.setContent { Screen() }
+        compose.onNodeWithText(clue).assertIsDisplayed()
+    }
+
+    @Test
     fun changingWindowLayoutPreservesDraftAndDoesNotSubmit() {
         compose.setContent { Screen() }
         compose.onNodeWithTag("gameplay-action-input").performTextReplacement("Wait for the custodian")

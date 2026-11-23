@@ -2,6 +2,8 @@ package dev.picon.mobile.ondevice.kataribenano.story.model
 
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DiceResolution
 
+internal const val CONFIRMED_CLUE_ENTRY_PREFIX = "confirmed-clue:"
+
 data class StoryEntry(
     val id: String = "",
     val type: StoryEntryType = StoryEntryType.NARRATION,
@@ -26,6 +28,9 @@ data class StoryEntry(
             }
         }
     }
+
+    internal val isConfirmedClue: Boolean
+        get() = type == StoryEntryType.SYSTEM_PROMPT && id.startsWith(CONFIRMED_CLUE_ENTRY_PREFIX)
 
     private fun isPlaceholder(): Boolean {
         return id.isBlank() &&

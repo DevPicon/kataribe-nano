@@ -26,11 +26,15 @@ import dev.picon.mobile.ondevice.kataribenano.memory.store.FileBackedVectorStore
 import dev.picon.mobile.ondevice.kataribenano.memory.store.InMemoryVectorStore
 import dev.picon.mobile.ondevice.kataribenano.memory.store.VectorStorePersistence
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.FakeLocalNarrator
+import dev.picon.mobile.ondevice.kataribenano.narration.engine.LocalNarrator
+import dev.picon.mobile.ondevice.kataribenano.narration.model.NarrationInput
+import dev.picon.mobile.ondevice.kataribenano.narration.model.NarrationOutput
 import dev.picon.mobile.ondevice.kataribenano.persistence.FileBackedGameSnapshotStore
 import dev.picon.mobile.ondevice.kataribenano.persistence.GameSnapshotPersistence
 import dev.picon.mobile.ondevice.kataribenano.persistence.GameSnapshotStore
 import dev.picon.mobile.ondevice.kataribenano.persistence.InMemoryGameSnapshotStore
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
+import dev.picon.mobile.ondevice.kataribenano.story.model.StoryEntryType
 import java.io.File
 import kotlin.io.path.createTempDirectory
 import kotlin.test.assertContains
@@ -466,6 +470,100 @@ class KataribeNanoAppViewModelTest {
                 directory.deleteRecursively()
             }
         }
+
+    @Test
+    fun confirmedClueIsVisibleDespiteNarratorContradictionAndSafeAfterReopen() =
+        runTest {
+            val directory = createTempDirectory("kataribe-visible-clue").toFile()
+            val expected = "The Whispering custodian explained that a brass key opens the sealed obsidian gate."
+            val contradicted = "The brass key cannot open the gate."
+
+            fun openGame() = clueFeedbackGame(directory, contradicted)
+
+            try {
+                val learned = openGame()
+                buildCharacter(learned)
+                advanceUntilIdle()
+                learned.onQuickActionSelected(ActionType.INSPECT)
+                learned.onPendingActionChange("Could a brass key unlock this door?")
+                learned.onSubmitAction()
+                advanceUntilIdle()
+                assertNull(visibleClue(learned))
+
+                learnKey(learned)
+                advanceUntilIdle()
+                assertEquals("Confirmed clue: $expected", visibleClue(learned))
+                assertEquals(contradicted, lastNarration(learned))
+                learnKey(learned)
+                advanceUntilIdle()
+                assertNull(visibleClue(learned))
+
+                val resumed = openGame()
+                advanceUntilIdle()
+                resumed.onQuickActionSelected(ActionType.INSPECT)
+                resumed.onPendingActionChange("Check the lantern while carrying the brass key.")
+                resumed.onSubmitAction()
+                advanceUntilIdle()
+                assertNull(visibleClue(resumed))
+
+                recallKey(resumed)
+                advanceUntilIdle()
+                assertEquals("Confirmed clue: $expected", visibleClue(resumed))
+                assertEquals(contradicted, lastNarration(resumed))
+                recallKey(resumed)
+                advanceUntilIdle()
+                assertNull(visibleClue(resumed))
+
+                sealReplacementCharacter(resumed)
+                advanceUntilIdle()
+                recallKey(resumed)
+                advanceUntilIdle()
+                assertNull(visibleClue(resumed))
+                val newGameLog = resumed.storyState.value.storyLog
+                assertFalse(newGameLog.any { it.isConfirmedClue })
+            } finally {
+                directory.deleteRecursively()
+            }
+        }
+
+    private fun clueFeedbackGame(
+        directory: File,
+        narration: String,
+    ): KataribeNanoAppViewModel =
+        KataribeNanoAppViewModel(
+            localNarrator =
+                object : LocalNarrator {
+                    override suspend fun narrate(input: NarrationInput): NarrationOutput =
+                        NarrationOutput(text = narration)
+                },
+            modelManager = null,
+            snapshotStore = FileBackedGameSnapshotStore(HostJsonFile(directory.resolve("game.json"))),
+            vectorStore = FileBackedVectorStore(HostJsonFile(directory.resolve("memory.json"))),
+            diceEngine = maximumDiceEngine(),
+        )
+
+    private fun lastNarration(vm: KataribeNanoAppViewModel): String {
+        val entries = vm.storyState.value.storyLog
+        return entries.last().text
+    }
+
+    private fun visibleClue(vm: KataribeNanoAppViewModel): String? {
+        val state = vm.storyState.value
+        val entry = state.storyLog[state.storyAnchorIndex]
+        return entry.text.takeIf { entry.type == StoryEntryType.SYSTEM_PROMPT && entry.isConfirmedClue }
+    }
+
+    private fun learnKey(vm: KataribeNanoAppViewModel) {
+        vm.onQuickActionSelected(ActionType.TALK)
+        vm.onPendingActionChange("Ask the whispering custodian about the brass key.")
+        vm.onSubmitAction()
+    }
+
+    private fun recallKey(vm: KataribeNanoAppViewModel) {
+        vm.onQuickActionSelected(ActionType.INSPECT)
+        vm.onPendingActionChange("Could a brass key unlock this door?")
+        vm.onSubmitAction()
+    }
 
     private fun sealReplacementCharacter(vm: KataribeNanoAppViewModel) {
         vm.onCharacterNameChange("Ren")

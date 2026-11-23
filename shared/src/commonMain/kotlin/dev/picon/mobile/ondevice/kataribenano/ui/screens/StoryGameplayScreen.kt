@@ -57,7 +57,6 @@ import dev.picon.mobile.ondevice.kataribenano.settings.AppLanguage
 import dev.picon.mobile.ondevice.kataribenano.settings.AppStrings
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
 import dev.picon.mobile.ondevice.kataribenano.story.model.StoryEntry
-import dev.picon.mobile.ondevice.kataribenano.story.model.StoryEntryType
 import dev.picon.mobile.ondevice.kataribenano.ui.components.CharacterStatsPanel
 import dev.picon.mobile.ondevice.kataribenano.ui.components.DiceResultCard
 import dev.picon.mobile.ondevice.kataribenano.ui.components.StoryLogEntry
@@ -117,13 +116,13 @@ internal fun StoryGameplayScreen(
     var viewportOrigin by remember { mutableStateOf<Offset?>(null) }
     val clipboard = LocalClipboardManager.current
     val labels = GameplayLabels.forLanguage(language)
-    val newestNarration = state.storyLog.indexOfLast { it.type == StoryEntryType.NARRATION }.coerceAtLeast(0)
-    val listState = rememberLazyListState(initialFirstVisibleItemIndex = newestNarration)
-    var observedNarration by rememberSaveable { mutableStateOf(state.storyLog.getOrNull(newestNarration)?.id) }
-    val narrationId = state.storyLog.getOrNull(newestNarration)?.id
-    LaunchedEffect(narrationId) {
-        if (observedNarration != narrationId) listState.animateScrollToItem(newestNarration)
-        observedNarration = narrationId
+    val storyAnchor = state.storyAnchorIndex
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = storyAnchor)
+    var observedAnchor by rememberSaveable { mutableStateOf(state.storyLog.getOrNull(storyAnchor)?.id) }
+    val anchorId = state.storyLog.getOrNull(storyAnchor)?.id
+    LaunchedEffect(anchorId) {
+        if (observedAnchor != anchorId) listState.animateScrollToItem(storyAnchor)
+        observedAnchor = anchorId
     }
 
     // Move the same input composition, but pass render values explicitly: remembered closures must not freeze them.

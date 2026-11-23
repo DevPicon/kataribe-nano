@@ -34,6 +34,7 @@ import dev.picon.mobile.ondevice.kataribenano.settings.AppLanguageStore
 import dev.picon.mobile.ondevice.kataribenano.settings.PlatformAppLanguageStore
 import dev.picon.mobile.ondevice.kataribenano.settings.platformSystemLanguageTag
 import dev.picon.mobile.ondevice.kataribenano.settings.resolve
+import dev.picon.mobile.ondevice.kataribenano.story.engine.VaultDialogueFacts
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
 import dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionResult
 import dev.picon.mobile.ondevice.kataribenano.ui.model.CharacterCreationUiState
@@ -380,7 +381,10 @@ class KataribeNanoAppViewModel(
                 failNarration(work)
                 return
             }
-        _storyState.update { it.appendNarration(prepared, output) }
+        val confirmedClue =
+            prepared.resolution.learnedDialogueFact
+                ?: VaultDialogueFacts.recalledFact(prepared.resolution, output.retrievedLore, memoryScopeId)
+        _storyState.update { it.appendNarration(prepared, output, confirmedClue) }
         _lastRetrievalDebug.value = output.retrievedLore.mapNotNull { it.explanation }
         val saving =
             work.copy(

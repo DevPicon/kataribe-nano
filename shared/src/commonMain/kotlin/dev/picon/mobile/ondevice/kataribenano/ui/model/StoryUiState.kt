@@ -15,6 +15,8 @@ import dev.picon.mobile.ondevice.kataribenano.story.engine.TargetResolver
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionTarget
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionTargetType
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
+import dev.picon.mobile.ondevice.kataribenano.story.model.CONFIRMED_CLUE_ENTRY_PREFIX
+import dev.picon.mobile.ondevice.kataribenano.story.model.DialogueFact
 import dev.picon.mobile.ondevice.kataribenano.story.model.PlayerAction
 import dev.picon.mobile.ondevice.kataribenano.story.model.Scene
 import dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionRequest
@@ -34,6 +36,13 @@ data class StoryUiState(
     val turnWork: TurnWork? = null,
     val recapState: RecapState = RecapState(),
 ) {
+    internal val storyAnchorIndex: Int
+        get() {
+            val narration = storyLog.indexOfLast { it.type == StoryEntryType.NARRATION }.coerceAtLeast(0)
+            val previous = narration - 1
+            return if (storyLog.getOrNull(previous)?.isConfirmedClue == true) previous else narration
+        }
+
     val pendingAction: PlayerAction?
         get() =
             actionInput
@@ -128,11 +137,13 @@ data class StoryUiState(
     fun appendNarration(
         prepared: PreparedStoryTurn,
         narration: NarrationOutput,
+        confirmedClue: DialogueFact? = prepared.resolution.learnedDialogueFact,
     ): StoryUiState {
         val resolution = prepared.resolution
         val resolvedAction = prepared.action
         val storyLog = prepared.base.storyLog
         val recapState = prepared.base.recapState
+        val clueFeedback = confirmedClueFeedback(confirmedClue, resolution, storyLog)
         val updatedLog =
             storyLog +
                 StoryEntry(
@@ -142,6 +153,7 @@ data class StoryUiState(
                     action = resolvedAction,
                 ) +
                 resolution.storyEntries +
+                listOfNotNull(clueFeedback) +
                 StoryEntry(
                     id = "narration-${storyLog.size + resolution.storyEntries.size + 1}",
                     type = StoryEntryType.NARRATION,
@@ -172,6 +184,24 @@ data class StoryUiState(
             lastRetrievedLore = narration.retrievedLore,
             validationMessage = null,
             recapState = updatedRecapState,
+        )
+    }
+
+    private fun confirmedClueFeedback(
+        clue: DialogueFact?,
+        resolution: SceneResolutionResult,
+        storyLog: List<StoryEntry>,
+    ): StoryEntry? {
+        if (clue == null) return null
+        val id = CONFIRMED_CLUE_ENTRY_PREFIX + clue.id
+        val isAcquisition = resolution.learnedDialogueFact != null
+        val justShown = storyLog.getOrNull(storyLog.lastIndex - 1)?.id == id
+        if (justShown || (isAcquisition && storyLog.any { it.id == id })) return null
+
+        return StoryEntry(
+            id = id,
+            type = StoryEntryType.SYSTEM_PROMPT,
+            text = "Confirmed clue: ${clue.statement}",
         )
     }
 

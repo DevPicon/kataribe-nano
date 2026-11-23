@@ -8,7 +8,9 @@ import dev.picon.mobile.ondevice.kataribenano.dice.model.DiceCheck
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DiceRoll
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DiceRollResult
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionTarget
+import dev.picon.mobile.ondevice.kataribenano.story.model.ActionTargetType
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
+import dev.picon.mobile.ondevice.kataribenano.story.model.DialogueFact
 import dev.picon.mobile.ondevice.kataribenano.story.model.PlayerAction
 import dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionRequest
 import dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionResult
@@ -62,6 +64,7 @@ class DefaultActionResolver(
                 difficultyClass = rule.difficultyClass,
                 success = success,
             ),
+            learnedDialogueFact = if (success && action.rawInput.isNotBlank()) authoredDialogueFact(request) else null,
             storyEntries = listOf(
                 StoryEntry(
                     id = storyEntryId(action),
@@ -70,6 +73,22 @@ class DefaultActionResolver(
                     diceResolution = diceResolution,
                 )
             ),
+        )
+    }
+
+    private fun authoredDialogueFact(request: SceneResolutionRequest): DialogueFact? {
+        val action = request.action
+        val target = action.target
+        if (
+            request.scene?.id != "vault-antechamber" || action.type != ActionType.TALK ||
+            target?.type != ActionTargetType.NPC || target.id != "whispering-custodian"
+        ) {
+            return null
+        }
+
+        return DialogueFact(
+            id = "vault-antechamber:whispering-custodian:sigil-floor-warning",
+            statement = "The Whispering custodian warned that the sigil floor's runes flare when touched.",
         )
     }
 

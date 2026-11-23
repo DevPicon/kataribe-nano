@@ -3,6 +3,8 @@ package dev.picon.mobile.ondevice.kataribenano
 import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterClass
 import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterStats
 import dev.picon.mobile.ondevice.kataribenano.character.model.PlayerCharacter
+import dev.picon.mobile.ondevice.kataribenano.dice.engine.DefaultDiceEngine
+import dev.picon.mobile.ondevice.kataribenano.dice.engine.RandomProvider
 import dev.picon.mobile.ondevice.kataribenano.game.model.GameProgress
 import dev.picon.mobile.ondevice.kataribenano.game.model.GameSnapshot
 import dev.picon.mobile.ondevice.kataribenano.game.model.RecapEntry
@@ -19,11 +21,17 @@ import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryExtractionReque
 import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryQuery
 import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievedMemory
 import dev.picon.mobile.ondevice.kataribenano.memory.model.VectorStoreItem
+import dev.picon.mobile.ondevice.kataribenano.memory.store.FileBackedVectorStore
 import dev.picon.mobile.ondevice.kataribenano.memory.store.InMemoryVectorStore
+import dev.picon.mobile.ondevice.kataribenano.memory.store.VectorStorePersistence
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.FakeLocalNarrator
+import dev.picon.mobile.ondevice.kataribenano.persistence.FileBackedGameSnapshotStore
+import dev.picon.mobile.ondevice.kataribenano.persistence.GameSnapshotPersistence
 import dev.picon.mobile.ondevice.kataribenano.persistence.GameSnapshotStore
 import dev.picon.mobile.ondevice.kataribenano.persistence.InMemoryGameSnapshotStore
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
+import java.io.File
+import kotlin.io.path.createTempDirectory
 import kotlin.test.assertContains
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -251,6 +259,101 @@ class KataribeNanoAppViewModelTest {
             "Retrieved Lore",
             message = "Prior NPC memory must appear in the prompt as retrieved lore on subsequent turns.",
         )
+    }
+
+    @Test
+    fun successfulCustodianWarningSurvivesReopeningAndRetrieval() =
+        runTest {
+            val directory = createTempDirectory("kataribe-dialogue-memory").toFile()
+            val warning = "The Whispering custodian warned that the sigil floor's runes flare when touched."
+
+            fun openGame(d20: Int): KataribeNanoAppViewModel =
+                KataribeNanoAppViewModel(
+                    localNarrator = FakeLocalNarrator(),
+                    modelManager = null,
+                    snapshotStore = FileBackedGameSnapshotStore(HostJsonFile(directory.resolve("game.json"))),
+                    vectorStore =
+                        FileBackedVectorStore(
+                            persistence = HostJsonFile(directory.resolve("memory.json")),
+                            expectedEmbeddingDimensions = DeterministicEmbeddingStrategy.DIMENSIONS,
+                        ),
+                    diceEngine =
+                        DefaultDiceEngine(
+                            object : RandomProvider {
+                                override fun nextInt(
+                                    fromInclusive: Int,
+                                    untilExclusive: Int,
+                                ): Int = if (untilExclusive == 21) d20 else fromInclusive
+                            },
+                        ),
+                )
+
+            try {
+                val before = openGame(d20 = 1)
+                buildCharacter(before)
+                before.onQuickActionSelected(ActionType.TALK)
+                before.onPendingActionChange("Talk to the whispering custodian.")
+                before.onSubmitAction()
+                advanceUntilIdle()
+                assertFalse(
+                    before.storyState.value.latestPrompt
+                        .contains(warning),
+                )
+                assertFalse(directory.resolve("memory.json").readText().contains(warning))
+
+                val conversation = openGame(d20 = 20)
+                advanceUntilIdle()
+                conversation.onQuickActionSelected(ActionType.TALK)
+                conversation.onPendingActionChange("Talk to the whispering custodian.")
+                conversation.onSubmitAction()
+                advanceUntilIdle()
+                assertContains(conversation.storyState.value.latestPrompt, "Learned dialogue fact: $warning")
+
+                val reopened = openGame(d20 = 20)
+                advanceUntilIdle()
+                reopened.onQuickActionSelected(ActionType.INSPECT)
+                reopened.onPendingActionChange("Catalog the lantern.")
+                reopened.onSubmitAction()
+                advanceUntilIdle()
+                assertFalse(
+                    reopened.storyState.value.latestPrompt
+                        .contains(warning),
+                )
+
+                reopened.onQuickActionSelected(ActionType.INSPECT)
+                reopened.onPendingActionChange("Check those floor runes for danger.")
+                reopened.onSubmitAction()
+                advanceUntilIdle()
+                assertContains(reopened.storyState.value.latestPrompt, "Retrieved Lore")
+                assertContains(reopened.storyState.value.latestPrompt, warning)
+                assertFalse(
+                    reopened.storyState.value.latestPrompt
+                        .contains("Learned dialogue fact: $warning"),
+                )
+                assertEquals(
+                    1,
+                    reopened.lastRetrievalDebug.value.count {
+                        it.entryId == "dialogue:vault-antechamber:whispering-custodian:sigil-floor-warning"
+                    },
+                )
+            } finally {
+                directory.deleteRecursively()
+            }
+        }
+
+    private class HostJsonFile(
+        private val file: File,
+    ) : GameSnapshotPersistence,
+        VectorStorePersistence {
+        override suspend fun read(): String? = file.takeIf(File::exists)?.readText()
+
+        override suspend fun write(content: String) = file.writeText(content)
+
+        override suspend fun writeAtomic(content: String) = write(content)
+
+        override suspend fun delete() {
+            file.delete()
+        }
     }
 
     // --- EmbeddingStrategy injection ---

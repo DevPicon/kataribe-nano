@@ -10,4 +10,5 @@ data class SceneResolutionResult(
     val success: Boolean = false,
     val mechanicalSummary: String = "",
     val storyEntries: List<StoryEntry> = emptyList(),
+    val learnedDialogueFact: DialogueFact? = null,
 )

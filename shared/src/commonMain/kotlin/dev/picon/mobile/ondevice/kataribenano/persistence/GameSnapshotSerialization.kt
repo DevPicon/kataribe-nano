@@ -36,6 +36,7 @@ internal data class GameSnapshotPayload(
     val progress: GameProgressPayload = GameProgressPayload(),
     val recapState: RecapStatePayload = RecapStatePayload(),
     val modelReadinessState: String = ModelReadinessState.UNKNOWN.name,
+    val memoryScopeId: String = "",
 )
 
 @Serializable
@@ -162,6 +163,7 @@ internal fun GameSnapshot.toPayload(): GameSnapshotPayload =
         progress = progress.toPayload(),
         recapState = recapState.toPayload(),
         modelReadinessState = modelReadinessState.name,
+        memoryScopeId = memoryScopeId,
     )
 
 internal fun GameSnapshotPayload.toDomain(): GameSnapshot =
@@ -172,6 +174,7 @@ internal fun GameSnapshotPayload.toDomain(): GameSnapshot =
         progress = progress.toDomain(),
         recapState = recapState.toDomain(),
         modelReadinessState = ModelReadinessState.valueOf(modelReadinessState),
+        memoryScopeId = memoryScopeId,
     )
 
 private fun GameProgress.toPayload() =

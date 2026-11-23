@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dev.picon.mobile.ondevice.kataribenano.app.navigation.AppScreen
 import dev.picon.mobile.ondevice.kataribenano.app.navigation.KataribeNanoNavigationState
 import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterClass
+import dev.picon.mobile.ondevice.kataribenano.character.model.PlayerCharacter
 import dev.picon.mobile.ondevice.kataribenano.dice.engine.DefaultDiceEngine
 import dev.picon.mobile.ondevice.kataribenano.dice.engine.DiceEngine
 import dev.picon.mobile.ondevice.kataribenano.game.engine.DefaultActionResolver
@@ -47,7 +48,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlin.time.TimeSource
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 import dev.picon.mobile.ondevice.kataribenano.ui.model.TurnWork
 import dev.picon.mobile.ondevice.kataribenano.ui.model.TurnPhase
 
@@ -68,6 +72,7 @@ class KataribeNanoAppViewModel(
 ) : ViewModel() {
     private val defaultModel = DefaultLocalModels.gemma4E2B
     private val turnMutex = Mutex()
+    private var memoryScopeId: String = ""
     private val actionResolver = DefaultActionResolver(diceEngine)
     private val systemLanguageTag = platformSystemLanguageTag()
     private val _languageState =
@@ -84,7 +89,11 @@ class KataribeNanoAppViewModel(
     private val narrationOrchestrator =
         NarrationOrchestrator(
             narrator = localNarrator,
-            retrievalEngine = DeterministicRetrievalEngine(store = vectorStore),
+            retrievalEngine =
+                DeterministicRetrievalEngine(
+                    store = vectorStore,
+                    memoryScopeProvider = { memoryScopeId },
+                ),
             languageProvider = { _languageState.value.effectiveLanguage },
         )
 
@@ -108,7 +117,7 @@ class KataribeNanoAppViewModel(
 
     init {
         viewModelScope.launch {
-            restoreFromSnapshot()
+            turnMutex.withLock { restoreFromSnapshot() }
             if (modelManager != null) {
                 val selectedModel = modelManager.getSelectedModel() ?: defaultModel
                 val readinessState = modelManager.checkReadinessState()
@@ -269,17 +278,36 @@ class KataribeNanoAppViewModel(
         }
     }
 
+    @OptIn(ExperimentalUuidApi::class)
     fun onCreateCharacter() {
         if (_storyState.value.turnWork != null) return
-        val nextState = _characterCreationState.value.createCharacter()
-        _characterCreationState.value = nextState
-        _navigationState.update { nav ->
-            val updated = nav.withCharacterAvailability(nextState.createdCharacter != null)
-            if (nextState.createdCharacter != null) updated.closeCharacterSheet() else updated
-        }
-        if (nextState.createdCharacter != null) {
-            _storyState.value = StoryUiState.createMock()
-            viewModelScope.launch { saveSnapshot() }
+        runTurn {
+            val nextState = _characterCreationState.value.createCharacter()
+            val character = nextState.createdCharacter
+            if (character == null) {
+                _characterCreationState.value = nextState
+                _navigationState.update { it.withCharacterAvailability(false) }
+                return@runTurn
+            }
+
+            val newStory = StoryUiState.createMock()
+            val newMemoryScopeId = Uuid.random().toString()
+            try {
+                snapshotStore.save(createSnapshot(newStory, character, newMemoryScopeId))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _characterCreationState.update {
+                    it.copy(validationMessage = "Could not save the new game. Try again.")
+                }
+                return@runTurn
+            }
+
+            memoryScopeId = newMemoryScopeId
+            _storyState.value = newStory
+            _lastRetrievalDebug.value = emptyList()
+            _characterCreationState.value = nextState
+            _navigationState.update { it.withCharacterAvailability(true).closeCharacterSheet() }
         }
     }
 
@@ -407,7 +435,15 @@ class KataribeNanoAppViewModel(
                 val items =
                     entries.map { entry ->
                         VectorStoreItem(
-                            entry = entry,
+                            entry =
+                                if (snapshot.memoryScopeId.isEmpty()) {
+                                    entry
+                                } else {
+                                    entry.copy(
+                                        id = "${entry.id}:${snapshot.memoryScopeId}",
+                                        memoryScopeId = snapshot.memoryScopeId,
+                                    )
+                                },
                             embedding = embeddingStrategy.computeFor(entry.content),
                         )
                     }
@@ -424,6 +460,7 @@ class KataribeNanoAppViewModel(
 
     private suspend fun restoreFromSnapshot() {
         val snapshot = snapshotStore.load() ?: return
+        memoryScopeId = snapshot.memoryScopeId
         snapshot.character?.let { character ->
             _characterCreationState.value = CharacterCreationUiState.fromSnapshot(character)
             _navigationState.update { it.withCharacterAvailability(true) }
@@ -433,16 +470,15 @@ class KataribeNanoAppViewModel(
         }
     }
 
-    private suspend fun saveSnapshot() {
-        snapshotStore.save(createSnapshot())
-    }
-
-    private fun createSnapshot(): GameSnapshot {
-        val currentStory = _storyState.value
+    private fun createSnapshot(
+        currentStory: StoryUiState = _storyState.value,
+        character: PlayerCharacter? = _characterCreationState.value.createdCharacter,
+        scopeId: String = memoryScopeId,
+    ): GameSnapshot {
         val currentRecapState = currentStory.recapState
         val snapshot =
             GameSnapshot(
-                character = _characterCreationState.value.createdCharacter,
+                character = character,
                 currentScene = currentStory.scene,
                 storyLog = currentStory.storyLog,
                 progress =
@@ -452,6 +488,7 @@ class KataribeNanoAppViewModel(
                     ),
                 recapState = currentRecapState,
                 modelReadinessState = _modelSetupState.value.readinessState,
+                memoryScopeId = scopeId,
             )
         return snapshot
     }

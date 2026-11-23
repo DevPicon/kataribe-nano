@@ -173,6 +173,7 @@ class FileBackedVectorStore(
     }
 
     private fun matchesFilters(query: MemoryQuery, entry: MemoryEntry): Boolean {
+        if (query.memoryScopeId != null && query.memoryScopeId != entry.memoryScopeId) return false
         if (query.tags.isNotEmpty() && entry.tags.none { it in query.tags }) return false
         if (query.categories.isNotEmpty() && entry.category !in query.categories) return false
         return true

@@ -18,6 +18,7 @@ import kotlinx.serialization.Serializable
  * @property timestamp Optional creation timestamp in milliseconds. Null means unknown or unset.
  *   A value of 0L is a valid timestamp (Unix epoch) and is distinct from null.
  * @property sourceSceneId Optional ID of the scene from which this memory originated.
+ * @property memoryScopeId Owning campaign. A blank ID represents the legacy save scope.
  */
 @Serializable
 data class MemoryEntry(
@@ -28,6 +29,7 @@ data class MemoryEntry(
     val importance: Float = 1.0f,
     val timestamp: Long? = null,
     val sourceSceneId: String? = null,
+    val memoryScopeId: String = "",
 ) {
     init {
         require(importance in 0.0f..1.0f) {

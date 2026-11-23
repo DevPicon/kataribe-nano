@@ -1,5 +1,6 @@
 package dev.picon.mobile.ondevice.kataribenano
 
+import dev.picon.mobile.ondevice.kataribenano.app.navigation.AppScreen
 import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterClass
 import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterStats
 import dev.picon.mobile.ondevice.kataribenano.character.model.PlayerCharacter
@@ -341,7 +342,8 @@ class KataribeNanoAppViewModelTest {
                         .contains("Learned dialogue fact: $warning"),
                 )
                 val floorMatches = reopened.lastRetrievalDebug.value
-                assertEquals(warningId, floorMatches.first { it.entryId.startsWith(factPrefix) }.entryId)
+                val floorFact = floorMatches.first { it.entryId.startsWith(factPrefix) }
+                assertEquals(warningId, floorFact.entryId.substringBeforeLast(":"))
 
                 reopened.onQuickActionSelected(ActionType.INSPECT)
                 reopened.onPendingActionChange("Could a brass key unlock this door?")
@@ -349,11 +351,137 @@ class KataribeNanoAppViewModelTest {
                 advanceUntilIdle()
                 assertContains(reopened.storyState.value.latestPrompt, gateHint)
                 val gateMatches = reopened.lastRetrievalDebug.value
-                assertEquals(gateHintId, gateMatches.first { it.entryId.startsWith(factPrefix) }.entryId)
+                val gateFact = gateMatches.first { it.entryId.startsWith(factPrefix) }
+                assertEquals(gateHintId, gateFact.entryId.substringBeforeLast(":"))
             } finally {
                 directory.deleteRecursively()
             }
         }
+
+    @Test
+    fun newCharacterIsolatesLegacyMemoriesAndRecapAcrossReopen() =
+        runTest {
+            val directory = createTempDirectory("kataribe-game-scope").toFile()
+            val gameFile = directory.resolve("game.json")
+            val memoryFile = directory.resolve("memory.json")
+            val warning = "The Whispering custodian warned that the sigil floor's runes flare when touched."
+            val memoryId = "dialogue:vault-antechamber:whispering-custodian:sigil-floor-warning"
+            val oldRecap = "Mira stashed a silver lantern behind the bookshelf."
+
+            fun snapshotStore() = FileBackedGameSnapshotStore(HostJsonFile(gameFile))
+
+            fun vectorStore() =
+                FileBackedVectorStore(HostJsonFile(memoryFile), DeterministicEmbeddingStrategy.DIMENSIONS)
+
+            fun openGame(store: GameSnapshotStore = snapshotStore()) =
+                KataribeNanoAppViewModel(
+                    localNarrator = FakeLocalNarrator(),
+                    modelManager = null,
+                    snapshotStore = store,
+                    vectorStore = vectorStore(),
+                    diceEngine = maximumDiceEngine(),
+                )
+
+            suspend fun inspectFloor(vm: KataribeNanoAppViewModel) {
+                vm.onQuickActionSelected(ActionType.INSPECT)
+                vm.onPendingActionChange("Check those floor runes for danger.")
+                vm.onSubmitAction()
+                advanceUntilIdle()
+            }
+
+            try {
+                snapshotStore().save(
+                    GameSnapshot(
+                        character = testCharacter("Mira"),
+                        recapState = RecapState(entries = listOf(RecapEntry(id = "old-recap", summary = oldRecap))),
+                    ),
+                )
+                vectorStore().upsert(
+                    VectorStoreItem(
+                        MemoryEntry(id = memoryId, content = warning, sourceSceneId = "vault-antechamber"),
+                        DeterministicEmbeddingStrategy().computeFor(warning),
+                    ),
+                )
+                for (file in listOf(gameFile, memoryFile)) {
+                    val encoded = file.readText()
+                    val field = ""","memoryScopeId":"""""
+                    assertContains(encoded, field)
+                    file.writeText(encoded.replace(field, ""))
+                }
+
+                val legacy = openGame()
+                advanceUntilIdle()
+                legacy.navigateTo(AppScreen.STORY_GAMEPLAY)
+                inspectFloor(legacy)
+                val legacyPrompt = legacy.storyState.value.latestPrompt
+                assertContains(legacyPrompt, warning)
+                assertContains(legacyPrompt, oldRecap)
+
+                val refusingStore =
+                    object : GameSnapshotStore by snapshotStore() {
+                        override suspend fun save(snapshot: GameSnapshot) {
+                            error("simulated save failure")
+                        }
+                    }
+                val failedReplacement = openGame(refusingStore)
+                advanceUntilIdle()
+                sealReplacementCharacter(failedReplacement)
+                advanceUntilIdle()
+                assertEquals("Mira", snapshotStore().load()?.character?.name)
+                assertEquals("", snapshotStore().load()?.memoryScopeId)
+                assertNull(failedReplacement.characterCreationState.value.createdCharacter)
+
+                sealReplacementCharacter(legacy)
+                advanceUntilIdle()
+                val replacement = assertNotNull(snapshotStore().load())
+                val replacementScope = replacement.memoryScopeId
+                assertEquals("Ren", replacement.character?.name)
+                assertTrue(replacementScope.isNotBlank())
+                assertTrue(replacement.recapState.entries.isEmpty())
+                inspectFloor(legacy)
+                val replacementPrompt = legacy.storyState.value.latestPrompt
+                assertFalse(replacementPrompt.contains(warning))
+                assertFalse(replacementPrompt.contains(oldRecap))
+
+                val reopened = openGame()
+                advanceUntilIdle()
+                inspectFloor(reopened)
+                val reopenedPrompt = reopened.storyState.value.latestPrompt
+                assertFalse(reopenedPrompt.contains(warning))
+                assertFalse(reopenedPrompt.contains(oldRecap))
+                reopened.onQuickActionSelected(ActionType.TALK)
+                reopened.onPendingActionChange("Ask the whispering custodian about the vault.")
+                reopened.onSubmitAction()
+                advanceUntilIdle()
+
+                val reopenedAgain = openGame()
+                advanceUntilIdle()
+                inspectFloor(reopenedAgain)
+                assertContains(reopenedAgain.storyState.value.latestPrompt, warning)
+                assertTrue(reopenedAgain.lastRetrievalDebug.value.any { it.entryId == "$memoryId:$replacementScope" })
+                val all = vectorStore().search(MemoryQuery(text = "floor runes", maxResults = 20))
+                assertTrue(all.any { it.entry.id == memoryId && it.entry.memoryScopeId.isEmpty() })
+                assertTrue(all.any { it.entry.id == "$memoryId:$replacementScope" })
+            } finally {
+                directory.deleteRecursively()
+            }
+        }
+
+    private fun sealReplacementCharacter(vm: KataribeNanoAppViewModel) {
+        vm.onCharacterNameChange("Ren")
+        vm.onRollCharacterStats()
+        vm.onCreateCharacter()
+    }
+
+    private fun maximumDiceEngine(): DefaultDiceEngine =
+        DefaultDiceEngine(
+            object : RandomProvider {
+                override fun nextInt(
+                    fromInclusive: Int,
+                    untilExclusive: Int,
+                ): Int = untilExclusive - 1
+            },
+        )
 
     private class HostJsonFile(
         private val file: File,

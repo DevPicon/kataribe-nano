@@ -27,6 +27,7 @@ data class GameSnapshot(
     val progress: GameProgress = GameProgress(),
     val recapState: RecapState = RecapState(),
     val modelReadinessState: ModelReadinessState = ModelReadinessState.UNKNOWN,
+    val memoryScopeId: String = "",
 ) {
     /** Convenience accessor for backward compatibility. Delegates to [progress.recap]. */
     val recap: String

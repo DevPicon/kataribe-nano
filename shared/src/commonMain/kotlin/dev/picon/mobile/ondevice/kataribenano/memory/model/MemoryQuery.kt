@@ -15,6 +15,7 @@ package dev.picon.mobile.ondevice.kataribenano.memory.model
  *   is in this list. An empty list means no category filtering is applied.
  * @property maxResults Maximum number of results to return. Defaults to 5. Implementations
  *   must respect this limit and return at most [maxResults] entries, ranked by relevance.
+ * @property memoryScopeId Exact campaign filter. Null does not filter; blank selects legacy entries.
  */
 data class MemoryQuery(
     val text: String,
@@ -22,4 +23,5 @@ data class MemoryQuery(
     val categories: List<MemoryCategory> = emptyList(),
     val maxResults: Int = 5,
     val queryEmbedding: EmbeddingVector? = null,
+    val memoryScopeId: String? = null,
 )

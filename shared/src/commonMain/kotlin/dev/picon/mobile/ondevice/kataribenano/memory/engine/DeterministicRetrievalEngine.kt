@@ -38,11 +38,16 @@ import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievedMemory
 class DeterministicRetrievalEngine(
     private val store: VectorStore,
     private val embeddingStrategy: EmbeddingStrategy = DeterministicEmbeddingStrategy(),
+    private val memoryScopeProvider: () -> String? = { null },
 ) : RetrievalEngine {
 
     override suspend fun retrieve(query: MemoryQuery): List<RetrievedMemory> {
         val queryEmbedding = embeddingStrategy.computeFor(query.text)
-        val enrichedQuery = query.copy(queryEmbedding = queryEmbedding)
+        val enrichedQuery =
+            query.copy(
+                queryEmbedding = queryEmbedding,
+                memoryScopeId = memoryScopeProvider() ?: query.memoryScopeId,
+            )
         return store.search(enrichedQuery).filter { it.relevanceScore >= MINIMUM_SCORE }
     }
 

@@ -79,7 +79,7 @@ class SemanticMemoryDeviceTest {
                     minimumSimilarity = 0f,
                 )
             val scene = StoryUiState.createMock().scene
-            val facts = gameplayFacts(scene)
+            val facts = semanticMemoryGameplayFacts(scene)
             val owned = facts.map { it.copy(id = it.id + ":own", memoryScopeId = "own") }
             val foreign = facts.map { it.copy(id = it.id + ":foreign", memoryScopeId = "foreign") }
             val keyOnly =
@@ -178,48 +178,6 @@ class SemanticMemoryDeviceTest {
                 }
             }
         return assets
-    }
-
-    private suspend fun gameplayFacts(
-        scene: dev.picon.mobile.ondevice.kataribenano.story.model.Scene,
-    ): List<MemoryEntry> {
-        val character =
-            PlayerCharacter.create(
-                name = "Memory QA",
-                characterClass = CharacterClass.FIGHTER,
-                stats = CharacterStats(10, 10, 10, 10, 10, 10),
-            )
-        val dice =
-            object : DiceEngine by DefaultDiceEngine() {
-                override fun resolve(check: DiceCheck): D20CheckResult =
-                    D20CheckResult(
-                        DieRoll(20, 20),
-                        check.modifier,
-                        20 + check.modifier,
-                        check.difficultyClass,
-                        true,
-                    )
-            }
-        val resolver = DefaultActionResolver(dice)
-        val extractor = DeterministicMemoryExtractionEngine()
-        val facts =
-            listOf(
-                "Ask the Whispering custodian about the brass key",
-                "Ask the Whispering custodian about the floor",
-            ).flatMap { text ->
-                val target = scene.suggestedTargets.first { it.displayName.contains("custodian", true) }
-                val result =
-                    resolver.resolve(
-                        SceneResolutionRequest(
-                            scene,
-                            PlayerAction(type = ActionType.TALK, rawInput = text, target = target),
-                            character,
-                        ),
-                    )
-                extractor.extract(MemoryExtractionRequest(result, character))
-            }.distinctBy { it.id }
-        assertEquals(2, facts.count { "authored-fact" in it.tags })
-        return facts
     }
 
     private suspend fun evaluateCase(

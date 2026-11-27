@@ -2,6 +2,7 @@
 """Build one namespaced SQLite+sqlite-vec core. Download only checksum-pinned sources."""
 import argparse
 import hashlib
+import platform
 from pathlib import Path
 import re
 import subprocess
@@ -36,9 +37,8 @@ def main():
             partial = archive.with_suffix(".partial")
             urllib.request.urlretrieve(url, partial)
             partial.replace(archive)
-        with archive.open("rb") as stream:
-            if hashlib.file_digest(stream, algorithm).hexdigest() != expected:
-                raise ValueError("Checksum mismatch: " + name)
+        if hashlib.new(algorithm, archive.read_bytes()).hexdigest() != expected:
+            raise ValueError("Checksum mismatch: " + name)
         with zipfile.ZipFile(archive) as content:
             for member in content.namelist():
                 filename = Path(member).name
@@ -57,7 +57,10 @@ def main():
     if args.target == "android":
         if not args.ndk:
             raise ValueError("--ndk is required for Android")
-        toolchain = args.ndk / "toolchains/llvm/prebuilt/darwin-x86_64/bin"
+        host_tag = {"Darwin": "darwin-x86_64", "Linux": "linux-x86_64"}.get(platform.system())
+        if host_tag is None:
+            raise ValueError("Native builds currently support macOS and Linux hosts")
+        toolchain = args.ndk / "toolchains/llvm/prebuilt" / host_tag / "bin"
         for abi, triple in [("arm64-v8a", "aarch64-linux-android24"), ("x86_64", "x86_64-linux-android24")]:
             dest = output / "jniLibs" / abi / "libkataribe_memory.so"
             dest.parent.mkdir(parents=True, exist_ok=True)
@@ -66,8 +69,15 @@ def main():
     elif args.target == "host":
         settings = subprocess.run(["java", "-XshowSettings:properties", "-version"], capture_output=True, text=True, check=True)
         java = Path(re.search(r"java.home = (.+)", settings.stderr).group(1).strip())
-        run("xcrun", "clang", *flags, "-DKM_JNI", "-I", java / "include",
-            "-I", java / "include/darwin", *inputs, "-dynamiclib", "-o", output / "libkataribe_memory.dylib")
+        system = platform.system()
+        if system == "Darwin":
+            compiler, platform_include, linker, library = ["xcrun", "clang"], "darwin", "-dynamiclib", "libkataribe_memory.dylib"
+        elif system == "Linux":
+            compiler, platform_include, linker, library = ["cc"], "linux", "-shared", "libkataribe_memory.so"
+        else:
+            raise ValueError("Native host tests currently support macOS and Linux")
+        run(*compiler, *flags, "-DKM_JNI", "-I", java / "include",
+            "-I", java / "include" / platform_include, *inputs, linker, "-pthread", "-lm", "-o", output / library)
     else:
         sdk = "iphoneos" if args.target == "iosArm64" else "iphonesimulator"
         triple = "arm64-apple-ios15.0" + ("" if sdk == "iphoneos" else "-simulator")

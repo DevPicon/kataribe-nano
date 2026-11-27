@@ -7,9 +7,10 @@ plugins {
 
 val nativeSource = rootProject.layout.projectDirectory.dir("memory/sqlite-native/native")
 val nativeHost = layout.buildDirectory.dir("native/host")
+val hostLibraryName = System.mapLibraryName("kataribe_memory")
 val buildHostSqlite by tasks.registering(Exec::class) {
     inputs.dir(nativeSource)
-    outputs.file(nativeHost.map { it.file("libkataribe_memory.dylib") })
+    outputs.file(nativeHost.map { it.file(hostLibraryName) })
     commandLine(
         "python3",
         nativeSource.file("build_native.py").asFile,
@@ -82,7 +83,7 @@ tasks.withType<Test>().configureEach {
         "kataribe.memory.library",
         nativeHost
             .get()
-            .file("libkataribe_memory.dylib")
+            .file(hostLibraryName)
             .asFile.absolutePath,
     )
 }

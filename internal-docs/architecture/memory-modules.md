@@ -10,7 +10,7 @@ Date: 2026-11-26. First extraction preserves package names and persisted data fo
 Tests move with the code they own, in commonTest. Integration/game tests remain in shared.
 A separate `test` module is deferred until multiple concrete backends consume common conformance fixtures.
 This avoids putting all tests in one module or introducing empty modules to satisfy a naming pattern.
-The semantic backend will depend on the same api boundary; native libraries must stay outside api and mocks.
+The semantic backend depends on the same api boundary; native libraries stay outside api and mocks.
 
 ## First extraction verification
 
@@ -38,3 +38,9 @@ The embedding native session is closed after each bounded batch; cancellation is
 Semantic query text is the raw action. Target/scene-enriched text is retained for the legacy path.
 The default score threshold 0.6871511 comes only from the v2 Galaxy S25 calibration fixture.
 The held-out v2 observation is 12/12 positive recall and 2/12 negative false positives; it is not broad production certification.
+
+## Native build contract
+
+The existing Ubuntu Android/host-test CI must remain viable. The builder selects Linux/macOS compiler and JNI include paths, and host library names use `System.mapLibraryName`. Android NDK 29.0.14206865 is resolved through AGP sdkComponents, respecting SDK configuration instead of assuming a macOS home directory. Source checksum verification uses standard hashlib APIs available before Python 3.11.
+
+Kotlin cinterop commonization is enabled for the shared iOS hierarchy. Android ships arm64-v8a and x86_64 libraries with 16KB LOAD alignment; iOS uses a static archive per target. macOS host tests/builds were executed; the Linux branch is implemented and reviewed but has not been executed on a remote CI runner in this session. Windows native tooling is not supported by this increment.

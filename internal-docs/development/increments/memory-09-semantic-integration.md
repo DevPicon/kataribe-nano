@@ -30,3 +30,5 @@ The current game/narrator behavior and saved campaign IDs must remain compatible
 Runtime upgrades required for EmbeddingGemma must be pinned, isolated in adapters and regression-tested for existing Gemma narration.
 Missing device access is a validation limitation, not proof of parity or grounds to mark the objective completed.
 Task 051 is not automatically closed by this work.
+
+Build compatibility gate (M9-2/M9-4): retain the existing Ubuntu Android/host-test CI and macOS iOS build paths. Native tooling must resolve the configured SDK/NDK, not assume the developer machine layout.

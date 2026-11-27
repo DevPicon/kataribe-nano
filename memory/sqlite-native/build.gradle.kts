@@ -38,13 +38,11 @@ abstract class BuildMemorySqlite : DefaultTask() {
 val buildSqlite by tasks.registering(BuildMemorySqlite::class) {
     sourceDirectory.set(layout.projectDirectory.dir("native"))
     jniDirectory.set(layout.buildDirectory.dir("native/jniLibs"))
-    val sdk =
-        System.getenv("ANDROID_HOME") ?: System.getenv("ANDROID_SDK_ROOT")
-            ?: System.getProperty("user.home") + "/Library/Android/sdk"
-    ndkPath.set(sdk + "/ndk/29.0.14206865")
+    ndkPath.set(androidComponents.sdkComponents.ndkDirectory.map { it.asFile.absolutePath })
 }
 
 android {
+    ndkVersion = "29.0.14206865"
     namespace = "dev.picon.mobile.ondevice.kataribenano.memory.sqlite"
     compileSdk =
         libs.versions.android.compileSdk

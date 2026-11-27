@@ -84,7 +84,7 @@ run_ktlint() {
 run_detekt() {
     cd "$PROJECT_ROOT"
     java -jar "$DETEKT_JAR" \
-        --input "$PROJECT_ROOT/shared/src,$PROJECT_ROOT/androidApp/src" \
+        --input "$PROJECT_ROOT/shared/src,$PROJECT_ROOT/androidApp/src,$PROJECT_ROOT/memory" \
         --config "$CONFIG_DIR/detekt.yml" \
         --baseline "$CONFIG_DIR/detekt-baseline.xml" \
         --build-upon-default-config \

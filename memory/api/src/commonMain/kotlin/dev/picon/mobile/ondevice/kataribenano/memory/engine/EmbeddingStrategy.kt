@@ -13,8 +13,8 @@ import dev.picon.mobile.ondevice.kataribenano.memory.model.EmbeddingVector
  * EmbeddingService) must compute the vector before constructing a
  * [dev.picon.mobile.ondevice.kataribenano.memory.model.VectorStoreItem].
  *
- * See [DeterministicEmbeddingStrategy] for the current production default.
- * [FakeEmbeddingStrategy] remains available for test injection.
+ * See the legacy deterministic strategy for the current production default.
+ * A test-only fake remains available for test injection.
  */
 interface EmbeddingStrategy {
     fun computeFor(text: String): EmbeddingVector

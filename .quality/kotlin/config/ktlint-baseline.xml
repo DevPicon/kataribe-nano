@@ -477,13 +477,13 @@
         <error line="86" column="1" source="standard:blank-line-between-when-conditions" />
         <error line="99" column="46" source="standard:function-signature" />
     </file>
-    <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/CosineSimilarity.kt">
+    <file name="memory/impl/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/CosineSimilarity.kt">
         <error line="13" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="14" column="17" source="standard:function-signature" />
         <error line="14" column="40" source="standard:function-signature" />
         <error line="14" column="62" source="standard:function-signature" />
     </file>
-    <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/DeterministicEmbeddingStrategy.kt">
+    <file name="memory/impl/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/DeterministicEmbeddingStrategy.kt">
         <error line="42" column="1" source="standard:no-empty-first-line-in-class-body" />
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/DeterministicMemoryExtractionEngine.kt">
@@ -505,14 +505,14 @@
         <error line="188" column="26" source="standard:multiline-expression-wrapping" />
         <error line="188" column="30" source="standard:chain-method-continuation" />
     </file>
-    <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/DeterministicRetrievalEngine.kt">
+    <file name="memory/impl/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/DeterministicRetrievalEngine.kt">
         <error line="43" column="1" source="standard:no-empty-first-line-in-class-body" />
     </file>
-    <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/FakeEmbeddingStrategy.kt">
+    <file name="memory/mocks/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/FakeEmbeddingStrategy.kt">
         <error line="21" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="26" column="22" source="standard:multiline-expression-wrapping" />
     </file>
-    <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/MemoryTokenizer.kt">
+    <file name="memory/impl/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/MemoryTokenizer.kt">
         <error line="26" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="28" column="13" source="standard:chain-method-continuation" />
         <error line="33" column="29" source="standard:multiline-expression-wrapping" />
@@ -551,7 +551,7 @@
         <error line="39" column="32" source="standard:argument-list-wrapping" />
         <error line="39" column="40" source="standard:argument-list-wrapping" />
     </file>
-    <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/store/FileBackedVectorStore.kt">
+    <file name="memory/impl/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/store/FileBackedVectorStore.kt">
         <error line="52" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="53" column="17" source="standard:backing-property-naming" />
         <error line="54" column="17" source="standard:backing-property-naming" />
@@ -580,7 +580,7 @@
         <error line="194" column="60" source="standard:statement-wrapping" />
         <error line="194" column="83" source="standard:statement-wrapping" />
     </file>
-    <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/store/InMemoryVectorStore.kt">
+    <file name="memory/impl/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/store/InMemoryVectorStore.kt">
         <error line="46" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="47" column="17" source="standard:backing-property-naming" />
         <error line="62" column="28" source="standard:multiline-expression-wrapping" />
@@ -606,7 +606,7 @@
         <error line="18" column="5" source="standard:blank-line-before-declaration" />
         <error line="19" column="5" source="standard:blank-line-before-declaration" />
     </file>
-    <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/store/VectorStorePersistence.kt">
+    <file name="memory/api/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/store/VectorStorePersistence.kt">
         <error line="24" column="5" source="standard:blank-line-before-declaration" />
         <error line="25" column="5" source="standard:blank-line-before-declaration" />
     </file>
@@ -1478,10 +1478,10 @@
         <error line="296" column="62" source="standard:statement-wrapping" />
         <error line="296" column="79" source="standard:statement-wrapping" />
     </file>
-    <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/CosineSimilarityTest.kt">
+    <file name="memory/impl/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/CosineSimilarityTest.kt">
         <error line="9" column="1" source="standard:no-empty-first-line-in-class-body" />
     </file>
-    <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/DeterministicEmbeddingStrategyTest.kt">
+    <file name="memory/impl/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/DeterministicEmbeddingStrategyTest.kt">
         <error line="9" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="155" column="24" source="standard:multiline-expression-wrapping" />
         <error line="167" column="28" source="standard:parameter-list-wrapping" />
@@ -1529,7 +1529,7 @@
         <error line="449" column="22" source="standard:multiline-expression-wrapping" />
         <error line="452" column="26" source="standard:multiline-expression-wrapping" />
     </file>
-    <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/DeterministicRetrievalEngineTest.kt">
+    <file name="memory/impl/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/DeterministicRetrievalEngineTest.kt">
         <error line="20" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="65" column="34" source="standard:multiline-expression-wrapping" />
         <error line="98" column="23" source="standard:multiline-expression-wrapping" />
@@ -1551,11 +1551,11 @@
         <error line="311" column="62" source="standard:statement-wrapping" />
         <error line="311" column="79" source="standard:statement-wrapping" />
     </file>
-    <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/EmbeddingStrategyTest.kt">
+    <file name="memory/mocks/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/EmbeddingStrategyTest.kt">
         <error line="10" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="21" column="22" source="standard:multiline-expression-wrapping" />
     </file>
-    <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/NoOpRetrievalEngineTest.kt">
+    <file name="memory/impl/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/NoOpRetrievalEngineTest.kt">
         <error line="12" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="15" column="22" source="standard:multiline-expression-wrapping" />
         <error line="23" column="22" source="standard:multiline-expression-wrapping" />
@@ -1564,7 +1564,7 @@
         <error line="48" column="62" source="standard:statement-wrapping" />
         <error line="48" column="79" source="standard:statement-wrapping" />
     </file>
-    <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/RetrievalExplanationTest.kt">
+    <file name="memory/impl/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/RetrievalExplanationTest.kt">
         <error line="25" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="55" column="22" source="standard:argument-list-wrapping" />
         <error line="55" column="44" source="standard:argument-list-wrapping" />
@@ -1601,7 +1601,7 @@
         <error line="257" column="62" source="standard:statement-wrapping" />
         <error line="257" column="79" source="standard:statement-wrapping" />
     </file>
-    <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/store/FileBackedVectorStoreTest.kt">
+    <file name="memory/impl/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/store/FileBackedVectorStoreTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="22" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="136" column="23" source="standard:multiline-expression-wrapping" />
@@ -1647,7 +1647,7 @@
         <error line="488" column="62" source="standard:statement-wrapping" />
         <error line="488" column="79" source="standard:statement-wrapping" />
     </file>
-    <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/store/InMemoryFilePersistence.kt">
+    <file name="memory/mocks/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/store/InMemoryFilePersistence.kt">
         <error line="7" column="5" source="standard:blank-line-before-declaration" />
         <error line="7" column="51" source="standard:statement-wrapping" />
         <error line="7" column="68" source="standard:statement-wrapping" />
@@ -1655,7 +1655,7 @@
         <error line="8" column="37" source="standard:statement-wrapping" />
         <error line="8" column="51" source="standard:statement-wrapping" />
     </file>
-    <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/store/InMemoryVectorStoreTest.kt">
+    <file name="memory/impl/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/store/InMemoryVectorStoreTest.kt">
         <error line="19" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="51" column="23" source="standard:multiline-expression-wrapping" />
         <error line="141" column="21" source="standard:multiline-expression-wrapping" />

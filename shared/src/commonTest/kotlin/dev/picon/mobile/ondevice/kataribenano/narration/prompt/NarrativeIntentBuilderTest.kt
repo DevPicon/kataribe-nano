@@ -47,7 +47,7 @@ class NarrativeIntentBuilderTest {
     fun attackSuccessIntentEncouragesCinematicConsequence() {
         val intent = NarrativeIntentBuilder.build(resolution(ActionType.ATTACK, success = true))
         assertTrue(
-            intent.contains("reacts", ignoreCase = true) ||
+            intent.contains("resolved attack", ignoreCase = true) ||
                 intent.contains("impact", ignoreCase = true) ||
                 intent.contains("consequence", ignoreCase = true),
             "ATTACK success intent must encourage cinematic consequence narration.",
@@ -55,16 +55,15 @@ class NarrativeIntentBuilderTest {
     }
 
     @Test
-    fun customSuccessIntentAvoidsGenericResolvedSuccessfully() {
+    fun customSuccessIntentDoesNotExecuteQuestions() {
         val intent = NarrativeIntentBuilder.build(resolution(ActionType.CUSTOM, success = true))
         assertFalse(
             intent.contains("resolved successfully", ignoreCase = true),
             "CUSTOM success intent must not use generic 'resolved successfully' phrasing.",
         )
         assertTrue(
-            intent.contains("meaningfully", ignoreCase = true) ||
-                intent.contains("advance", ignoreCase = true),
-            "CUSTOM intent must encourage meaningful story advancement.",
+            intent.contains("a question is not an action"),
+            "A successful custom resolution must not execute a recall question.",
         )
     }
 
@@ -151,12 +150,12 @@ class NarrativeIntentBuilderTest {
     // --- Output rules ---
 
     @Test
-    fun outputRulesEncourageStoryAdvancement() {
+    fun outputRulesPermitUnchangedStateAndForbidInventedProgression() {
         val prompt = MarkdownPromptBuilder().build(promptBuildInput(ActionType.CUSTOM, success = true))
         assertContains(
             prompt,
-            "move the story world forward",
-            message = "Output rules must encourage story advancement, not only mechanical reporting.",
+            "unchanged state is a valid result",
+            message = "Recalling a clue must not require changing the world.",
         )
     }
 

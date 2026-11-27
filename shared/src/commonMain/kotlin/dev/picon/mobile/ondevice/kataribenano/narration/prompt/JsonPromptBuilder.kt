@@ -19,6 +19,7 @@ class JsonPromptBuilder : PromptBuilder {
             appendJsonField("player_action", content.playerAction, trailingComma = true)
             appendJsonField("resolved_dice_result_data", content.resolvedDiceResultData, trailingComma = true)
             appendJsonField("narrative_intent", content.narrativeIntent, trailingComma = true)
+            appendJsonField("engine_authority", content.engineAuthority, trailingComma = true)
             appendJsonField("output_rules", content.outputRules, trailingComma = false)
             append("}")
         }

@@ -54,11 +54,13 @@ class NarrativeFidelityDeviceTest {
                 )
                 val runtime = AndroidLiteRtRuntime.create(context, DefaultLocalModels.gemma4E2B)
                 assertEquals(ModelReadinessState.READY, runtime.prepare())
+                val corpus = InstrumentationRegistry.getArguments().getString("fidelityCorpus") ?: "v1"
+                require(corpus in setOf("v1", "v2"))
                 val cases =
                     Json
                         .parseToJsonElement(
                             instrumentation.context.assets
-                                .open("narrative-fidelity-v1.json")
+                                .open("narrative-fidelity-$corpus.json")
                                 .bufferedReader()
                                 .use { it.readText() },
                         ).jsonArray

@@ -9,3 +9,9 @@ A malformed response is never displayed as successful model prose. A determinist
 Trade-off: Gemma selects tone, order, scene emphasis and relevant remembered facts instead of writing unrestricted consequence prose. This is deliberate after the retained S25 prompt-only calibration failed. Variation must be demonstrated by valid real model plans and useful recalled answers; a permanently repaired/canned narrator is not acceptance. Unknown future authored content uses the engine's own passage until a localized catalog entry is supplied, rather than silently translating it into an existing unrelated outcome.
 
 This increment is not yet certified by mobile evaluation. See [stories and remaining gates](../development/increments/narration-10-fidelity.md) and [retained calibration](../testing/narration-fidelity-2026-11-27/PROGRESS.md).
+
+## Native response constraints
+
+The pinned LiteRT-LM 0.20.0 Android and Swift adapters now accept an optional response schema through the same session lifecycle. Ordinary unconstrained callers retain null as default. The per-turn schema enumerates valid beat arrays with canonical engine effects first, then a choice/order of up to two lore references and the optional scene. An unknown-answer branch cannot coexist with lore. Tone remains a model choice. All enumerated arrays are checked by the independent common validator in tests; the validator remains mandatory for every output and for fake/custom adapters.
+
+A vocabulary-only schema left S25 calibration at 4/6 valid plans. The finite-array schema plus explicit answer-relevance instructions produced 6/6 valid plans without repair on the same calibration cases; these are tuned cases, not heldout evidence. Original outputs and earlier failures remain retained. Native schema support was exercised on Android; Swift app linking passed before the finite-array refinement, and final iOS runtime evidence is still pending.

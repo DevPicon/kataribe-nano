@@ -17,7 +17,7 @@ class IosLiteRtLocalNarrator(
         log("narrate: start — prompt ${input.prompt.length} chars")
         val narrateMark = TimeSource.Monotonic.markNow()
         try {
-            val raw = runtime.generate(input.prompt)
+            val raw = runtime.generate(input.prompt, input.responseSchema)
             val narrateMs = narrateMark.elapsedNow().inWholeMilliseconds
             if (raw.isBlank()) {
                 log("narrate: blank response — prompt ${input.prompt.length} chars in ${narrateMs}ms")

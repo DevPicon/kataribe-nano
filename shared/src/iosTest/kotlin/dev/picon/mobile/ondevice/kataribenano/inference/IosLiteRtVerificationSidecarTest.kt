@@ -138,7 +138,10 @@ class IosLiteRtVerificationSidecarTest {
                     object : LiteRtLmSession {
                         override fun initialize() = Unit
 
-                        override fun generate(prompt: String): String = "ok"
+                        override fun generate(
+                            prompt: String,
+                            responseSchema: String?,
+                        ): String = "ok"
 
                         override fun close() = Unit
                     }

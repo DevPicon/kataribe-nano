@@ -71,11 +71,7 @@ kotlin {
         commonTest.dependencies {
             implementation(projects.memory.mocks)
             implementation(libs.kotlin.test)
-        }
-        getByName("androidHostTest") {
-            dependencies {
-                implementation(libs.kotlinx.coroutines.test)
-            }
+            implementation(libs.kotlinx.coroutines.test)
         }
     }
 }

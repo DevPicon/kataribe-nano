@@ -79,7 +79,7 @@ final class LiteRtSwiftBridgeSession: NSObject, IosLiteRtBridgeSession {
         return errorMessage
     }
 
-    func generate(prompt: String) -> String {
+    func generate(prompt: String, responseSchema: String?) -> String {
         guard let eng = engine else { return "" }
         var result = ""
         let semaphore = DispatchSemaphore(value: 0)
@@ -89,8 +89,10 @@ final class LiteRtSwiftBridgeSession: NSObject, IosLiteRtBridgeSession {
         Task.detached {
             do {
                 // Fresh conversation per call: prevents KV-cache accumulation across turns.
-                let conv = try await eng.createConversation()
-                let response = try await conv.sendMessage(Message(prompt))
+                let config = ConversationConfig(enableResponseFormat: responseSchema != nil)
+                let conv = try await eng.createConversation(with: config)
+                let format = try responseSchema.map { try ResponseFormat.json(schema: $0) }
+                let response = try await conv.sendMessage(Message(prompt), responseFormat: format)
                 result = response.toString
             } catch {
                 let ms = Int(Date().timeIntervalSince(start) * 1000)

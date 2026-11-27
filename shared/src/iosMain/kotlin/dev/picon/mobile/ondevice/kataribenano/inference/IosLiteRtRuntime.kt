@@ -207,7 +207,10 @@ class IosLiteRtRuntime internal constructor(
         }
     }
 
-    suspend fun generate(prompt: String): String {
+    suspend fun generate(
+        prompt: String,
+        responseSchema: String? = null,
+    ): String {
         if (prompt.length > MAX_PROMPT_CHARS) {
             log("generate: prompt rejected — ${prompt.length} chars exceeds $MAX_PROMPT_CHARS char limit")
             return ""
@@ -226,7 +229,7 @@ class IosLiteRtRuntime internal constructor(
         log("generate: sending prompt (${prompt.length} chars)")
         val generateMark = TimeSource.Monotonic.markNow()
         return try {
-            val output = loadedSession.generate(prompt)
+            val output = loadedSession.generate(prompt, responseSchema)
             val generateMs = generateMark.elapsedNow().inWholeMilliseconds
             log("generate: response received in ${generateMs}ms (${output.length} chars output)")
             output
@@ -291,7 +294,10 @@ internal interface LiteRtLmSessionFactory {
 internal interface LiteRtLmSession : AutoCloseable {
     fun initialize()
 
-    fun generate(prompt: String): String
+    fun generate(
+        prompt: String,
+        responseSchema: String? = null,
+    ): String
 }
 
 private object UnlinkedLiteRtLmSessionFactory : LiteRtLmSessionFactory {
@@ -332,7 +338,10 @@ private class BridgedLiteRtLmSessionFactory(
                 }
             }
 
-            override fun generate(prompt: String): String = bridgeSession.generate(prompt)
+            override fun generate(
+                prompt: String,
+                responseSchema: String?,
+            ): String = bridgeSession.generate(prompt, responseSchema)
 
             override fun close() = bridgeSession.shutdown()
         }

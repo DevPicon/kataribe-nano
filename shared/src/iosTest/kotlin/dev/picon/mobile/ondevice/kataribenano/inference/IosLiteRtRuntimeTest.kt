@@ -84,14 +84,18 @@ class IosLiteRtRuntimeTest {
             sessionFactory = sessionFactory,
         )
 
-        val output = runBlocking { runtime.generate("prompt from orchestrator") }
+        val output = runBlocking { runtime.generate("prompt from orchestrator", "{\"type\":\"object\"}") }
 
         assertEquals("Echoed narration", output)
         assertEquals("prompt from orchestrator", sessionFactory.lastPrompt)
+        assertEquals("{\"type\":\"object\"}", sessionFactory.lastSchema)
     }
 
     @OptIn(ExperimentalForeignApi::class)
-    private fun writeFile(path: String, bytes: ByteArray) {
+    private fun writeFile(
+        path: String,
+        bytes: ByteArray,
+    ) {
         val handle = fopen(path, "wb") ?: error("Could not open $path for writing")
         try {
             bytes.usePinned { pinned ->
@@ -118,6 +122,7 @@ class IosLiteRtRuntimeTest {
         private val responseText: String,
     ) : LiteRtLmSessionFactory {
         var lastPrompt: String? = null
+        var lastSchema: String? = null
 
         override fun create(
             modelPath: String,
@@ -127,8 +132,12 @@ class IosLiteRtRuntimeTest {
             return object : LiteRtLmSession {
                 override fun initialize() = Unit
 
-                override fun generate(prompt: String): String {
+                override fun generate(
+                    prompt: String,
+                    responseSchema: String?,
+                ): String {
                     lastPrompt = prompt
+                    lastSchema = responseSchema
                     return responseText
                 }
 

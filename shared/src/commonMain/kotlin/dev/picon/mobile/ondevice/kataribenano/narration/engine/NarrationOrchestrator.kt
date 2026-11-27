@@ -94,7 +94,10 @@ class NarrationOrchestrator(
                             "tone must be direct, reflective or tense. Choose tone and ordering to fit the request.",
                             "beats must contain EVERY required_beats ID exactly once, in a coherent order.",
                             "Optionally add up to two relevant l0/l1/etc memory IDs and s0 for scene description.",
-                            "For a question, select the memory that answers it; keep conditional warnings conditional.",
+                            "For a question, select only memories directly answering its named subject. " +
+                                "An unrelated key, place or person is not an answer. Otherwise select u0.",
+                            "Keep conditional warnings conditional. " +
+                                "Place required_beats first in their supplied order.",
                             "Use u0 ONLY when the supplied memories do not answer the question. " +
                                 "Remembering a fact is not a physical change and never needs u0.",
                             "Never combine u0 with memory references. Never use unavailable " +
@@ -112,6 +115,7 @@ class NarrationOrchestrator(
                 character = character,
                 recap = recap,
                 prompt = prompt,
+                responseSchema = grounded.responseSchema,
                 promptFormat = promptFormat,
             )
         if (prompt.length > 6000) throw LocalNarrationException("The grounded context exceeds the local model budget.")

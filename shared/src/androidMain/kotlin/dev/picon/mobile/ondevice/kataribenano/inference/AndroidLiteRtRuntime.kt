@@ -158,7 +158,10 @@ class AndroidLiteRtRuntime internal constructor(
         readinessState = ModelReadinessState.MISSING
     }
 
-    suspend fun generate(prompt: String): String =
+    suspend fun generate(
+        prompt: String,
+        responseSchema: String? = null,
+    ): String =
         withContext(Dispatchers.IO) {
             if (prompt.length > MAX_PROMPT_CHARS) {
                 log("generate: prompt rejected — ${prompt.length} chars exceeds $MAX_PROMPT_CHARS char limit")
@@ -177,7 +180,7 @@ class AndroidLiteRtRuntime internal constructor(
             log("generate: sending prompt (${prompt.length} chars)")
             val generateStart = System.currentTimeMillis()
             try {
-                val output = loadedSession.generate(prompt)
+                val output = loadedSession.generate(prompt, responseSchema)
                 val generateMs = System.currentTimeMillis() - generateStart
                 log("generate: response received in ${generateMs}ms (${output.length} chars output)")
                 output
@@ -240,7 +243,10 @@ internal interface LiteRtLmSessionFactory {
 internal interface LiteRtLmSession : AutoCloseable {
     fun initialize()
 
-    fun generate(prompt: String): String
+    fun generate(
+        prompt: String,
+        responseSchema: String? = null,
+    ): String
 }
 
 private fun File.sha256(): String {

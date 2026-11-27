@@ -14,7 +14,7 @@ class AndroidLiteRtLocalNarrator(
         log("narrate: start — prompt ${input.prompt.length} chars")
         val narrateStart = System.currentTimeMillis()
         return try {
-            val raw = runtime.generate(input.prompt)
+            val raw = runtime.generate(input.prompt, input.responseSchema)
             val narrateMs = System.currentTimeMillis() - narrateStart
             if (raw.isBlank()) {
                 log("narrate: blank response — prompt ${input.prompt.length} chars in ${narrateMs}ms")

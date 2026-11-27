@@ -49,6 +49,8 @@ internal class GroundedNarration(
         }
     private val atoms = (required + optional).associateBy { it.id }
 
+    val responseSchema: String = NarrativeResponseSchema.create(atoms.keys, required.map { it.id })
+
     val request: String =
         buildJsonObject {
             put("required_beats", JsonArray(required.map { JsonPrimitive(it.id) }))

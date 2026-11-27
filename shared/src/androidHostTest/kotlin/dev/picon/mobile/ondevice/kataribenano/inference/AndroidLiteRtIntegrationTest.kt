@@ -91,6 +91,8 @@ class AndroidLiteRtIntegrationTest {
             output.diagnostics!!.delivery,
         )
         assertContains(output.text, "examination succeeds")
+        assertContains(assertNotNull(sessionFactory.lastSchema), "additionalProperties")
+        assertContains(assertNotNull(sessionFactory.lastSchema), "o0")
         assertContains(assertNotNull(sessionFactory.lastPrompt), "## Player Action")
         assertContains(assertNotNull(sessionFactory.lastPrompt), "The hallway is silent.")
     }
@@ -99,6 +101,7 @@ class AndroidLiteRtIntegrationTest {
         private val response: String,
     ) : LiteRtLmSessionFactory {
         var lastPrompt: String? = null
+        var lastSchema: String? = null
 
         override fun create(
             modelPath: String,
@@ -107,8 +110,12 @@ class AndroidLiteRtIntegrationTest {
             return object : LiteRtLmSession {
                 override fun initialize() = Unit
 
-                override fun generate(prompt: String): String {
+                override fun generate(
+                    prompt: String,
+                    responseSchema: String?,
+                ): String {
                     lastPrompt = prompt
+                    lastSchema = responseSchema
                     return response
                 }
 
@@ -120,8 +127,8 @@ class AndroidLiteRtIntegrationTest {
     private fun testDescriptor(
         fileContent: String = "",
         sha256: String = sha256(fileContent),
-    ): LocalModelDescriptor {
-        return LocalModelDescriptor(
+    ): LocalModelDescriptor =
+        LocalModelDescriptor(
             id = "test-model",
             displayName = "Test Model",
             version = "it",
@@ -133,45 +140,51 @@ class AndroidLiteRtIntegrationTest {
             sha256 = sha256,
             defaultContextLength = 128,
         )
-    }
 
-    private fun successfulResolution(): SceneResolutionResult = SceneResolutionResult(
-        scene = Scene.create(
-            id = "crypt",
-            title = "Whispering Crypt",
-            description = "Dust skates across cracked marble.",
-        ),
-        action = PlayerAction.create(
-            type = ActionType.INSPECT,
-            rawInput = "Inspect the runes around the sealed sarcophagus.",
-            target = ActionTarget(
-                type = ActionTargetType.OBJECT,
-                id = "sarcophagus",
-                displayName = "Sealed sarcophagus",
-            ),
-        ),
-        diceResolution = DiceRollResult(
-            roll = DiceRoll(diceCount = 1, sides = 20, modifier = 2),
-            dice = listOf(DieRoll(sides = 20, value = 14)),
-            total = 16,
-        ),
-        difficultyClass = 12,
-        success = true,
-        mechanicalSummary = "Inspect check on Sealed sarcophagus succeeds (16 vs DC 12).",
-    )
+    private fun successfulResolution(): SceneResolutionResult =
+        SceneResolutionResult(
+            scene =
+                Scene.create(
+                    id = "crypt",
+                    title = "Whispering Crypt",
+                    description = "Dust skates across cracked marble.",
+                ),
+            action =
+                PlayerAction.create(
+                    type = ActionType.INSPECT,
+                    rawInput = "Inspect the runes around the sealed sarcophagus.",
+                    target =
+                        ActionTarget(
+                            type = ActionTargetType.OBJECT,
+                            id = "sarcophagus",
+                            displayName = "Sealed sarcophagus",
+                        ),
+                ),
+            diceResolution =
+                DiceRollResult(
+                    roll = DiceRoll(diceCount = 1, sides = 20, modifier = 2),
+                    dice = listOf(DieRoll(sides = 20, value = 14)),
+                    total = 16,
+                ),
+            difficultyClass = 12,
+            success = true,
+            mechanicalSummary = "Inspect check on Sealed sarcophagus succeeds (16 vs DC 12).",
+        )
 
-    private fun rogue(): PlayerCharacter = PlayerCharacter.create(
-        name = "Mira",
-        characterClass = CharacterClass.ROGUE,
-        stats = CharacterStats(
-            strength = 10,
-            dexterity = 16,
-            constitution = 12,
-            intelligence = 13,
-            wisdom = 11,
-            charisma = 9,
-        ),
-    )
+    private fun rogue(): PlayerCharacter =
+        PlayerCharacter.create(
+            name = "Mira",
+            characterClass = CharacterClass.ROGUE,
+            stats =
+                CharacterStats(
+                    strength = 10,
+                    dexterity = 16,
+                    constitution = 12,
+                    intelligence = 13,
+                    wisdom = 11,
+                    charisma = 9,
+                ),
+        )
 
     private fun sha256(value: String): String {
         val digest = MessageDigest.getInstance("SHA-256")

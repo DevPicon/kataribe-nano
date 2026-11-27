@@ -56,7 +56,12 @@ class IosLiteRtLocalNarratorTest {
         val prompt = assertNotNull(sessionFactory.lastPrompt)
         assertContains(prompt, "## Player Action")
         assertContains(prompt, "Slip past the guard and hug the wall")
-        assertEquals("Native iOS narration", output.text)
+        assertContains(output.text, "no confirmed answer")
+        assertEquals(
+            dev.picon.mobile.ondevice.kataribenano.narration.grounding.NarrativeDelivery.MODEL_PLAN,
+            output.diagnostics!!.delivery,
+        )
+        assertContains(assertNotNull(sessionFactory.lastSchema), "additionalProperties")
         assertEquals(prompt, output.prompt)
     }
 
@@ -86,6 +91,7 @@ class IosLiteRtLocalNarratorTest {
 
     private class PromptCapturingSessionFactory : LiteRtLmSessionFactory {
         var lastPrompt: String? = null
+        var lastSchema: String? = null
 
         override fun create(
             modelPath: String,
@@ -94,9 +100,13 @@ class IosLiteRtLocalNarratorTest {
             return object : LiteRtLmSession {
                 override fun initialize() = Unit
 
-                override fun generate(prompt: String): String {
+                override fun generate(
+                    prompt: String,
+                    responseSchema: String?,
+                ): String {
                     lastPrompt = prompt
-                    return "Native iOS narration"
+                    lastSchema = responseSchema
+                    return """{"version":1,"tone":"direct","beats":["u0"]}"""
                 }
 
                 override fun close() = Unit
@@ -104,37 +114,42 @@ class IosLiteRtLocalNarratorTest {
         }
     }
 
-    private fun successfulResolution(): SceneResolutionResult = SceneResolutionResult(
-        scene = Scene.create(
-            id = "gate",
-            title = "North Gate",
-            description = "Rain darkens the old stone archway.",
-        ),
-        action = PlayerAction.create(
-            type = ActionType.SNEAK,
-            rawInput = "Slip past the guard and hug the wall",
-            target = ActionTarget(
-                type = ActionTargetType.NPC,
-                id = "guard",
-                displayName = "Half-asleep guard",
-            ),
-        ),
-        difficultyClass = 14,
-        success = true,
-        mechanicalSummary = "Sneak check on Half-asleep guard succeeds (15 vs DC 14).",
-    )
+    private fun successfulResolution(): SceneResolutionResult =
+        SceneResolutionResult(
+            scene =
+                Scene.create(
+                    id = "gate",
+                    title = "North Gate",
+                    description = "Rain darkens the old stone archway.",
+                ),
+            action =
+                PlayerAction.create(
+                    type = ActionType.SNEAK,
+                    rawInput = "Slip past the guard and hug the wall",
+                    target =
+                        ActionTarget(
+                            type = ActionTargetType.NPC,
+                            id = "guard",
+                            displayName = "Half-asleep guard",
+                        ),
+                ),
+            difficultyClass = 14,
+            success = true,
+            mechanicalSummary = "Sneak check on Half-asleep guard succeeds (15 vs DC 14).",
+        )
 
-    private fun rogue(): PlayerCharacter = PlayerCharacter.create(
-        name = "Mira",
-        characterClass = CharacterClass.ROGUE,
-        stats = CharacterStats(
-            strength = 10,
-            dexterity = 16,
-            constitution = 12,
-            intelligence = 13,
-            wisdom = 11,
-            charisma = 9,
-        ),
-    )
-
+    private fun rogue(): PlayerCharacter =
+        PlayerCharacter.create(
+            name = "Mira",
+            characterClass = CharacterClass.ROGUE,
+            stats =
+                CharacterStats(
+                    strength = 10,
+                    dexterity = 16,
+                    constitution = 12,
+                    intelligence = 13,
+                    wisdom = 11,
+                    charisma = 9,
+                ),
+        )
 }

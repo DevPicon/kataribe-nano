@@ -79,6 +79,10 @@ kotlin {
 
 tasks.withType<Test>().configureEach {
     dependsOn(buildHostSqlite)
+    inputs
+        .file(nativeHost.map { it.file(hostLibraryName) })
+        .withPropertyName("memorySqliteLibrary")
+        .withPathSensitivity(PathSensitivity.NONE)
     systemProperty(
         "kataribe.memory.library",
         nativeHost

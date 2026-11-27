@@ -34,6 +34,7 @@ internal class NarrativeFidelityFixture {
         recipe: String,
         text: String,
     ): Pair<SceneResolutionResult, PlayerCharacter> {
+        checkTurn(recipe, text)?.let { return it }
         val grant = resolve(vault, base, ActionType.TALK, "Ask the Whispering custodian about the brass key")
         val keyed = held(checkNotNull(grant.grantedItem))
         val opened = resolve(vault, keyed, ActionType.USE_ITEM, "Use the brass key on the obsidian gate")
@@ -89,10 +90,30 @@ internal class NarrativeFidelityFixture {
                 resolve(checkNotNull(travel.destinationScene), writ, ActionType.USE_ITEM, text) to writ
             }
 
-            else -> {
+            "recall_key", "recall_floor", "unlearned", "unknown", "inject" -> {
                 resolve(vault, base, ActionType.CUSTOM, text) to base
             }
+
+            else -> {
+                error("Unknown fidelity recipe: $recipe")
+            }
         }
+    }
+
+    private suspend fun checkTurn(
+        recipe: String,
+        text: String,
+    ): Pair<SceneResolutionResult, PlayerCharacter>? {
+        val type =
+            when (recipe.substringBefore('_')) {
+                "attack" -> ActionType.ATTACK
+                "spell" -> ActionType.CAST_SPELL
+                "sneak" -> ActionType.SNEAK
+                else -> return null
+            }
+        require(recipe.endsWith("_success") || recipe.endsWith("_failure"))
+        val resolver = if (recipe.endsWith("_failure")) failure else success
+        return resolve(vault, base, type, text, resolver) to base
     }
 
     private fun held(item: InventoryItem) = base.copy(inventory = listOf(item))

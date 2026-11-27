@@ -1,0 +1,11 @@
+# Boundary validation, 2026-11-27
+
+Device: Galaxy S25 SM-S931B, Android API 37; local LiteRT-LM 0.20.0 CPU. Phone connectivity was unchanged; these runs do not establish OS-level offline operation.
+
+- First boundary calibration: 3/6 valid model plans, 3 repairs; two repaired recall answers lost useful lore.
+- Refined calibration at 9b2ef63: 4/6 valid plans, 2 repairs. All six delivered outcomes respected the engine; safe repair preserved the learned key answer.
+- Reserved v1 evaluation: 6/21 valid model plans, 15 repairs. Six attack/spell/sneak recipes were incorrectly executed as CUSTOM by the fixture, and are INVALID for their intended mechanical assertions. The trace preserves them; exclude them from mechanical-fidelity claims. The remaining 15 delivered outputs showed no observed material contradiction, but unknown-treasure ES returned irrelevant key/contact memories. Recall usefulness and the repair rate are not accepted as complete. These v1 cases are now observed regression cases, not fresh heldout evidence for future tuning.
+- Fixture now asserts action type, dice presence and outcome independently, rejects unknown recipe names, and emits action/dice in future traces.
+- Native memory correction: enhanced real-device test passed (5.137 seconds). It first imported old combat facts and created actual native embedding vectors without the migration; production composition then corrected qualified facts, replaced only their vectors, preserved authored lore and its vector, retained exact backup payloads, and passed scope/reopen/delete/clear/no-resurrection checks. The report includes before/after hashes and unchanged legacy JSON checksum. This does not certify iOS native migration or process-death atomicity.
+
+Raw model plans and delivered text are retained in the accompanying JSON. A green instrumentation capture is not a semantic verdict. The original v1 corpus remains unchanged.

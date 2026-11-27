@@ -86,6 +86,7 @@ class NarrativeFidelityDeviceTest {
     ): JsonObject {
         val recipe = entry.getValue("recipe").jsonPrimitive.content
         val (resolution, character) = fixture.turn(recipe, entry.getValue("text").jsonPrimitive.content)
+        verifyCheckRecipe(recipe, resolution)
         val scoped =
             object : RetrievalEngine {
                 override suspend fun retrieve(query: MemoryQuery): List<RetrievedMemory> =
@@ -102,6 +103,8 @@ class NarrativeFidelityDeviceTest {
         return buildJsonObject {
             entry.forEach { (key, value) -> put(key, value) }
             put("engine_success", resolution.success)
+            put("engine_action_type", resolution.action.type.name)
+            put("engine_dice_total", resolution.diceResolution?.total)
             put("engine_summary", resolution.mechanicalSummary)
             put("destination", resolution.destinationScene?.id)
             put("grant", resolution.grantedItem?.id)
@@ -120,6 +123,22 @@ class NarrativeFidelityDeviceTest {
             assertTrue(output.prompt.length <= 6000)
             assertTrue(output.text.isNotBlank() && !output.text.contains("empty response", true))
         }
+    }
+
+    private fun verifyCheckRecipe(
+        recipe: String,
+        result: dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionResult,
+    ) {
+        val expected =
+            when (recipe.substringBefore('_')) {
+                "attack" -> dev.picon.mobile.ondevice.kataribenano.story.model.ActionType.ATTACK
+                "spell" -> dev.picon.mobile.ondevice.kataribenano.story.model.ActionType.CAST_SPELL
+                "sneak" -> dev.picon.mobile.ondevice.kataribenano.story.model.ActionType.SNEAK
+                else -> return
+            }
+        assertEquals(expected, result.action.type)
+        assertTrue(result.diceResolution != null)
+        assertEquals(recipe.endsWith("_success"), result.success)
     }
 
     private fun writeReport(

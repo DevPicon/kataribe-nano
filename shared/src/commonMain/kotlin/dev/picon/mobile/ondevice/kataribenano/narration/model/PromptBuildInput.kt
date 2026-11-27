@@ -14,6 +14,7 @@ data class PromptBuildInput(
     val systemRules: List<String> = DEFAULT_SYSTEM_RULES,
     val outputRules: List<String> = DEFAULT_OUTPUT_RULES,
     val outputLanguage: AppLanguage = AppLanguage.ENGLISH,
+    val narrativePlan: String? = null,
 ) {
     companion object {
         /**

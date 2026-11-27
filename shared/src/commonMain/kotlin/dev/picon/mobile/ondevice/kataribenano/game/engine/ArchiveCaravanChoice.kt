@@ -3,6 +3,7 @@ package dev.picon.mobile.ondevice.kataribenano.game.engine
 import dev.picon.mobile.ondevice.kataribenano.character.model.InventoryItem
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionTargetType
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
+import dev.picon.mobile.ondevice.kataribenano.story.model.AuthoredOutcome
 import dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionRequest
 import dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionResult
 import dev.picon.mobile.ondevice.kataribenano.story.model.StoryEntry
@@ -50,18 +51,27 @@ internal object ArchiveCaravanChoice {
                     } else {
                         "$LEAD $OPTIONS"
                     }
-                request.feedback(summary, grant = page.takeUnless { pending || decided })
+                request.feedback(
+                    summary,
+                    grant = page.takeUnless { pending || decided },
+                    outcome = if (decided) AuthoredOutcome.ARCHIVE_READ_DECIDED else AuthoredOutcome.ARCHIVE_READ,
+                )
             }
 
             ActionType.USE_ITEM -> {
                 when {
                     decided -> {
-                        request.feedback("Your decision is already recorded. It cannot be changed.", ok = false)
+                        request.feedback(
+                            "Your decision is already recorded. It cannot be changed.",
+                            ok = false,
+                            outcome = AuthoredOutcome.CHOICE_LOCKED,
+                        )
                     }
 
                     !pending -> {
                         request.feedback(
                             "Inspect the Archive ledger to read the caravan page first.",
+                            outcome = AuthoredOutcome.READ_PAGE_FIRST,
                             ok = false,
                         )
                     }
@@ -88,6 +98,7 @@ internal object ArchiveCaravanChoice {
             KEEP -> {
                 request.feedback(
                     "You keep the original caravan page as evidence. ${NorthWeighstation.TRAVEL_HINT}",
+                    outcome = AuthoredOutcome.KEEP_PAGE,
                     grant = evidence,
                     consume = true,
                 )
@@ -96,13 +107,14 @@ internal object ArchiveCaravanChoice {
             HAND_OVER -> {
                 request.feedback(
                     "The custodian takes the page and gives you a stamped writ. ${NorthWeighstation.TRAVEL_HINT}",
+                    outcome = AuthoredOutcome.TRADE_PAGE,
                     grant = writ,
                     consume = true,
                 )
             }
 
             else -> {
-                request.feedback(OPTIONS, ok = false)
+                request.feedback(OPTIONS, ok = false, outcome = AuthoredOutcome.CHOICE_HELP)
             }
         }
 
@@ -111,6 +123,7 @@ internal object ArchiveCaravanChoice {
         ok: Boolean = true,
         grant: InventoryItem? = null,
         consume: Boolean = false,
+        outcome: AuthoredOutcome,
     ): SceneResolutionResult =
         SceneResolutionResult(
             scene = scene,
@@ -120,5 +133,6 @@ internal object ArchiveCaravanChoice {
             storyEntries = listOf(StoryEntry(LEDGER_ID, StoryEntryType.SYSTEM_PROMPT, summary)),
             grantedItem = grant,
             consumedItemId = page.id.takeIf { consume },
+            authoredOutcome = outcome,
         )
 }

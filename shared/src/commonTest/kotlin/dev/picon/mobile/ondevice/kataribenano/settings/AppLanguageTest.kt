@@ -60,7 +60,8 @@ class AppLanguageTest {
                     languageProvider = { AppLanguage.SPANISH },
                 ).narrate(resolution)
 
-            assertTrue(output.prompt.contains(AppLanguage.SPANISH.narrationInstruction))
+            assertTrue(output.prompt.contains("rendered in es"))
+            assertTrue(output.text.contains("Resultado confirmado"))
         }
 
     private class InMemoryLanguageStore : AppLanguageStore {

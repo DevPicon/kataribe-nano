@@ -1,0 +1,188 @@
+package dev.picon.mobile.ondevice.kataribenano.narration.grounding
+
+import dev.picon.mobile.ondevice.kataribenano.character.model.PlayerCharacter
+import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievedMemory
+import dev.picon.mobile.ondevice.kataribenano.narration.model.NarrationOutput
+import dev.picon.mobile.ondevice.kataribenano.settings.AppLanguage
+import dev.picon.mobile.ondevice.kataribenano.story.model.AuthoredOutcome
+import dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionResult
+import dev.picon.mobile.ondevice.kataribenano.story.model.StoryEntryType
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
+/** No generated sentence is rendered. Every material statement is derived from this frozen engine/lore context. */
+internal class GroundedNarration(
+    private val result: SceneResolutionResult,
+    private val character: PlayerCharacter?,
+    private val language: AppLanguage,
+    retrieved: List<RetrievedMemory>,
+) {
+    private val required = engineAtoms()
+    private val lore =
+        retrieved.sortedByDescending { it.relevanceScore }.take(5).mapIndexed { index, memory ->
+            NarrativeAtom(
+                "l$index",
+                words("You recall: ", "Recuerdas: ", "Você relembra: ") +
+                    WorldNarrationWords.text(memory.entry.content, language),
+            )
+        }
+    private val optional: List<NarrativeAtom> =
+        buildList {
+            addAll(lore)
+            (result.destinationScene ?: result.scene)?.description?.takeIf { it.isNotBlank() }?.let {
+                add(NarrativeAtom("s0", WorldNarrationWords.text(it, language)))
+            }
+            if (required.isEmpty()) {
+                add(
+                    NarrativeAtom(
+                        "u0",
+                        words(
+                            "This request yields no new confirmed answer or change in your surroundings.",
+                            "Esta solicitud no aporta una respuesta nueva confirmada ni cambia tu entorno.",
+                            "Esta solicitação não traz uma nova resposta confirmada nem altera o ambiente.",
+                        ),
+                    ),
+                )
+            }
+        }
+    private val atoms = (required + optional).associateBy { it.id }
+
+    val request: String =
+        buildJsonObject {
+            put("required_beats", JsonArray(required.map { JsonPrimitive(it.id) }))
+            put("optional_beats", JsonArray(optional.map { JsonPrimitive(it.id) }))
+            put(
+                "reference_meanings",
+                buildJsonObject {
+                    required.forEach { put(it.id, it.text) }
+                    optional.forEach { put(it.id, it.text) }
+                },
+            )
+        }.toString()
+
+    fun deliver(raw: String): NarrationOutput {
+        val checked = NarrativePlanCodec.validate(raw, required.map { it.id }.toSet(), atoms.keys)
+        val plan =
+            checked.plan ?: NarrativePlan(
+                NarrativeTone.DIRECT,
+                required.map { it.id }.ifEmpty { listOf("u0") },
+            )
+        val delivered =
+            plan.beats.joinToString(if (plan.tone == NarrativeTone.REFLECTIVE) "\n\n" else " ") {
+                atoms.getValue(it).text
+            }
+        val prefix =
+            when {
+                checked.plan == null -> {
+                    words(
+                        "The narrator could not prepare a valid variation. Confirmed result: ",
+                        "El narrador no pudo preparar una variante válida. Resultado confirmado: ",
+                        "O narrador não conseguiu preparar uma variação válida. Resultado confirmado: ",
+                    )
+                }
+
+                plan.tone == NarrativeTone.REFLECTIVE -> {
+                    words(
+                        "For a moment, you take stock. ",
+                        "Por un momento, reflexionas. ",
+                        "Por um momento, você reflete. ",
+                    )
+                }
+
+                plan.tone == NarrativeTone.TENSE -> {
+                    words(
+                        "The moment feels charged. ",
+                        "El momento se siente intenso. ",
+                        "O momento parece intenso. ",
+                    )
+                }
+
+                else -> {
+                    ""
+                }
+            }
+        return NarrationOutput(
+            text = prefix + delivered,
+            diagnostics =
+                NarrativeDiagnostics(
+                    if (checked.plan == null) NarrativeDelivery.ENGINE_REPAIR else NarrativeDelivery.MODEL_PLAN,
+                    raw.take(2048),
+                    checked.issues,
+                    plan.beats,
+                    plan.tone,
+                ),
+        )
+    }
+
+    private fun engineAtoms(): List<NarrativeAtom> =
+        buildList {
+            AuthoredOutcomeSchema.validate(result)
+            val authored = result.authoredOutcome
+            val feedback =
+                result.storyEntries.firstOrNull {
+                    it.type == StoryEntryType.SYSTEM_PROMPT && it.text == result.mechanicalSummary
+                }
+            if (authored != null) {
+                add(NarrativeAtom("o0", AuthoredNarrationCatalog.text(authored, language)))
+            } else if (feedback != null) {
+                // Future authored content remains canonical even before a localized catalog entry is added.
+                add(NarrativeAtom("o0", feedback.text))
+            } else if (result.diceResolution != null) {
+                add(NarrativeAtom("o0", CheckNarration.text(result, language)))
+            }
+            result.learnedDialogueFact?.let {
+                add(NarrativeAtom("k0", WorldNarrationWords.text(it.statement, language)))
+            }
+            val exchange = authored in setOf(AuthoredOutcome.KEEP_PAGE, AuthoredOutcome.TRADE_PAGE)
+            if (!exchange) inventoryAtoms().forEach { add(it) }
+            val destinationInPassage =
+                authored in
+                    setOf(
+                        AuthoredOutcome.GATE_OPEN,
+                        AuthoredOutcome.TRAVEL_EVIDENCE,
+                        AuthoredOutcome.TRAVEL_WRIT,
+                        AuthoredOutcome.CLEAR_EVIDENCE,
+                        AuthoredOutcome.CLEAR_WRIT,
+                    )
+            if (!destinationInPassage) {
+                result.destinationScene?.let {
+                    add(NarrativeAtom("d0", words("You enter ", "Entras en ", "Você entra em ") + it.title + "."))
+                }
+            }
+        }
+
+    private fun inventoryAtoms(): List<NarrativeAtom> =
+        buildList {
+            result.grantedItem?.let {
+                val name = WorldNarrationWords.text(it.name, language)
+                val description = WorldNarrationWords.text(it.description, language)
+                add(
+                    NarrativeAtom(
+                        "g0",
+                        words("You receive: ", "Recibes: ", "Você recebe: ") + name + ". " + description,
+                    ),
+                )
+            }
+            result.consumedItemId?.let { id ->
+                val source = character?.inventory?.firstOrNull { it.id == id }?.name ?: id
+                add(
+                    NarrativeAtom(
+                        "c0",
+                        words(
+                            "You no longer carry: ",
+                            "Ya no llevas: ",
+                            "Você não carrega mais: ",
+                        ) + WorldNarrationWords.text(source, language) + ".",
+                    ),
+                )
+            }
+        }
+
+    private fun words(
+        en: String,
+        es: String,
+        pt: String,
+    ) = NarrativeWords(en, es, pt).inLanguage(language)
+}

@@ -4,6 +4,7 @@ import dev.picon.mobile.ondevice.kataribenano.character.model.InventoryItem
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionTarget
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionTargetType
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
+import dev.picon.mobile.ondevice.kataribenano.story.model.AuthoredOutcome
 import dev.picon.mobile.ondevice.kataribenano.story.model.Scene
 import dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionRequest
 import dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionResult
@@ -87,8 +88,20 @@ internal object NorthWeighstation {
         if (request.action.type != ActionType.CUSTOM || input != TRAVEL) return null
         val route =
             routes.values.singleOrNull { it.requiredItem in held }
-                ?: return request.feedback("Choose what to do with the caravan page at the Archive ledger first.")
-        return request.feedback("You reach North Weighstation. ${route.instruction}", destination = checkpoint)
+                ?: return request.feedback(
+                    "Choose what to do with the caravan page at the Archive ledger first.",
+                    outcome = AuthoredOutcome.WEIGH_CHOICE_FIRST,
+                )
+        return request.feedback(
+            "You reach North Weighstation. ${route.instruction}",
+            destination = checkpoint,
+            outcome =
+                if (route.requiredItem == ArchiveCaravanChoice.WRIT_ID) {
+                    AuthoredOutcome.TRAVEL_WRIT
+                } else {
+                    AuthoredOutcome.TRAVEL_EVIDENCE
+                },
+        )
     }
 
     private fun handleCheckpoint(
@@ -98,23 +111,45 @@ internal object NorthWeighstation {
     ): SceneResolutionResult? {
         if (request.action.type == ActionType.INSPECT) {
             val hint = routes.values.singleOrNull { it.requiredItem in held }?.instruction
-            return request.feedback(hint ?: "The weighstation requires original caravan evidence or a stamped writ.")
+            return request.feedback(
+                hint ?: "The weighstation requires original caravan evidence or a stamped writ.",
+                outcome =
+                    when {
+                        ArchiveCaravanChoice.WRIT_ID in held -> AuthoredOutcome.HINT_WRIT
+                        ArchiveCaravanChoice.EVIDENCE_ID in held -> AuthoredOutcome.HINT_EVIDENCE
+                        else -> AuthoredOutcome.HINT_MISSING
+                    },
+            )
         }
 
         if (request.action.type != ActionType.USE_ITEM) return null
         val route = routes[input]
         if (route == null || route.requiredItem !in held) {
-            return request.feedback("That does not clear the checkpoint. Inspect the weighstation for your options.")
+            return request.feedback(
+                "That does not clear the checkpoint. Inspect the weighstation for your options.",
+                outcome = AuthoredOutcome.CHECKPOINT_DENIED,
+            )
         }
 
         val summary = "${route.outcome} ${route.reward.description} The caravan trail continues in the next chapter."
-        return request.feedback(summary, destination = riverFork, reward = route.reward)
+        return request.feedback(
+            summary,
+            destination = riverFork,
+            reward = route.reward,
+            outcome =
+                if (route.requiredItem == ArchiveCaravanChoice.WRIT_ID) {
+                    AuthoredOutcome.CLEAR_WRIT
+                } else {
+                    AuthoredOutcome.CLEAR_EVIDENCE
+                },
+        )
     }
 
     private fun SceneResolutionRequest.feedback(
         summary: String,
         destination: Scene? = null,
         reward: InventoryItem? = null,
+        outcome: AuthoredOutcome,
     ): SceneResolutionResult =
         SceneResolutionResult(
             scene = scene,
@@ -124,6 +159,7 @@ internal object NorthWeighstation {
             storyEntries = listOf(StoryEntry("weighstation-route", StoryEntryType.SYSTEM_PROMPT, summary)),
             grantedItem = reward,
             destinationScene = destination,
+            authoredOutcome = outcome,
         )
 
     private data class Route(

@@ -60,74 +60,74 @@
         <error line="238" column="54" source="standard:multiline-expression-wrapping" />
         <error line="238" column="54" source="standard:function-signature" />
         <error line="242" column="18" source="standard:multiline-expression-wrapping" />
-        <error line="963" column="61" source="standard:multiline-expression-wrapping" />
-        <error line="963" column="61" source="standard:function-signature" />
-        <error line="965" column="33" source="standard:multiline-expression-wrapping" />
-        <error line="975" column="38" source="standard:multiline-expression-wrapping" />
-        <error line="976" column="89" source="standard:multiline-expression-wrapping" />
-        <error line="976" column="89" source="standard:function-signature" />
-        <error line="985" column="18" source="standard:multiline-expression-wrapping" />
-        <error line="1009" column="53" source="standard:multiline-expression-wrapping" />
-        <error line="1009" column="53" source="standard:function-signature" />
-        <error line="1010" column="30" source="standard:multiline-expression-wrapping" />
-        <error line="1011" column="87" source="standard:function-expression-body" />
-        <error line="1015" column="18" source="standard:multiline-expression-wrapping" />
-        <error line="1032" column="48" source="standard:chain-method-continuation" />
-        <error line="1036" column="48" source="standard:multiline-expression-wrapping" />
-        <error line="1036" column="48" source="standard:function-signature" />
-        <error line="1037" column="29" source="standard:multiline-expression-wrapping" />
-        <error line="1039" column="13" source="standard:blank-line-before-declaration" />
-        <error line="1039" column="74" source="standard:function-expression-body" />
-        <error line="1042" column="13" source="standard:blank-line-before-declaration" />
+        <error line="964" column="61" source="standard:multiline-expression-wrapping" />
+        <error line="964" column="61" source="standard:function-signature" />
+        <error line="966" column="33" source="standard:multiline-expression-wrapping" />
+        <error line="976" column="38" source="standard:multiline-expression-wrapping" />
+        <error line="977" column="89" source="standard:multiline-expression-wrapping" />
+        <error line="977" column="89" source="standard:function-signature" />
+        <error line="986" column="18" source="standard:multiline-expression-wrapping" />
+        <error line="1010" column="53" source="standard:multiline-expression-wrapping" />
+        <error line="1010" column="53" source="standard:function-signature" />
+        <error line="1011" column="30" source="standard:multiline-expression-wrapping" />
+        <error line="1012" column="87" source="standard:function-expression-body" />
+        <error line="1016" column="18" source="standard:multiline-expression-wrapping" />
+        <error line="1033" column="48" source="standard:chain-method-continuation" />
+        <error line="1037" column="48" source="standard:multiline-expression-wrapping" />
+        <error line="1037" column="48" source="standard:function-signature" />
+        <error line="1038" column="29" source="standard:multiline-expression-wrapping" />
+        <error line="1040" column="13" source="standard:blank-line-before-declaration" />
+        <error line="1040" column="74" source="standard:function-expression-body" />
         <error line="1043" column="13" source="standard:blank-line-before-declaration" />
         <error line="1044" column="13" source="standard:blank-line-before-declaration" />
-        <error line="1046" column="38" source="standard:multiline-expression-wrapping" />
-        <error line="1047" column="89" source="standard:multiline-expression-wrapping" />
-        <error line="1047" column="89" source="standard:function-signature" />
-        <error line="1056" column="18" source="standard:multiline-expression-wrapping" />
-        <error line="1072" column="20" source="standard:argument-list-wrapping" />
-        <error line="1072" column="59" source="standard:argument-list-wrapping" />
-        <error line="1072" column="120" source="standard:max-line-length" />
-        <error line="1072" column="121" source="standard:argument-list-wrapping" />
-        <error line="1073" column="48" source="standard:chain-method-continuation" />
-        <error line="1077" column="58" source="standard:multiline-expression-wrapping" />
-        <error line="1077" column="58" source="standard:function-signature" />
-        <error line="1079" column="30" source="standard:multiline-expression-wrapping" />
-        <error line="1080" column="87" source="standard:function-expression-body" />
-        <error line="1084" column="18" source="standard:multiline-expression-wrapping" />
-        <error line="1106" column="66" source="standard:multiline-expression-wrapping" />
-        <error line="1106" column="66" source="standard:function-signature" />
-        <error line="1108" column="30" source="standard:multiline-expression-wrapping" />
-        <error line="1109" column="66" source="standard:statement-wrapping" />
-        <error line="1109" column="90" source="standard:statement-wrapping" />
-        <error line="1110" column="13" source="standard:blank-line-before-declaration" />
-        <error line="1110" column="76" source="standard:statement-wrapping" />
-        <error line="1110" column="104" source="standard:statement-wrapping" />
+        <error line="1045" column="13" source="standard:blank-line-before-declaration" />
+        <error line="1047" column="38" source="standard:multiline-expression-wrapping" />
+        <error line="1048" column="89" source="standard:multiline-expression-wrapping" />
+        <error line="1048" column="89" source="standard:function-signature" />
+        <error line="1057" column="18" source="standard:multiline-expression-wrapping" />
+        <error line="1073" column="20" source="standard:argument-list-wrapping" />
+        <error line="1073" column="59" source="standard:argument-list-wrapping" />
+        <error line="1073" column="120" source="standard:max-line-length" />
+        <error line="1073" column="121" source="standard:argument-list-wrapping" />
+        <error line="1074" column="48" source="standard:chain-method-continuation" />
+        <error line="1078" column="58" source="standard:multiline-expression-wrapping" />
+        <error line="1078" column="58" source="standard:function-signature" />
+        <error line="1080" column="30" source="standard:multiline-expression-wrapping" />
+        <error line="1081" column="87" source="standard:function-expression-body" />
+        <error line="1085" column="18" source="standard:multiline-expression-wrapping" />
+        <error line="1107" column="66" source="standard:multiline-expression-wrapping" />
+        <error line="1107" column="66" source="standard:function-signature" />
+        <error line="1109" column="30" source="standard:multiline-expression-wrapping" />
+        <error line="1110" column="66" source="standard:statement-wrapping" />
+        <error line="1110" column="90" source="standard:statement-wrapping" />
         <error line="1111" column="13" source="standard:blank-line-before-declaration" />
+        <error line="1111" column="76" source="standard:statement-wrapping" />
+        <error line="1111" column="104" source="standard:statement-wrapping" />
         <error line="1112" column="13" source="standard:blank-line-before-declaration" />
         <error line="1113" column="13" source="standard:blank-line-before-declaration" />
-        <error line="1115" column="38" source="standard:multiline-expression-wrapping" />
-        <error line="1116" column="89" source="standard:multiline-expression-wrapping" />
-        <error line="1116" column="89" source="standard:function-signature" />
-        <error line="1125" column="18" source="standard:multiline-expression-wrapping" />
-        <error line="1151" column="52" source="standard:multiline-expression-wrapping" />
-        <error line="1151" column="52" source="standard:function-signature" />
-        <error line="1153" column="30" source="standard:multiline-expression-wrapping" />
-        <error line="1154" column="66" source="standard:statement-wrapping" />
-        <error line="1154" column="90" source="standard:statement-wrapping" />
-        <error line="1155" column="13" source="standard:blank-line-before-declaration" />
-        <error line="1155" column="76" source="standard:statement-wrapping" />
-        <error line="1155" column="104" source="standard:statement-wrapping" />
+        <error line="1114" column="13" source="standard:blank-line-before-declaration" />
+        <error line="1116" column="38" source="standard:multiline-expression-wrapping" />
+        <error line="1117" column="89" source="standard:multiline-expression-wrapping" />
+        <error line="1117" column="89" source="standard:function-signature" />
+        <error line="1126" column="18" source="standard:multiline-expression-wrapping" />
+        <error line="1152" column="52" source="standard:multiline-expression-wrapping" />
+        <error line="1152" column="52" source="standard:function-signature" />
+        <error line="1154" column="30" source="standard:multiline-expression-wrapping" />
+        <error line="1155" column="66" source="standard:statement-wrapping" />
+        <error line="1155" column="90" source="standard:statement-wrapping" />
         <error line="1156" column="13" source="standard:blank-line-before-declaration" />
+        <error line="1156" column="76" source="standard:statement-wrapping" />
+        <error line="1156" column="104" source="standard:statement-wrapping" />
         <error line="1157" column="13" source="standard:blank-line-before-declaration" />
         <error line="1158" column="13" source="standard:blank-line-before-declaration" />
-        <error line="1160" column="38" source="standard:multiline-expression-wrapping" />
-        <error line="1161" column="89" source="standard:multiline-expression-wrapping" />
-        <error line="1161" column="89" source="standard:function-signature" />
-        <error line="1170" column="18" source="standard:multiline-expression-wrapping" />
-        <error line="1209" column="64" source="standard:multiline-expression-wrapping" />
-        <error line="1209" column="64" source="standard:function-signature" />
-        <error line="1212" column="17" source="standard:multiline-expression-wrapping" />
+        <error line="1159" column="13" source="standard:blank-line-before-declaration" />
+        <error line="1161" column="38" source="standard:multiline-expression-wrapping" />
+        <error line="1162" column="89" source="standard:multiline-expression-wrapping" />
+        <error line="1162" column="89" source="standard:function-signature" />
+        <error line="1171" column="18" source="standard:multiline-expression-wrapping" />
+        <error line="1210" column="64" source="standard:multiline-expression-wrapping" />
+        <error line="1210" column="64" source="standard:function-signature" />
+        <error line="1213" column="17" source="standard:multiline-expression-wrapping" />
 
     </file>
     <file name="shared/src/androidHostTest/kotlin/dev/picon/mobile/ondevice/kataribenano/SharedLogicAndroidHostTest.kt">
@@ -142,16 +142,16 @@
         <error line="52" column="23" source="standard:multiline-expression-wrapping" />
         <error line="71" column="23" source="standard:multiline-expression-wrapping" />
         <error line="80" column="22" source="standard:multiline-expression-wrapping" />
-        <error line="119" column="29" source="standard:function-expression-body" />
-        <error line="134" column="65" source="standard:multiline-expression-wrapping" />
-        <error line="134" column="65" source="standard:function-signature" />
-        <error line="135" column="17" source="standard:multiline-expression-wrapping" />
-        <error line="140" column="18" source="standard:multiline-expression-wrapping" />
-        <error line="143" column="22" source="standard:multiline-expression-wrapping" />
-        <error line="149" column="26" source="standard:multiline-expression-wrapping" />
-        <error line="159" column="44" source="standard:multiline-expression-wrapping" />
-        <error line="159" column="44" source="standard:function-signature" />
-        <error line="162" column="17" source="standard:multiline-expression-wrapping" />
+        <error line="123" column="29" source="standard:function-expression-body" />
+        <error line="138" column="65" source="standard:multiline-expression-wrapping" />
+        <error line="138" column="65" source="standard:function-signature" />
+        <error line="139" column="17" source="standard:multiline-expression-wrapping" />
+        <error line="144" column="18" source="standard:multiline-expression-wrapping" />
+        <error line="147" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="153" column="26" source="standard:multiline-expression-wrapping" />
+        <error line="163" column="44" source="standard:multiline-expression-wrapping" />
+        <error line="163" column="44" source="standard:function-signature" />
+        <error line="166" column="17" source="standard:multiline-expression-wrapping" />
 
     </file>
     <file name="shared/src/androidHostTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/scenario/MemoryValidationScenario.kt">
@@ -672,29 +672,14 @@
 
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/narration/engine/NarrationOrchestrator.kt">
-        <error line="27" column="29" source="standard:multiline-expression-wrapping" />
-        <error line="33" column="22" source="standard:multiline-expression-wrapping" />
-        <error line="45" column="30" source="standard:multiline-expression-wrapping" />
-        <error line="70" column="25" source="standard:multiline-expression-wrapping" />
+        <error line="28" column="29" source="standard:multiline-expression-wrapping" />
+        <error line="34" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="46" column="30" source="standard:multiline-expression-wrapping" />
+        <error line="71" column="25" source="standard:multiline-expression-wrapping" />
 
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/narration/model/PromptBuildInput.kt">
-        <error line="27" column="50" source="standard:multiline-expression-wrapping" />
-
-    </file>
-    <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/narration/prompt/JsonPromptBuilder.kt">
-        <error line="28" column="47" source="standard:function-signature" />
-        <error line="28" column="60" source="standard:function-signature" />
-        <error line="28" column="75" source="standard:function-signature" />
-        <error line="28" column="97" source="standard:function-signature" />
-        <error line="42" column="43" source="standard:multiline-expression-wrapping" />
-        <error line="42" column="43" source="standard:function-signature" />
-
-    </file>
-    <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/narration/prompt/MarkdownPromptBuilder.kt">
-        <error line="26" column="45" source="standard:function-signature" />
-        <error line="26" column="60" source="standard:function-signature" />
-        <error line="26" column="72" source="standard:function-signature" />
+        <error line="28" column="50" source="standard:multiline-expression-wrapping" />
 
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/narration/prompt/NarrativeIntentBuilder.kt">
@@ -704,33 +689,6 @@
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/narration/prompt/PromptBuilderFactory.kt">
         <error line="8" column="78" source="standard:multiline-expression-wrapping" />
         <error line="8" column="78" source="standard:function-signature" />
-
-    </file>
-    <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/narration/prompt/PromptSectionContent.kt">
-        <error line="47" column="28" source="standard:multiline-expression-wrapping" />
-        <error line="53" column="24" source="standard:multiline-expression-wrapping" />
-        <error line="73" column="28" source="standard:multiline-expression-wrapping" />
-        <error line="77" column="19" source="standard:multiline-expression-wrapping" />
-        <error line="90" column="64" source="standard:multiline-expression-wrapping" />
-        <error line="90" column="64" source="standard:function-signature" />
-        <error line="124" column="21" source="standard:multiline-expression-wrapping" />
-        <error line="136" column="32" source="standard:chain-method-continuation" />
-        <error line="136" column="44" source="standard:chain-method-continuation" />
-        <error line="140" column="33" source="standard:function-signature" />
-        <error line="140" column="71" source="standard:function-signature" />
-        <error line="140" column="86" source="standard:function-signature" />
-        <error line="150" column="48" source="standard:multiline-expression-wrapping" />
-        <error line="150" column="48" source="standard:function-signature" />
-        <error line="150" column="52" source="standard:chain-method-continuation" />
-        <error line="161" column="26" source="standard:multiline-expression-wrapping" />
-
-    </file>
-    <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/narration/prompt/XmlPromptBuilder.kt">
-        <error line="28" column="48" source="standard:function-signature" />
-        <error line="28" column="65" source="standard:function-signature" />
-        <error line="28" column="77" source="standard:function-signature" />
-        <error line="37" column="42" source="standard:multiline-expression-wrapping" />
-        <error line="37" column="42" source="standard:function-signature" />
 
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/persistence/InMemoryGameSnapshotStore.kt">
@@ -1826,35 +1784,35 @@
         <error line="105" column="43" source="standard:chain-method-continuation" />
         <error line="105" column="51" source="standard:chain-method-continuation" />
         <error line="148" column="22" source="standard:multiline-expression-wrapping" />
-        <error line="184" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="186" column="25" source="standard:multiline-expression-wrapping" />
-        <error line="231" column="22" source="standard:multiline-expression-wrapping" />
-        <error line="272" column="42" source="standard:argument-list-wrapping" />
-        <error line="272" column="63" source="standard:argument-list-wrapping" />
-        <error line="277" column="42" source="standard:argument-list-wrapping" />
-        <error line="277" column="63" source="standard:argument-list-wrapping" />
-        <error line="281" column="22" source="standard:wrapping" />
-        <error line="281" column="22" source="standard:argument-list-wrapping" />
-        <error line="281" column="47" source="standard:argument-list-wrapping" />
-        <error line="282" column="74" source="standard:wrapping" />
-        <error line="282" column="75" source="standard:argument-list-wrapping" />
-        <error line="282" column="75" source="standard:trailing-comma-on-call-site" />
-        <error line="310" column="82" source="standard:function-expression-body" />
-        <error line="317" column="32" source="standard:multiline-expression-wrapping" />
-        <error line="317" column="32" source="standard:function-signature" />
-        <error line="318" column="17" source="standard:multiline-expression-wrapping" />
-        <error line="323" column="18" source="standard:multiline-expression-wrapping" />
-        <error line="326" column="22" source="standard:multiline-expression-wrapping" />
-        <error line="332" column="26" source="standard:multiline-expression-wrapping" />
-        <error line="342" column="61" source="standard:multiline-expression-wrapping" />
-        <error line="342" column="61" source="standard:function-signature" />
-        <error line="343" column="17" source="standard:multiline-expression-wrapping" />
-        <error line="348" column="18" source="standard:multiline-expression-wrapping" />
-        <error line="351" column="22" source="standard:multiline-expression-wrapping" />
-        <error line="357" column="26" source="standard:multiline-expression-wrapping" />
-        <error line="367" column="44" source="standard:multiline-expression-wrapping" />
-        <error line="367" column="44" source="standard:function-signature" />
-        <error line="370" column="17" source="standard:multiline-expression-wrapping" />
+        <error line="187" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="189" column="25" source="standard:multiline-expression-wrapping" />
+        <error line="234" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="275" column="42" source="standard:argument-list-wrapping" />
+        <error line="275" column="63" source="standard:argument-list-wrapping" />
+        <error line="280" column="42" source="standard:argument-list-wrapping" />
+        <error line="280" column="63" source="standard:argument-list-wrapping" />
+        <error line="284" column="22" source="standard:wrapping" />
+        <error line="284" column="22" source="standard:argument-list-wrapping" />
+        <error line="284" column="47" source="standard:argument-list-wrapping" />
+        <error line="285" column="74" source="standard:wrapping" />
+        <error line="285" column="75" source="standard:argument-list-wrapping" />
+        <error line="285" column="75" source="standard:trailing-comma-on-call-site" />
+        <error line="313" column="82" source="standard:function-expression-body" />
+        <error line="320" column="32" source="standard:multiline-expression-wrapping" />
+        <error line="320" column="32" source="standard:function-signature" />
+        <error line="321" column="17" source="standard:multiline-expression-wrapping" />
+        <error line="326" column="18" source="standard:multiline-expression-wrapping" />
+        <error line="329" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="335" column="26" source="standard:multiline-expression-wrapping" />
+        <error line="345" column="61" source="standard:multiline-expression-wrapping" />
+        <error line="345" column="61" source="standard:function-signature" />
+        <error line="346" column="17" source="standard:multiline-expression-wrapping" />
+        <error line="351" column="18" source="standard:multiline-expression-wrapping" />
+        <error line="354" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="360" column="26" source="standard:multiline-expression-wrapping" />
+        <error line="370" column="44" source="standard:multiline-expression-wrapping" />
+        <error line="370" column="44" source="standard:function-signature" />
+        <error line="373" column="17" source="standard:multiline-expression-wrapping" />
 
     </file>
     <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/narration/model/NarrationContractTest.kt">
@@ -2212,67 +2170,66 @@
     </file>
     <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/ui/model/StoryUiStateTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="40" column="1" source="standard:no-empty-first-line-in-class-body" />
-        <error line="45" column="21" source="standard:multiline-expression-wrapping" />
-        <error line="45" column="33" source="standard:chain-method-continuation" />
-        <error line="58" column="21" source="standard:multiline-expression-wrapping" />
-        <error line="58" column="33" source="standard:chain-method-continuation" />
-        <error line="62" column="25" source="standard:multiline-expression-wrapping" />
-        <error line="80" column="21" source="standard:multiline-expression-wrapping" />
-        <error line="80" column="33" source="standard:chain-method-continuation" />
-        <error line="85" column="25" source="standard:multiline-expression-wrapping" />
-        <error line="115" column="21" source="standard:multiline-expression-wrapping" />
-        <error line="115" column="33" source="standard:chain-method-continuation" />
-        <error line="119" column="25" source="standard:multiline-expression-wrapping" />
-        <error line="134" column="21" source="standard:multiline-expression-wrapping" />
-        <error line="134" column="33" source="standard:chain-method-continuation" />
-        <error line="138" column="25" source="standard:multiline-expression-wrapping" />
-        <error line="155" column="26" source="standard:multiline-expression-wrapping" />
-        <error line="161" column="26" source="standard:multiline-expression-wrapping" />
-        <error line="167" column="21" source="standard:multiline-expression-wrapping" />
-        <error line="167" column="33" source="standard:chain-method-continuation" />
-        <error line="167" column="46" source="standard:chain-method-continuation" />
-        <error line="172" column="25" source="standard:multiline-expression-wrapping" />
-        <error line="195" column="21" source="standard:multiline-expression-wrapping" />
-        <error line="195" column="33" source="standard:chain-method-continuation" />
-        <error line="195" column="46" source="standard:chain-method-continuation" />
-        <error line="196" column="26" source="standard:multiline-expression-wrapping" />
-        <error line="197" column="27" source="standard:multiline-expression-wrapping" />
-        <error line="209" column="25" source="standard:multiline-expression-wrapping" />
-        <error line="226" column="21" source="standard:multiline-expression-wrapping" />
-        <error line="226" column="33" source="standard:chain-method-continuation" />
-        <error line="230" column="25" source="standard:multiline-expression-wrapping" />
-        <error line="244" column="29" source="standard:multiline-expression-wrapping" />
-        <error line="249" column="21" source="standard:multiline-expression-wrapping" />
-        <error line="249" column="33" source="standard:chain-method-continuation" />
-        <error line="249" column="46" source="standard:chain-method-continuation" />
-        <error line="254" column="25" source="standard:multiline-expression-wrapping" />
-        <error line="268" column="26" source="standard:multiline-expression-wrapping" />
-        <error line="269" column="23" source="standard:multiline-expression-wrapping" />
-        <error line="278" column="24" source="standard:multiline-expression-wrapping" />
-        <error line="287" column="77" source="standard:chain-method-continuation" />
-        <error line="287" column="85" source="standard:chain-method-continuation" />
-        <error line="301" column="26" source="standard:multiline-expression-wrapping" />
-        <error line="309" column="36" source="standard:multiline-expression-wrapping" />
-        <error line="314" column="21" source="standard:multiline-expression-wrapping" />
-        <error line="314" column="33" source="standard:chain-method-continuation" />
-        <error line="318" column="25" source="standard:multiline-expression-wrapping" />
-        <error line="326" column="22" source="standard:wrapping" />
-        <error line="326" column="22" source="standard:argument-list-wrapping" />
-        <error line="326" column="33" source="standard:argument-list-wrapping" />
-        <error line="327" column="102" source="standard:wrapping" />
-        <error line="327" column="103" source="standard:argument-list-wrapping" />
-        <error line="327" column="103" source="standard:trailing-comma-on-call-site" />
-        <error line="332" column="21" source="standard:multiline-expression-wrapping" />
-        <error line="332" column="33" source="standard:chain-method-continuation" />
-        <error line="336" column="25" source="standard:multiline-expression-wrapping" />
-        <error line="351" column="51" source="standard:function-expression-body" />
-        <error line="355" column="21" source="standard:multiline-expression-wrapping" />
-        <error line="377" column="59" source="standard:function-expression-body" />
-        <error line="396" column="30" source="standard:function-signature" />
-        <error line="396" column="45" source="standard:function-signature" />
-        <error line="396" column="66" source="standard:function-signature" />
-        <error line="425" column="14" source="standard:trailing-comma-on-call-site" />
+        <error line="44" column="21" source="standard:multiline-expression-wrapping" />
+        <error line="44" column="33" source="standard:chain-method-continuation" />
+        <error line="57" column="21" source="standard:multiline-expression-wrapping" />
+        <error line="57" column="33" source="standard:chain-method-continuation" />
+        <error line="61" column="25" source="standard:multiline-expression-wrapping" />
+        <error line="79" column="21" source="standard:multiline-expression-wrapping" />
+        <error line="79" column="33" source="standard:chain-method-continuation" />
+        <error line="84" column="25" source="standard:multiline-expression-wrapping" />
+        <error line="114" column="21" source="standard:multiline-expression-wrapping" />
+        <error line="114" column="33" source="standard:chain-method-continuation" />
+        <error line="118" column="25" source="standard:multiline-expression-wrapping" />
+        <error line="133" column="21" source="standard:multiline-expression-wrapping" />
+        <error line="133" column="33" source="standard:chain-method-continuation" />
+        <error line="137" column="25" source="standard:multiline-expression-wrapping" />
+        <error line="154" column="26" source="standard:multiline-expression-wrapping" />
+        <error line="160" column="26" source="standard:multiline-expression-wrapping" />
+        <error line="166" column="21" source="standard:multiline-expression-wrapping" />
+        <error line="166" column="33" source="standard:chain-method-continuation" />
+        <error line="166" column="46" source="standard:chain-method-continuation" />
+        <error line="171" column="25" source="standard:multiline-expression-wrapping" />
+        <error line="194" column="21" source="standard:multiline-expression-wrapping" />
+        <error line="194" column="33" source="standard:chain-method-continuation" />
+        <error line="194" column="46" source="standard:chain-method-continuation" />
+        <error line="195" column="26" source="standard:multiline-expression-wrapping" />
+        <error line="196" column="27" source="standard:multiline-expression-wrapping" />
+        <error line="208" column="25" source="standard:multiline-expression-wrapping" />
+        <error line="225" column="21" source="standard:multiline-expression-wrapping" />
+        <error line="225" column="33" source="standard:chain-method-continuation" />
+        <error line="229" column="25" source="standard:multiline-expression-wrapping" />
+        <error line="243" column="29" source="standard:multiline-expression-wrapping" />
+        <error line="248" column="21" source="standard:multiline-expression-wrapping" />
+        <error line="248" column="33" source="standard:chain-method-continuation" />
+        <error line="248" column="46" source="standard:chain-method-continuation" />
+        <error line="253" column="25" source="standard:multiline-expression-wrapping" />
+        <error line="267" column="26" source="standard:multiline-expression-wrapping" />
+        <error line="268" column="23" source="standard:multiline-expression-wrapping" />
+        <error line="277" column="24" source="standard:multiline-expression-wrapping" />
+        <error line="286" column="77" source="standard:chain-method-continuation" />
+        <error line="286" column="85" source="standard:chain-method-continuation" />
+        <error line="300" column="26" source="standard:multiline-expression-wrapping" />
+        <error line="308" column="36" source="standard:multiline-expression-wrapping" />
+        <error line="313" column="21" source="standard:multiline-expression-wrapping" />
+        <error line="313" column="33" source="standard:chain-method-continuation" />
+        <error line="317" column="25" source="standard:multiline-expression-wrapping" />
+        <error line="325" column="22" source="standard:wrapping" />
+        <error line="325" column="22" source="standard:argument-list-wrapping" />
+        <error line="325" column="33" source="standard:argument-list-wrapping" />
+        <error line="326" column="102" source="standard:wrapping" />
+        <error line="326" column="103" source="standard:argument-list-wrapping" />
+        <error line="326" column="103" source="standard:trailing-comma-on-call-site" />
+        <error line="331" column="21" source="standard:multiline-expression-wrapping" />
+        <error line="331" column="33" source="standard:chain-method-continuation" />
+        <error line="335" column="25" source="standard:multiline-expression-wrapping" />
+        <error line="350" column="51" source="standard:function-expression-body" />
+        <error line="354" column="21" source="standard:multiline-expression-wrapping" />
+        <error line="376" column="59" source="standard:function-expression-body" />
+        <error line="395" column="30" source="standard:function-signature" />
+        <error line="395" column="45" source="standard:function-signature" />
+        <error line="395" column="66" source="standard:function-signature" />
+        <error line="424" column="14" source="standard:trailing-comma-on-call-site" />
 
     </file>
     <file name="shared/src/iosMain/kotlin/dev/picon/mobile/ondevice/kataribenano/DebugBuild.ios.kt">

@@ -6,6 +6,7 @@ import dev.picon.mobile.ondevice.kataribenano.story.engine.VaultDialogueFacts
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionTarget
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionTargetType
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
+import dev.picon.mobile.ondevice.kataribenano.story.model.AuthoredOutcome
 import dev.picon.mobile.ondevice.kataribenano.story.model.DialogueFact
 import dev.picon.mobile.ondevice.kataribenano.story.model.Scene
 import dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionRequest
@@ -79,6 +80,12 @@ internal object VaultRoute {
             mechanicalSummary = summary,
             storyEntries = listOf(feedback("vault-gate", summary)),
             destinationScene = destination,
+            authoredOutcome =
+                when {
+                    !hasKey -> AuthoredOutcome.GATE_MISSING_KEY
+                    !useBrassKey -> AuthoredOutcome.GATE_WRONG_USE
+                    else -> AuthoredOutcome.GATE_OPEN
+                },
         )
     }
 

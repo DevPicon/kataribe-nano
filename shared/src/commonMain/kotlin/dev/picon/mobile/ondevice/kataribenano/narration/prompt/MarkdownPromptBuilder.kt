@@ -19,11 +19,15 @@ class MarkdownPromptBuilder : PromptBuilder {
             appendSection("Resolved Dice/Result Data", content.resolvedDiceResultData)
             appendSection("Narrative Intent", content.narrativeIntent)
             appendSection("Engine Authority", content.engineAuthority)
+            if (content.narrativePlan.isNotBlank()) appendSection("Narrative Plan", content.narrativePlan)
             appendSection("Output Rules", content.outputRules)
         }.trim()
     }
 
-    private fun StringBuilder.appendSection(title: String, body: String) {
+    private fun StringBuilder.appendSection(
+        title: String,
+        body: String,
+    ) {
         if (isNotEmpty()) {
             appendLine()
             appendLine()

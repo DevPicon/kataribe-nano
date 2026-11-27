@@ -20,12 +20,17 @@ class JsonPromptBuilder : PromptBuilder {
             appendJsonField("resolved_dice_result_data", content.resolvedDiceResultData, trailingComma = true)
             appendJsonField("narrative_intent", content.narrativeIntent, trailingComma = true)
             appendJsonField("engine_authority", content.engineAuthority, trailingComma = true)
+            if (content.narrativePlan.isNotBlank()) appendJsonField("narrative_plan", content.narrativePlan, true)
             appendJsonField("output_rules", content.outputRules, trailingComma = false)
             append("}")
         }
     }
 
-    private fun StringBuilder.appendJsonField(key: String, value: String, trailingComma: Boolean) {
+    private fun StringBuilder.appendJsonField(
+        key: String,
+        value: String,
+        trailingComma: Boolean,
+    ) {
         append("  \"")
         append(key)
         append("\": ")
@@ -39,17 +44,18 @@ class JsonPromptBuilder : PromptBuilder {
     }
 }
 
-private fun String.escapeJson(): String = buildString(length) {
-    for (character in this@escapeJson) {
-        append(
-            when (character) {
-                '\\' -> "\\\\"
-                '"' -> "\\\""
-                '\n' -> "\\n"
-                '\r' -> "\\r"
-                '\t' -> "\\t"
-                else -> character
-            },
-        )
+private fun String.escapeJson(): String =
+    buildString(length) {
+        for (character in this@escapeJson) {
+            append(
+                when (character) {
+                    '\\' -> "\\\\"
+                    '"' -> "\\\""
+                    '\n' -> "\\n"
+                    '\r' -> "\\r"
+                    '\t' -> "\\t"
+                    else -> character
+                },
+            )
+        }
     }
-}

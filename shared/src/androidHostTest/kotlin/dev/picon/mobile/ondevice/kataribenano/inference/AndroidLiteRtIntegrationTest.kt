@@ -67,7 +67,7 @@ class AndroidLiteRtIntegrationTest {
         val descriptor = testDescriptor(fileContent = fileContent)
         val modelsDirectory = createTempDirectory().toFile()
         File(modelsDirectory, descriptor.localFilename).writeText(fileContent)
-        val sessionFactory = RecordingSessionFactory(response = "Generated from LiteRT-LM")
+        val sessionFactory = RecordingSessionFactory(response = """{"version":1,"tone":"direct","beats":["o0"]}""")
         val runtime = AndroidLiteRtRuntime(
             modelDescriptor = descriptor,
             modelsDirectory = modelsDirectory,
@@ -86,7 +86,11 @@ class AndroidLiteRtIntegrationTest {
         }
 
         assertEquals(ModelReadinessState.READY, runSuspend { runtime.getReadinessState() })
-        assertEquals("Generated from LiteRT-LM", output.text)
+        assertEquals(
+            dev.picon.mobile.ondevice.kataribenano.narration.grounding.NarrativeDelivery.MODEL_PLAN,
+            output.diagnostics!!.delivery,
+        )
+        assertContains(output.text, "examination succeeds")
         assertContains(assertNotNull(sessionFactory.lastPrompt), "## Player Action")
         assertContains(assertNotNull(sessionFactory.lastPrompt), "The hallway is silent.")
     }

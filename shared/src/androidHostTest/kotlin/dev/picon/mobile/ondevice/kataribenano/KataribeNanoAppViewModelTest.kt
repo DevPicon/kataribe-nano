@@ -496,7 +496,8 @@ class KataribeNanoAppViewModelTest {
                 learnKey(learned)
                 advanceUntilIdle()
                 assertEquals("Confirmed clue: $expected", visibleClue(learned))
-                assertEquals(contradicted, lastNarration(learned))
+                assertFalse(lastNarration(learned).contains(contradicted))
+                assertContains(lastNarration(learned), expected)
                 learnKey(learned)
                 advanceUntilIdle()
                 assertNull(visibleClue(learned))
@@ -512,7 +513,7 @@ class KataribeNanoAppViewModelTest {
                 recallKey(resumed)
                 advanceUntilIdle()
                 assertEquals("Confirmed clue: $expected", visibleClue(resumed))
-                assertEquals(contradicted, lastNarration(resumed))
+                assertFalse(lastNarration(resumed).contains(contradicted))
                 recallKey(resumed)
                 advanceUntilIdle()
                 assertNull(visibleClue(resumed))
@@ -574,7 +575,7 @@ class KataribeNanoAppViewModelTest {
                 advanceUntilIdle()
                 val canon = "The Whispering custodian explained that a brass key opens the sealed obsidian gate."
                 assertEquals("Confirmed clue: $canon", visibleClue(resumed))
-                assertEquals(prose, lastNarration(resumed))
+                assertFalse(lastNarration(resumed).contains(prose))
                 val prompt = resumed.storyState.value.latestPrompt
                 assertContains(prompt, "Title: Ashwood Crossing")
                 assertContains(prompt, canon)

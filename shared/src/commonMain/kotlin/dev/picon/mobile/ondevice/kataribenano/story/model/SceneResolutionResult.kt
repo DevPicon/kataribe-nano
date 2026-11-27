@@ -15,4 +15,5 @@ data class SceneResolutionResult(
     val grantedItem: InventoryItem? = null,
     val destinationScene: Scene? = null,
     val consumedItemId: String? = null,
+    val authoredOutcome: AuthoredOutcome? = null,
 )

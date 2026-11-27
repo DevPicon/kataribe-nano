@@ -108,7 +108,12 @@ class NarrativeFidelityDeviceTest {
             put("consume", resolution.consumedItemId)
             put("new_dialogue_fact", resolution.learnedDialogueFact?.statement)
             put("prompt", output.prompt)
-            put("raw_narration", output.text)
+            put("raw_narration", checkNotNull(output.diagnostics).rawResponse)
+            put("delivered_narration", output.text)
+            put("delivery", output.diagnostics!!.delivery.name)
+            put("issues", JsonArray(output.diagnostics!!.issues.map { JsonPrimitive(it) }))
+            put("selected_references", JsonArray(output.diagnostics!!.selectedReferences.map { JsonPrimitive(it) }))
+            put("authored_outcome", resolution.authoredOutcome?.name)
             put("turn_ms", SystemClock.elapsedRealtime() - start)
             put("retrieved_ids", JsonArray(output.retrievedLore.map { JsonPrimitive(it.entry.id) }))
         }.also {
@@ -129,7 +134,8 @@ class NarrativeFidelityDeviceTest {
                 put("runtime", "LiteRT-LM 0.20.0 CPU")
                 put("model_sha256", DefaultLocalModels.gemma4E2B.sha256)
                 put("embedding_sha256", EmbeddingGemma2.SHA256)
-                put("limits", "Raw inference capture; passing instrumentation does not certify semantic fidelity.")
+                put("delivery_contract", "closed-world-plan-v1")
+                put("limits", "Raw plan plus delivered narration; requires manual semantic and usefulness audit.")
                 put("traces", JsonArray(traces))
             }.toString(),
         )

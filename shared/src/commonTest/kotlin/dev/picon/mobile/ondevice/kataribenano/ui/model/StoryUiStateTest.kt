@@ -4,10 +4,6 @@ import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterClass
 import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterStats
 import dev.picon.mobile.ondevice.kataribenano.character.model.PlayerCharacter
 import dev.picon.mobile.ondevice.kataribenano.dice.engine.DiceEngine
-import dev.picon.mobile.ondevice.kataribenano.game.model.GameProgress
-import dev.picon.mobile.ondevice.kataribenano.game.model.GameSnapshot
-import dev.picon.mobile.ondevice.kataribenano.game.model.RecapEntry
-import dev.picon.mobile.ondevice.kataribenano.game.model.RecapState
 import dev.picon.mobile.ondevice.kataribenano.dice.model.AttributeRollResult
 import dev.picon.mobile.ondevice.kataribenano.dice.model.D20CheckResult
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DiceCheck
@@ -15,6 +11,10 @@ import dev.picon.mobile.ondevice.kataribenano.dice.model.DiceRoll
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DiceRollResult
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DieRoll
 import dev.picon.mobile.ondevice.kataribenano.game.engine.DefaultActionResolver
+import dev.picon.mobile.ondevice.kataribenano.game.model.GameProgress
+import dev.picon.mobile.ondevice.kataribenano.game.model.GameSnapshot
+import dev.picon.mobile.ondevice.kataribenano.game.model.RecapEntry
+import dev.picon.mobile.ondevice.kataribenano.game.model.RecapState
 import dev.picon.mobile.ondevice.kataribenano.memory.engine.RetrievalEngine
 import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryCategory
 import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryEntry
@@ -37,7 +37,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class StoryUiStateTest {
-
     private val narrationOrchestrator = NarrationOrchestrator(FakeLocalNarrator())
 
     @Test
@@ -125,8 +124,8 @@ class StoryUiStateTest {
         assertEquals(StoryEntryType.PLAYER_ACTION, appendedEntries[0].type)
         assertEquals(StoryEntryType.DICE_RESULT, appendedEntries[1].type)
         assertEquals(StoryEntryType.NARRATION, appendedEntries[2].type)
-        assertContains(appendedEntries[2].text, "Intent: I inspect the obsidian gate for hidden sigils.")
-        assertContains(appendedEntries[2].text, "Outcome: success.")
+        assertContains(appendedEntries[2].text, "examination succeeds")
+        assertContains(appendedEntries[2].text, "Confirmed result")
     }
 
     @Test
@@ -410,7 +409,7 @@ class StoryUiStateTest {
         assertNull(resolution.diceResolution)
         assertFalse(nextState.storyLog.takeLast(2).any { it.type == StoryEntryType.DICE_RESULT })
         assertEquals(StoryEntryType.NARRATION, nextState.storyLog.last().type)
-        assertContains(nextState.storyLog.last().text, "Outcome: success.")
+        assertContains(nextState.storyLog.last().text, "no new confirmed answer")
     }
 
     private fun storyCharacter(): PlayerCharacter =

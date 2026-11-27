@@ -62,6 +62,34 @@ class SQLiteMemoryServiceTest {
         }
 
     @Test
+    fun defaultCategoryIsFilterableForNewAndLegacyPayloadsBeforeTopK() =
+        runTest {
+            for (importLegacy in listOf(false, true)) {
+                Fixture().use { f ->
+                    val general = f.known.copy(id = "z-general", category = MemoryCategory.GENERAL)
+                    val competitor = f.known.copy(id = "a-npc")
+                    if (importLegacy) {
+                        f.legacy = """{"version":1,"items":[{"entry":""" +
+                            Json.encodeToString(general) + ""","embedding":{"values":[1,0]}}]}"""
+                        f.service.initialize()
+                        f.service.remember(listOf(competitor))
+                    } else {
+                        f.service.remember(listOf(general, competitor))
+                    }
+                    val filtered = f.query.copy(categories = listOf(MemoryCategory.GENERAL))
+                    assertEquals(listOf("z-general"), f.reopen().retrieve(filtered).map { it.entry.id })
+                    assertEquals(
+                        listOf("a-npc"),
+                        f.service
+                            .retrieve(
+                                f.query.copy(categories = listOf(MemoryCategory.NPC)),
+                            ).map { it.entry.id },
+                    )
+                }
+            }
+        }
+
+    @Test
     fun corruptLegacyImportIsNotAcknowledgedAndCanRetry() =
         runTest {
             Fixture().use { f ->

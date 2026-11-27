@@ -182,7 +182,9 @@ class SQLiteMemoryService(
         val conditions = mutableListOf("f.scope=?")
         val args = mutableListOf<String?>(vector, query.memoryScopeId)
         if (query.categories.isNotEmpty()) {
-            conditions += "json_extract(f.payload,'$.category') IN (" + placeholders(query.categories.size) + ")"
+            conditions +=
+                "COALESCE(json_extract(f.payload,'$.category'),'GENERAL') IN (" + placeholders(query.categories.size) +
+                ")"
             args += query.categories.map { it.name }
         }
         if (query.tags.isNotEmpty()) {

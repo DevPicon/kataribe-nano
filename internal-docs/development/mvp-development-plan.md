@@ -5216,3 +5216,11 @@ Freeze action/outcome once, allow a separate next draft, show elapsed wait, retr
 No native cancellation, process-death queue, model upgrade, minimap or Task 051 closure.
 Status: complete within UI-03 scope. Android/iOS shared compilation, 456 host tests, 19 Android tests, Kotlin quality and two real offline turns passed.
 See [validation and limits](increments/ui-03-validation.md). Pending actions/drafts remain session-only; Task 051 remains open.
+
+
+### Memory 09 — Semantic integration and module boundaries (2026-11-26)
+
+Active user-authorized objective: integrate EmbeddingGemma 2 + SQLite/sqlite-vec into game memory, with progressive commits.
+[Stories, scope and tests](increments/memory-09-semantic-integration.md) are recorded before code.
+Evaluate api/impl/mocks boundaries around memory first; retain module-owned tests.
+Status: active; mobile, quality and migration gates required before completion.

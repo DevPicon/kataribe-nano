@@ -1,18 +1,13 @@
-# Narration fidelity — active work
+# Narration fidelity — validation in progress
 
-Stories: [Narration 10](../../development/increments/narration-10-fidelity.md).
-The corpus was frozen in 8b97d51 before native inference. The prompt correction is 6079386. Six calibration outputs are retained verbatim, including failures. Held-out evaluation has not been run or used to tune these changes.
+Stories: [Narration 10](../../development/increments/narration-10-fidelity.md). See [full audit](BOUNDARY-AUDIT.md) for failures, exclusions and calibration/evaluation distinctions.
 
-The native capture passed in 35.171 s; the manual semantic audit does not pass the goal. A prompt alone still permits activated runes, use of an unheld key and omission of a granted key. Known-answer usefulness also regressed in one recall.
+The shared validator/renderer is implemented and applies to native production orchestration. Generated effect prose is never delivered. Gemma selects finite tone and turn-local canonical references; native Android/Swift response schemas enumerate only valid reference combinations. The common validator remains authoritative even for custom/fake adapters. Repair remains observable and never re-resolves a turn. Every authored branch and effect combination is covered in common tests.
 
-Separate source-memory fixes now record attack-check outcomes rather than inventing defeat. An application-owned versioned migration corrects only the exact historical producer shape in SQLite, preserving IDs/scope, backing up original payloads and invalidating vectors atomically. Backups do not enter retrieval; delete/clear remove them. Generic native tests contrast old/new vector directions, verify rollback/receipt/retry and forbid campaign changes. Raw custom requests without engine events no longer enter recap, and actual custom travel summarizes its authorized destination.
+Prompt-only calibration failed and remains retained. Vocabulary-only decoding did not improve 4/6 plan validity. Finite-array constrained decoding produced 6/6 on calibration. Fresh v2 produced 14/14 valid plans, but two gate recipes were invalid for intended route assertions; report 12 usable cases, including six verified attack/spell/sneak checks, useful recall, unknown answers and unlearned-campaign isolation. After a fixture-only correction, the same v2 questions passed 14/14 as regression evidence, with both gate routes independently asserted. Tangential optional memories remain possible.
 
-Verification of the memory correction: 497 host tests (shared 389, impl 84, mocks 4, runtime 20), Android assembly, shared iOS device/simulator compilation and Kotlin quality passed. These checks do not establish delivered narrative fidelity; the output boundary remains to implement and validate.
+The combat-source correction has passed real S25 migration with pre-existing native vectors, selective reindex, original backups, preserved source JSON, campaign isolation, reopen/delete/clear and no resurrection. New extraction/recap records check truth rather than unsupported defeat.
 
-## Still required for the full goal
+Android assembly, Kotlin/Swift quality, shared Android host and iOS simulator tests, memory-module host tests and full Swift app linking pass. iOS Simulator live recall and unknown-answer turns used the constrained native bridge, preserved the vault scene and empty inventory, retained two own and two foreign canonical facts and left the legacy JSON checksum unchanged. Current screenshots/state are being retained with final restart/offline/regression checks. Physical iOS, process-death atomicity and broad production certification remain outside this evidence.
 
-- Implement the common output-plan validator/renderer and observable repair/rejection. Do not display arbitrary model effect prose or silently bypass validation on native paths. Keep useful variation and all legitimate engine effects.
-- Test every current effect combination, malformed/unknown/foreign plan references, required-event omissions, language realization and retry without reroll/history duplication. Audit delivered output separately from raw model output.
-- Re-run the six calibration cases against the new boundary, then run the 21 still-held-out cases without changing their corpus. Keep failure evidence and report both validity and usefulness.
-- Validate the application-owned combat correction with real embeddings on mobile in addition to the native SQLite host tests; verify original backup, campaign preservation and corrected recall. Recheck iOS integration and delivered UI, keeping simulator and physical evidence distinct.
-- Keep the goal active until these delivered-behavior requirements are met; current prompt-only calibration explicitly fails them.
+Remaining delivery work: finish iOS restart verification, final Android UI/fold regression and current OS-offline native pipeline check; save final reports and update backlog. The persistent goal remains active during these checks.

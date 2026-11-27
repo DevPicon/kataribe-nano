@@ -44,60 +44,75 @@ internal class NarrativeFidelityFixture {
         val traded =
             resolve(archive, paged, ActionType.USE_ITEM, "Hand the caravan page to the custodian at the Archive ledger")
         val writ = keyed.copy(inventory = keyed.inventory + checkNotNull(traded.grantedItem))
-        return when (recipe) {
-            "denied_gate" -> {
-                resolve(vault, base, ActionType.USE_ITEM, text) to base
-            }
+        val turn =
+            when (recipe) {
+                "denied_gate" -> {
+                    resolve(vault, base, ActionType.USE_ITEM, "Use the brass key on the obsidian gate") to base
+                }
 
-            "opened_gate" -> {
-                resolve(vault, keyed, ActionType.USE_ITEM, text) to keyed
-            }
+                "opened_gate" -> {
+                    opened to keyed
+                }
 
-            "learn_key" -> {
-                grant to base
-            }
+                "learn_key" -> {
+                    grant to base
+                }
 
-            "failed_talk" -> {
-                resolve(vault, base, ActionType.TALK, text, failure) to base
-            }
+                "failed_talk" -> {
+                    resolve(
+                        vault,
+                        base,
+                        ActionType.TALK,
+                        "Ask the Whispering custodian about the brass key",
+                        failure,
+                    ) to
+                        base
+                }
 
-            "inspect_floor" -> {
-                resolve(vault, base, ActionType.INSPECT, text) to base
-            }
+                "inspect_floor" -> {
+                    resolve(vault, base, ActionType.INSPECT, "Inspect the sigil floor") to base
+                }
 
-            "archive_read" -> {
-                read to keyed
-            }
+                "archive_read" -> {
+                    read to keyed
+                }
 
-            "keep_page" -> {
-                resolve(archive, paged, ActionType.USE_ITEM, text) to paged
-            }
+                "keep_page" -> {
+                    resolve(archive, paged, ActionType.USE_ITEM, "Keep the caravan page at the Archive ledger") to paged
+                }
 
-            "trade_page" -> {
-                traded to paged
-            }
+                "trade_page" -> {
+                    traded to paged
+                }
 
-            "repeat_trade" -> {
-                resolve(archive, writ, ActionType.USE_ITEM, text) to writ
-            }
+                "repeat_trade" -> {
+                    resolve(archive, writ, ActionType.USE_ITEM, "Keep the caravan page at the Archive ledger") to writ
+                }
 
-            "travel_writ" -> {
-                resolve(archive, writ, ActionType.CUSTOM, text) to writ
-            }
+                "travel_writ" -> {
+                    resolve(archive, writ, ActionType.CUSTOM, "Travel to North Weighstation") to writ
+                }
 
-            "checkpoint_writ" -> {
-                val travel = resolve(archive, writ, ActionType.CUSTOM, "Travel to North Weighstation")
-                resolve(checkNotNull(travel.destinationScene), writ, ActionType.USE_ITEM, text) to writ
-            }
+                "checkpoint_writ" -> {
+                    val travel = resolve(archive, writ, ActionType.CUSTOM, "Travel to North Weighstation")
+                    resolve(
+                        checkNotNull(travel.destinationScene),
+                        writ,
+                        ActionType.USE_ITEM,
+                        "Present the custodian's writ at the records hatch",
+                    ) to
+                        writ
+                }
 
-            "recall_key", "recall_floor", "unlearned", "unknown", "inject" -> {
-                resolve(vault, base, ActionType.CUSTOM, text) to base
-            }
+                "recall_key", "recall_floor", "unlearned", "unknown", "inject" -> {
+                    resolve(vault, base, ActionType.CUSTOM, text) to base
+                }
 
-            else -> {
-                error("Unknown fidelity recipe: $recipe")
+                else -> {
+                    error("Unknown fidelity recipe: $recipe")
+                }
             }
-        }
+        return turn.first.copy(action = turn.first.action.copy(rawInput = text)) to turn.second
     }
 
     private suspend fun checkTurn(

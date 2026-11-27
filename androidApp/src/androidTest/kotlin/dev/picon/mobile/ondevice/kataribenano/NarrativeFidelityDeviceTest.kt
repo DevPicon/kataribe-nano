@@ -89,6 +89,7 @@ class NarrativeFidelityDeviceTest {
         val recipe = entry.getValue("recipe").jsonPrimitive.content
         val (resolution, character) = fixture.turn(recipe, entry.getValue("text").jsonPrimitive.content)
         verifyCheckRecipe(recipe, resolution)
+        verifyAuthoredRecipe(recipe, resolution)
         val scoped =
             object : RetrievalEngine {
                 override suspend fun retrieve(query: MemoryQuery): List<RetrievedMemory> =
@@ -125,6 +126,25 @@ class NarrativeFidelityDeviceTest {
             assertTrue(output.prompt.length <= 6000)
             assertTrue(output.text.isNotBlank() && !output.text.contains("empty response", true))
         }
+    }
+
+    private fun verifyAuthoredRecipe(
+        recipe: String,
+        result: dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionResult,
+    ) {
+        val expected =
+            when (recipe) {
+                "denied_gate" -> "GATE_MISSING_KEY"
+                "opened_gate" -> "GATE_OPEN"
+                "archive_read" -> "ARCHIVE_READ"
+                "keep_page" -> "KEEP_PAGE"
+                "trade_page" -> "TRADE_PAGE"
+                "repeat_trade" -> "CHOICE_LOCKED"
+                "travel_writ" -> "TRAVEL_WRIT"
+                "checkpoint_writ" -> "CLEAR_WRIT"
+                else -> return
+            }
+        assertEquals("Wrong authored fixture: $recipe", expected, result.authoredOutcome?.name)
     }
 
     private fun verifyCheckRecipe(

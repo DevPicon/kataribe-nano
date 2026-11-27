@@ -409,7 +409,7 @@ class StoryUiStateTest {
         assertNull(resolution.diceResolution)
         assertFalse(nextState.storyLog.takeLast(2).any { it.type == StoryEntryType.DICE_RESULT })
         assertEquals(StoryEntryType.NARRATION, nextState.storyLog.last().type)
-        assertContains(nextState.storyLog.last().text, "no new confirmed answer")
+        assertContains(nextState.storyLog.last().text, "no confirmed answer")
     }
 
     private fun storyCharacter(): PlayerCharacter =

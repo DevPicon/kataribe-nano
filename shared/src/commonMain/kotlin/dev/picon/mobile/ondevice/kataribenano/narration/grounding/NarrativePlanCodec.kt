@@ -23,7 +23,12 @@ internal object NarrativePlanCodec {
         val issue = referenceIssue(beats, required, allowed)
         val voice = (root.getValue("tone") as JsonPrimitive).content
         val tone = NarrativeTone.entries.first { it.name.lowercase() == voice }
-        return if (issue == null) PlanCheck(NarrativePlan(tone, beats), emptyList()) else invalid(issue)
+        val candidate = NarrativePlan(tone, beats)
+        return when (issue) {
+            null -> PlanCheck(candidate, emptyList())
+            "missing_engine_effect", "conflicting_answer" -> PlanCheck(null, listOf(issue), candidate)
+            else -> invalid(issue)
+        }
     }
 
     private fun readObject(raw: String): JsonObject? {

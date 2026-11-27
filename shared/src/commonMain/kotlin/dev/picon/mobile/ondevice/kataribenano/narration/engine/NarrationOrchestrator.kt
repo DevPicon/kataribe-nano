@@ -95,8 +95,8 @@ class NarrationOrchestrator(
                             "beats must contain EVERY required_beats ID exactly once, in a coherent order.",
                             "Optionally add up to two relevant l0/l1/etc memory IDs and s0 for scene description.",
                             "For a question, select the memory that answers it; keep conditional warnings conditional.",
-                            "If no fact answers a request with no required beats, use u0 " +
-                                "instead of inventing an answer.",
+                            "Use u0 ONLY when the supplied memories do not answer the question. " +
+                                "Remembering a fact is not a physical change and never needs u0.",
                             "Never combine u0 with memory references. Never use unavailable " +
                                 "IDs or add extra JSON fields.",
                         ),

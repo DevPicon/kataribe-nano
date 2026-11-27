@@ -149,6 +149,18 @@ class NarrativePlanBoundaryTest {
         assertNotNull(NarrativePlanCodec.validate(plan("u0"), emptySet(), setOf("u0")).plan)
     }
 
+    @Test fun safeRepairPreservesKnownUsefulLoreButStillRejectsUnknownReferences() {
+        val context = context(lore = listOf(key))
+        val repaired = context.deliver(plan("l0", "u0"))
+        assertEquals(NarrativeDelivery.ENGINE_REPAIR, repaired.diagnostics!!.delivery)
+        assertEquals(listOf("l0"), repaired.diagnostics!!.selectedReferences)
+        assertContains(repaired.text, key)
+        assertFalse(repaired.text.contains("no confirmed answer"))
+        val rejected = context.deliver(plan("l0", "foreign-fact", "u0"))
+        assertEquals(listOf("u0"), rejected.diagnostics!!.selectedReferences)
+        assertFalse(rejected.text.contains(key))
+    }
+
     private fun context(
         language: AppLanguage = AppLanguage.ENGLISH,
         lore: List<String> = emptyList(),

@@ -39,9 +39,9 @@ internal class GroundedNarration(
                     NarrativeAtom(
                         "u0",
                         words(
-                            "This request yields no new confirmed answer or change in your surroundings.",
-                            "Esta solicitud no aporta una respuesta nueva confirmada ni cambia tu entorno.",
-                            "Esta solicitação não traz uma nova resposta confirmada nem altera o ambiente.",
+                            "You have no confirmed answer to that request.",
+                            "No dispones de una respuesta confirmada para esa solicitud.",
+                            "Você não dispõe de uma resposta confirmada para essa solicitação.",
                         ),
                     ),
                 )
@@ -65,7 +65,7 @@ internal class GroundedNarration(
     fun deliver(raw: String): NarrationOutput {
         val checked = NarrativePlanCodec.validate(raw, required.map { it.id }.toSet(), atoms.keys)
         val plan =
-            checked.plan ?: NarrativePlan(
+            checked.plan ?: repairedCandidate(checked) ?: NarrativePlan(
                 NarrativeTone.DIRECT,
                 required.map { it.id }.ifEmpty { listOf("u0") },
             )
@@ -93,7 +93,7 @@ internal class GroundedNarration(
 
                 plan.tone == NarrativeTone.TENSE -> {
                     words(
-                        "The moment feels charged. ",
+                        "The moment feels intense. ",
                         "El momento se siente intenso. ",
                         "O momento parece intenso. ",
                     )
@@ -116,6 +116,33 @@ internal class GroundedNarration(
         )
     }
 
+    private fun hasConfirmedSuccessEffect(): Boolean {
+        val effect =
+            listOf(
+                result.learnedDialogueFact,
+                result.grantedItem,
+                result.consumedItemId,
+                result.destinationScene,
+            ).any { it != null }
+        return result.success && effect
+    }
+
+    private fun repairedCandidate(checked: PlanCheck): NarrativePlan? {
+        val candidate = checked.candidate ?: return null
+        val remembers = candidate.beats.any { it.startsWith("l") }
+        val references =
+            candidate.beats.filterNot { it == "u0" && remembers } +
+                required.map { it.id }.filterNot { it in candidate.beats }
+        val encoded =
+            buildJsonObject {
+                put("version", 1)
+                put("tone", candidate.tone.name.lowercase())
+                put("beats", JsonArray(references.map { JsonPrimitive(it) }))
+            }.toString()
+        // A repaired candidate must independently pass the same validator before it can be rendered.
+        return NarrativePlanCodec.validate(encoded, required.map { it.id }.toSet(), atoms.keys).plan
+    }
+
     private fun engineAtoms(): List<NarrativeAtom> =
         buildList {
             AuthoredOutcomeSchema.validate(result)
@@ -129,7 +156,7 @@ internal class GroundedNarration(
             } else if (feedback != null) {
                 // Future authored content remains canonical even before a localized catalog entry is added.
                 add(NarrativeAtom("o0", feedback.text))
-            } else if (result.diceResolution != null) {
+            } else if (result.diceResolution != null && !hasConfirmedSuccessEffect()) {
                 add(NarrativeAtom("o0", CheckNarration.text(result, language)))
             }
             result.learnedDialogueFact?.let {

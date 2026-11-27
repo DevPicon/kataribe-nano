@@ -26,4 +26,5 @@ internal data class NarrativePlan(
 internal data class PlanCheck(
     val plan: NarrativePlan?,
     val issues: List<String>,
+    val candidate: NarrativePlan? = null,
 )

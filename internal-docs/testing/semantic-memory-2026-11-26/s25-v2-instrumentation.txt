@@ -1,0 +1,8 @@
+
+dev.picon.mobile.ondevice.kataribenano.SemanticMemoryDeviceTest:.
+
+Time: 23.057
+
+OK (1 test)
+
+

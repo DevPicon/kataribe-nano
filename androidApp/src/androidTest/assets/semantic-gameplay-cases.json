@@ -1,0 +1,254 @@
+[
+  {
+    "split": "calibration",
+    "language": "en",
+    "text": "What is the brass key for?",
+    "expected": "brass-key",
+    "scope": "own"
+  },
+  {
+    "split": "calibration",
+    "language": "en",
+    "text": "What warning did I learn about touching the runes?",
+    "expected": "sigil-floor-warning",
+    "scope": "own"
+  },
+  {
+    "split": "calibration",
+    "language": "es",
+    "text": "¿La llave metálica permite abrir el portón de obsidiana?",
+    "expected": "brass-key",
+    "scope": "own"
+  },
+  {
+    "split": "calibration",
+    "language": "es",
+    "text": "¿Qué hacen las runas cuando alguien las toca?",
+    "expected": "sigil-floor-warning",
+    "scope": "own"
+  },
+  {
+    "split": "calibration",
+    "language": "pt-BR",
+    "text": "Para que posso usar a chave de latão?",
+    "expected": "brass-key",
+    "scope": "own"
+  },
+  {
+    "split": "calibration",
+    "language": "pt-BR",
+    "text": "Que aviso recebi sobre as runas no chão?",
+    "expected": "sigil-floor-warning",
+    "scope": "own"
+  },
+  {
+    "split": "calibration",
+    "language": "en",
+    "text": "What poison killed the merchant?",
+    "expected": null,
+    "scope": "own"
+  },
+  {
+    "split": "calibration",
+    "language": "es",
+    "text": "¿Dónde puedo comprar un caballo blanco?",
+    "expected": null,
+    "scope": "own"
+  },
+  {
+    "split": "calibration",
+    "language": "pt-BR",
+    "text": "Quem escreveu o livro proibido?",
+    "expected": null,
+    "scope": "own"
+  },
+  {
+    "split": "calibration",
+    "language": "en",
+    "text": "Do the floor runes flare on contact?",
+    "expected": null,
+    "scope": "key-only"
+  },
+  {
+    "split": "calibration",
+    "language": "es",
+    "text": "¿La llave abre la puerta?",
+    "expected": null,
+    "scope": "new-campaign"
+  },
+  {
+    "split": "calibration",
+    "language": "pt-BR",
+    "text": "O chão reage ao toque?",
+    "expected": null,
+    "scope": "new-campaign"
+  },
+  {
+    "split": "evaluation",
+    "language": "en",
+    "text": "Which key can open the black stone doorway?",
+    "expected": "brass-key",
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "en",
+    "text": "If I put my hand on those floor markings, will they flare?",
+    "expected": "sigil-floor-warning",
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "es",
+    "text": "¿Qué llave abre la puerta negra sellada?",
+    "expected": "brass-key",
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "es",
+    "text": "¿Me advirtieron que las runas reaccionan al contacto?",
+    "expected": "sigil-floor-warning",
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "pt-BR",
+    "text": "Com qual chave eu consigo abrir a passagem selada?",
+    "expected": "brass-key",
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "pt-BR",
+    "text": "As inscrições no chão acendem se eu tocar nelas?",
+    "expected": "sigil-floor-warning",
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "en",
+    "text": "Can the brass key get me through the closed gate?",
+    "expected": "brass-key",
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "en",
+    "text": "Tell me the custodian's warning about the glowing floor.",
+    "expected": "sigil-floor-warning",
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "es",
+    "text": "Necesito recordar para qué sirve la llave de latón.",
+    "expected": "brass-key",
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "es",
+    "text": "Recuérdame el riesgo de tocar los signos del piso.",
+    "expected": "sigil-floor-warning",
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "pt-BR",
+    "text": "Quero lembrar a utilidade da chave de latão.",
+    "expected": "brass-key",
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "pt-BR",
+    "text": "O zelador disse o que acontece ao encostar nas runas?",
+    "expected": "sigil-floor-warning",
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "en",
+    "text": "How many arrows are in my backpack?",
+    "expected": null,
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "es",
+    "text": "¿Qué arma derrota al dragón de hielo?",
+    "expected": null,
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "pt-BR",
+    "text": "Onde fica o palácio do imperador?",
+    "expected": null,
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "en",
+    "text": "How do I heal a broken arm?",
+    "expected": null,
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "es",
+    "text": "¿Quién robó las joyas de la princesa?",
+    "expected": null,
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "pt-BR",
+    "text": "Qual navio parte amanhã para a ilha?",
+    "expected": null,
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "en",
+    "text": "Will the markings flare when touched?",
+    "expected": null,
+    "scope": "key-only"
+  },
+  {
+    "split": "evaluation",
+    "language": "es",
+    "text": "¿Tocar las runas las enciende?",
+    "expected": null,
+    "scope": "key-only"
+  },
+  {
+    "split": "evaluation",
+    "language": "pt-BR",
+    "text": "As runas acendem com o toque?",
+    "expected": null,
+    "scope": "key-only"
+  },
+  {
+    "split": "evaluation",
+    "language": "en",
+    "text": "Does a brass key unlock this gate?",
+    "expected": null,
+    "scope": "new-campaign"
+  },
+  {
+    "split": "evaluation",
+    "language": "es",
+    "text": "¿Las runas del suelo reaccionan al tacto?",
+    "expected": null,
+    "scope": "new-campaign"
+  },
+  {
+    "split": "evaluation",
+    "language": "pt-BR",
+    "text": "A passagem abre com a chave de latão?",
+    "expected": null,
+    "scope": "new-campaign"
+  }
+]

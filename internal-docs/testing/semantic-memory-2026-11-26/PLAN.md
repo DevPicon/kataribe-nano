@@ -16,3 +16,7 @@ Evaluation (12 positive, 12 negative): semantic recall 12/12 and false positives
 This is an improvement on the fixture, not proof of a population false-positive rate or universal multilingual recall.
 No test query text or fact was edited after the v2 native run. The v1 failed hypothesis remains available.
 The app policy will use the calibration-selected threshold; evaluation was not used to select it.
+
+## Integrated mobile follow-up (2026-11-27)
+
+Real narrator coexistence passed on the S25 and an isolated Android emulator with Internet unavailable. iOS Simulator imported/indexed legacy facts, retrieved semantic lore, generated narration, displayed a deterministic confirmed clue and retained memory after restart/reinstallation. See [full validation and limits](../../development/increments/memory-09-validation.md). Physical iOS, broad retrieval quality and narrative fidelity remain open. SHA256SUMS covers the frozen and follow-up evidence.

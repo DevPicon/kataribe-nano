@@ -2,7 +2,7 @@
 
 Date: 2026-11-26 (America/Santiago). Base: c5e6cec.
 User authorization: complete the semantic-memory objective with progressive commits; evaluate api/impl/test/mocks module boundaries.
-Status: active. This document precedes implementation.
+Status: delivered within the declared integration scope; see [validation and limits](memory-09-validation.md). Stories and acceptance were recorded before implementation.
 
 ## Stories, scope and acceptance
 

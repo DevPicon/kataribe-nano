@@ -5223,4 +5223,5 @@ See [validation and limits](increments/ui-03-validation.md). Pending actions/dra
 Active user-authorized objective: integrate EmbeddingGemma 2 + SQLite/sqlite-vec into game memory, with progressive commits.
 [Stories, scope and tests](increments/memory-09-semantic-integration.md) are recorded before code.
 Evaluate api/impl/mocks boundaries around memory first; retain module-owned tests.
-Status: active; mobile, quality and migration gates required before completion.
+Status: delivered within Memory 09 scope. 487 host tests and 20 Android regression tests pass; real S25 coexistence, an OS-offline emulator pipeline and iOS Simulator migration/semantic recall/narration were exercised. Android/iOS compilation, full iOS app linking, Kotlin/Swift quality and 16KB native packaging passed.
+See [validation, evidence and remaining limits](increments/memory-09-validation.md). Physical iOS, broader retrieval quality, narrative fidelity and Task 051 remain open.

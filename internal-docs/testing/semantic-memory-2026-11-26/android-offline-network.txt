@@ -1,0 +1,3 @@
+RTNETLINK answers: Network is unreachable
+nc: connect: Network is unreachable
+network_probe_exit=1

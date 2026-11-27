@@ -44,3 +44,5 @@ The held-out v2 observation is 12/12 positive recall and 2/12 negative false pos
 The existing Ubuntu Android/host-test CI must remain viable. The builder selects Linux/macOS compiler and JNI include paths, and host library names use `System.mapLibraryName`. Android NDK 29.0.14206865 is resolved through AGP sdkComponents, respecting SDK configuration instead of assuming a macOS home directory. Source checksum verification uses standard hashlib APIs available before Python 3.11.
 
 Kotlin cinterop commonization is enabled for the shared iOS hierarchy. Android ships arm64-v8a and x86_64 libraries with 16KB LOAD alignment; iOS uses a static archive per target. macOS host tests/builds were executed; the Linux branch is implemented and reviewed but has not been executed on a remote CI runner in this session. Windows native tooling is not supported by this increment.
+
+The host native binary is an explicit Gradle Test input, so changing C sources or the resulting library invalidates cached test results. The final 17 native/runtime host tests were executed with this input contract.

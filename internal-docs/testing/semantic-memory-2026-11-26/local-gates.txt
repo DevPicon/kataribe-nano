@@ -1,0 +1,10 @@
+Local build/quality summary, 2026-11-27 America/Santiago. No remote CI run is implied.
+host/Android/iOS compilation: BUILD SUCCESSFUL in 2m 35s
+portable native compile: BUILD SUCCESSFUL in 1m 56s
+final native host tests (executed): BUILD SUCCESSFUL in 8s
+iOS app link: BUILD SUCCESSFUL in 1m 12s | ** BUILD SUCCEEDED **
+Kotlin quality: Successful command; empty output.
+Swift quality: Done linting! Found 0 violations, 0 serious in 3 files.
+Host tests: shared 382 + impl 84 + mocks 4 + runtime 17 = 487, failures 0.
+Android regression: GameplayUiTest 16 + AndroidWindowFoldTest 4 = 20, failures 0.
+Android native fixture and coexistence tests are separate opt-in runs; see their raw evidence.

@@ -150,7 +150,7 @@ class MemoryStorageIntegrationTest {
 
         assertFalse(results.isEmpty())
         assertContains(results.first().entry.content, "Giant Rat")
-        assertContains(results.first().entry.content, "Defeated")
+        assertContains(results.first().entry.content, "Attack check succeeded")
     }
 
     @Test

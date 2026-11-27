@@ -72,7 +72,7 @@ class DeterministicMemoryExtractionEngine : MemoryExtractionEngine {
             listOf(
                 MemoryEntry(
                     id = entryId(MemoryCategory.EVENT, named),
-                    content = "Defeated $named in $scene.",
+                    content = "Attack check succeeded against $named in $scene.",
                     tags = listOf("combat", targetTypeTag),
                     category = MemoryCategory.EVENT,
                     importance = 0.7f,
@@ -83,7 +83,7 @@ class DeterministicMemoryExtractionEngine : MemoryExtractionEngine {
             listOf(
                 MemoryEntry(
                     id = entryId(MemoryCategory.EVENT, named),
-                    content = "Failed to defeat $named in $scene.",
+                    content = "Attack check failed against $named in $scene.",
                     tags = listOf("combat", targetTypeTag),
                     category = MemoryCategory.EVENT,
                     importance = 0.5f,

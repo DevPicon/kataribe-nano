@@ -7,6 +7,7 @@ import dev.picon.mobile.ondevice.kataribenano.memory.embedding.EmbeddingGemma2
 import dev.picon.mobile.ondevice.kataribenano.memory.embedding.IosEmbeddingBridgeFactory
 import dev.picon.mobile.ondevice.kataribenano.memory.embedding.IosEmbeddingSessionFactory
 import dev.picon.mobile.ondevice.kataribenano.memory.embedding.LiteRtTextEmbedder
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.CombatCheckMemoryMigration
 import dev.picon.mobile.ondevice.kataribenano.memory.nativebridge.NativeSqlConnection
 import dev.picon.mobile.ondevice.kataribenano.memory.store.PlatformVectorStorePersistence
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.engine.IosModelDownloader
@@ -36,6 +37,7 @@ fun createIosMemoryService(
         LiteRtTextEmbedder(assets, IosEmbeddingSessionFactory(bridge)),
         { PlatformVectorStorePersistence().read() },
         assets,
+        factMigrations = listOf(CombatCheckMemoryMigration),
     )
 }
 

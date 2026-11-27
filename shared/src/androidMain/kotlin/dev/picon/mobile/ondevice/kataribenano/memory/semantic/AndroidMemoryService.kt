@@ -4,6 +4,7 @@ import android.content.Context
 import dev.picon.mobile.ondevice.kataribenano.memory.embedding.AndroidEmbeddingSessionFactory
 import dev.picon.mobile.ondevice.kataribenano.memory.embedding.EmbeddingGemma2
 import dev.picon.mobile.ondevice.kataribenano.memory.embedding.LiteRtTextEmbedder
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.CombatCheckMemoryMigration
 import dev.picon.mobile.ondevice.kataribenano.memory.nativebridge.NativeSqlConnection
 import dev.picon.mobile.ondevice.kataribenano.memory.store.PlatformVectorStorePersistence
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.engine.AndroidModelDownloader
@@ -28,6 +29,7 @@ fun createAndroidMemoryService(context: Context): MemoryService {
         { PlatformVectorStorePersistence().read() },
         assets,
         Dispatchers.IO,
+        factMigrations = listOf(CombatCheckMemoryMigration),
     )
 }
 

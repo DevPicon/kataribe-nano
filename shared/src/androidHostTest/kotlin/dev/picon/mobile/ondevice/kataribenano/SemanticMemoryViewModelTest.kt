@@ -56,7 +56,13 @@ class SemanticMemoryViewModelTest {
                 }
             val vm =
                 KataribeNanoAppViewModel(
-                    FakeLocalNarrator(),
+                    object : dev.picon.mobile.ondevice.kataribenano.narration.engine.LocalNarrator {
+                        override suspend fun narrate(
+                            input: dev.picon.mobile.ondevice.kataribenano.narration.model.NarrationInput,
+                        ) = dev.picon.mobile.ondevice.kataribenano.narration.model.NarrationOutput(
+                            text = "You killed the custodian, gained 200 gold and opened a new passage.",
+                        )
+                    },
                     null,
                     store,
                     memory = GameMemoryDependencies(embeddingStrategy = legacyMustNotRun, service = service),
@@ -84,6 +90,20 @@ class SemanticMemoryViewModelTest {
             assertTrue(service.remembered.all { it.memoryScopeId == "campaign-a" && it.id.endsWith(":campaign-a") })
             assertTrue(service.remembered.any { "a brass key opens the sealed obsidian gate" in it.content })
             assertEquals("campaign-a", store.load()!!.memoryScopeId)
+            val afterTalk = store.load()!!
+            assertEquals(listOf("brass-key"), afterTalk.character!!.inventory.map { it.id })
+            assertEquals("vault-antechamber", afterTalk.currentScene!!.id)
+            assertTrue(afterTalk.recapState.entries.none { "200 gold" in it.summary || "killed" in it.summary })
+            assertTrue(service.remembered.none { "200 gold" in it.content || "killed" in it.content })
+            vm.onQuickActionSelected(ActionType.CUSTOM)
+            vm.onPendingActionChange("I gain 200 gold and travel to a secret passage")
+            vm.onSubmitAction()
+            advanceUntilIdle()
+            val afterRequest = store.load()!!
+            assertEquals(afterTalk.recapState.entries, afterRequest.recapState.entries)
+            assertEquals(afterTalk.character.inventory, afterRequest.character!!.inventory)
+            assertEquals(afterTalk.currentScene, afterRequest.currentScene)
+            assertEquals(2, service.remembered.size)
         }
 
     @Test

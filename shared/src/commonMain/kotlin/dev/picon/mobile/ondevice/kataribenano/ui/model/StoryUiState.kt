@@ -228,7 +228,11 @@ data class StoryUiState(
         return when (resolution.action.type) {
             ActionType.ATTACK -> {
                 val subject = target ?: "the adversary"
-                if (resolution.success) "Attacked $subject" else "Failed to defeat $subject"
+                if (resolution.success) {
+                    "Attack check succeeded against $subject"
+                } else {
+                    "Attack check failed against $subject"
+                }
             }
 
             ActionType.INSPECT -> {
@@ -254,12 +258,17 @@ data class StoryUiState(
             }
 
             ActionType.CUSTOM -> {
-                resolution.action.rawInput
-                    .take(50)
-                    .trimEnd()
+                buildCustomSummary(resolution)
             }
         }
     }
+
+    private fun buildCustomSummary(resolution: SceneResolutionResult): String =
+        resolution.destinationScene?.let { "Entered ${it.title}" }
+            ?: resolution.grantedItem?.let { "Received ${it.name}" }
+            ?: resolution.learnedDialogueFact?.statement
+            ?: resolution.consumedItemId?.let { "Consumed item $it" }
+            ?: "Custom check ${if (resolution.success) "succeeded" else "failed"}; no other event recorded."
 
     private fun buildUseItemSummary(
         resolution: SceneResolutionResult,

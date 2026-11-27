@@ -500,8 +500,7 @@
 
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/game/model/RecapAdmissionFilter.kt">
-        <error line="18" column="1" source="standard:no-empty-first-line-in-class-body" />
-        <error line="32" column="65" source="standard:function-expression-body" />
+        <error line="31" column="65" source="standard:function-expression-body" />
 
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/game/model/RecapState.kt">
@@ -1055,7 +1054,7 @@
         <error line="210" column="24" source="standard:multiline-expression-wrapping" />
         <error line="229" column="63" source="standard:multiline-expression-wrapping" />
         <error line="229" column="63" source="standard:function-signature" />
-        <error line="243" column="13" source="standard:multiline-expression-wrapping" />
+        <error line="247" column="13" source="standard:multiline-expression-wrapping" />
 
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/ui/screens/KataribeNanoAppRoot.kt">

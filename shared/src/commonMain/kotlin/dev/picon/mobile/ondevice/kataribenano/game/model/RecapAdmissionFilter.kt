@@ -15,7 +15,6 @@ import dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionResult
  * and based on [SceneResolutionResult] fields.
  */
 object RecapAdmissionFilter {
-
     // ActionTypes that do not enter recap unless they produce a meaningful outcome.
     private val DEFAULT_EXCLUSIONS = setOf(ActionType.INSPECT)
 
@@ -30,6 +29,16 @@ object RecapAdmissionFilter {
      * Excluded types are admitted only when [isMeaningfulOutcome] is true.
      */
     fun shouldAdmit(resolution: SceneResolutionResult): Boolean {
+        if (resolution.action.type == ActionType.CUSTOM) {
+            // A raw request/question is not an executed event. Keep authored changes and resolved checks.
+            return listOf(
+                resolution.destinationScene,
+                resolution.grantedItem,
+                resolution.consumedItemId,
+                resolution.learnedDialogueFact,
+                resolution.diceResolution,
+            ).any { it != null }
+        }
         return if (resolution.action.type !in DEFAULT_EXCLUSIONS) {
             true
         } else {

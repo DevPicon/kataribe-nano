@@ -35,6 +35,7 @@ class SQLiteMemoryService(
     private val assets: EmbeddingModelAssets? = null,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
     private val minimumSimilarity: Float = 0.6871511f,
+    private val factMigrations: List<MemoryFactMigration> = emptyList(),
 ) : MemoryService {
     private val mutex = Mutex()
     private val preparationMutex = Mutex()
@@ -45,6 +46,8 @@ class SQLiteMemoryService(
 
     init {
         require(minimumSimilarity in 0f..1f)
+        require(factMigrations.map { it.id }.distinct().size == factMigrations.size)
+        require(factMigrations.all { it.id.isNotBlank() && it.id.length <= 128 })
     }
 
     override suspend fun initialize() {
@@ -160,6 +163,7 @@ class SQLiteMemoryService(
                 if (vectorTableExists(db)) {
                     db.query("DELETE FROM vectors WHERE rowid=(SELECT rowid FROM facts WHERE id=?)", listOf(id))
                 }
+                db.query("DELETE FROM fact_migration_backups WHERE fact_id=?", listOf(id))
                 db.query("DELETE FROM facts WHERE id=?", listOf(id))
             }
         }
@@ -169,6 +173,7 @@ class SQLiteMemoryService(
         access { db ->
             transaction(db) {
                 if (vectorTableExists(db)) db.query("DELETE FROM vectors")
+                db.query("DELETE FROM fact_migration_backups")
                 db.query("DELETE FROM facts")
             }
         }
@@ -307,6 +312,10 @@ class SQLiteMemoryService(
             "CREATE TABLE IF NOT EXISTS facts(rowid INTEGER PRIMARY KEY AUTOINCREMENT,id TEXT UNIQUE NOT NULL," +
                 "scope TEXT NOT NULL,payload TEXT NOT NULL,indexed_profile TEXT)",
         )
+        db.query(
+            "CREATE TABLE IF NOT EXISTS fact_migration_backups(" +
+                "migration TEXT NOT NULL,fact_id TEXT NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(migration,fact_id))",
+        )
         if (metadata(db, "legacy_imported") != null) return
         val raw = legacySource()
         val entries =
@@ -333,12 +342,46 @@ class SQLiteMemoryService(
         }
     }
 
+    private fun migrateFacts(db: SqlConnection) {
+        factMigrations.forEach { migration ->
+            val marker = "fact_migration:" + migration.id
+            if (metadata(db, marker) == null) {
+                transaction(db) {
+                    facts(db, null).forEach { migrateFact(db, migration, it) }
+                    db.query("INSERT INTO metadata(key,value) VALUES (?,?)", listOf(marker, "1"))
+                }
+            }
+        }
+    }
+
+    private fun migrateFact(
+        db: SqlConnection,
+        migration: MemoryFactMigration,
+        old: MemoryEntry,
+    ) {
+        val corrected = migration.transform(old)
+        require(corrected.id == old.id && corrected.memoryScopeId == old.memoryScopeId)
+        if (corrected == old) return
+        db.query(
+            "INSERT INTO fact_migration_backups(migration,fact_id,payload) VALUES (?,?,?)",
+            listOf(migration.id, old.id, json.encodeToString(old)),
+        )
+        if (vectorTableExists(db)) {
+            db.query("DELETE FROM vectors WHERE rowid=(SELECT rowid FROM facts WHERE id=?)", listOf(old.id))
+        }
+        db.query(
+            "UPDATE facts SET payload=?,indexed_profile=NULL WHERE id=?",
+            listOf(json.encodeToString(corrected), old.id),
+        )
+    }
+
     private suspend fun <T> access(block: suspend (SqlConnection) -> T): T =
         withContext(dispatcher) {
             mutex.withLock {
                 val db = connections.open()
                 try {
                     initializeSource(db)
+                    migrateFacts(db)
                     block(db)
                 } catch (cancelled: CancellationException) {
                     throw cancelled

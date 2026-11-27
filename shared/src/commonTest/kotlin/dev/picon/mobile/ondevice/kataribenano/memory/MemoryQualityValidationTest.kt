@@ -146,7 +146,7 @@ class MemoryQualityValidationTest {
         }
 
         assertFalse(results.isEmpty(), "Successful attack memory must be retrievable.")
-        assertContains(results.first().entry.content, "Defeated")
+        assertContains(results.first().entry.content, "Attack check succeeded")
         assertContains(results.first().entry.content, "Armored Skeleton")
     }
 
@@ -160,7 +160,7 @@ class MemoryQualityValidationTest {
         }
 
         assertFalse(results.isEmpty(), "Failed attack memory must also be retrievable.")
-        assertContains(results.first().entry.content, "Failed to defeat")
+        assertContains(results.first().entry.content, "Attack check failed")
     }
 
     @Test

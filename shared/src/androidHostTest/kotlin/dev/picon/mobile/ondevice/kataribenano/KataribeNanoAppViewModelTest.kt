@@ -983,6 +983,7 @@ class KataribeNanoAppViewModelTest {
             )
         }
         val vm = KataribeNanoAppViewModel(
+            vectorStore = InMemoryVectorStore(),
             localNarrator = FakeLocalNarrator(),
             modelManager = null,
             snapshotStore = InMemoryGameSnapshotStore(),
@@ -1012,6 +1013,7 @@ class KataribeNanoAppViewModelTest {
             }
         }
         val vm = KataribeNanoAppViewModel(
+            vectorStore = InMemoryVectorStore(),
             localNarrator = FakeLocalNarrator(),
             modelManager = null,
             snapshotStore = InMemoryGameSnapshotStore(),
@@ -1080,6 +1082,7 @@ class KataribeNanoAppViewModelTest {
             }
         }
         val vm = KataribeNanoAppViewModel(
+            vectorStore = InMemoryVectorStore(),
             localNarrator = FakeLocalNarrator(),
             modelManager = null,
             snapshotStore = snapshotStore,

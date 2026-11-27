@@ -36,6 +36,7 @@ class MainActivity : ComponentActivity() {
             }
             App(
                 localNarrator = app.narrator,
+                memoryService = app.memoryService,
                 modelManager = app.modelManager,
                 windowFold = windowLayout.toWindowFold(),
             )

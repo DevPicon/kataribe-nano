@@ -4,6 +4,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.window.ComposeUIViewController
 import dev.picon.mobile.ondevice.kataribenano.inference.IosLiteRtBridgeFactory
 import dev.picon.mobile.ondevice.kataribenano.inference.IosLiteRtRuntime
+import dev.picon.mobile.ondevice.kataribenano.memory.embedding.IosEmbeddingBridgeFactory
+import dev.picon.mobile.ondevice.kataribenano.memory.semantic.createIosMemoryService
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.engine.IosLiteRtModelManager
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.DefaultLocalModels
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.IosLiteRtLocalNarrator
@@ -15,6 +17,7 @@ import platform.UIKit.UIViewController
 fun MainViewController(
     bridgeFactory: IosLiteRtBridgeFactory? = null,
     debugEnabled: Boolean = false,
+    embeddingBridge: IosEmbeddingBridgeFactory? = null,
 ): UIViewController {
     DebugBuild.init(debugEnabled)
     return ComposeUIViewController {
@@ -24,11 +27,13 @@ fun MainViewController(
                 bridgeFactory = bridgeFactory,
             )
         }
+        val memory = remember(runtime) { createIosMemoryService(runtime.modelsDirectoryPath, embeddingBridge) }
         val modelManager = remember(runtime) { IosLiteRtModelManager(runtime) }
         val narrator = remember(runtime) { IosLiteRtLocalNarrator(runtime) }
 
         App(
             localNarrator = narrator,
+            memoryService = memory,
             modelManager = modelManager,
         )
     }

@@ -24,4 +24,5 @@ data class MemoryQuery(
     val maxResults: Int = 5,
     val queryEmbedding: EmbeddingVector? = null,
     val memoryScopeId: String? = null,
+    val semanticText: String? = null,
 )

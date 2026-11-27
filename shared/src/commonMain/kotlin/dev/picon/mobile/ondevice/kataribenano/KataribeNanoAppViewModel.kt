@@ -11,24 +11,28 @@ import dev.picon.mobile.ondevice.kataribenano.dice.engine.DiceEngine
 import dev.picon.mobile.ondevice.kataribenano.game.engine.DefaultActionResolver
 import dev.picon.mobile.ondevice.kataribenano.game.model.GameProgress
 import dev.picon.mobile.ondevice.kataribenano.game.model.GameSnapshot
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.DeterministicEmbeddingStrategy
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.DeterministicMemoryExtractionEngine
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.DeterministicRetrievalEngine
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.EmbeddingStrategy
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.MemoryExtractionEngine
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.RetrievalEngine
+import dev.picon.mobile.ondevice.kataribenano.memory.engine.VectorStore
+import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryExtractionRequest
+import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryQuery
+import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievalExplanation
+import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievedMemory
+import dev.picon.mobile.ondevice.kataribenano.memory.model.VectorStoreItem
+import dev.picon.mobile.ondevice.kataribenano.memory.semantic.MemoryService
+import dev.picon.mobile.ondevice.kataribenano.memory.store.FileBackedVectorStore
+import dev.picon.mobile.ondevice.kataribenano.memory.store.PlatformVectorStorePersistence
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.engine.LocalModelManager
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.DefaultLocalModels
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.ModelReadinessState
-import dev.picon.mobile.ondevice.kataribenano.memory.engine.DeterministicMemoryExtractionEngine
-import dev.picon.mobile.ondevice.kataribenano.memory.engine.DeterministicRetrievalEngine
-import dev.picon.mobile.ondevice.kataribenano.memory.engine.DeterministicEmbeddingStrategy
-import dev.picon.mobile.ondevice.kataribenano.memory.engine.EmbeddingStrategy
-import dev.picon.mobile.ondevice.kataribenano.memory.engine.MemoryExtractionEngine
-import dev.picon.mobile.ondevice.kataribenano.memory.engine.VectorStore
-import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryExtractionRequest
-import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievalExplanation
-import dev.picon.mobile.ondevice.kataribenano.memory.model.VectorStoreItem
-import dev.picon.mobile.ondevice.kataribenano.memory.store.FileBackedVectorStore
-import dev.picon.mobile.ondevice.kataribenano.memory.store.PlatformVectorStorePersistence
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.LocalNarrator
 import dev.picon.mobile.ondevice.kataribenano.narration.engine.NarrationOrchestrator
-import dev.picon.mobile.ondevice.kataribenano.persistence.GameSnapshotStore
 import dev.picon.mobile.ondevice.kataribenano.persistence.FileBackedGameSnapshotStore
+import dev.picon.mobile.ondevice.kataribenano.persistence.GameSnapshotStore
 import dev.picon.mobile.ondevice.kataribenano.settings.AppLanguageState
 import dev.picon.mobile.ondevice.kataribenano.settings.AppLanguageStore
 import dev.picon.mobile.ondevice.kataribenano.settings.PlatformAppLanguageStore
@@ -40,37 +44,56 @@ import dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionResult
 import dev.picon.mobile.ondevice.kataribenano.ui.model.CharacterCreationUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.model.ModelSetupUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.model.StoryUiState
+import dev.picon.mobile.ondevice.kataribenano.ui.model.TurnPhase
+import dev.picon.mobile.ondevice.kataribenano.ui.model.TurnWork
 import dev.picon.mobile.ondevice.kataribenano.ui.model.defaultStatusMessage
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.time.TimeSource
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
-import dev.picon.mobile.ondevice.kataribenano.ui.model.TurnWork
-import dev.picon.mobile.ondevice.kataribenano.ui.model.TurnPhase
 
 class KataribeNanoAppViewModel(
     private val localNarrator: LocalNarrator,
     private val modelManager: LocalModelManager?,
     private val snapshotStore: GameSnapshotStore = FileBackedGameSnapshotStore(),
-    private val vectorStore: VectorStore =
-        FileBackedVectorStore(
-            persistence = PlatformVectorStorePersistence(),
-            expectedEmbeddingDimensions = DeterministicEmbeddingStrategy.DIMENSIONS,
-        ),
-    private val embeddingStrategy: EmbeddingStrategy = DeterministicEmbeddingStrategy(),
-    private val memoryExtractionEngine: MemoryExtractionEngine = DeterministicMemoryExtractionEngine(),
+    memory: GameMemoryDependencies = GameMemoryDependencies(),
     private val appLanguageStore: AppLanguageStore = PlatformAppLanguageStore,
     private val diceEngine: DiceEngine = DefaultDiceEngine(),
     private val timeSource: TimeSource = TimeSource.Monotonic,
 ) : ViewModel() {
+    // Compatibility constructor for existing low-level test injections.
+    constructor(
+        localNarrator: LocalNarrator,
+        modelManager: LocalModelManager?,
+        snapshotStore: GameSnapshotStore = FileBackedGameSnapshotStore(),
+        vectorStore: VectorStore,
+        embeddingStrategy: EmbeddingStrategy = DeterministicEmbeddingStrategy(),
+        memoryExtractionEngine: MemoryExtractionEngine = DeterministicMemoryExtractionEngine(),
+        appLanguageStore: AppLanguageStore = PlatformAppLanguageStore,
+        diceEngine: DiceEngine = DefaultDiceEngine(),
+        timeSource: TimeSource = TimeSource.Monotonic,
+    ) : this(
+        localNarrator,
+        modelManager,
+        snapshotStore,
+        GameMemoryDependencies(vectorStore, embeddingStrategy, memoryExtractionEngine),
+        appLanguageStore,
+        diceEngine,
+        timeSource,
+    )
+
+    private val vectorStore = memory.vectorStore
+    private val embeddingStrategy = memory.embeddingStrategy
+    private val memoryExtractionEngine = memory.extractionEngine
+    private val memoryService = memory.service
     private val defaultModel = DefaultLocalModels.gemma4E2B
     private val turnMutex = Mutex()
     private var memoryScopeId: String = ""
@@ -91,7 +114,12 @@ class KataribeNanoAppViewModel(
         NarrationOrchestrator(
             narrator = localNarrator,
             retrievalEngine =
-                DeterministicRetrievalEngine(
+                memoryService?.let { service ->
+                    object : RetrievalEngine {
+                        override suspend fun retrieve(query: MemoryQuery): List<RetrievedMemory> =
+                            service.retrieve(query.copy(memoryScopeId = memoryScopeId))
+                    }
+                } ?: DeterministicRetrievalEngine(
                     store = vectorStore,
                     memoryScopeProvider = { memoryScopeId },
                 ),
@@ -119,6 +147,13 @@ class KataribeNanoAppViewModel(
     init {
         viewModelScope.launch {
             turnMutex.withLock { restoreFromSnapshot() }
+            try {
+                memoryService?.initialize()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Memory exposes its ERROR state; continue restoring the model setup UI.
+            }
             if (modelManager != null) {
                 val selectedModel = modelManager.getSelectedModel() ?: defaultModel
                 val readinessState = modelManager.checkReadinessState()
@@ -312,6 +347,19 @@ class KataribeNanoAppViewModel(
         }
     }
 
+    fun onPrepareSemanticMemory() {
+        if (!_storyState.value.canChangeModel) return
+        viewModelScope.launch {
+            try {
+                memoryService?.prepare()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Preparation errors are reported by the backend state shown in the setup card.
+            }
+        }
+    }
+
     fun onPendingActionChange(rawInput: String) {
         _storyState.update { it.withActionInput(rawInput) }
     }
@@ -442,22 +490,26 @@ class KataribeNanoAppViewModel(
                     ),
                 )
             if (entries.isNotEmpty()) {
-                val items =
+                val scopedEntries =
                     entries.map { entry ->
-                        VectorStoreItem(
-                            entry =
-                                if (snapshot.memoryScopeId.isEmpty()) {
-                                    entry
-                                } else {
-                                    entry.copy(
-                                        id = "${entry.id}:${snapshot.memoryScopeId}",
-                                        memoryScopeId = snapshot.memoryScopeId,
-                                    )
-                                },
-                            embedding = embeddingStrategy.computeFor(entry.content),
-                        )
+                        if (snapshot.memoryScopeId.isEmpty()) {
+                            entry
+                        } else {
+                            entry.copy(
+                                id = "${entry.id}:${snapshot.memoryScopeId}",
+                                memoryScopeId = snapshot.memoryScopeId,
+                            )
+                        }
                     }
-                vectorStore.upsertAll(items)
+                if (memoryService == null) {
+                    vectorStore.upsertAll(
+                        scopedEntries.map { entry ->
+                            VectorStoreItem(entry, embeddingStrategy.computeFor(entry.content))
+                        },
+                    )
+                } else {
+                    memoryService.remember(scopedEntries)
+                }
             }
         } catch (cancelled: CancellationException) {
             throw cancelled

@@ -19,3 +19,22 @@ Android debug and shared iOS Simulator arm64 compilation pass.
 ktlint/Detekt pass; existing ktlint entries moved with file paths without adding new suppressions.
 The quality wrapper includes memory sources and all module test tasks.
 This is a behavior-preserving extraction, not activation of semantic inference or SQLite.
+
+
+## Semantic integration boundaries
+
+- api also owns suspend query/document embeddings, their profile, backend state, MemoryService and the blocking SQL seam.
+- impl owns SQLite source/import/index transactions and semantic policy. It accepts a connection factory and embedder.
+- runtime implements SQLite JNI/cinterop and LiteRT-LM text sessions. It knows no scenes, characters or gameplay extraction.
+- sqlite-native builds one namespaced SQLite 3.54.1 core with sqlite-vec 0.1.9 statically registered per connection.
+- shared composes the native service, explicit model preparation and game-specific extraction. GameMemoryDependencies groups this composition;
+  a compatibility constructor retains the prior low-level test injections.
+- runtime's host tests use the actual native SQLite library and depend on impl only in test configuration.
+  Test doubles used by one suite stay local; reusable legacy doubles remain in mocks. No production dependency on mocks is introduced.
+
+Legacy JSON is imported transactionally once and kept. SQLite facts become canonical; embeddings are disposable profile-bound indexes.
+No model acquisition occurs during query/remember. Missing or invalid assets use the explicitly reported basic retrieval path.
+The embedding native session is closed after each bounded batch; cancellation is cooperative between native calls, not a native abort promise.
+Semantic query text is the raw action. Target/scene-enriched text is retained for the legacy path.
+The default score threshold 0.6871511 comes only from the v2 Galaxy S25 calibration fixture.
+The held-out v2 observation is 12/12 positive recall and 2/12 negative false positives; it is not broad production certification.

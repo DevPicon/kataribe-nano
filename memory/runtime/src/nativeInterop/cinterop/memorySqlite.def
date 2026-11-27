@@ -1,0 +1,3 @@
+headers = memory_sqlite.h
+package = dev.picon.mobile.ondevice.kataribenano.memory.cinterop
+staticLibraries = libkataribe_memory.a

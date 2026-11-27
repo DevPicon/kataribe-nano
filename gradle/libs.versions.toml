@@ -15,7 +15,7 @@ kotlin = "2.3.21"
 kotlinxSerialization = "1.8.1"
 kotlinxCoroutines = "1.9.0"
 material3 = "1.11.0-alpha07"
-litertlm = "0.15.0"
+litertlm = "0.20.0"
 
 [libraries]
 androidx-window = { module = "androidx.window:window", version = "1.5.1" }
@@ -44,6 +44,7 @@ litertlm-android = { module = "com.google.ai.edge.litertlm:litertlm-android", ve
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
 
 [plugins]
+androidLibrary = { id = "com.android.library", version.ref = "agp" }
 androidApplication = { id = "com.android.application", version.ref = "agp" }
 androidMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }

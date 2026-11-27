@@ -1,29 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <baseline version="1.0">
     <file name="androidApp/build.gradle.kts">
-        <error line="25" column="50" source="standard:chain-method-continuation" />
-        <error line="25" column="56" source="standard:chain-method-continuation" />
-        <error line="29" column="46" source="standard:chain-method-continuation" />
-        <error line="29" column="52" source="standard:chain-method-continuation" />
-        <error line="30" column="52" source="standard:chain-method-continuation" />
-        <error line="30" column="58" source="standard:chain-method-continuation" />
-        <error line="48" column="1" source="standard:final-newline" />
+        <error line="27" column="50" source="standard:chain-method-continuation" />
+        <error line="27" column="56" source="standard:chain-method-continuation" />
+        <error line="31" column="46" source="standard:chain-method-continuation" />
+        <error line="31" column="52" source="standard:chain-method-continuation" />
+        <error line="32" column="52" source="standard:chain-method-continuation" />
+        <error line="32" column="58" source="standard:chain-method-continuation" />
+        <error line="51" column="1" source="standard:final-newline" />
+
     </file>
     <file name="androidApp/src/main/kotlin/dev/picon/mobile/ondevice/kataribenano/MainActivity.kt">
         <error line="31" column="5" source="standard:function-naming" />
+
     </file>
     <file name="build.gradle.kts">
-        <error line="10" column="1" source="standard:final-newline" />
+        <error line="11" column="1" source="standard:final-newline" />
+
     </file>
     <file name="settings.gradle.kts">
         <error line="32" column="18" source="standard:final-newline" />
+
     </file>
     <file name="shared/build.gradle.kts">
         <error line="18" column="28" source="standard:trailing-comma-on-call-site" />
-        <error line="28" column="54" source="standard:chain-method-continuation" />
-        <error line="28" column="60" source="standard:chain-method-continuation" />
-        <error line="29" column="46" source="standard:chain-method-continuation" />
-        <error line="29" column="52" source="standard:chain-method-continuation" />
+        <error line="30" column="54" source="standard:chain-method-continuation" />
+        <error line="30" column="60" source="standard:chain-method-continuation" />
+        <error line="31" column="46" source="standard:chain-method-continuation" />
+        <error line="31" column="52" source="standard:chain-method-continuation" />
+
     </file>
     <file name="shared/src/androidHostTest/kotlin/dev/picon/mobile/ondevice/kataribenano/KataribeNanoAppViewModelTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -62,71 +67,73 @@
         <error line="976" column="89" source="standard:multiline-expression-wrapping" />
         <error line="976" column="89" source="standard:function-signature" />
         <error line="985" column="18" source="standard:multiline-expression-wrapping" />
-        <error line="1008" column="53" source="standard:multiline-expression-wrapping" />
-        <error line="1008" column="53" source="standard:function-signature" />
-        <error line="1009" column="30" source="standard:multiline-expression-wrapping" />
-        <error line="1010" column="87" source="standard:function-expression-body" />
-        <error line="1014" column="18" source="standard:multiline-expression-wrapping" />
-        <error line="1030" column="48" source="standard:chain-method-continuation" />
-        <error line="1034" column="48" source="standard:multiline-expression-wrapping" />
-        <error line="1034" column="48" source="standard:function-signature" />
-        <error line="1035" column="29" source="standard:multiline-expression-wrapping" />
-        <error line="1037" column="13" source="standard:blank-line-before-declaration" />
-        <error line="1037" column="74" source="standard:function-expression-body" />
-        <error line="1040" column="13" source="standard:blank-line-before-declaration" />
-        <error line="1041" column="13" source="standard:blank-line-before-declaration" />
+        <error line="1009" column="53" source="standard:multiline-expression-wrapping" />
+        <error line="1009" column="53" source="standard:function-signature" />
+        <error line="1010" column="30" source="standard:multiline-expression-wrapping" />
+        <error line="1011" column="87" source="standard:function-expression-body" />
+        <error line="1015" column="18" source="standard:multiline-expression-wrapping" />
+        <error line="1032" column="48" source="standard:chain-method-continuation" />
+        <error line="1036" column="48" source="standard:multiline-expression-wrapping" />
+        <error line="1036" column="48" source="standard:function-signature" />
+        <error line="1037" column="29" source="standard:multiline-expression-wrapping" />
+        <error line="1039" column="13" source="standard:blank-line-before-declaration" />
+        <error line="1039" column="74" source="standard:function-expression-body" />
         <error line="1042" column="13" source="standard:blank-line-before-declaration" />
-        <error line="1044" column="38" source="standard:multiline-expression-wrapping" />
-        <error line="1045" column="89" source="standard:multiline-expression-wrapping" />
-        <error line="1045" column="89" source="standard:function-signature" />
-        <error line="1054" column="18" source="standard:multiline-expression-wrapping" />
-        <error line="1070" column="20" source="standard:argument-list-wrapping" />
-        <error line="1070" column="59" source="standard:argument-list-wrapping" />
-        <error line="1070" column="120" source="standard:max-line-length" />
-        <error line="1070" column="121" source="standard:argument-list-wrapping" />
-        <error line="1071" column="48" source="standard:chain-method-continuation" />
-        <error line="1075" column="58" source="standard:multiline-expression-wrapping" />
-        <error line="1075" column="58" source="standard:function-signature" />
-        <error line="1077" column="30" source="standard:multiline-expression-wrapping" />
-        <error line="1078" column="87" source="standard:function-expression-body" />
-        <error line="1082" column="18" source="standard:multiline-expression-wrapping" />
-        <error line="1103" column="66" source="standard:multiline-expression-wrapping" />
-        <error line="1103" column="66" source="standard:function-signature" />
-        <error line="1105" column="30" source="standard:multiline-expression-wrapping" />
-        <error line="1106" column="66" source="standard:statement-wrapping" />
-        <error line="1106" column="90" source="standard:statement-wrapping" />
-        <error line="1107" column="13" source="standard:blank-line-before-declaration" />
-        <error line="1107" column="76" source="standard:statement-wrapping" />
-        <error line="1107" column="104" source="standard:statement-wrapping" />
-        <error line="1108" column="13" source="standard:blank-line-before-declaration" />
-        <error line="1109" column="13" source="standard:blank-line-before-declaration" />
+        <error line="1043" column="13" source="standard:blank-line-before-declaration" />
+        <error line="1044" column="13" source="standard:blank-line-before-declaration" />
+        <error line="1046" column="38" source="standard:multiline-expression-wrapping" />
+        <error line="1047" column="89" source="standard:multiline-expression-wrapping" />
+        <error line="1047" column="89" source="standard:function-signature" />
+        <error line="1056" column="18" source="standard:multiline-expression-wrapping" />
+        <error line="1072" column="20" source="standard:argument-list-wrapping" />
+        <error line="1072" column="59" source="standard:argument-list-wrapping" />
+        <error line="1072" column="120" source="standard:max-line-length" />
+        <error line="1072" column="121" source="standard:argument-list-wrapping" />
+        <error line="1073" column="48" source="standard:chain-method-continuation" />
+        <error line="1077" column="58" source="standard:multiline-expression-wrapping" />
+        <error line="1077" column="58" source="standard:function-signature" />
+        <error line="1079" column="30" source="standard:multiline-expression-wrapping" />
+        <error line="1080" column="87" source="standard:function-expression-body" />
+        <error line="1084" column="18" source="standard:multiline-expression-wrapping" />
+        <error line="1106" column="66" source="standard:multiline-expression-wrapping" />
+        <error line="1106" column="66" source="standard:function-signature" />
+        <error line="1108" column="30" source="standard:multiline-expression-wrapping" />
+        <error line="1109" column="66" source="standard:statement-wrapping" />
+        <error line="1109" column="90" source="standard:statement-wrapping" />
         <error line="1110" column="13" source="standard:blank-line-before-declaration" />
-        <error line="1112" column="38" source="standard:multiline-expression-wrapping" />
-        <error line="1113" column="89" source="standard:multiline-expression-wrapping" />
-        <error line="1113" column="89" source="standard:function-signature" />
-        <error line="1122" column="18" source="standard:multiline-expression-wrapping" />
-        <error line="1148" column="52" source="standard:multiline-expression-wrapping" />
-        <error line="1148" column="52" source="standard:function-signature" />
-        <error line="1150" column="30" source="standard:multiline-expression-wrapping" />
-        <error line="1151" column="66" source="standard:statement-wrapping" />
-        <error line="1151" column="90" source="standard:statement-wrapping" />
-        <error line="1152" column="13" source="standard:blank-line-before-declaration" />
-        <error line="1152" column="76" source="standard:statement-wrapping" />
-        <error line="1152" column="104" source="standard:statement-wrapping" />
-        <error line="1153" column="13" source="standard:blank-line-before-declaration" />
-        <error line="1154" column="13" source="standard:blank-line-before-declaration" />
+        <error line="1110" column="76" source="standard:statement-wrapping" />
+        <error line="1110" column="104" source="standard:statement-wrapping" />
+        <error line="1111" column="13" source="standard:blank-line-before-declaration" />
+        <error line="1112" column="13" source="standard:blank-line-before-declaration" />
+        <error line="1113" column="13" source="standard:blank-line-before-declaration" />
+        <error line="1115" column="38" source="standard:multiline-expression-wrapping" />
+        <error line="1116" column="89" source="standard:multiline-expression-wrapping" />
+        <error line="1116" column="89" source="standard:function-signature" />
+        <error line="1125" column="18" source="standard:multiline-expression-wrapping" />
+        <error line="1151" column="52" source="standard:multiline-expression-wrapping" />
+        <error line="1151" column="52" source="standard:function-signature" />
+        <error line="1153" column="30" source="standard:multiline-expression-wrapping" />
+        <error line="1154" column="66" source="standard:statement-wrapping" />
+        <error line="1154" column="90" source="standard:statement-wrapping" />
         <error line="1155" column="13" source="standard:blank-line-before-declaration" />
-        <error line="1157" column="38" source="standard:multiline-expression-wrapping" />
-        <error line="1158" column="89" source="standard:multiline-expression-wrapping" />
-        <error line="1158" column="89" source="standard:function-signature" />
-        <error line="1167" column="18" source="standard:multiline-expression-wrapping" />
-        <error line="1206" column="64" source="standard:multiline-expression-wrapping" />
-        <error line="1206" column="64" source="standard:function-signature" />
-        <error line="1209" column="17" source="standard:multiline-expression-wrapping" />
+        <error line="1155" column="76" source="standard:statement-wrapping" />
+        <error line="1155" column="104" source="standard:statement-wrapping" />
+        <error line="1156" column="13" source="standard:blank-line-before-declaration" />
+        <error line="1157" column="13" source="standard:blank-line-before-declaration" />
+        <error line="1158" column="13" source="standard:blank-line-before-declaration" />
+        <error line="1160" column="38" source="standard:multiline-expression-wrapping" />
+        <error line="1161" column="89" source="standard:multiline-expression-wrapping" />
+        <error line="1161" column="89" source="standard:function-signature" />
+        <error line="1170" column="18" source="standard:multiline-expression-wrapping" />
+        <error line="1209" column="64" source="standard:multiline-expression-wrapping" />
+        <error line="1209" column="64" source="standard:function-signature" />
+        <error line="1212" column="17" source="standard:multiline-expression-wrapping" />
+
     </file>
     <file name="shared/src/androidHostTest/kotlin/dev/picon/mobile/ondevice/kataribenano/SharedLogicAndroidHostTest.kt">
         <error line="7" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="12" column="1" source="standard:final-newline" />
+
     </file>
     <file name="shared/src/androidHostTest/kotlin/dev/picon/mobile/ondevice/kataribenano/inference/AndroidLiteRtIntegrationTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -145,6 +152,7 @@
         <error line="159" column="44" source="standard:multiline-expression-wrapping" />
         <error line="159" column="44" source="standard:function-signature" />
         <error line="162" column="17" source="standard:multiline-expression-wrapping" />
+
     </file>
     <file name="shared/src/androidHostTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/scenario/MemoryValidationScenario.kt">
         <error line="6" column="29" source="standard:class-signature" />
@@ -166,6 +174,7 @@
         <error line="16" column="5" source="standard:blank-line-before-declaration" />
         <error line="17" column="5" source="standard:blank-line-before-declaration" />
         <error line="32" column="9" source="standard:blank-line-before-declaration" />
+
     </file>
     <file name="shared/src/androidHostTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/scenario/MemoryValidationScenarioRunner.kt">
         <error line="36" column="1" source="standard:blank-line-between-when-conditions" />
@@ -179,6 +188,7 @@
         <error line="141" column="40" source="standard:multiline-if-else" />
         <error line="142" column="14" source="standard:if-else-wrapping" />
         <error line="142" column="14" source="standard:multiline-if-else" />
+
     </file>
     <file name="shared/src/androidHostTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/scenario/MemoryValidationScenarioRunnerTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -223,6 +233,7 @@
         <error line="229" column="22" source="standard:multiline-expression-wrapping" />
         <error line="232" column="25" source="standard:multiline-expression-wrapping" />
         <error line="248" column="32" source="standard:multiline-expression-wrapping" />
+
     </file>
     <file name="shared/src/androidHostTest/kotlin/dev/picon/mobile/ondevice/kataribenano/modelsetup/engine/AndroidModelDownloadTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -266,14 +277,17 @@
         <error line="375" column="70" source="standard:function-signature" />
         <error line="378" column="13" source="standard:blank-line-before-declaration" />
         <error line="379" column="13" source="standard:blank-line-before-declaration" />
+
     </file>
     <file name="shared/src/androidMain/kotlin/dev/picon/mobile/ondevice/kataribenano/DebugBuild.android.kt">
         <error line="8" column="5" source="standard:blank-line-before-declaration" />
         <error line="8" column="39" source="standard:statement-wrapping" />
         <error line="8" column="63" source="standard:statement-wrapping" />
+
     </file>
     <file name="shared/src/androidMain/kotlin/dev/picon/mobile/ondevice/kataribenano/Platform.android.kt">
         <error line="9" column="54" source="standard:final-newline" />
+
     </file>
     <file name="shared/src/androidMain/kotlin/dev/picon/mobile/ondevice/kataribenano/inference/AndroidLiteRtFailure.kt">
         <error line="23" column="37" source="standard:multiline-expression-wrapping" />
@@ -283,6 +297,7 @@
         <error line="36" column="1" source="standard:blank-line-between-when-conditions" />
         <error line="36" column="17" source="standard:multiline-expression-wrapping" />
         <error line="36" column="17" source="standard:when-entry-bracing" />
+
     </file>
     <file name="shared/src/androidMain/kotlin/dev/picon/mobile/ondevice/kataribenano/inference/AndroidLiteRtRuntime.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -295,14 +310,17 @@
         <error line="138" column="52" source="standard:multiline-expression-wrapping" />
         <error line="138" column="52" source="standard:function-signature" />
         <error line="144" column="29" source="standard:multiline-expression-wrapping" />
+
     </file>
     <file name="shared/src/androidMain/kotlin/dev/picon/mobile/ondevice/kataribenano/inference/EngineLiteRtLmSessionFactory.kt">
         <error line="16" column="28" source="standard:multiline-expression-wrapping" />
         <error line="34" column="51" source="standard:function-expression-body" />
+
     </file>
     <file name="shared/src/androidMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/store/PlatformVectorStorePersistence.android.kt">
         <error line="10" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="33" column="21" source="standard:backing-property-naming" />
+
     </file>
     <file name="shared/src/androidMain/kotlin/dev/picon/mobile/ondevice/kataribenano/modelsetup/engine/AndroidLiteRtModelManager.kt">
         <error line="8" column="1" source="standard:blank-line-before-declaration" />
@@ -310,6 +328,7 @@
         <error line="15" column="17" source="standard:backing-property-naming" />
         <error line="16" column="5" source="standard:blank-line-before-declaration" />
         <error line="29" column="70" source="standard:function-expression-body" />
+
     </file>
     <file name="shared/src/androidMain/kotlin/dev/picon/mobile/ondevice/kataribenano/modelsetup/engine/AndroidModelDownloader.kt">
         <error line="18" column="5" source="standard:blank-line-before-declaration" />
@@ -320,51 +339,58 @@
         <error line="44" column="102" source="standard:trailing-comma-on-call-site" />
         <error line="109" column="5" source="standard:blank-line-before-declaration" />
         <error line="110" column="5" source="standard:blank-line-before-declaration" />
+
     </file>
     <file name="shared/src/androidMain/kotlin/dev/picon/mobile/ondevice/kataribenano/narration/engine/AndroidLiteRtLocalNarrator.kt">
         <error line="8" column="1" source="standard:blank-line-before-declaration" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/App.kt">
-        <error line="16" column="5" source="standard:function-naming" />
+        <error line="21" column="5" source="standard:function-naming" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/Greeting.kt">
         <error line="6" column="25" source="standard:function-expression-body" />
         <error line="9" column="1" source="standard:final-newline" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/GreetingUtil.kt">
         <error line="3" column="35" source="standard:function-signature" />
         <error line="4" column="17" source="standard:final-newline" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/KataribeNanoAppViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="46" column="44" source="standard:multiline-expression-wrapping" />
-        <error line="53" column="1" source="standard:no-empty-first-line-in-class-body" />
-        <error line="57" column="41" source="standard:multiline-expression-wrapping" />
-        <error line="65" column="36" source="standard:multiline-expression-wrapping" />
-        <error line="125" column="38" source="standard:multiline-expression-wrapping" />
-        <error line="136" column="38" source="standard:multiline-expression-wrapping" />
-        <error line="141" column="38" source="standard:multiline-expression-wrapping" />
-        <error line="153" column="38" source="standard:multiline-expression-wrapping" />
-        <error line="157" column="30" source="standard:multiline-expression-wrapping" />
-        <error line="162" column="32" source="standard:multiline-expression-wrapping" />
-        <error line="164" column="15" source="standard:if-else-wrapping" />
-        <error line="164" column="20" source="standard:if-else-bracing" />
-        <error line="164" column="20" source="standard:if-else-wrapping" />
-        <error line="164" column="20" source="standard:multiline-if-else" />
-        <error line="165" column="38" source="standard:multiline-expression-wrapping" />
-        <error line="178" column="38" source="standard:multiline-expression-wrapping" />
-        <error line="237" column="29" source="standard:multiline-expression-wrapping" />
-        <error line="237" column="46" source="standard:chain-method-continuation" />
-        <error line="254" column="39" source="standard:function-signature" />
-        <error line="254" column="74" source="standard:function-signature" />
-        <error line="254" column="93" source="standard:function-signature" />
-        <error line="256" column="27" source="standard:multiline-expression-wrapping" />
-        <error line="264" column="29" source="standard:multiline-expression-wrapping" />
-        <error line="293" column="24" source="standard:multiline-expression-wrapping" />
-        <error line="297" column="24" source="standard:multiline-expression-wrapping" />
+        <error line="54" column="44" source="standard:multiline-expression-wrapping" />
+        <error line="59" column="1" source="standard:no-empty-first-line-in-class-body" />
+
+
+        <error line="160" column="38" source="standard:multiline-expression-wrapping" />
+        <error line="171" column="38" source="standard:multiline-expression-wrapping" />
+        <error line="176" column="38" source="standard:multiline-expression-wrapping" />
+        <error line="188" column="38" source="standard:multiline-expression-wrapping" />
+        <error line="192" column="30" source="standard:multiline-expression-wrapping" />
+        <error line="197" column="32" source="standard:multiline-expression-wrapping" />
+        <error line="199" column="15" source="standard:if-else-wrapping" />
+        <error line="199" column="20" source="standard:if-else-bracing" />
+        <error line="199" column="20" source="standard:if-else-wrapping" />
+        <error line="199" column="20" source="standard:multiline-if-else" />
+        <error line="200" column="38" source="standard:multiline-expression-wrapping" />
+        <error line="213" column="38" source="standard:multiline-expression-wrapping" />
+        <error line="272" column="29" source="standard:multiline-expression-wrapping" />
+        <error line="272" column="46" source="standard:chain-method-continuation" />
+        <error line="289" column="39" source="standard:function-signature" />
+        <error line="289" column="74" source="standard:function-signature" />
+        <error line="289" column="93" source="standard:function-signature" />
+        <error line="291" column="27" source="standard:multiline-expression-wrapping" />
+        <error line="299" column="29" source="standard:multiline-expression-wrapping" />
+        <error line="328" column="24" source="standard:multiline-expression-wrapping" />
+        <error line="332" column="24" source="standard:multiline-expression-wrapping" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/Platform.kt">
         <error line="7" column="34" source="standard:final-newline" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/app/navigation/KataribeNanoNavigationState.kt">
         <error line="15" column="73" source="standard:function-expression-body" />
@@ -374,10 +400,12 @@
         <error line="51" column="5" source="standard:blank-line-before-declaration" />
         <error line="52" column="5" source="standard:blank-line-before-declaration" />
         <error line="53" column="5" source="standard:blank-line-before-declaration" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/character/model/CharacterClass.kt">
         <error line="20" column="17" source="standard:multiline-expression-wrapping" />
         <error line="20" column="21" source="standard:chain-method-continuation" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/character/model/CharacterLoadout.kt">
         <error line="11" column="77" source="standard:multiline-expression-wrapping" />
@@ -394,16 +422,19 @@
         <error line="82" column="39" source="standard:multiline-expression-wrapping" />
         <error line="89" column="38" source="standard:multiline-expression-wrapping" />
         <error line="96" column="37" source="standard:multiline-expression-wrapping" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/character/model/CharacterStats.kt">
         <error line="12" column="17" source="standard:multiline-expression-wrapping" />
         <error line="26" column="75" source="standard:multiline-expression-wrapping" />
         <error line="26" column="75" source="standard:function-signature" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/character/model/PlayerCharacter.kt">
         <error line="28" column="42" source="standard:function-expression-body" />
         <error line="44" column="30" source="standard:multiline-expression-wrapping" />
         <error line="44" column="30" source="standard:function-signature" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/dice/engine/DefaultDiceEngine.kt">
         <error line="13" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -414,22 +445,26 @@
         <error line="41" column="41" source="standard:function-signature" />
         <error line="41" column="62" source="standard:function-signature" />
         <error line="57" column="28" source="standard:multiline-expression-wrapping" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/dice/engine/DiceEngine.kt">
         <error line="14" column="17" source="standard:function-signature" />
         <error line="14" column="36" source="standard:function-signature" />
         <error line="14" column="64" source="standard:function-signature" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/dice/engine/KotlinRandomProvider.kt">
         <error line="8" column="26" source="standard:function-signature" />
         <error line="8" column="46" source="standard:function-signature" />
         <error line="8" column="65" source="standard:function-signature" />
         <error line="8" column="72" source="standard:function-expression-body" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/dice/engine/RandomProvider.kt">
         <error line="4" column="17" source="standard:function-signature" />
         <error line="4" column="37" source="standard:function-signature" />
         <error line="4" column="56" source="standard:function-signature" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/game/engine/DefaultActionResolver.kt">
         <error line="25" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -457,14 +492,17 @@
         <error line="175" column="73" source="standard:chain-method-continuation" />
         <error line="175" column="92" source="standard:chain-method-continuation" />
         <error line="180" column="60" source="standard:function-expression-body" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/game/model/GameSnapshot.kt">
         <error line="40" column="17" source="standard:multiline-expression-wrapping" />
         <error line="40" column="26" source="standard:chain-method-continuation" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/game/model/RecapAdmissionFilter.kt">
         <error line="18" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="32" column="65" source="standard:function-expression-body" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/game/model/RecapState.kt">
         <error line="47" column="23" source="standard:multiline-expression-wrapping" />
@@ -476,15 +514,18 @@
         <error line="85" column="18" source="standard:when-entry-bracing" />
         <error line="86" column="1" source="standard:blank-line-between-when-conditions" />
         <error line="99" column="46" source="standard:function-signature" />
+
     </file>
     <file name="memory/impl/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/CosineSimilarity.kt">
         <error line="13" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="14" column="17" source="standard:function-signature" />
         <error line="14" column="40" source="standard:function-signature" />
         <error line="14" column="62" source="standard:function-signature" />
+
     </file>
     <file name="memory/impl/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/DeterministicEmbeddingStrategy.kt">
         <error line="42" column="1" source="standard:no-empty-first-line-in-class-body" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/DeterministicMemoryExtractionEngine.kt">
         <error line="12" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -504,13 +545,16 @@
         <error line="187" column="63" source="standard:function-signature" />
         <error line="188" column="26" source="standard:multiline-expression-wrapping" />
         <error line="188" column="30" source="standard:chain-method-continuation" />
+
     </file>
     <file name="memory/impl/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/DeterministicRetrievalEngine.kt">
         <error line="43" column="1" source="standard:no-empty-first-line-in-class-body" />
+
     </file>
     <file name="memory/mocks/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/FakeEmbeddingStrategy.kt">
         <error line="21" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="26" column="22" source="standard:multiline-expression-wrapping" />
+
     </file>
     <file name="memory/impl/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/MemoryTokenizer.kt">
         <error line="26" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -550,6 +594,7 @@
         <error line="39" column="23" source="standard:argument-list-wrapping" />
         <error line="39" column="32" source="standard:argument-list-wrapping" />
         <error line="39" column="40" source="standard:argument-list-wrapping" />
+
     </file>
     <file name="memory/impl/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/store/FileBackedVectorStore.kt">
         <error line="52" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -579,6 +624,7 @@
         <error line="194" column="35" source="standard:statement-wrapping" />
         <error line="194" column="60" source="standard:statement-wrapping" />
         <error line="194" column="83" source="standard:statement-wrapping" />
+
     </file>
     <file name="memory/impl/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/store/InMemoryVectorStore.kt">
         <error line="46" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -601,18 +647,22 @@
         <error line="121" column="52" source="standard:function-signature" />
         <error line="121" column="70" source="standard:function-signature" />
         <error line="129" column="1" source="standard:no-blank-line-before-rbrace" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/store/PlatformVectorStorePersistence.kt">
         <error line="18" column="5" source="standard:blank-line-before-declaration" />
         <error line="19" column="5" source="standard:blank-line-before-declaration" />
+
     </file>
     <file name="memory/api/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/store/VectorStorePersistence.kt">
         <error line="24" column="5" source="standard:blank-line-before-declaration" />
         <error line="25" column="5" source="standard:blank-line-before-declaration" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/modelsetup/model/DefaultLocalModels.kt">
         <error line="4" column="21" source="standard:multiline-expression-wrapping" />
         <error line="15" column="121" source="standard:max-line-length" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/narration/engine/FakeLocalNarrator.kt">
         <error line="7" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -620,18 +670,21 @@
         <error line="11" column="29" source="standard:chain-method-continuation" />
         <error line="15" column="28" source="standard:chain-method-continuation" />
         <error line="25" column="37" source="standard:chain-method-continuation" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/narration/engine/NarrationOrchestrator.kt">
         <error line="27" column="29" source="standard:multiline-expression-wrapping" />
         <error line="33" column="22" source="standard:multiline-expression-wrapping" />
         <error line="45" column="30" source="standard:multiline-expression-wrapping" />
         <error line="70" column="25" source="standard:multiline-expression-wrapping" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/narration/model/PromptBuildInput.kt">
         <error line="27" column="50" source="standard:multiline-expression-wrapping" />
         <error line="34" column="50" source="standard:multiline-expression-wrapping" />
         <error line="46" column="61" source="standard:multiline-expression-wrapping" />
         <error line="46" column="61" source="standard:function-signature" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/narration/prompt/JsonPromptBuilder.kt">
         <error line="27" column="47" source="standard:function-signature" />
@@ -640,11 +693,13 @@
         <error line="27" column="97" source="standard:function-signature" />
         <error line="41" column="43" source="standard:multiline-expression-wrapping" />
         <error line="41" column="43" source="standard:function-signature" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/narration/prompt/MarkdownPromptBuilder.kt">
         <error line="25" column="45" source="standard:function-signature" />
         <error line="25" column="60" source="standard:function-signature" />
         <error line="25" column="72" source="standard:function-signature" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/narration/prompt/NarrativeIntentBuilder.kt">
         <error line="7" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -663,10 +718,12 @@
         <error line="58" column="64" source="standard:function-signature" />
         <error line="67" column="55" source="standard:function-expression-body" />
         <error line="75" column="56" source="standard:function-expression-body" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/narration/prompt/PromptBuilderFactory.kt">
         <error line="8" column="78" source="standard:multiline-expression-wrapping" />
         <error line="8" column="78" source="standard:function-signature" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/narration/prompt/PromptSectionContent.kt">
         <error line="45" column="28" source="standard:multiline-expression-wrapping" />
@@ -685,6 +742,7 @@
         <error line="148" column="48" source="standard:function-signature" />
         <error line="148" column="52" source="standard:chain-method-continuation" />
         <error line="159" column="26" source="standard:multiline-expression-wrapping" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/narration/prompt/XmlPromptBuilder.kt">
         <error line="27" column="48" source="standard:function-signature" />
@@ -692,9 +750,11 @@
         <error line="27" column="77" source="standard:function-signature" />
         <error line="36" column="42" source="standard:multiline-expression-wrapping" />
         <error line="36" column="42" source="standard:function-signature" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/persistence/InMemoryGameSnapshotStore.kt">
         <error line="8" column="1" source="standard:no-empty-first-line-in-class-body" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/story/engine/SceneTargetResolver.kt">
         <error line="29" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -704,28 +764,34 @@
         <error line="30" column="86" source="standard:function-signature" />
         <error line="43" column="13" source="standard:chain-method-continuation" />
         <error line="48" column="13" source="standard:chain-method-continuation" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/story/engine/TargetResolver.kt">
         <error line="23" column="23" source="standard:function-signature" />
         <error line="23" column="41" source="standard:function-signature" />
         <error line="23" column="65" source="standard:function-signature" />
         <error line="23" column="77" source="standard:function-signature" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/story/model/ActionTarget.kt">
         <error line="16" column="42" source="standard:function-expression-body" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/story/model/PlayerAction.kt">
         <error line="17" column="42" source="standard:function-expression-body" />
         <error line="30" column="27" source="standard:multiline-expression-wrapping" />
         <error line="30" column="27" source="standard:function-signature" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/story/model/Scene.kt">
         <error line="21" column="42" source="standard:function-expression-body" />
         <error line="36" column="20" source="standard:multiline-expression-wrapping" />
         <error line="36" column="20" source="standard:function-signature" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/story/model/StoryEntry.kt">
         <error line="35" column="42" source="standard:function-expression-body" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/ui/components/ActionChip.kt">
         <error line="20" column="5" source="standard:function-naming" />
@@ -751,6 +817,7 @@
         <error line="51" column="18" source="standard:if-else-wrapping" />
         <error line="51" column="18" source="standard:multiline-if-else" />
         <error line="58" column="13" source="standard:function-naming" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/ui/components/AttributeRollBreakdownPanel.kt">
         <error line="16" column="5" source="standard:function-naming" />
@@ -808,17 +875,20 @@
         <error line="77" column="144" source="standard:argument-list-wrapping" />
         <error line="82" column="13" source="standard:function-naming" />
         <error line="90" column="13" source="standard:function-naming" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/ui/components/CharacterLoadoutPanel.kt">
         <error line="13" column="5" source="standard:function-naming" />
         <error line="60" column="13" source="standard:function-naming" />
         <error line="70" column="13" source="standard:function-naming" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/ui/components/CharacterStatsPanel.kt">
         <error line="16" column="5" source="standard:function-naming" />
         <error line="63" column="13" source="standard:function-naming" />
         <error line="66" column="21" source="standard:multiline-expression-wrapping" />
         <error line="80" column="13" source="standard:function-naming" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/ui/components/ClassSelectionGrid.kt">
         <error line="23" column="5" source="standard:function-naming" />
@@ -832,6 +902,7 @@
         <error line="57" column="29" source="standard:multiline-expression-wrapping" />
         <error line="70" column="13" source="standard:function-naming" />
         <error line="82" column="13" source="standard:function-naming" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/ui/components/DiceResultCard.kt">
         <error line="14" column="5" source="standard:function-naming" />
@@ -840,6 +911,7 @@
         <error line="89" column="13" source="standard:function-naming" />
         <error line="102" column="13" source="standard:function-naming" />
         <error line="115" column="13" source="standard:function-naming" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/ui/components/ModelStatusCard.kt">
         <error line="14" column="5" source="standard:function-naming" />
@@ -850,6 +922,7 @@
         <error line="86" column="13" source="standard:function-naming" />
         <error line="94" column="13" source="standard:function-naming" />
         <error line="102" column="13" source="standard:function-naming" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/ui/components/StatusBadge.kt">
         <error line="28" column="5" source="standard:function-naming" />
@@ -861,6 +934,7 @@
         <error line="70" column="57" source="standard:multiline-expression-wrapping" />
         <error line="70" column="57" source="standard:function-signature" />
         <error line="80" column="13" source="standard:function-naming" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/ui/components/StoryLog.kt">
         <error line="20" column="5" source="standard:function-naming" />
@@ -871,6 +945,7 @@
         <error line="114" column="26" source="standard:multiline-expression-wrapping" />
         <error line="124" column="13" source="standard:function-naming" />
         <error line="132" column="13" source="standard:function-naming" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/ui/components/TerminalButton.kt">
         <error line="27" column="5" source="standard:function-naming" />
@@ -888,12 +963,14 @@
         <error line="96" column="13" source="standard:function-naming" />
         <error line="106" column="13" source="standard:function-naming" />
         <error line="116" column="13" source="standard:function-naming" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/ui/components/TerminalCard.kt">
         <error line="23" column="5" source="standard:function-naming" />
         <error line="38" column="24" source="standard:multiline-expression-wrapping" />
         <error line="69" column="13" source="standard:function-naming" />
         <error line="83" column="13" source="standard:function-naming" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/ui/components/TerminalInput.kt">
         <error line="21" column="5" source="standard:function-naming" />
@@ -903,6 +980,7 @@
         <error line="93" column="13" source="standard:function-naming" />
         <error line="106" column="13" source="standard:function-naming" />
         <error line="118" column="13" source="standard:function-naming" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/ui/model/CharacterCreationUiState.kt">
         <error line="21" column="17" source="standard:multiline-expression-wrapping" />
@@ -913,6 +991,7 @@
         <error line="39" column="87" source="standard:function-signature" />
         <error line="56" column="30" source="standard:multiline-expression-wrapping" />
         <error line="76" column="25" source="standard:multiline-expression-wrapping" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/ui/model/ModelSetupUiState.kt">
         <error line="16" column="17" source="standard:multiline-expression-wrapping" />
@@ -958,6 +1037,7 @@
         <error line="157" column="13" source="standard:when-entry-bracing" />
         <error line="158" column="1" source="standard:blank-line-between-when-conditions" />
         <error line="159" column="13" source="standard:when-entry-bracing" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/ui/model/StoryUiState.kt">
         <error line="37" column="17" source="standard:multiline-expression-wrapping" />
@@ -994,80 +1074,82 @@
         <error line="229" column="63" source="standard:multiline-expression-wrapping" />
         <error line="229" column="63" source="standard:function-signature" />
         <error line="243" column="13" source="standard:multiline-expression-wrapping" />
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/ui/screens/KataribeNanoAppRoot.kt">
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="72" column="5" source="standard:function-naming" />
-        <error line="98" column="25" source="standard:multiline-expression-wrapping" />
-        <error line="110" column="36" source="standard:multiline-expression-wrapping" />
-        <error line="111" column="28" source="standard:multiline-expression-wrapping" />
-        <error line="129" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="129" column="41" source="standard:multiline-expression-wrapping" />
-        <error line="137" column="28" source="standard:multiline-expression-wrapping" />
-        <error line="180" column="13" source="standard:function-naming" />
-        <error line="201" column="24" source="standard:multiline-expression-wrapping" />
-        <error line="209" column="28" source="standard:multiline-expression-wrapping" />
-        <error line="227" column="13" source="standard:function-naming" />
-        <error line="235" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="262" column="24" source="standard:multiline-expression-wrapping" />
-        <error line="263" column="49" source="standard:when-entry-bracing" />
-        <error line="264" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="265" column="25" source="standard:when-entry-bracing" />
+        <error line="99" column="25" source="standard:multiline-expression-wrapping" />
+        <error line="111" column="36" source="standard:multiline-expression-wrapping" />
+        <error line="112" column="28" source="standard:multiline-expression-wrapping" />
+        <error line="130" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="130" column="41" source="standard:multiline-expression-wrapping" />
+        <error line="139" column="28" source="standard:multiline-expression-wrapping" />
+        <error line="182" column="13" source="standard:function-naming" />
+        <error line="203" column="24" source="standard:multiline-expression-wrapping" />
+        <error line="211" column="28" source="standard:multiline-expression-wrapping" />
+        <error line="229" column="13" source="standard:function-naming" />
+        <error line="237" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="264" column="24" source="standard:multiline-expression-wrapping" />
+        <error line="265" column="49" source="standard:when-entry-bracing" />
         <error line="266" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="266" column="51" source="standard:when-entry-bracing" />
-        <error line="267" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="267" column="29" source="standard:when-entry-bracing" />
-        <error line="277" column="13" source="standard:function-naming" />
-        <error line="291" column="29" source="standard:multiline-expression-wrapping" />
-        <error line="300" column="27" source="standard:multiline-expression-wrapping" />
-        <error line="302" column="11" source="standard:if-else-wrapping" />
-        <error line="302" column="16" source="standard:if-else-bracing" />
-        <error line="302" column="16" source="standard:if-else-wrapping" />
-        <error line="302" column="16" source="standard:multiline-if-else" />
-        <error line="307" column="121" source="standard:max-line-length" />
-        <error line="312" column="121" source="standard:max-line-length" />
-        <error line="328" column="13" source="standard:function-naming" />
-        <error line="393" column="40" source="standard:multiline-expression-wrapping" />
-        <error line="461" column="13" source="standard:function-naming" />
-        <error line="505" column="32" source="standard:multiline-expression-wrapping" />
-        <error line="506" column="121" source="standard:max-line-length" />
-        <error line="543" column="34" source="standard:multiline-expression-wrapping" />
-        <error line="565" column="13" source="standard:function-naming" />
-        <error line="582" column="24" source="standard:multiline-expression-wrapping" />
-        <error line="604" column="24" source="standard:multiline-expression-wrapping" />
-        <error line="619" column="28" source="standard:multiline-expression-wrapping" />
-        <error line="637" column="40" source="standard:multiline-expression-wrapping" />
+        <error line="267" column="25" source="standard:when-entry-bracing" />
+        <error line="268" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="268" column="51" source="standard:when-entry-bracing" />
+        <error line="269" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="269" column="29" source="standard:when-entry-bracing" />
+        <error line="279" column="13" source="standard:function-naming" />
+        <error line="293" column="29" source="standard:multiline-expression-wrapping" />
+        <error line="302" column="27" source="standard:multiline-expression-wrapping" />
+        <error line="304" column="11" source="standard:if-else-wrapping" />
+        <error line="304" column="16" source="standard:if-else-bracing" />
+        <error line="304" column="16" source="standard:if-else-wrapping" />
+        <error line="304" column="16" source="standard:multiline-if-else" />
+        <error line="309" column="121" source="standard:max-line-length" />
+        <error line="314" column="121" source="standard:max-line-length" />
+        <error line="330" column="13" source="standard:function-naming" />
+        <error line="399" column="40" source="standard:multiline-expression-wrapping" />
+        <error line="467" column="13" source="standard:function-naming" />
+        <error line="511" column="32" source="standard:multiline-expression-wrapping" />
+        <error line="512" column="121" source="standard:max-line-length" />
+        <error line="549" column="34" source="standard:multiline-expression-wrapping" />
+        <error line="571" column="13" source="standard:function-naming" />
+        <error line="588" column="24" source="standard:multiline-expression-wrapping" />
+        <error line="610" column="24" source="standard:multiline-expression-wrapping" />
+        <error line="625" column="28" source="standard:multiline-expression-wrapping" />
         <error line="643" column="40" source="standard:multiline-expression-wrapping" />
-        <error line="684" column="55" source="standard:if-else-wrapping" />
-        <error line="684" column="57" source="standard:statement-wrapping" />
-        <error line="684" column="84" source="standard:statement-wrapping" />
-        <error line="684" column="91" source="standard:if-else-bracing" />
-        <error line="685" column="30" source="standard:multiline-expression-wrapping" />
-        <error line="690" column="15" source="standard:if-else-wrapping" />
-        <error line="690" column="20" source="standard:if-else-bracing" />
-        <error line="690" column="20" source="standard:if-else-wrapping" />
-        <error line="690" column="20" source="standard:multiline-if-else" />
-        <error line="716" column="32" source="standard:multiline-expression-wrapping" />
-        <error line="718" column="19" source="standard:if-else-wrapping" />
-        <error line="718" column="24" source="standard:if-else-bracing" />
-        <error line="718" column="24" source="standard:if-else-wrapping" />
-        <error line="718" column="24" source="standard:multiline-if-else" />
-        <error line="733" column="32" source="standard:multiline-expression-wrapping" />
-        <error line="745" column="13" source="standard:function-naming" />
-        <error line="745" column="29" source="standard:function-signature" />
-        <error line="745" column="43" source="standard:function-signature" />
-        <error line="745" column="72" source="standard:function-signature" />
-        <error line="789" column="13" source="standard:function-naming" />
-        <error line="801" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="811" column="29" source="standard:multiline-expression-wrapping" />
-        <error line="906" column="13" source="standard:function-naming" />
-        <error line="954" column="121" source="standard:max-line-length" />
-        <error line="959" column="121" source="standard:max-line-length" />
-        <error line="983" column="13" source="standard:function-naming" />
-        <error line="1053" column="13" source="standard:function-naming" />
-        <error line="1128" column="50" source="standard:function-expression-body" />
-        <error line="1133" column="13" source="standard:multiline-expression-wrapping" />
-        <error line="1139" column="13" source="standard:multiline-expression-wrapping" />
+        <error line="649" column="40" source="standard:multiline-expression-wrapping" />
+        <error line="690" column="55" source="standard:if-else-wrapping" />
+        <error line="690" column="57" source="standard:statement-wrapping" />
+        <error line="690" column="84" source="standard:statement-wrapping" />
+        <error line="690" column="91" source="standard:if-else-bracing" />
+        <error line="691" column="30" source="standard:multiline-expression-wrapping" />
+        <error line="696" column="15" source="standard:if-else-wrapping" />
+        <error line="696" column="20" source="standard:if-else-bracing" />
+        <error line="696" column="20" source="standard:if-else-wrapping" />
+        <error line="696" column="20" source="standard:multiline-if-else" />
+        <error line="722" column="32" source="standard:multiline-expression-wrapping" />
+        <error line="724" column="19" source="standard:if-else-wrapping" />
+        <error line="724" column="24" source="standard:if-else-bracing" />
+        <error line="724" column="24" source="standard:if-else-wrapping" />
+        <error line="724" column="24" source="standard:multiline-if-else" />
+        <error line="739" column="32" source="standard:multiline-expression-wrapping" />
+        <error line="751" column="13" source="standard:function-naming" />
+        <error line="751" column="29" source="standard:function-signature" />
+        <error line="751" column="43" source="standard:function-signature" />
+        <error line="751" column="72" source="standard:function-signature" />
+        <error line="795" column="13" source="standard:function-naming" />
+        <error line="807" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="817" column="29" source="standard:multiline-expression-wrapping" />
+        <error line="912" column="13" source="standard:function-naming" />
+
+
+
+
+
+
+
+
     </file>
     <file name="shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/ui/theme/ArcaneConsoleTheme.kt">
         <error line="19" column="46" source="standard:multiline-expression-wrapping" />
@@ -1088,6 +1170,7 @@
         <error line="126" column="46" source="standard:chain-method-continuation" />
         <error line="127" column="51" source="standard:chain-method-continuation" />
         <error line="148" column="5" source="standard:function-naming" />
+
     </file>
     <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/app/navigation/KataribeNanoNavigationStateTest.kt">
         <error line="12" column="28" source="standard:multiline-expression-wrapping" />
@@ -1101,6 +1184,7 @@
         <error line="138" column="37" source="standard:multiline-expression-wrapping" />
         <error line="142" column="36" source="standard:multiline-expression-wrapping" />
         <error line="146" column="25" source="standard:multiline-expression-wrapping" />
+
     </file>
     <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/character/model/CharacterDomainTest.kt">
         <error line="9" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -1113,6 +1197,7 @@
         <error line="108" column="25" source="standard:multiline-expression-wrapping" />
         <error line="118" column="51" source="standard:multiline-expression-wrapping" />
         <error line="118" column="51" source="standard:function-signature" />
+
     </file>
     <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/dice/engine/DefaultDiceEngineTest.kt">
         <error line="11" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -1122,6 +1207,7 @@
         <error line="93" column="50" source="standard:function-signature" />
         <error line="93" column="69" source="standard:function-signature" />
         <error line="94" column="29" source="standard:multiline-expression-wrapping" />
+
     </file>
     <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/game/engine/DefaultActionResolverTest.kt">
         <error line="31" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -1160,6 +1246,7 @@
         <error line="303" column="30" source="standard:function-signature" />
         <error line="303" column="45" source="standard:function-signature" />
         <error line="303" column="66" source="standard:function-signature" />
+
     </file>
     <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/game/model/GameSnapshotTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -1186,6 +1273,7 @@
         <error line="169" column="77" source="standard:chain-method-continuation" />
         <error line="172" column="51" source="standard:multiline-expression-wrapping" />
         <error line="172" column="51" source="standard:function-signature" />
+
     </file>
     <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/game/model/RecapAdmissionFilterTest.kt">
         <error line="13" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -1197,6 +1285,7 @@
         <error line="108" column="22" source="standard:multiline-expression-wrapping" />
         <error line="121" column="32" source="standard:multiline-expression-wrapping" />
         <error line="121" column="32" source="standard:function-signature" />
+
     </file>
     <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/game/model/RecapStateTest.kt">
         <error line="10" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -1218,6 +1307,7 @@
         <error line="215" column="21" source="standard:multiline-expression-wrapping" />
         <error line="216" column="23" source="standard:multiline-expression-wrapping" />
         <error line="218" column="14" source="standard:trailing-comma-on-call-site" />
+
     </file>
     <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/gameplay/CoreGameplaySmokeTest.kt">
         <error line="34" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -1276,6 +1366,7 @@
         <error line="377" column="30" source="standard:function-signature" />
         <error line="377" column="50" source="standard:function-signature" />
         <error line="377" column="69" source="standard:function-signature" />
+
     </file>
     <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/MemoryContractTest.kt">
         <error line="28" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -1327,6 +1418,7 @@
         <error line="482" column="25" source="standard:multiline-expression-wrapping" />
         <error line="484" column="25" source="standard:multiline-expression-wrapping" />
         <error line="492" column="25" source="standard:multiline-expression-wrapping" />
+
     </file>
     <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/MemoryQualityValidationTest.kt">
         <error line="46" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -1412,6 +1504,7 @@
         <error line="669" column="17" source="standard:blank-line-before-declaration" />
         <error line="669" column="62" source="standard:statement-wrapping" />
         <error line="669" column="79" source="standard:statement-wrapping" />
+
     </file>
     <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/MemoryStorageIntegrationTest.kt">
         <error line="40" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -1477,9 +1570,11 @@
         <error line="296" column="17" source="standard:blank-line-before-declaration" />
         <error line="296" column="62" source="standard:statement-wrapping" />
         <error line="296" column="79" source="standard:statement-wrapping" />
+
     </file>
     <file name="memory/impl/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/CosineSimilarityTest.kt">
         <error line="9" column="1" source="standard:no-empty-first-line-in-class-body" />
+
     </file>
     <file name="memory/impl/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/DeterministicEmbeddingStrategyTest.kt">
         <error line="9" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -1494,6 +1589,7 @@
         <error line="168" column="98" source="standard:function-signature" />
         <error line="168" column="98" source="standard:trailing-comma-on-declaration-site" />
         <error line="168" column="108" source="standard:function-signature" />
+
     </file>
     <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/DeterministicMemoryExtractionEngineTest.kt">
         <error line="18" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -1528,6 +1624,7 @@
         <error line="436" column="34" source="standard:function-signature" />
         <error line="449" column="22" source="standard:multiline-expression-wrapping" />
         <error line="452" column="26" source="standard:multiline-expression-wrapping" />
+
     </file>
     <file name="memory/impl/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/DeterministicRetrievalEngineTest.kt">
         <error line="20" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -1550,10 +1647,12 @@
         <error line="311" column="17" source="standard:blank-line-before-declaration" />
         <error line="311" column="62" source="standard:statement-wrapping" />
         <error line="311" column="79" source="standard:statement-wrapping" />
+
     </file>
     <file name="memory/mocks/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/EmbeddingStrategyTest.kt">
         <error line="10" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="21" column="22" source="standard:multiline-expression-wrapping" />
+
     </file>
     <file name="memory/impl/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/NoOpRetrievalEngineTest.kt">
         <error line="12" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -1563,6 +1662,7 @@
         <error line="48" column="17" source="standard:blank-line-before-declaration" />
         <error line="48" column="62" source="standard:statement-wrapping" />
         <error line="48" column="79" source="standard:statement-wrapping" />
+
     </file>
     <file name="memory/impl/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/engine/RetrievalExplanationTest.kt">
         <error line="25" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -1600,6 +1700,7 @@
         <error line="257" column="17" source="standard:blank-line-before-declaration" />
         <error line="257" column="62" source="standard:statement-wrapping" />
         <error line="257" column="79" source="standard:statement-wrapping" />
+
     </file>
     <file name="memory/impl/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/store/FileBackedVectorStoreTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -1646,6 +1747,7 @@
         <error line="488" column="17" source="standard:blank-line-before-declaration" />
         <error line="488" column="62" source="standard:statement-wrapping" />
         <error line="488" column="79" source="standard:statement-wrapping" />
+
     </file>
     <file name="memory/mocks/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/store/InMemoryFilePersistence.kt">
         <error line="7" column="5" source="standard:blank-line-before-declaration" />
@@ -1654,6 +1756,7 @@
         <error line="8" column="5" source="standard:blank-line-before-declaration" />
         <error line="8" column="37" source="standard:statement-wrapping" />
         <error line="8" column="51" source="standard:statement-wrapping" />
+
     </file>
     <file name="memory/impl/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/store/InMemoryVectorStoreTest.kt">
         <error line="19" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -1684,6 +1787,7 @@
         <error line="285" column="17" source="standard:blank-line-before-declaration" />
         <error line="285" column="62" source="standard:statement-wrapping" />
         <error line="285" column="79" source="standard:statement-wrapping" />
+
     </file>
     <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/store/PlatformVectorStorePersistenceTest.kt">
         <error line="19" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -1711,6 +1815,7 @@
         <error line="172" column="17" source="standard:blank-line-before-declaration" />
         <error line="172" column="62" source="standard:statement-wrapping" />
         <error line="172" column="79" source="standard:statement-wrapping" />
+
     </file>
     <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/narration/engine/FakeLocalNarratorTest.kt">
         <error line="23" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -1731,6 +1836,7 @@
         <error line="101" column="44" source="standard:function-signature" />
         <error line="104" column="17" source="standard:multiline-expression-wrapping" />
         <error line="124" column="14" source="standard:trailing-comma-on-call-site" />
+
     </file>
     <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/narration/engine/NarrationOrchestratorTest.kt">
         <error line="35" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -1768,6 +1874,7 @@
         <error line="367" column="44" source="standard:multiline-expression-wrapping" />
         <error line="367" column="44" source="standard:function-signature" />
         <error line="370" column="17" source="standard:multiline-expression-wrapping" />
+
     </file>
     <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/narration/model/NarrationContractTest.kt">
         <error line="18" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -1778,6 +1885,7 @@
         <error line="39" column="22" source="standard:multiline-expression-wrapping" />
         <error line="42" column="26" source="standard:multiline-expression-wrapping" />
         <error line="53" column="21" source="standard:multiline-expression-wrapping" />
+
     </file>
     <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/narration/prompt/NarrativeIntentBuilderTest.kt">
         <error line="17" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -1800,9 +1908,11 @@
         <error line="194" column="58" source="standard:function-signature" />
         <error line="194" column="74" source="standard:function-signature" />
         <error line="194" column="95" source="standard:function-signature" />
+
     </file>
     <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/narration/prompt/PromptBuilderFactoryTest.kt">
         <error line="8" column="1" source="standard:no-empty-first-line-in-class-body" />
+
     </file>
     <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/narration/prompt/PromptBuilderTest.kt">
         <error line="22" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -1830,6 +1940,7 @@
         <error line="190" column="22" source="standard:multiline-expression-wrapping" />
         <error line="193" column="26" source="standard:multiline-expression-wrapping" />
         <error line="199" column="30" source="standard:multiline-expression-wrapping" />
+
     </file>
     <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/persistence/InMemoryGameSnapshotStoreTest.kt">
         <error line="20" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -1861,6 +1972,7 @@
         <error line="150" column="21" source="standard:multiline-expression-wrapping" />
         <error line="159" column="20" source="standard:multiline-expression-wrapping" />
         <error line="178" column="10" source="standard:trailing-comma-on-call-site" />
+
     </file>
     <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/story/engine/SceneTargetResolverTest.kt">
         <error line="13" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -1886,6 +1998,7 @@
         <error line="129" column="41" source="standard:function-signature" />
         <error line="129" column="53" source="standard:function-signature" />
         <error line="129" column="56" source="standard:function-signature" />
+
     </file>
     <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/story/model/StoryDomainModelTest.kt">
         <error line="15" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -1911,6 +2024,7 @@
         <error line="154" column="29" source="standard:multiline-expression-wrapping" />
         <error line="166" column="21" source="standard:multiline-expression-wrapping" />
         <error line="179" column="21" source="standard:multiline-expression-wrapping" />
+
     </file>
     <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/ui/model/CharacterCreationUiStateTest.kt">
         <error line="18" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -2103,6 +2217,7 @@
         <error line="127" column="45" source="standard:function-signature" />
         <error line="127" column="66" source="standard:function-signature" />
         <error line="132" column="29" source="standard:multiline-expression-wrapping" />
+
     </file>
     <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/ui/model/ModelSetupUiStateTest.kt">
         <error line="13" column="28" source="standard:multiline-expression-wrapping" />
@@ -2112,6 +2227,7 @@
         <error line="47" column="21" source="standard:multiline-expression-wrapping" />
         <error line="56" column="21" source="standard:multiline-expression-wrapping" />
         <error line="65" column="21" source="standard:multiline-expression-wrapping" />
+
     </file>
     <file name="shared/src/commonTest/kotlin/dev/picon/mobile/ondevice/kataribenano/ui/model/StoryUiStateTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -2176,24 +2292,29 @@
         <error line="396" column="45" source="standard:function-signature" />
         <error line="396" column="66" source="standard:function-signature" />
         <error line="425" column="14" source="standard:trailing-comma-on-call-site" />
+
     </file>
     <file name="shared/src/iosMain/kotlin/dev/picon/mobile/ondevice/kataribenano/DebugBuild.ios.kt">
         <error line="9" column="5" source="standard:blank-line-before-declaration" />
         <error line="9" column="39" source="standard:statement-wrapping" />
         <error line="9" column="63" source="standard:statement-wrapping" />
+
     </file>
     <file name="shared/src/iosMain/kotlin/dev/picon/mobile/ondevice/kataribenano/MainViewController.kt">
-        <error line="15" column="5" source="standard:function-naming" />
-        <error line="21" column="23" source="standard:multiline-expression-wrapping" />
+        <error line="17" column="5" source="standard:function-naming" />
+        <error line="24" column="23" source="standard:multiline-expression-wrapping" />
+
     </file>
     <file name="shared/src/iosMain/kotlin/dev/picon/mobile/ondevice/kataribenano/Platform.ios.kt">
         <error line="9" column="50" source="standard:final-newline" />
+
     </file>
     <file name="shared/src/iosMain/kotlin/dev/picon/mobile/ondevice/kataribenano/inference/IosLiteRtBridge.kt">
         <error line="18" column="5" source="standard:blank-line-before-declaration" />
         <error line="18" column="5" source="standard:spacing-between-declarations-with-comments" />
         <error line="20" column="5" source="standard:blank-line-before-declaration" />
         <error line="20" column="5" source="standard:spacing-between-declarations-with-comments" />
+
     </file>
     <file name="shared/src/iosMain/kotlin/dev/picon/mobile/ondevice/kataribenano/inference/IosLiteRtFailure.kt">
         <error line="24" column="37" source="standard:multiline-expression-wrapping" />
@@ -2203,6 +2324,7 @@
         <error line="37" column="1" source="standard:blank-line-between-when-conditions" />
         <error line="37" column="17" source="standard:multiline-expression-wrapping" />
         <error line="37" column="17" source="standard:when-entry-bracing" />
+
     </file>
     <file name="shared/src/iosMain/kotlin/dev/picon/mobile/ondevice/kataribenano/inference/IosLiteRtRuntime.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -2227,7 +2349,8 @@
         <error line="351" column="25" source="standard:multiline-expression-wrapping" />
         <error line="414" column="22" source="standard:multiline-expression-wrapping" />
         <error line="417" column="22" source="standard:multiline-expression-wrapping" />
-        <error line="463" column="39" source="standard:multiline-expression-wrapping" />
+
+
     </file>
     <file name="shared/src/iosMain/kotlin/dev/picon/mobile/ondevice/kataribenano/memory/store/PlatformVectorStorePersistence.ios.kt">
         <error line="5" column="1" source="standard:import-ordering" />
@@ -2238,6 +2361,7 @@
         <error line="50" column="33" source="standard:try-catch-finally-spacing" />
         <error line="50" column="34" source="standard:try-catch-finally-spacing" />
         <error line="55" column="23" source="standard:multiline-expression-wrapping" />
+
     </file>
     <file name="shared/src/iosMain/kotlin/dev/picon/mobile/ondevice/kataribenano/modelsetup/engine/IosLiteRtModelManager.kt">
         <error line="13" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -2254,6 +2378,7 @@
         <error line="38" column="123" source="standard:argument-list-wrapping" />
         <error line="49" column="63" source="standard:multiline-expression-wrapping" />
         <error line="49" column="63" source="standard:function-signature" />
+
     </file>
     <file name="shared/src/iosMain/kotlin/dev/picon/mobile/ondevice/kataribenano/modelsetup/engine/IosModelDownloader.kt">
         <error line="5" column="1" source="standard:import-ordering" />
@@ -2271,12 +2396,14 @@
         <error line="146" column="17" source="standard:class-signature" />
         <error line="147" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="158" column="23" source="standard:multiline-expression-wrapping" />
+
     </file>
     <file name="shared/src/iosMain/kotlin/dev/picon/mobile/ondevice/kataribenano/narration/engine/IosLiteRtLocalNarrator.kt">
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="11" column="1" source="standard:blank-line-before-declaration" />
         <error line="16" column="76" source="standard:multiline-expression-wrapping" />
         <error line="16" column="76" source="standard:function-signature" />
+
     </file>
     <file name="shared/src/iosTest/kotlin/dev/picon/mobile/ondevice/kataribenano/inference/IosLiteRtRuntimeTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -2290,6 +2417,7 @@
         <error line="94" column="27" source="standard:function-signature" />
         <error line="94" column="41" source="standard:function-signature" />
         <error line="94" column="57" source="standard:function-signature" />
+
     </file>
     <file name="shared/src/iosTest/kotlin/dev/picon/mobile/ondevice/kataribenano/modelsetup/engine/IosModelDownloadTest.kt">
         <error line="5" column="1" source="standard:import-ordering" />
@@ -2332,6 +2460,7 @@
         <error line="466" column="13" source="standard:blank-line-before-declaration" />
         <error line="467" column="13" source="standard:blank-line-before-declaration" />
         <error line="492" column="26" source="standard:multiline-expression-wrapping" />
+
     </file>
     <file name="shared/src/iosTest/kotlin/dev/picon/mobile/ondevice/kataribenano/narration/engine/IosLiteRtLocalNarratorTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -2351,5 +2480,6 @@
         <error line="127" column="44" source="standard:function-signature" />
         <error line="130" column="17" source="standard:multiline-expression-wrapping" />
         <error line="139" column="1" source="standard:no-blank-line-before-rbrace" />
+
     </file>
 </baseline>

@@ -20,6 +20,8 @@ kotlin {
         iosTarget.binaries.framework {
             baseName = "Shared"
             isStatic = true
+            export(projects.memory.api)
+            export(projects.memory.runtime)
         }
     }
 
@@ -53,6 +55,7 @@ kotlin {
         }
         commonMain.dependencies {
             api(projects.memory.api)
+            api(projects.memory.runtime)
             implementation(projects.memory.impl)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)

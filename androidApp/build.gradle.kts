@@ -20,6 +20,8 @@ dependencies {
 
     implementation(libs.compose.uiToolingPreview)
     debugImplementation(libs.compose.uiTooling)
+    androidTestImplementation(projects.memory.impl)
+    androidTestImplementation(libs.kotlinx.serialization.json)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.compose.foundation)
     androidTestImplementation(libs.compose.uiTestJunit4)
@@ -35,7 +37,8 @@ android {
             .toInt()
 
     defaultConfig {
-        applicationId = "dev.picon.mobile.ondevice.kataribenano"
+        applicationId = providers.gradleProperty("qaApplicationId").orNull
+            ?: "dev.picon.mobile.ondevice.kataribenano"
         minSdk =
             libs.versions.android.minSdk
                 .get()

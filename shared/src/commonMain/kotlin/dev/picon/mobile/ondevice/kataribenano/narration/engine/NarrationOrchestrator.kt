@@ -123,6 +123,7 @@ class NarrationOrchestrator(
             }.trim()
         return MemoryQuery(
             text = queryText.ifBlank { resolution.scene?.title ?: "" },
+            semanticText = resolution.action.rawInput,
             maxResults = 5,
         )
     }

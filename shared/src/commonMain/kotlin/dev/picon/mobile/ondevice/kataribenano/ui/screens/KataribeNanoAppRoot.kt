@@ -24,7 +24,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
-import dev.picon.mobile.ondevice.kataribenano.ui.window.WindowFold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -61,6 +60,7 @@ import dev.picon.mobile.ondevice.kataribenano.ui.model.MainMenuUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.model.ModelSetupUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.model.StoryUiState
 import dev.picon.mobile.ondevice.kataribenano.ui.theme.ArcaneTheme
+import dev.picon.mobile.ondevice.kataribenano.ui.window.WindowFold
 import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -95,6 +95,7 @@ fun KataribeNanoAppRoot(
     modifier: Modifier = Modifier,
     windowFold: WindowFold? = null,
     onRetryPendingTurn: () -> Unit = {},
+    memorySetup: MemorySetupUi? = null,
 ) {
     val strings = AppStrings.forLanguage(languageState.effectiveLanguage)
     val mainMenuState =
@@ -130,6 +131,7 @@ fun KataribeNanoAppRoot(
                         strings = strings,
                         onStartGameClick = { onNavigate(AppScreen.STORY_GAMEPLAY) },
                         turnState = storyState,
+                        memorySetup = memorySetup,
                         waitLabels = GameplayLabels.forLanguage(languageState.effectiveLanguage).wait,
                         onModelCardClick = onOpenModelSheet,
                         onCharacterCardClick = onOpenCharacterSheet,
@@ -335,6 +337,7 @@ private fun MainMenuScreen(
     onCharacterCardClick: () -> Unit,
     turnState: StoryUiState,
     waitLabels: NarrationWaitLabels,
+    memorySetup: MemorySetupUi?,
 ) {
     Column(
         modifier =
@@ -359,6 +362,9 @@ private fun MainMenuScreen(
             onClick = onCharacterCardClick,
             enabled = turnState.turnWork == null,
         )
+        memorySetup?.let { setup ->
+            MemorySetupCard(setup, turnState.canChangeModel)
+        }
         Column(
             verticalArrangement = Arrangement.spacedBy(ArcaneTheme.spacing.small),
         ) {

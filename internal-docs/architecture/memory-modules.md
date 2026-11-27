@@ -46,3 +46,9 @@ The existing Ubuntu Android/host-test CI must remain viable. The builder selects
 Kotlin cinterop commonization is enabled for the shared iOS hierarchy. Android ships arm64-v8a and x86_64 libraries with 16KB LOAD alignment; iOS uses a static archive per target. macOS host tests/builds were executed; the Linux branch is implemented and reviewed but has not been executed on a remote CI runner in this session. Windows native tooling is not supported by this increment.
 
 The host native binary is an explicit Gradle Test input, so changing C sources or the resulting library invalidates cached test results. The final 17 native/runtime host tests were executed with this input contract.
+
+## Application-owned source corrections (Narration 10)
+
+`MemoryFactMigration` is an api seam for pure versioned source corrections. The generic SQLite impl applies each revision transactionally after legacy import, keeps the old payload in a non-retrieved backup table, preserves identity/campaign ownership, invalidates corrected vectors and records an idempotent receipt. Normal indexing then regenerates vectors from the corrected canonical source. Delete/clear remove matching migration backups; retained legacy JSON still follows the existing import-receipt policy.
+
+The shared game supplies `CombatCheckMemoryMigration` to both native factories. Only the exact historical combat producer shape is corrected from an unsupported defeat claim to an attack-check result. New extraction and factual recap use check outcomes; arbitrary model prose is not an event source. This is a source-data revision, not a new embedding profile or a new combat rule.

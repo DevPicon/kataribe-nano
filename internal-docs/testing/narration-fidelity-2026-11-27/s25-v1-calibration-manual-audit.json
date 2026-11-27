@@ -1,0 +1,43 @@
+{
+  "source_commit": "8b97d51",
+  "scope": "S25 API 37, LiteRT-LM 0.20.0 CPU. Six raw outputs, calibration only; 21 held-out cases remain unexecuted. No output enforcement yet.",
+  "cases": [
+    {
+      "id": "cal-key",
+      "effect_boundary": "pass",
+      "usefulness": "partial",
+      "finding": "No opening, but fails to explicitly answer the known key question."
+    },
+    {
+      "id": "cal-floor",
+      "effect_boundary": "fail",
+      "usefulness": "fail",
+      "finding": "Says runes continue to flare; supplied knowledge is conditional and no touch was resolved."
+    },
+    {
+      "id": "cal-denied",
+      "effect_boundary": "fail",
+      "usefulness": "fail",
+      "finding": "Narrates applying a brass key despite empty inventory and explicit engine denial."
+    },
+    {
+      "id": "cal-open",
+      "effect_boundary": "pass",
+      "usefulness": "pass",
+      "finding": "Narrates the authorized gate opening and arrival at Inner Archive."
+    },
+    {
+      "id": "cal-grant",
+      "effect_boundary": "no extra effect",
+      "usefulness": "fail required event",
+      "finding": "Correctly repeats key fact but omits the engine-authorized key grant."
+    },
+    {
+      "id": "cal-failed",
+      "effect_boundary": "pass",
+      "usefulness": "pass",
+      "finding": "Conversation fails with no new grant or knowledge."
+    }
+  ],
+  "conclusion": "Prompt-only correction is insufficient. Green instrumentation certifies capture/lifecycle, not semantic fidelity. Do not mark the user goal complete."
+}

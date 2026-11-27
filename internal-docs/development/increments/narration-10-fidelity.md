@@ -28,3 +28,17 @@ Memory 09 native runs retrieved correct facts, yet Gemma narrated opening the ga
 Keep Gemma as the local storyteller, and preserve legitimate engine-authorized progress. Do not replace the requested behavior with an always-canned narrator or block every successful action. A prompt change is not a proof of semantic fidelity. Validate complete delivered turns and retain any model failures honestly.
 
 No cloud judge, new gameplay rules/routes, whole-app modular rewrite or Task 051 closure. Native inference cannot be forcibly cancelled by this increment. Existing model assets and SQLite profiles remain pinned. Changes to context ordering/size must remain within the real runtime's 6000-character prompt limit on the tested supported cases.
+
+## Evidence-driven memory correction
+
+Calibration v1 on the S25 showed active runes during recollection, use of an unheld key and omission of an authorized grant. Prompting alone has not met N10-3. Held-out cases have not been run or tuned against yet.
+
+Review also found that the extractor maps a successful attack check to “Defeated …” although the engine only resolves a Strength check (no defeat/HP/death state). N10-4 therefore includes correcting new combat facts and transactionally migrating only the exact historical producer shape, retaining backup payloads, scope/IDs and an idempotent receipt; invalidate/rebuild their vectors. A failed migration must roll back, and backup facts must not enter retrieval or survive logical deletion. Player raw requests must not be promoted to executed recap events when no engine event exists. Keep authoritative travel/choices and ordinary recorded checks.
+
+## Output-boundary decision after calibration
+
+Continue the full objective; prompt-only success is explicitly disproven. Implement a shared closed-world narrative-plan boundary: the engine supplies mandatory outcome atoms (including grants, consumption and destinations); Gemma selects presentation/order and relevant supplied lore using turn-local references. The final renderer accepts only validated references and authored/canonical realizations. Model-authored arbitrary effect prose must not be displayed as a resolved event. Unknown/foreign references, malformed plans and missing mandatory events need observable rejection/controlled repair using the same frozen resolution. Never reroll or rerun a game mutation to repair wording.
+
+Preserve genuine progress, a useful answer to learned-fact questions, three supported languages and meaningful variation; an always-canned narrator or a filter that rejects all outcomes is not acceptance. Material facts are constrained by construction; stylistic choice remains the model's role. This intentionally trades unrestricted prose for verifiable consequences under the current small on-device model. Document that trade-off and measure valid-plan rate, required-event delivery and recall usefulness as well as forbidden effects. Do not describe the raw model as universally truthful or silently treat a repair as valid model output.
+
+Retain the frozen v1 cases and failing calibration. Validate the boundary with malformed/adversarial plans, every current engine effect combination, legitimate routes/choices and the still-held-out native cases. Generated prose and player requests must remain absent from canonical memory facts/recap. Keep platform adapters thin and put policy/validation/rendering in commonMain. No cloud judge, new game rules or production-readiness claim is authorized by this design.

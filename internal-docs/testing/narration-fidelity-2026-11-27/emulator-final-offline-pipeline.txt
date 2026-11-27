@@ -1,0 +1,8 @@
+
+dev.picon.mobile.ondevice.kataribenano.SemanticMemoryCoexistenceTest:.
+
+Time: 24.156
+
+OK (1 test)
+
+

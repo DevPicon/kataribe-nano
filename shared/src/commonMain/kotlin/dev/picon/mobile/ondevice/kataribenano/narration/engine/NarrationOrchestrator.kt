@@ -126,14 +126,9 @@ class NarrationOrchestrator(
     /**
      * Constructs a [MemoryQuery] from the current turn's resolution context.
      *
-     * The query text joins the player's raw input, the named target (if any), and the current
-     * scene title. This is intentionally simple — no prompt engineering, no embeddings, no NLP.
-     * A real semantic retrieval system (Task 029+) will replace this with embedding-based search,
-     * but the query shape here is already compatible with the [MemoryQuery] contract.
-     *
-     * Trade-off: keyword-based query text will produce no meaningful matches against an embedding
-     * store, so retrieval remains effectively no-op until semantic search is implemented. The
-     * pipeline is wired end-to-end; the scoring algorithm is deferred.
+     * Semantic retrieval uses the raw action to avoid target/scene wording dominating recall.
+     * The expanded text remains available to basic retrieval when native embeddings are unavailable.
+     * Campaign ownership is attached by the game-scoped retrieval adapter before querying storage.
      */
     private fun buildMemoryQuery(resolution: SceneResolutionResult): MemoryQuery {
         val queryText =

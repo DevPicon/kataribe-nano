@@ -1,4 +1,4 @@
-# Narration fidelity — validation in progress
+# Narration fidelity — delivered within validated scope
 
 Stories: [Narration 10](../../development/increments/narration-10-fidelity.md). See [full audit](BOUNDARY-AUDIT.md) for failures, exclusions and calibration/evaluation distinctions.
 
@@ -10,4 +10,4 @@ The combat-source correction has passed real S25 migration with pre-existing nat
 
 Android assembly, Kotlin/Swift quality, shared Android host and iOS simulator tests, memory-module host tests and full Swift app linking pass. iOS Simulator live recall and unknown-answer turns used the constrained native bridge, preserved the vault scene and empty inventory, retained two own and two foreign canonical facts and left the legacy JSON checksum unchanged. Current screenshots/state are being retained with final restart/offline/regression checks. Physical iOS, process-death atomicity and broad production certification remain outside this evidence.
 
-Remaining delivery work: finish iOS restart verification, final Android UI/fold regression and current OS-offline native pipeline check; save final reports and update backlog. The persistent goal remains active during these checks.
+Final restart, OS-offline pipeline and UI/fold checks passed. The complete evidence, acceptance and limitations are recorded in [Narration 10 delivery](../../development/increments/narration-10-validation.md) and verification-gates.txt. No required work remains within this increment's scope.

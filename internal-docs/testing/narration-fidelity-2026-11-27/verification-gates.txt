@@ -1,0 +1,20 @@
+Narration 10 final verification, 2026-11-27
+
+Kotlin quality: passed (ktlint baseline remaps only unchanged lines; fixed findings removed).
+Swift quality: passed, 0/3 formatting changes required, 0 lint violations.
+Android QA app and test assembly: passed.
+shared allTests: passed, Android host 404, iOS Simulator arm64 359, zero failures/errors.
+Memory module host tests: impl 84, mocks 4, runtime 20, zero failures/errors.
+Total host tests: 512. iOS simulator tests: 359, reported separately.
+shared compileKotlinIosArm64: BUILD SUCCESSFUL in 22 s. This is compilation, not device execution.
+Full Xcode Debug iOS Simulator app: BUILD SUCCEEDED, shared linkDebugFrameworkIosSimulatorArm64 executed.
+Android UI/fold regression, dedicated stable AVD: OK (20 tests), 63.039 s.
+Native S25 vector correction: OK (1 test), 5.137 s.
+Native S25 finite-schema calibration: 6/6 valid plans, zero repairs (tuned calibration).
+Native v2 initial evaluation: 14/14 valid plans but 2 invalid gate fixtures; 12 usable intended cases.
+Native v2 corrected-fixture regression: 14/14 valid plans, zero repairs, 98.025 s (seen questions).
+Dedicated OS-offline native coexistence: OK (1 test), 24.156 s; no route and TCP unreachable.
+iOS actual UI recall + unknown answer + restart: verified, see ios-validation.md/screenshots/state.
+
+Earlier failing runs and fixture exclusions are preserved in BOUNDARY-AUDIT.md and their raw traces.
+No physical iOS, remote Linux CI, process-death migration atomicity, broad retrieval/fidelity certification or thermal endurance claim.

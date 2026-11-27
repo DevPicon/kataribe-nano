@@ -5229,4 +5229,4 @@ See [validation, evidence and remaining limits](increments/memory-09-validation.
 ### Narration 10 — Engine-grounded narration (2026-11-27)
 
 User-authorized follow-up to Memory 09. [Stories, scope and acceptance](increments/narration-10-fidelity.md) recorded before code. Remove contradictory progress directives; make engine-authorized effects explicit, verify recalled conditional lore is not executed, and enforce/audit delivered narration without changing mechanics or memory provenance.
-Status: active. Real-model fidelity, state/memory regression and Android/iOS verification gates remain required.
+Status: delivered within the validated MVP scope. Shared output enforcement and native constrained decoding, source-memory correction with real vector migration, 512 host tests, 359 iOS Simulator tests, 20 Android UI/fold tests, offline native coexistence and iOS live/restart checks passed. [Delivery and explicit limits](increments/narration-10-validation.md). Task 051 remains open.

@@ -1,0 +1,11 @@
+Dedicated AVD Kataribe_Memory_Offline, emulator-5560, API 36.1 / Build.VERSION.SDK_INT 36.
+Before native pipeline: sys.boot_completed=1; airplane_mode_on=1; wifi_on=0; ip route empty.
+TCP reachability check: toybox nc -z -w 2 1.1.1.1 443 -> connect: Network is unreachable.
+QA package: dev.picon.mobile.ondevice.kataribenano.memoryvalidation.
+Native pipeline passed in 24.156 s using existing pinned model files. Warm narrator preparation 1898 ms.
+Turn times: 10447 ms, 7908 ms.
+End process PSS: 1740741 KiB. Emulator values are not a physical-device budget.
+
+First physical-phone UI attempt: 16/20 failed with no Compose hierarchy; NotificationShade had focus.
+First emulator UI attempt: 18/20 passed; keyboard test timed out with show_ime_with_hard_keyboard=0; menu focus failed while System UI ANR dialog owned the window.
+The test-only AVD was restarted, virtual keyboard enabled, and launcher focus verified before the repeat. Neither failure trace is counted as successful validation. No user phone/network settings or unrelated emulator were changed.

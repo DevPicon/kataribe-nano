@@ -96,12 +96,12 @@ and hardware-accelerated session management. Everything else is shared.
 **Android:**
 - Android Studio Meerkat or later
 - Android device or emulator (API 24+)
-- ~2 GB free storage for the model
+- Free storage for the ~2.6 GB model, plus room for the app and temporary download files
 
 **iOS:**
 - Xcode 16 or later
 - Physical iOS device running iOS 18.5+ (LiteRT-LM requires device hardware)
-- ~2 GB free storage for the model
+- Free storage for the ~2.6 GB model, plus room for the app and temporary download files
 - Apple Developer account (free tier is sufficient for personal device)
 
 ---
@@ -132,8 +132,10 @@ Kataribe Nano uses **Gemma 4 E2B** in LiteRT-LM format. The model is not
 included in the repository and must be downloaded separately.
 
 On first launch, the app's model setup screen guides you through the download.
-The model file (~1.5 GB) is downloaded directly to the device's sandboxed
-storage. SHA-256 integrity verification runs automatically after download.
+The model download is about 2.6 GB (2,588,147,712 bytes). It is saved to the
+device's sandboxed storage. Leave additional free space for the app and any
+temporary download files. SHA-256 integrity verification runs automatically
+after download.
 
 The model is governed by [Google's Gemma Terms of Use](https://ai.google.dev/gemma/terms),
 which are separate from this project's Apache 2.0 license.

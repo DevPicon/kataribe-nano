@@ -84,7 +84,6 @@ run_verify() {
     cd "$PROJECT_ROOT"
     "$SWIFTFORMAT_BIN" --lint --config "$CONFIG_DIR/swiftformat" "$PROJECT_ROOT/iosApp/iosApp"
     "$SWIFTLINT_BIN" lint --strict --config "$CONFIG_DIR/swiftlint.yml" \
-        --baseline "$CONFIG_DIR/swiftlint-baseline.yml" \
         --no-cache \
         "$PROJECT_ROOT/iosApp/iosApp"
 }

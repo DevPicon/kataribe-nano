@@ -95,19 +95,19 @@ final class LiteRtSwiftBridgeSession: NSObject, IosLiteRtBridgeSession {
                 let response = try await conv.sendMessage(Message(prompt), responseFormat: format)
                 result = response.toString
             } catch {
-                let ms = Int(Date().timeIntervalSince(start) * 1000)
-                print("[LiteRT] generate failed — \(error) in \(ms)ms")
+                let elapsedMs = Int(Date().timeIntervalSince(start) * 1000)
+                print("[LiteRT] generate failed — \(error) in \(elapsedMs)ms")
                 result = ""
             }
             semaphore.signal()
         }
 
         semaphore.wait()
-        let ms = Int(Date().timeIntervalSince(start) * 1000)
+        let elapsedMs = Int(Date().timeIntervalSince(start) * 1000)
         if result.isEmpty {
-            print("[LiteRT] generate end — empty response in \(ms)ms")
+            print("[LiteRT] generate end — empty response in \(elapsedMs)ms")
         } else {
-            print("[LiteRT] generate success — response \(result.count) chars in \(ms)ms")
+            print("[LiteRT] generate success — response \(result.count) chars in \(elapsedMs)ms")
         }
         return result
     }

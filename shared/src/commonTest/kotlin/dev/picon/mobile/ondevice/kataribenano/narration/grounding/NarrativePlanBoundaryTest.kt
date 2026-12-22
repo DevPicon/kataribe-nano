@@ -101,7 +101,7 @@ class NarrativePlanBoundaryTest {
     }
 
     @Test fun allTonesAndReferenceOrdersAreFiniteAndUseful() {
-        val context = context(lore = listOf(key, floor))
+        val context = context(lore = listOf(key, floor), text = "Look around")
         val texts =
             NarrativeTone.entries.map { tone ->
                 val output = context.deliver(plan("l0", "s0").replace("direct", tone.name.lowercase()))
@@ -164,8 +164,9 @@ class NarrativePlanBoundaryTest {
     private fun context(
         language: AppLanguage = AppLanguage.ENGLISH,
         lore: List<String> = emptyList(),
+        text: String = "Can a brass key open the gate?",
     ) = GroundedNarration(
-        question(),
+        question(text),
         null,
         language,
         lore.mapIndexed { i, text ->
@@ -173,10 +174,10 @@ class NarrativePlanBoundaryTest {
         },
     )
 
-    private fun question() =
+    private fun question(text: String = "Can a brass key open the gate?") =
         SceneResolutionResult(
             scene = Scene.create(id = "vault", title = "Vault", description = "Sealed gate."),
-            action = PlayerAction(ActionType.CUSTOM, "Can a brass key open the gate?"),
+            action = PlayerAction(ActionType.CUSTOM, text),
             success = true,
         )
 

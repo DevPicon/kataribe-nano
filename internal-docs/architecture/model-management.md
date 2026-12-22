@@ -23,8 +23,8 @@ LiteRT-LM
 Backend preference:
 CPU
 
-Expected size bytes:
-2,588,147,712
+Expected size bytes (authoritative descriptor):
+2,588,147,712 (about 2.59 GB / 2.41 GiB)
 
 SHA-256:
 181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c
@@ -33,7 +33,8 @@ Default context length:
 4096
 
 Supports streaming:
-true
+true in model metadata; the current Android adapter is non-streaming and the
+iOS bridge has no MVP first-token measurement.
 
 Supports speculative decoding:
 true

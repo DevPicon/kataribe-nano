@@ -1,0 +1,24 @@
+--------- beginning of main
+11-17 17:51:34.105 10495 10495 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[] }
+11-17 17:51:34.202 10495 10495 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[HardwareFoldingFeature { Bounds { [1104,0,1104,1840] }, type=FOLD, state=FLAT }] }
+11-17 17:51:49.262 10495 10519 I System.out: D/LiteRtRuntime: prepare: SHA-256 skipped — sidecar valid (saved verification)
+11-17 17:51:49.262 10495 10519 I System.out: D/LiteRtRuntime: prepare: loading model from /data/user/0/dev.picon.mobile.ondevice.kataribenano/files/models/gemma-4-E2B-it.litertlm
+11-17 17:51:51.251 10495 10519 I System.out: D/LiteRtRuntime: prepare: model READY — load took 1988ms
+11-17 17:52:49.979 10495 10495 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[HardwareFoldingFeature { Bounds { [1104,0,1104,1840] }, type=FOLD, state=HALF_OPENED }] }
+11-17 17:53:12.387 10495 10495 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[] }
+11-17 17:53:12.714 10495 10495 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[HardwareFoldingFeature { Bounds { [0,1104,1840,1104] }, type=FOLD, state=HALF_OPENED }] }
+11-17 17:54:19.337 10495 10495 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[] }
+11-17 17:54:54.622 10495 10495 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[] }
+11-17 17:54:56.602 10495 10495 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[] }
+11-17 17:55:11.018 10495 10495 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[] }
+11-17 17:55:14.677 10495 10495 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[HardwareFoldingFeature { Bounds { [1104,0,1104,1840] }, type=FOLD, state=HALF_OPENED }] }
+11-17 17:55:21.738 10495 10495 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[] }
+11-17 17:55:22.569 10495 10495 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[HardwareFoldingFeature { Bounds { [1104,0,1104,1840] }, type=FOLD, state=HALF_OPENED }] }
+11-17 17:58:25.262 10495 10495 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[] }
+11-17 17:58:29.924 10495 10495 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[HardwareFoldingFeature { Bounds { [1104,0,1104,1840] }, type=FOLD, state=HALF_OPENED }] }
+11-17 18:02:33.319 10495 10495 I System.out: D/LiteRtNarrator: narrate: start — prompt 2037 chars
+11-17 18:02:33.322 10495 10519 I System.out: D/LiteRtRuntime: generate: sending prompt (2037 chars)
+11-17 18:02:34.577 10495 10495 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[HardwareFoldingFeature { Bounds { [1104,0,1104,1840] }, type=FOLD, state=FLAT }] }
+11-17 18:03:47.369 10495 10519 I System.out: D/LiteRtRuntime: generate: response received in 74045ms (440 chars output)
+11-17 18:03:47.418 10495 10495 I System.out: D/LiteRtNarrator: narrate: complete — 440 chars output in 74090ms total
+11-17 18:04:31.318 10495 10495 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[HardwareFoldingFeature { Bounds { [1104,0,1104,1840] }, type=FOLD, state=HALF_OPENED }] }

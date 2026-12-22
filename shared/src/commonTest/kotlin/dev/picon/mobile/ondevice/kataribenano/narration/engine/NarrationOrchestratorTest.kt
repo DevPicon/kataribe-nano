@@ -154,8 +154,11 @@ class NarrationOrchestratorTest {
         }
 
         assertTrue(output.text.isNotBlank())
-        assertContains(output.text, "Intent: Slip past the guard and hug the wall.")
-        assertContains(output.text, "Outcome: success.")
+        assertContains(output.text, "stealth attempt succeeds")
+        assertEquals(
+            dev.picon.mobile.ondevice.kataribenano.narration.grounding.NarrativeDelivery.ENGINE_REPAIR,
+            output.diagnostics!!.delivery,
+        )
         assertContains(output.prompt, "## Output Rules")
     }
 

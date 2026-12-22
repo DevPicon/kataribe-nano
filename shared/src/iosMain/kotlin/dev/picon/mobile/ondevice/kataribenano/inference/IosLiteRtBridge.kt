@@ -16,7 +16,11 @@ interface IosLiteRtBridgeSession {
     // Loads the model. Returns null on success, or an error description on failure.
     fun load(): String?
     // Generates a response for the given prompt. Returns empty string on failure.
-    fun generate(prompt: String): String
+    fun generate(
+        prompt: String,
+        responseSchema: String? = null,
+    ): String
+
     // Releases the session and underlying engine resources.
     fun shutdown()
 }

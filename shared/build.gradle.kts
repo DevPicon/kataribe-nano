@@ -15,18 +15,26 @@ kotlin {
 
     listOf(
         iosArm64(),
-        iosSimulatorArm64()
+        iosSimulatorArm64(),
     ).forEach { iosTarget ->
         iosTarget.binaries.framework {
             baseName = "Shared"
             isStatic = true
+            export(projects.memory.api)
+            export(projects.memory.runtime)
         }
     }
 
     androidLibrary {
         namespace = "dev.picon.mobile.ondevice.kataribenano.shared"
-        compileSdk = libs.versions.android.compileSdk.get().toInt()
-        minSdk = libs.versions.android.minSdk.get().toInt()
+        compileSdk =
+            libs.versions.android.compileSdk
+                .get()
+                .toInt()
+        minSdk =
+            libs.versions.android.minSdk
+                .get()
+                .toInt()
 
         compilerOptions {
             jvmTarget = JvmTarget.JVM_11
@@ -41,10 +49,15 @@ kotlin {
 
     sourceSets {
         androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.litertlm.android)
         }
         commonMain.dependencies {
+            api(projects.memory.api)
+            api(projects.memory.runtime)
+            implementation(projects.memory.impl)
+            implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
@@ -56,12 +69,9 @@ kotlin {
             implementation(libs.androidx.lifecycle.runtimeCompose)
         }
         commonTest.dependencies {
+            implementation(projects.memory.mocks)
             implementation(libs.kotlin.test)
-        }
-        getByName("androidHostTest") {
-            dependencies {
-                implementation(libs.kotlinx.coroutines.test)
-            }
+            implementation(libs.kotlinx.coroutines.test)
         }
     }
 }

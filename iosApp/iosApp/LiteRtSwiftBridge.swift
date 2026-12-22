@@ -79,7 +79,7 @@ final class LiteRtSwiftBridgeSession: NSObject, IosLiteRtBridgeSession {
         return errorMessage
     }
 
-    func generate(prompt: String) -> String {
+    func generate(prompt: String, responseSchema: String?) -> String {
         guard let eng = engine else { return "" }
         var result = ""
         let semaphore = DispatchSemaphore(value: 0)
@@ -89,28 +89,90 @@ final class LiteRtSwiftBridgeSession: NSObject, IosLiteRtBridgeSession {
         Task.detached {
             do {
                 // Fresh conversation per call: prevents KV-cache accumulation across turns.
-                let conv = try await eng.createConversation()
-                let response = try await conv.sendMessage(Message(prompt))
+                let config = ConversationConfig(enableResponseFormat: responseSchema != nil)
+                let conv = try await eng.createConversation(with: config)
+                let format = try responseSchema.map { try ResponseFormat.json(schema: $0) }
+                let response = try await conv.sendMessage(Message(prompt), responseFormat: format)
                 result = response.toString
             } catch {
-                let ms = Int(Date().timeIntervalSince(start) * 1000)
-                print("[LiteRT] generate failed — \(error) in \(ms)ms")
+                let elapsedMs = Int(Date().timeIntervalSince(start) * 1000)
+                print("[LiteRT] generate failed — \(error) in \(elapsedMs)ms")
                 result = ""
             }
             semaphore.signal()
         }
 
         semaphore.wait()
-        let ms = Int(Date().timeIntervalSince(start) * 1000)
+        let elapsedMs = Int(Date().timeIntervalSince(start) * 1000)
         if result.isEmpty {
-            print("[LiteRT] generate end — empty response in \(ms)ms")
+            print("[LiteRT] generate end — empty response in \(elapsedMs)ms")
         } else {
-            print("[LiteRT] generate success — response \(result.count) chars in \(ms)ms")
+            print("[LiteRT] generate success — response \(result.count) chars in \(elapsedMs)ms")
         }
         return result
     }
 
     func shutdown() {
         engine = nil
+    }
+}
+
+// Blocking only on Kotlin's background dispatcher, following the narration bridge contract.
+final class EmbeddingSwiftBridgeFactory: NSObject, IosEmbeddingBridgeFactory {
+    func session(modelPath: String) -> any IosEmbeddingBridgeSession {
+        EmbeddingSwiftBridgeSession(modelPath: modelPath)
+    }
+}
+
+final class EmbeddingSwiftBridgeSession: NSObject, IosEmbeddingBridgeSession {
+    private let modelPath: String
+    private var engine: EmbeddingEngine?
+    init(modelPath: String) { self.modelPath = modelPath }
+
+    func load() -> String? {
+        let semaphore = DispatchSemaphore(value: 0)
+        var failure: String?
+        Task.detached {
+            do {
+                let engine = EmbeddingEngine(config: EmbeddingEngineConfig(
+                    modelPath: self.modelPath, backend: .cpu(), maxInputLength: 512
+                ))
+                try await engine.initialize()
+                self.engine = engine
+            } catch { failure = error.localizedDescription }
+            semaphore.signal()
+        }
+        semaphore.wait()
+        return failure
+    }
+
+    func compute(text: String) -> String {
+        let semaphore = DispatchSemaphore(value: 0)
+        var result: [String: Any] = [:]
+        Task.detached {
+            do {
+                guard let engine = self.engine else { throw NSError(domain: "Embedding", code: 1) }
+                let response = try await engine.computeEmbedding(
+                    contents: [.text(text)], options: EmbeddingOptions(normalize: true, outputSize: 768)
+                )
+                result = ["vector": response.embedding]
+            } catch { result = ["error": error.localizedDescription] }
+            semaphore.signal()
+        }
+        semaphore.wait()
+        guard let data = try? JSONSerialization.data(withJSONObject: result),
+              let json = String(data: data, encoding: .utf8)
+        else { return "{\"error\":\"Invalid embedding response\"}" }
+        return json
+    }
+
+    func close() {
+        let semaphore = DispatchSemaphore(value: 0)
+        Task.detached {
+            if let engine = self.engine { await engine.close() }
+            self.engine = nil
+            semaphore.signal()
+        }
+        semaphore.wait()
     }
 }

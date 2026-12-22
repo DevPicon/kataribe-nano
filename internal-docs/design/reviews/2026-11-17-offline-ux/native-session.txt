@@ -1,0 +1,20 @@
+11-17 11:15:28.318  5525  5556 I System.out: D/LiteRtRuntime: prepare: sidecar invalid or missing — re-verifying
+11-17 11:15:28.318  5525  5556 I System.out: D/LiteRtRuntime: prepare: verifying SHA-256 for gemma-4-E2B-it.litertlm (2588147712 bytes)
+11-17 11:15:52.033  5525  5556 I System.out: D/LiteRtRuntime: prepare: SHA-256 verified in 23715ms
+11-17 11:15:52.038  5525  5556 I System.out: D/LiteRtRuntime: prepare: loading model from /data/user/0/dev.picon.mobile.ondevice.kataribenano/files/models/gemma-4-E2B-it.litertlm
+11-17 11:15:59.535  5525  5556 I System.out: D/LiteRtRuntime: prepare: model READY — load took 7497ms
+11-17 11:17:48.324  5525  5525 I System.out: D/LiteRtNarrator: narrate: start — prompt 1926 chars
+11-17 11:17:48.325  5525  5556 I System.out: D/LiteRtRuntime: generate: sending prompt (1926 chars)
+11-17 11:18:02.675  5525  5556 I System.out: D/LiteRtRuntime: generate: response received in 14350ms (458 chars output)
+11-17 11:18:02.676  5525  5525 I System.out: D/LiteRtNarrator: narrate: complete — 458 chars output in 14351ms total
+11-17 11:18:53.390  5525  5525 I System.out: D/LiteRtNarrator: narrate: start — prompt 1989 chars
+11-17 11:18:53.397  5525  5556 I System.out: D/LiteRtRuntime: generate: sending prompt (1989 chars)
+11-17 11:19:04.303  5525  5556 I System.out: D/LiteRtRuntime: generate: response received in 10905ms (607 chars output)
+11-17 11:19:04.304  5525  5525 I System.out: D/LiteRtNarrator: narrate: complete — 607 chars output in 10913ms total
+11-17 11:23:03.884  5525  5525 I System.out: D/LiteRtNarrator: narrate: start — prompt 1990 chars
+11-17 11:23:03.885  5525  5555 I System.out: D/LiteRtRuntime: generate: sending prompt (1990 chars)
+11-17 11:23:17.575  5525  5555 I System.out: D/LiteRtRuntime: generate: response received in 13690ms (882 chars output)
+11-17 11:23:17.575  5525  5525 I System.out: D/LiteRtNarrator: narrate: complete — 882 chars output in 13690ms total
+11-17 11:25:36.240  7648  7674 I System.out: D/LiteRtRuntime: prepare: SHA-256 skipped — sidecar valid (saved verification)
+11-17 11:25:36.240  7648  7674 I System.out: D/LiteRtRuntime: prepare: loading model from /data/user/0/dev.picon.mobile.ondevice.kataribenano/files/models/gemma-4-E2B-it.litertlm
+11-17 11:25:38.048  7648  7674 I System.out: D/LiteRtRuntime: prepare: model READY — load took 1808ms

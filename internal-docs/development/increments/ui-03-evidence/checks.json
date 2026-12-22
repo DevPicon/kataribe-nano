@@ -1,0 +1,26 @@
+{
+  "gameplay_frames": 9,
+  "checked_gameplay_nodes": 302,
+  "gameplay_fold_band_overlaps": 0,
+  "pending_menu_known_overlaps": 5,
+  "pid": "3724",
+  "airplane_mode_on": true,
+  "wifi_on": false,
+  "story_entries_before": 16,
+  "story_entries_after": 22,
+  "manual_submissions": 2,
+  "native_narrations": 2,
+  "native_elapsed_ms": [
+    14622,
+    19871
+  ],
+  "next_draft": "Keep this next draft",
+  "next_type": "INSPECT",
+  "automatically_submitted": false,
+  "notes": [
+    "Main menu is outside UI-02 hinge adaptation. Its five intersections are retained in evidence, not counted as passing gameplay frames.",
+    "The native second turn finished in the main menu; final re-entry was after completion. Controlled Compose tests cover elapsed time across re-entry during waiting.",
+    "Timing is an observation of this emulator session, not a benchmark or an inference-speed improvement.",
+    "XML and PNG are sequential captures; elapsed display can tick between them."
+  ]
+}

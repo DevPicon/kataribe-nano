@@ -1,0 +1,9 @@
+--swiftversion 5.9
+--language-mode 5
+--min-version 0.62.1
+--indent 4
+--ifdef no-indent
+--maxwidth 120
+--trailing-commas always
+--linebreaks lf
+--rules andOperator,blankLineAfterImports,blankLinesAtEndOfScope,blankLinesAtStartOfScope,braces,consecutiveBlankLines,consecutiveSpaces,duplicateImports,elseOnSameLine,emptyBraces,indent,linebreakAtEndOfFile,linebreaks,modifierOrder,semicolons,sortImports,spaceAroundBraces,spaceAroundBrackets,spaceAroundComments,spaceAroundGenerics,spaceAroundOperators,spaceAroundParens,spaceInsideBraces,spaceInsideBrackets,spaceInsideComments,spaceInsideGenerics,spaceInsideParens,trailingCommas,trailingSpace,typeSugar,wrap

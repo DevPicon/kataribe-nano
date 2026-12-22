@@ -73,7 +73,7 @@ class DeterministicMemoryExtractionEngineTest {
     // --- ATTACK ---
 
     @Test
-    fun attackSuccessOnCreatureProducesDefeatedEntry() {
+    fun attackSuccessOnCreatureRecordsCheckNotDefeat() {
         val entries = engine.extract(
             request(
                 type = ActionType.ATTACK,
@@ -87,7 +87,7 @@ class DeterministicMemoryExtractionEngineTest {
         assertEquals(1, entries.size)
         val entry = entries.first()
         assertEquals(MemoryCategory.EVENT, entry.category)
-        assertContains(entry.content, "Defeated")
+        assertContains(entry.content, "Attack check succeeded")
         assertContains(entry.content, "Giant Rat")
         assertContains(entry.tags, "combat")
         assertContains(entry.tags, "creature")
@@ -108,7 +108,7 @@ class DeterministicMemoryExtractionEngineTest {
 
         assertEquals(1, entries.size)
         val entry = entries.first()
-        assertContains(entry.content, "Failed to defeat")
+        assertContains(entry.content, "Attack check failed")
         assertEquals(0.5f, entry.importance)
     }
 

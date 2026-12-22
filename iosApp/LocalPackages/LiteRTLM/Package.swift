@@ -1,5 +1,5 @@
 // swift-tools-version: 5.9
-// Local copy of LiteRT-LM v0.12.0 Swift overlay.
+// Local copy of LiteRT-LM v0.20.0 Swift overlay.
 // Using a local package reference instead of the remote SPM URL because the upstream
 // package declares .unsafeFlags(["-Xlinker", "-all_load"]) in its linker settings,
 // which SPM blocks for remote dependencies but allows for local packages.
@@ -22,8 +22,8 @@ let package = Package(
   targets: [
     .binaryTarget(
       name: "CLiteRTLM",
-      url: "https://github.com/google-ai-edge/LiteRT-LM/releases/download/v0.12.0/CLiteRTLM.xcframework.zip",
-      checksum: "3c2a11ecc8511d1e74efa7ca308dc7130c95223325c33212337ffb0563b79cde"
+      url: "https://github.com/google-ai-edge/LiteRT-LM/releases/download/v0.20.0/CLiteRTLM.xcframework.zip",
+      checksum: "ae6b2b2ea3e46964152110ad5bd64b754f39273add2eb4cc417bbbbd72c5e6e7"
     ),
     .target(
       name: "LiteRTLM",

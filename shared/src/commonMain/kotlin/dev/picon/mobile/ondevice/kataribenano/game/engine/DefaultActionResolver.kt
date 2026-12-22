@@ -7,8 +7,11 @@ import dev.picon.mobile.ondevice.kataribenano.dice.engine.DiceEngine
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DiceCheck
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DiceRoll
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DiceRollResult
+import dev.picon.mobile.ondevice.kataribenano.story.engine.VaultDialogueFacts
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionTarget
+import dev.picon.mobile.ondevice.kataribenano.story.model.ActionTargetType
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
+import dev.picon.mobile.ondevice.kataribenano.story.model.DialogueFact
 import dev.picon.mobile.ondevice.kataribenano.story.model.PlayerAction
 import dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionRequest
 import dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionResult
@@ -21,6 +24,9 @@ class DefaultActionResolver(
 ) : ActionResolver {
 
     override suspend fun resolve(request: SceneResolutionRequest): SceneResolutionResult {
+        VaultRoute.resolveGateUse(request)?.let { return it }
+        NorthWeighstation.resolve(request)?.let { return it }
+        ArchiveCaravanChoice.resolve(request)?.let { return it }
         val action = request.action
         val rule = ruleFor(action, request.character)
 
@@ -49,6 +55,8 @@ class DefaultActionResolver(
             total = checkResult.total,
         )
 
+        val learnedFact = if (success && action.rawInput.isNotBlank()) authoredDialogueFact(request) else null
+        val grantedItem = VaultRoute.keyGrant(learnedFact, request.character)
         return SceneResolutionResult(
             scene = request.scene,
             action = action,
@@ -62,6 +70,8 @@ class DefaultActionResolver(
                 difficultyClass = rule.difficultyClass,
                 success = success,
             ),
+            learnedDialogueFact = learnedFact,
+            grantedItem = grantedItem,
             storyEntries = listOf(
                 StoryEntry(
                     id = storyEntryId(action),
@@ -71,6 +81,19 @@ class DefaultActionResolver(
                 )
             ),
         )
+    }
+
+    private fun authoredDialogueFact(request: SceneResolutionRequest): DialogueFact? {
+        val action = request.action
+        val target = action.target
+        if (
+            request.scene?.id != VaultDialogueFacts.SCENE_ID || action.type != ActionType.TALK ||
+            target?.type != ActionTargetType.NPC || target.id != "whispering-custodian"
+        ) {
+            return null
+        }
+
+        return VaultDialogueFacts.forConversation(action.rawInput)
     }
 
     private fun ruleFor(

@@ -454,5 +454,5 @@ This document was derived from:
 - [AGENT.md](/Users/devpicon/Dev/own-projects/kataribe-nano/AGENT.md)
 - [internal-docs/development/mvp-development-plan.md](/Users/devpicon/Dev/own-projects/kataribe-nano/internal-docs/development/mvp-development-plan.md)
 - [internal-docs/gameplay/story-flow.md](/Users/devpicon/Dev/own-projects/kataribe-nano/internal-docs/gameplay/story-flow.md)
-- [.stitch/designs/story-game-log.html](/Users/devpicon/Dev/own-projects/kataribe-nano/.stitch/designs/story-game-log.html)
-- `.stitch/designs/story-game-log.png`
+- The original Stitch story-game-log mockup is local-only and intentionally ignored by Git; the
+  current implementation is in `shared/src/commonMain/kotlin/dev/picon/mobile/ondevice/kataribenano/ui/screens/KataribeNanoAppRoot.kt`.

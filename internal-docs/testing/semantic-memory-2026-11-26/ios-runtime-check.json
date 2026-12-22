@@ -1,0 +1,50 @@
+{
+  "runtime": "iPhone 16 Pro Simulator, iOS 18.5",
+  "scopes": [
+    [
+      "foreign",
+      2,
+      2
+    ],
+    [
+      "own",
+      2,
+      2
+    ]
+  ],
+  "metadata": {
+    "legacy_imported": "1",
+    "profile": "embeddinggemma2:2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb:model-card:full768:truncate256:l2:litert0.20.0"
+  },
+  "legacy_sha256": "b297bf503905729b4ebf2cbbc7978d0cf4ee9a6fd647844ce7cccb233d7b08d4",
+  "engine_scene": "vault-antechamber",
+  "last_records": [
+    {
+      "id": "action-27",
+      "type": "PLAYER_ACTION",
+      "text": "Can a brass key open the sealed obsidian gate",
+      "action": {
+        "type": "CUSTOM",
+        "rawInput": "Can a brass key open the sealed obsidian gate",
+        "target": null,
+        "metadata": {}
+      },
+      "diceResolution": null
+    },
+    {
+      "id": "confirmed-clue:vault-antechamber:whispering-custodian:brass-key",
+      "type": "SYSTEM_PROMPT",
+      "text": "Confirmed clue: The Whispering custodian explained that a brass key opens the sealed obsidian gate.",
+      "action": null,
+      "diceResolution": null
+    },
+    {
+      "id": "narration-28",
+      "type": "NARRATION",
+      "text": "The moment the brass key slid into the intricate mechanism of the obsidian gate, a low, resonant hum filled the chamber. The swirling, dark surface of the gate didn't shatter or grind open; instead, the obsidian dissolved into a shimmering curtain of deep violet light, revealing a passage beyond. The whispering custodian, who had been watching with unnerving stillness, seemed to exhale a breath he hadn't realized he was holding. The air in the antechamber grew colder, carrying the faint, metallic scent of ancient stone and ozone. The path forward was now undeniably clear, beckoning Ren into the unknown depths of the archive.",
+      "action": null,
+      "diceResolution": null
+    }
+  ],
+  "limits": "Controlled migration fixture; simulator only. Generated prose did not change engine scene or source facts."
+}

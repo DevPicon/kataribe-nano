@@ -31,8 +31,9 @@ The game engine computes all outcomes deterministically. The LLM describes
 them in natural language. These concerns are strictly separated.
 
 **On-device, offline-first.**
-Gemma 4 E2B runs locally via LiteRT-LM. No API keys. No server. No internet
-required after the initial model download.
+After the one-time model download, Gemma 4 E2B runs locally via LiteRT-LM. No
+API keys or server are used for gameplay; initial setup still needs network
+access to fetch the model.
 
 **Shared-first Kotlin Multiplatform.**
 Game logic, UI, RAG, and memory run from a single Kotlin codebase on both
@@ -44,6 +45,8 @@ state, current scene, a short recap (3–5 events), and retrieved lore (top-5
 entries). Full game history is never sent to the model.
 
 **Deterministic RAG.**
-Memory is extracted from narration output, embedded as bag-of-words vectors,
-and retrieved via hybrid scoring (semantic × 0.7 + keyword × 0.3). No vector
-database, no external embedding API — all mechanics are visible and testable.
+Memory is extracted from narration output, represented as deterministic
+hash-based token vectors, and retrieved by lexical/vector hybrid scoring
+(vector × 0.7 + keyword × 0.3). These vectors are not neural semantic
+embeddings. There is no vector database or external embedding API; all
+mechanics are visible and testable.

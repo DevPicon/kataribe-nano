@@ -11,20 +11,19 @@ import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.ModelReadinessSta
 import dev.picon.mobile.ondevice.kataribenano.ui.model.ModelSetupUiState
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
+import kotlinx.coroutines.runBlocking
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSTemporaryDirectory
 import platform.posix.fclose
 import platform.posix.fopen
 import platform.posix.fread
 import platform.posix.fwrite
-import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class IosModelDownloadTest {
-
     @Test
     fun downloadDestinationPathUsesModelsDirectoryAndDescriptorFilename() {
         val modelsDir = createTempModelsDirectory("dest-path")
@@ -36,7 +35,7 @@ class IosModelDownloadTest {
 
         assertTrue(
             NSFileManager.defaultManager.fileExistsAtPath("$modelsDir/${descriptor.localFilename}"),
-            "Final file must exist at the expected path after a successful download."
+            "Final file must exist at the expected path after a successful download.",
         )
     }
 
@@ -59,7 +58,7 @@ class IosModelDownloadTest {
         val modelsDir = "$baseDir/models"
         assertFalse(
             NSFileManager.defaultManager.fileExistsAtPath(modelsDir),
-            "Models directory must not exist before download."
+            "Models directory must not exist before download.",
         )
         val downloader = IosModelDownloader(modelsDir, FakeIosModelDownloadSource("data"))
 
@@ -67,7 +66,7 @@ class IosModelDownloadTest {
 
         assertTrue(
             NSFileManager.defaultManager.fileExistsAtPath(modelsDir),
-            "Models directory must be created during download."
+            "Models directory must be created during download.",
         )
     }
 
@@ -81,7 +80,7 @@ class IosModelDownloadTest {
 
         assertFalse(
             NSFileManager.defaultManager.fileExistsAtPath("$modelsDir/${descriptor.localFilename}.tmp"),
-            "Temp file must not remain after a successful download."
+            "Temp file must not remain after a successful download.",
         )
     }
 
@@ -102,7 +101,7 @@ class IosModelDownloadTest {
         assertTrue(threw, "Expected IosModelDownloadException for HTTP 404.")
         assertFalse(
             NSFileManager.defaultManager.fileExistsAtPath("$modelsDir/${descriptor.localFilename}"),
-            "Final model file must not exist after a failed download."
+            "Final model file must not exist after a failed download.",
         )
     }
 
@@ -120,7 +119,7 @@ class IosModelDownloadTest {
 
         assertFalse(
             NSFileManager.defaultManager.fileExistsAtPath("$modelsDir/${descriptor.localFilename}.tmp"),
-            "Temp file must not remain after a failed download."
+            "Temp file must not remain after a failed download.",
         )
     }
 
@@ -194,11 +193,12 @@ class IosModelDownloadTest {
         val descriptor = testDescriptor()
         val finalPath = "$modelsDir/${descriptor.localFilename}"
         writeFile(finalPath, "fake".encodeToByteArray())
-        val runtime = IosLiteRtRuntime(
-            modelDescriptor = descriptor,
-            modelsDirectoryPath = modelsDir,
-            sessionFactory = NoOpSessionFactory,
-        )
+        val runtime =
+            IosLiteRtRuntime(
+                modelDescriptor = descriptor,
+                modelsDirectoryPath = modelsDir,
+                sessionFactory = NoOpSessionFactory,
+            )
         val manager = IosLiteRtModelManager(runtime)
 
         val state = runBlocking { manager.deleteModel() }
@@ -206,7 +206,7 @@ class IosModelDownloadTest {
         assertEquals(ModelReadinessState.MISSING, state)
         assertFalse(
             NSFileManager.defaultManager.fileExistsAtPath(finalPath),
-            "Model file must be removed after deleteModel()."
+            "Model file must be removed after deleteModel().",
         )
     }
 
@@ -215,15 +215,17 @@ class IosModelDownloadTest {
         val modelsDir = createTempModelsDirectory("delete-redownload")
         val descriptor = testDescriptor()
         writeFile("$modelsDir/${descriptor.localFilename}", "fake".encodeToByteArray())
-        val runtime = IosLiteRtRuntime(
-            modelDescriptor = descriptor,
-            modelsDirectoryPath = modelsDir,
-            sessionFactory = NoOpSessionFactory,
-        )
-        val manager = IosLiteRtModelManager(
-            runtime = runtime,
-            downloader = IosModelDownloader(modelsDir, FakeIosModelDownloadSource("new-content")),
-        )
+        val runtime =
+            IosLiteRtRuntime(
+                modelDescriptor = descriptor,
+                modelsDirectoryPath = modelsDir,
+                sessionFactory = NoOpSessionFactory,
+            )
+        val manager =
+            IosLiteRtModelManager(
+                runtime = runtime,
+                downloader = IosModelDownloader(modelsDir, FakeIosModelDownloadSource("new-content")),
+            )
 
         runBlocking { manager.deleteModel() }
         assertEquals(ModelReadinessState.MISSING, runBlocking { manager.getReadinessState() })
@@ -232,11 +234,12 @@ class IosModelDownloadTest {
     @Test
     fun missingFileMapsToMissing() {
         val modelsDir = createTempModelsDirectory("missing-file")
-        val runtime = IosLiteRtRuntime(
-            modelDescriptor = testDescriptor(),
-            modelsDirectoryPath = modelsDir,
-            sessionFactory = NoOpSessionFactory,
-        )
+        val runtime =
+            IosLiteRtRuntime(
+                modelDescriptor = testDescriptor(),
+                modelsDirectoryPath = modelsDir,
+                sessionFactory = NoOpSessionFactory,
+            )
         val manager = IosLiteRtModelManager(runtime)
 
         val state = runBlocking { manager.prepareSelectedModel() }
@@ -248,16 +251,18 @@ class IosModelDownloadTest {
     fun checksumMismatchMapsToError() {
         val modelsDir = createTempModelsDirectory("checksum-mismatch")
         val content = "model-content"
-        val descriptor = testDescriptor(
-            expectedSizeBytes = content.encodeToByteArray().size.toLong(),
-            sha256 = "0000000000000000000000000000000000000000000000000000000000000000",
-        )
+        val descriptor =
+            testDescriptor(
+                expectedSizeBytes = content.encodeToByteArray().size.toLong(),
+                sha256 = "0000000000000000000000000000000000000000000000000000000000000000",
+            )
         writeFile("$modelsDir/${descriptor.localFilename}", content.encodeToByteArray())
-        val runtime = IosLiteRtRuntime(
-            modelDescriptor = descriptor,
-            modelsDirectoryPath = modelsDir,
-            sessionFactory = NoOpSessionFactory,
-        )
+        val runtime =
+            IosLiteRtRuntime(
+                modelDescriptor = descriptor,
+                modelsDirectoryPath = modelsDir,
+                sessionFactory = NoOpSessionFactory,
+            )
         val manager = IosLiteRtModelManager(runtime)
 
         val state = runBlocking { manager.prepareSelectedModel() }
@@ -277,29 +282,32 @@ class IosModelDownloadTest {
             ModelReadinessState.LOADING,
             ModelReadinessState.ERROR,
         ).forEach { state ->
-            val uiState = ModelSetupUiState.createMock(
-                selectedModel = DefaultLocalModels.gemma4E2B,
-                readinessState = state,
-            )
+            val uiState =
+                ModelSetupUiState.createMock(
+                    selectedModel = DefaultLocalModels.gemma4E2B,
+                    readinessState = state,
+                )
             assertFalse(
                 uiState.isStartGameEnabled,
-                "Start Game must be disabled when state is $state."
+                "Start Game must be disabled when state is $state.",
             )
         }
-        val readyState = ModelSetupUiState.createMock(
-            selectedModel = DefaultLocalModels.gemma4E2B,
-            readinessState = ModelReadinessState.READY,
-        )
+        val readyState =
+            ModelSetupUiState.createMock(
+                selectedModel = DefaultLocalModels.gemma4E2B,
+                readinessState = ModelReadinessState.READY,
+            )
         assertTrue(readyState.isStartGameEnabled, "Start Game must be enabled when state is READY.")
     }
 
     @Test
     fun canDownloadModelOnlyWhenMissingOrError() {
         listOf(ModelReadinessState.MISSING, ModelReadinessState.ERROR).forEach { state ->
-            val ui = ModelSetupUiState.createMock(
-                selectedModel = DefaultLocalModels.gemma4E2B,
-                readinessState = state,
-            )
+            val ui =
+                ModelSetupUiState.createMock(
+                    selectedModel = DefaultLocalModels.gemma4E2B,
+                    readinessState = state,
+                )
             assertTrue(ui.canDownloadModel, "canDownloadModel must be true for state $state.")
         }
         listOf(
@@ -311,10 +319,11 @@ class IosModelDownloadTest {
             ModelReadinessState.LOADING,
             ModelReadinessState.READY,
         ).forEach { state ->
-            val ui = ModelSetupUiState.createMock(
-                selectedModel = DefaultLocalModels.gemma4E2B,
-                readinessState = state,
-            )
+            val ui =
+                ModelSetupUiState.createMock(
+                    selectedModel = DefaultLocalModels.gemma4E2B,
+                    readinessState = state,
+                )
             assertFalse(ui.canDownloadModel, "canDownloadModel must be false for state $state.")
         }
     }
@@ -326,10 +335,11 @@ class IosModelDownloadTest {
             ModelReadinessState.MISSING,
             ModelReadinessState.DOWNLOADING,
         ).forEach { state ->
-            val ui = ModelSetupUiState.createMock(
-                selectedModel = DefaultLocalModels.gemma4E2B,
-                readinessState = state,
-            )
+            val ui =
+                ModelSetupUiState.createMock(
+                    selectedModel = DefaultLocalModels.gemma4E2B,
+                    readinessState = state,
+                )
             assertFalse(ui.canDeleteModel, "canDeleteModel must be false for state $state.")
         }
         listOf(
@@ -340,10 +350,11 @@ class IosModelDownloadTest {
             ModelReadinessState.READY,
             ModelReadinessState.ERROR,
         ).forEach { state ->
-            val ui = ModelSetupUiState.createMock(
-                selectedModel = DefaultLocalModels.gemma4E2B,
-                readinessState = state,
-            )
+            val ui =
+                ModelSetupUiState.createMock(
+                    selectedModel = DefaultLocalModels.gemma4E2B,
+                    readinessState = state,
+                )
             assertTrue(ui.canDeleteModel, "canDeleteModel must be true for state $state.")
         }
     }
@@ -354,15 +365,17 @@ class IosModelDownloadTest {
         val descriptor = testDescriptor()
         writeFile("$modelsDir/${descriptor.localFilename}", "fake".encodeToByteArray())
         var generateCallCount = 0
-        val runtime = IosLiteRtRuntime(
-            modelDescriptor = descriptor,
-            modelsDirectoryPath = modelsDir,
-            sessionFactory = countingSessionFactory { generateCallCount++ },
-        )
+        val runtime =
+            IosLiteRtRuntime(
+                modelDescriptor = descriptor,
+                modelsDirectoryPath = modelsDir,
+                sessionFactory = countingSessionFactory { generateCallCount++ },
+            )
 
-        val result = runBlocking {
-            runtime.generate("x".repeat(IosLiteRtRuntime.MAX_PROMPT_CHARS + 1))
-        }
+        val result =
+            runBlocking {
+                runtime.generate("x".repeat(IosLiteRtRuntime.MAX_PROMPT_CHARS + 1))
+            }
 
         assertEquals("", result, "Over-limit prompt must return empty string.")
         assertEquals(0, generateCallCount, "Session must not be called for over-limit prompt.")
@@ -374,11 +387,12 @@ class IosModelDownloadTest {
         val descriptor = testDescriptor()
         writeFile("$modelsDir/${descriptor.localFilename}", "fake".encodeToByteArray())
         var generateCallCount = 0
-        val runtime = IosLiteRtRuntime(
-            modelDescriptor = descriptor,
-            modelsDirectoryPath = modelsDir,
-            sessionFactory = countingSessionFactory { generateCallCount++ },
-        )
+        val runtime =
+            IosLiteRtRuntime(
+                modelDescriptor = descriptor,
+                modelsDirectoryPath = modelsDir,
+                sessionFactory = countingSessionFactory { generateCallCount++ },
+            )
 
         val result = runBlocking { runtime.generate("x".repeat(IosLiteRtRuntime.MAX_PROMPT_CHARS)) }
 
@@ -392,15 +406,16 @@ class IosModelDownloadTest {
         expectedSizeBytes: Long? = null,
         sha256: String? = null,
         downloadUrl: String? = "https://fake.test/model.litertlm",
-    ): LocalModelDescriptor = LocalModelDescriptor(
-        id = "ios-test-model",
-        displayName = "iOS Test Model",
-        localFilename = "ios-test-model.litertlm",
-        format = ".litertlm",
-        expectedSizeBytes = expectedSizeBytes,
-        sha256 = sha256,
-        downloadUrl = downloadUrl,
-    )
+    ): LocalModelDescriptor =
+        LocalModelDescriptor(
+            id = "ios-test-model",
+            displayName = "iOS Test Model",
+            localFilename = "ios-test-model.litertlm",
+            format = ".litertlm",
+            expectedSizeBytes = expectedSizeBytes,
+            sha256 = sha256,
+            downloadUrl = downloadUrl,
+        )
 
     private fun createTempModelsDirectory(label: String): String {
         val path = "${NSTemporaryDirectory().trimEnd('/')}/kataribe-ios-download-test/$label"
@@ -413,7 +428,10 @@ class IosModelDownloadTest {
         return path
     }
 
-    private fun writeFile(path: String, bytes: ByteArray) {
+    private fun writeFile(
+        path: String,
+        bytes: ByteArray,
+    ) {
         val handle = fopen(path, "wb") ?: error("Could not open $path for writing")
         try {
             bytes.usePinned { pinned ->
@@ -430,9 +448,10 @@ class IosModelDownloadTest {
             val buffer = ByteArray(4096)
             val sb = StringBuilder()
             while (true) {
-                val read = buffer.usePinned { pinned ->
-                    fread(pinned.addressOf(0), 1u, buffer.size.toULong(), handle).toInt()
-                }
+                val read =
+                    buffer.usePinned { pinned ->
+                        fread(pinned.addressOf(0), 1u, buffer.size.toULong(), handle).toInt()
+                    }
                 if (read <= 0) break
                 sb.append(buffer.decodeToString(0, read))
             }
@@ -447,25 +466,37 @@ class IosModelDownloadTest {
             override fun create(
                 modelPath: String,
                 modelDescriptor: LocalModelDescriptor,
-            ): LiteRtLmSession = object : LiteRtLmSession {
-                override fun initialize() = Unit
-                override fun generate(prompt: String): String {
-                    onGenerate()
-                    return "response"
+            ): LiteRtLmSession =
+                object : LiteRtLmSession {
+                    override fun initialize() = Unit
+
+                    override fun generate(
+                        prompt: String,
+                        responseSchema: String?,
+                    ): String {
+                        onGenerate()
+                        return "response"
+                    }
+
+                    override fun close() = Unit
                 }
-                override fun close() = Unit
-            }
         }
 
     private object NoOpSessionFactory : LiteRtLmSessionFactory {
         override fun create(
             modelPath: String,
             modelDescriptor: LocalModelDescriptor,
-        ): LiteRtLmSession = object : LiteRtLmSession {
-            override fun initialize() = Unit
-            override fun generate(prompt: String) = ""
-            override fun close() = Unit
-        }
+        ): LiteRtLmSession =
+            object : LiteRtLmSession {
+                override fun initialize() = Unit
+
+                override fun generate(
+                    prompt: String,
+                    responseSchema: String?,
+                ) = ""
+
+                override fun close() = Unit
+            }
     }
 
     private class FakeIosModelDownloadSource(
@@ -489,8 +520,9 @@ class IosModelDownloadTest {
             }
             onProgress(0.0f)
             val bytes = content.encodeToByteArray()
-            val handle = fopen(destinationPath, "wb")
-                ?: return IosDownloadResult(statusCode = 0, contentLength = -1L, success = false)
+            val handle =
+                fopen(destinationPath, "wb")
+                    ?: return IosDownloadResult(statusCode = 0, contentLength = -1L, success = false)
             bytes.usePinned { pinned ->
                 fwrite(pinned.addressOf(0), 1u, bytes.size.toULong(), handle)
             }

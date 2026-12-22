@@ -1,0 +1,1 @@
+Exit code 0: ./quality-kotlin verify (ktlint and Detekt).

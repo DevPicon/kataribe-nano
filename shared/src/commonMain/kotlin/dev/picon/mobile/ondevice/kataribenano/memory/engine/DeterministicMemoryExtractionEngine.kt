@@ -35,16 +35,29 @@ class DeterministicMemoryExtractionEngine : MemoryExtractionEngine {
         resolution: SceneResolutionResult,
     ): List<MemoryEntry> {
         val named = namedTarget(target, ActionTargetType.NPC) ?: return emptyList()
-        return listOf(
-            MemoryEntry(
-                id = entryId(MemoryCategory.NPC, named),
-                content = "Spoke with $named in $scene.",
-                tags = listOf("npc", "dialogue"),
-                category = MemoryCategory.NPC,
-                importance = 0.7f,
-                sourceSceneId = resolution.scene?.id,
-            ),
-        )
+        return buildList {
+            add(
+                MemoryEntry(
+                    id = entryId(MemoryCategory.NPC, named),
+                    content = "Spoke with $named in $scene.",
+                    tags = listOf("npc", "dialogue"),
+                    category = MemoryCategory.NPC,
+                    importance = 0.7f,
+                    sourceSceneId = resolution.scene?.id,
+                ),
+            )
+            resolution.learnedDialogueFact?.let { fact ->
+                add(
+                    MemoryEntry(
+                        id = "dialogue:${fact.id}",
+                        content = fact.statement,
+                        tags = listOf("npc", "dialogue", "authored-fact"),
+                        category = MemoryCategory.WORLD_LORE,
+                        sourceSceneId = resolution.scene?.id,
+                    ),
+                )
+            }
+        }
     }
 
     private fun extractAttack(
@@ -59,7 +72,7 @@ class DeterministicMemoryExtractionEngine : MemoryExtractionEngine {
             listOf(
                 MemoryEntry(
                     id = entryId(MemoryCategory.EVENT, named),
-                    content = "Defeated $named in $scene.",
+                    content = "Attack check succeeded against $named in $scene.",
                     tags = listOf("combat", targetTypeTag),
                     category = MemoryCategory.EVENT,
                     importance = 0.7f,
@@ -70,7 +83,7 @@ class DeterministicMemoryExtractionEngine : MemoryExtractionEngine {
             listOf(
                 MemoryEntry(
                     id = entryId(MemoryCategory.EVENT, named),
-                    content = "Failed to defeat $named in $scene.",
+                    content = "Attack check failed against $named in $scene.",
                     tags = listOf("combat", targetTypeTag),
                     category = MemoryCategory.EVENT,
                     importance = 0.5f,

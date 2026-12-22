@@ -1,0 +1,9 @@
+--------- beginning of main
+11-17 18:07:12.206  4683  4683 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[] }
+11-17 18:11:20.409  4683  4752 I System.out: D/LiteRtRuntime: prepare: sidecar invalid or missing — re-verifying
+11-17 18:11:20.410  4683  4752 I System.out: D/LiteRtRuntime: prepare: verifying SHA-256 for gemma-4-E2B-it.litertlm (2588147712 bytes)
+11-17 18:11:37.372  4683  4752 I System.out: D/LiteRtRuntime: prepare: SHA-256 verified in 16962ms
+11-17 18:11:37.376  4683  4752 I System.out: D/LiteRtRuntime: prepare: loading model from /data/user/0/dev.picon.mobile.ondevice.kataribenano/files/models/gemma-4-E2B-it.litertlm
+11-17 18:11:44.109  4683  4752 I System.out: D/LiteRtRuntime: prepare: model READY — load took 6733ms
+11-17 18:14:21.827  4683  4683 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[] }
+11-17 18:14:43.946  4683  4683 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[] }

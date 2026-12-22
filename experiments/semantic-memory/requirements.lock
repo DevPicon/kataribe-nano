@@ -1,0 +1,14 @@
+absl-py==2.5.1
+click==8.5.1
+flatbuffers==25.12.19
+litert-lm==0.19.2
+litert-lm-api==0.19.2
+litert-lm-builder==0.19.2
+numpy==2.5.5
+prompt-toolkit==3.0.53
+protobuf==7.36.2
+questionary==2.1.1
+sqlite-vec==0.1.9
+tomli==2.5.0
+typing-extensions==4.16.0
+wcwidth==0.9.4

@@ -1,0 +1,200 @@
+{
+  "platform": "iPhone 16 Pro, iOS 18.5 simulator; not physical-device evidence",
+  "runtime": "LiteRT-LM 0.20.0 CPU, native Swift response schema",
+  "memory_scope": "own",
+  "scene": {
+    "id": "vault-antechamber",
+    "title": "Vault Antechamber",
+    "description": "A damp archive chamber opens around a sealed obsidian gate, a whispering custodian, and sigils that flare when touched.",
+    "availableActions": [
+      "ATTACK",
+      "INSPECT",
+      "TALK",
+      "USE_ITEM",
+      "CAST_SPELL",
+      "SNEAK",
+      "CUSTOM"
+    ],
+    "suggestedTargets": [
+      {
+        "type": "OBJECT",
+        "id": "obsidian-gate",
+        "displayName": "Obsidian gate"
+      },
+      {
+        "type": "NPC",
+        "id": "whispering-custodian",
+        "displayName": "Whispering custodian"
+      },
+      {
+        "type": "PLACE",
+        "id": "sigil-floor",
+        "displayName": "Sigil floor"
+      }
+    ]
+  },
+  "character_inventory": [],
+  "progress": {
+    "currentSceneId": "vault-antechamber",
+    "recap": "Examined Sigil floor, spoke with Whispering custodian, spoke with Whispering custodian, can a brass key open the sealed obsidian gate_, and can a brass key open the sealed obsidian gate."
+  },
+  "recent_story_entries": [
+    {
+      "id": "action-30",
+      "type": "PLAYER_ACTION",
+      "text": "Can a brass key open the sealed obsidian gate",
+      "action": {
+        "type": "CUSTOM",
+        "rawInput": "Can a brass key open the sealed obsidian gate",
+        "target": null,
+        "metadata": {}
+      },
+      "diceResolution": null
+    },
+    {
+      "id": "narration-31",
+      "type": "NARRATION",
+      "text": "A damp archive chamber opens around a sealed obsidian gate, a whispering custodian, and sigils that flare when touched. You recall: The Whispering custodian explained that a brass key opens the sealed obsidian gate. You recall: The Whispering custodian warned that the sigil floor's runes flare when touched.",
+      "action": null,
+      "diceResolution": null
+    },
+    {
+      "id": "action-32",
+      "type": "PLAYER_ACTION",
+      "text": "Who is the sea captain I have never met",
+      "action": {
+        "type": "CUSTOM",
+        "rawInput": "Who is the sea captain I have never met",
+        "target": null,
+        "metadata": {}
+      },
+      "diceResolution": null
+    },
+    {
+      "id": "narration-33",
+      "type": "NARRATION",
+      "text": "The moment feels intense. A damp archive chamber opens around a sealed obsidian gate, a whispering custodian, and sigils that flare when touched. You have no confirmed answer to that request.",
+      "action": null,
+      "diceResolution": null
+    }
+  ],
+  "recap": {
+    "entries": [
+      {
+        "id": "turn-recap-27",
+        "summary": "Can a brass key open the sealed obsidian gate",
+        "importance": 0.5,
+        "sourceSceneId": "vault-antechamber",
+        "sourceTurn": 27,
+        "tags": [],
+        "createdAtTurn": 27,
+        "shouldPromoteToMemory": false
+      },
+      {
+        "id": "turn-recap-25",
+        "summary": "Can a brass key open the sealed obsidian gate_",
+        "importance": 0.5,
+        "sourceSceneId": "vault-antechamber",
+        "sourceTurn": 25,
+        "tags": [],
+        "createdAtTurn": 25,
+        "shouldPromoteToMemory": false
+      },
+      {
+        "id": "turn-recap-14",
+        "summary": "Spoke with Whispering custodian",
+        "importance": 0.5,
+        "sourceSceneId": "vault-antechamber",
+        "sourceTurn": 14,
+        "tags": [],
+        "createdAtTurn": 14,
+        "shouldPromoteToMemory": false
+      },
+      {
+        "id": "turn-recap-2",
+        "summary": "Examined Sigil floor",
+        "importance": 0.5,
+        "sourceSceneId": "vault-antechamber",
+        "sourceTurn": 2,
+        "tags": [],
+        "createdAtTurn": 2,
+        "shouldPromoteToMemory": false
+      },
+      {
+        "id": "turn-recap-11",
+        "summary": "Spoke with Whispering custodian",
+        "importance": 0.4,
+        "sourceSceneId": "vault-antechamber",
+        "sourceTurn": 11,
+        "tags": [],
+        "createdAtTurn": 11,
+        "shouldPromoteToMemory": false
+      }
+    ],
+    "maxEntries": 5,
+    "currentSceneId": "vault-antechamber",
+    "lastUpdatedTurn": 27,
+    "lastUpdatedSceneId": "vault-antechamber"
+  },
+  "facts_by_scope": [
+    [
+      "foreign",
+      2
+    ],
+    [
+      "own",
+      2
+    ]
+  ],
+  "facts": [
+    {
+      "id": "dialogue:vault-antechamber:whispering-custodian:brass-key:foreign",
+      "content": "The Whispering custodian explained that a brass key opens the sealed obsidian gate.",
+      "tags": [
+        "npc",
+        "dialogue",
+        "authored-fact"
+      ],
+      "category": "WORLD_LORE",
+      "sourceSceneId": "vault-antechamber",
+      "memoryScopeId": "foreign"
+    },
+    {
+      "id": "dialogue:vault-antechamber:whispering-custodian:brass-key:own",
+      "content": "The Whispering custodian explained that a brass key opens the sealed obsidian gate.",
+      "tags": [
+        "npc",
+        "dialogue",
+        "authored-fact"
+      ],
+      "category": "WORLD_LORE",
+      "sourceSceneId": "vault-antechamber",
+      "memoryScopeId": "own"
+    },
+    {
+      "id": "dialogue:vault-antechamber:whispering-custodian:sigil-floor-warning:foreign",
+      "content": "The Whispering custodian warned that the sigil floor's runes flare when touched.",
+      "tags": [
+        "npc",
+        "dialogue",
+        "authored-fact"
+      ],
+      "category": "WORLD_LORE",
+      "sourceSceneId": "vault-antechamber",
+      "memoryScopeId": "foreign"
+    },
+    {
+      "id": "dialogue:vault-antechamber:whispering-custodian:sigil-floor-warning:own",
+      "content": "The Whispering custodian warned that the sigil floor's runes flare when touched.",
+      "tags": [
+        "npc",
+        "dialogue",
+        "authored-fact"
+      ],
+      "category": "WORLD_LORE",
+      "sourceSceneId": "vault-antechamber",
+      "memoryScopeId": "own"
+    }
+  ],
+  "legacy_sha256": "b297bf503905729b4ebf2cbbc7978d0cf4ee9a6fd647844ce7cccb233d7b08d4"
+}

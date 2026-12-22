@@ -1,0 +1,16 @@
+{
+  "host_tests": 456,
+  "host_failures": 0,
+  "host_skipped": 0,
+  "android_tests": 19,
+  "android_failures": 0,
+  "android_ignored": 0,
+  "native_model_loads": 1,
+  "native_narrations": 2,
+  "airplane_mode_on": "1",
+  "wifi_on": "0",
+  "android_api": "36",
+  "avd_model": "sdk_gphone64_arm64",
+  "application_source_commit": "44bc586",
+  "application_apk_sha256": "28ac8d3231e817906ec5586a90690c68d9564475afc2ba1c958231309d30266f"
+}

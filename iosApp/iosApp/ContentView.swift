@@ -11,7 +11,8 @@ struct ComposeView: UIViewControllerRepresentable {
         #endif
         return MainViewControllerKt.MainViewController(
             bridgeFactory: LiteRtSwiftBridgeFactory(),
-            debugEnabled: debugEnabled
+            debugEnabled: debugEnabled,
+            embeddingBridge: EmbeddingSwiftBridgeFactory()
         )
     }
 

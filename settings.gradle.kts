@@ -30,3 +30,6 @@ dependencyResolutionManagement {
 
 include(":androidApp")
 include(":shared")
+
+include(":memory:api", ":memory:impl", ":memory:mocks")
+include(":memory:runtime", ":memory:sqlite-native")

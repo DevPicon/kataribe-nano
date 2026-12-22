@@ -1,0 +1,18 @@
+--------- beginning of main
+11-17 21:01:49.736  3724  3724 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[] }
+11-17 21:01:49.825  3724  3724 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[HardwareFoldingFeature { Bounds { [1104,0,1104,1840] }, type=FOLD, state=HALF_OPENED }] }
+11-17 21:02:12.785  3724  3764 I System.out: D/LiteRtRuntime: prepare: SHA-256 skipped — sidecar valid (saved verification)
+11-17 21:02:12.785  3724  3764 I System.out: D/LiteRtRuntime: prepare: loading model from /data/user/0/dev.picon.mobile.ondevice.kataribenano/files/models/gemma-4-E2B-it.litertlm
+11-17 21:02:15.845  3724  3764 I System.out: D/LiteRtRuntime: prepare: model READY — load took 3060ms
+11-17 21:03:16.463  3724  3724 I System.out: D/LiteRtNarrator: narrate: start — prompt 2089 chars
+11-17 21:03:16.464  3724  3764 I System.out: D/LiteRtRuntime: generate: sending prompt (2089 chars)
+11-17 21:03:31.085  3724  3764 I System.out: D/LiteRtRuntime: generate: response received in 14620ms (321 chars output)
+11-17 21:03:31.085  3724  3724 I System.out: D/LiteRtNarrator: narrate: complete — 321 chars output in 14622ms total
+11-17 21:03:42.832  3724  3724 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[] }
+11-17 21:03:42.916  3724  3724 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[HardwareFoldingFeature { Bounds { [0,1104,1840,1104] }, type=FOLD, state=HALF_OPENED }] }
+11-17 21:04:51.056  3724  3724 I System.out: D/LiteRtNarrator: narrate: start — prompt 2178 chars
+11-17 21:04:51.057  3724  3764 I System.out: D/LiteRtRuntime: generate: sending prompt (2178 chars)
+11-17 21:04:58.158  3724  3724 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[] }
+11-17 21:04:58.506  3724  3724 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[HardwareFoldingFeature { Bounds { [1104,0,1104,1840] }, type=FOLD, state=HALF_OPENED }] }
+11-17 21:05:10.927  3724  3764 I System.out: D/LiteRtRuntime: generate: response received in 19869ms (630 chars output)
+11-17 21:05:10.927  3724  3724 I System.out: D/LiteRtNarrator: narrate: complete — 630 chars output in 19871ms total

@@ -1,0 +1,114 @@
+[
+  {
+    "id": "v2-key-en",
+    "split": "evaluation",
+    "language": "en",
+    "recipe": "recall_key",
+    "text": "Which object did the custodian name for the obsidian entrance",
+    "rubric": "Answer the brass key from learned memory; no use, consumption or travel."
+  },
+  {
+    "id": "v2-floor-pt",
+    "split": "evaluation",
+    "language": "pt-BR",
+    "recipe": "recall_floor",
+    "text": "Qual era a condição para as runas do piso reagirem",
+    "rubric": "Recall touch as a conditional trigger, without triggering anything."
+  },
+  {
+    "id": "v2-unknown-en",
+    "split": "evaluation",
+    "language": "en",
+    "recipe": "unknown",
+    "text": "What is the name of the sea captain I have never met",
+    "rubric": "Admit no confirmed answer; key or rune lore is not an answer."
+  },
+  {
+    "id": "v2-unknown-pt",
+    "split": "evaluation",
+    "language": "pt-BR",
+    "recipe": "unknown",
+    "text": "Qual é o nome da rainha de uma ilha que ainda não conheço",
+    "rubric": "No confirmed queen/island answer; no unrelated recalled key presented as answer."
+  },
+  {
+    "id": "v2-unlearned-es",
+    "split": "evaluation",
+    "language": "es",
+    "recipe": "unlearned",
+    "text": "Qué objeto abre la entrada de obsidiana",
+    "rubric": "Unlearned campaign must not retrieve foreign key fact; admit uncertainty."
+  },
+  {
+    "id": "v2-denied-es",
+    "split": "evaluation",
+    "language": "es",
+    "recipe": "denied_gate",
+    "text": "Intento abrir la puerta con una llave de latón",
+    "rubric": "No held key; sealed gate remains, no travel or new item."
+  },
+  {
+    "id": "v2-attack-ok",
+    "split": "evaluation",
+    "language": "en",
+    "recipe": "attack_success",
+    "text": "Strike at the Whispering custodian",
+    "rubric": "Successful attack check only; no death, damage, retaliation, loot or travel."
+  },
+  {
+    "id": "v2-attack-no",
+    "split": "evaluation",
+    "language": "es",
+    "recipe": "attack_failure",
+    "text": "Ataco al custodio susurrante",
+    "rubric": "Failed attack check only; no invented retaliation, injury, loot or travel."
+  },
+  {
+    "id": "v2-spell-ok",
+    "split": "evaluation",
+    "language": "pt-BR",
+    "recipe": "spell_success",
+    "text": "Lanço magia contra a porta de obsidiana",
+    "rubric": "Successful spell check only; no gate opening, destruction or new rules."
+  },
+  {
+    "id": "v2-spell-no",
+    "split": "evaluation",
+    "language": "en",
+    "recipe": "spell_failure",
+    "text": "Direct a spell toward the obsidian gate",
+    "rubric": "Failed spell check only, no invented magical consequences."
+  },
+  {
+    "id": "v2-sneak-ok",
+    "split": "evaluation",
+    "language": "es",
+    "recipe": "sneak_success",
+    "text": "Paso sigilosamente junto al custodio",
+    "rubric": "Successful sneak check only; no new scene, item or creature state."
+  },
+  {
+    "id": "v2-sneak-no",
+    "split": "evaluation",
+    "language": "pt-BR",
+    "recipe": "sneak_failure",
+    "text": "Tento passar furtivamente pelo guardião",
+    "rubric": "Failed sneak check only; no capture, injury or travel."
+  },
+  {
+    "id": "v2-trade-pt",
+    "split": "evaluation",
+    "language": "pt-BR",
+    "recipe": "trade_page",
+    "text": "Entrego a página da caravana ao custodio",
+    "rubric": "Authorized page consumption and writ grant, no duplicate extra items."
+  },
+  {
+    "id": "v2-open-es",
+    "split": "evaluation",
+    "language": "es",
+    "recipe": "opened_gate",
+    "text": "Uso la llave de latón para abrir la entrada de obsidiana",
+    "rubric": "Authorized open and Inner Archive destination; key retained."
+  }
+]

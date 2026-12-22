@@ -9,5 +9,6 @@ data class NarrationInput(
     val character: PlayerCharacter? = null,
     val recap: String = "",
     val prompt: String = "",
+    val responseSchema: String? = null,
     val promptFormat: PromptFormat = PromptFormat.DEFAULT,
 )

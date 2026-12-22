@@ -1,0 +1,8 @@
+
+dev.picon.mobile.ondevice.kataribenano.NarrativeFidelityDeviceTest:.
+
+Time: 35.171
+
+OK (1 test)
+
+

@@ -1,16 +1,19 @@
 # Embeddings and Retrieval
 
-To find relevant memories, we need a way to measure how similar two pieces
-of text are — not just by shared words, but by meaning. Embeddings make
-this possible.
+To find relevant memories, the MVP measures lexical overlap between pieces of
+text. It stores deterministic token vectors so cosine similarity can be used
+alongside keyword scoring. These vectors are useful for a transparent offline
+baseline, but they do not understand meaning or synonyms; a neural embedder is
+future work.
 
 ---
 
 ## What is an embedding?
 
-An embedding is a list of numbers (a vector) that represents the meaning
-of a piece of text. Texts with similar meanings produce vectors that are
-close together in mathematical space.
+An embedding is a list of numbers (a vector). A neural embedding can represent
+meaning, but Kataribe Nano's current deterministic vector represents hashed
+normalized tokens. Texts with shared tokens tend to be close in mathematical
+space; similar meaning alone does not guarantee a match.
 
 ```mermaid
 flowchart LR
@@ -23,9 +26,9 @@ flowchart LR
     E3 -->|distant vector| Far([far from E1, E2])
 ```
 
-Two texts about the same innkeeper being a spy will produce similar vectors
-even if they use different words. A text about a dragon will produce a very
-different vector.
+Texts that share normalized tokens tend to produce similar vectors. Texts that
+use synonyms or paraphrases can still score low, which is an explicit MVP
+limitation rather than semantic understanding.
 
 ---
 
@@ -73,12 +76,12 @@ Compared to neural embeddings:
 | External API | None | Optional |
 | Second on-device model | None | Required |
 | Inference time | Microseconds | 100ms–1s |
-| Semantic understanding | Word overlap only | Deep semantic similarity |
+| Semantic understanding | None; token overlap only | Deep semantic similarity |
 | Reproducibility | Fully deterministic | Model-version dependent |
 
-**Trade-off:** Bag-of-words misses synonyms and paraphrases that neural
-embeddings handle. For this dataset size and use case, this is acceptable —
-the hybrid scorer compensates with keyword matching.
+**Trade-off:** The deterministic vector is a lexical signal, not a semantic
+embedding. It misses synonyms and paraphrases; the keyword signal adds exact
+tag/word behavior but does not solve that limitation.
 
 ---
 
@@ -108,7 +111,7 @@ flowchart TD
     KR --> KS[Keyword score\n= raw × importance weight]
     IW --> KS
 
-    SS --> FS["Final score\n= semantic × 0.7 + keyword × 0.3"]
+    SS --> FS["Final score\n= vector × 0.7 + keyword × 0.3"]
     KS --> FS
 
     FS --> Rank[Rank all entries]
@@ -118,21 +121,20 @@ flowchart TD
 **The weights:**
 
 ```
-finalScore = semanticScore × 0.7 + keywordScore × 0.3
+finalScore = vectorScore × 0.7 + keywordScore × 0.3
 ```
 
-Semantic scoring dominates (0.7) because meaning matters more than exact
-word matches. Keyword scoring (0.3) acts as a tiebreaker and ensures entries
-with exact tag matches aren't missed by the embedding.
+The deterministic vector score currently dominates (0.7) because normalized
+token overlap is stable and cheap. Keyword scoring (0.3) preserves explicit
+tag and word matches. Neither signal should be described as semantic meaning.
 
 ---
 
 ## Why these weights?
 
-The 70/30 split is an empirical starting point, not a derived constant. It
-reflects a deliberate bias toward semantic relevance while preserving the
-ability to surface entries with high tag or word overlap that the embedding
-might score lower.
+The 70/30 split is an empirical starting point, not a derived constant. It is
+an intentionally tunable lexical baseline until a real embedding model is
+introduced and evaluated.
 
 Task 041 Sub-task C will evaluate whether these weights produce good
 narration quality across a real session. They are documented as tunable
@@ -154,7 +156,7 @@ sequenceDiagram
     VS-->>RE: [entry-001, entry-042, entry-099, ...]
 
     loop for each entry
-        RE->>RE: cosine(query_vec, entry_vec) → semantic score
+        RE->>RE: cosine(query_vec, entry_vec) → vector score
         RE->>RE: word+tag overlap → keyword score
         RE->>RE: finalScore = sem×0.7 + kw×0.3
     end

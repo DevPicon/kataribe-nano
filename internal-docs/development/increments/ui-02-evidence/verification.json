@@ -1,0 +1,67 @@
+{
+  "date": "2026-11-17",
+  "branch": "codex/fold-aware-gameplay-increment-2",
+  "commits": [
+    "873e511",
+    "02aec8c",
+    "0fb9864"
+  ],
+  "host_tests": {
+    "tests": 444,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "android_tests": {
+    "total": 15,
+    "compose_ui": 11,
+    "native_mapper": 4,
+    "failures": 0,
+    "real_ime_cases": 1
+  },
+  "static_checks": "quality-kotlin verify passed; implementation/fix commit hooks passed",
+  "apk_sha256": "f259398cc26829fc7715c7b11f7264fb985c8ca833f7ff55e0788c37d357bae2",
+  "environment": {
+    "android": "16, API 36 / system image android-36.1 google_apis_playstore arm64-v8a",
+    "fold": "isolated Pixel Fold profile, 2208x1840 inner, 1080x2092 cover, density420",
+    "tablet": "isolated Pixel Tablet profile, 2560x1600, density320",
+    "avd_resources": "4 vCPU, 6144 MB RAM, SwiftShader; run serially",
+    "offline": "Airplane enabled; Wi-Fi and mobile data disabled on both AVDs",
+    "native_states": "cmd device_state: 0 CLOSED, 1 HALF_OPENED, 2 OPENED; rotations0/1"
+  },
+  "observations": 22,
+  "checked_nodes": 780,
+  "fold_band_checks": 501,
+  "overlap_violations": 0,
+  "fold_session": {
+    "pid": 10495,
+    "model_mounts": 1,
+    "generation_requests": 1,
+    "entries_before": 13,
+    "entries_after": 16,
+    "input": "Inspect the sigil floor again.",
+    "action_type": "INSPECT",
+    "dice_total": 20,
+    "dc": 11,
+    "prompt_chars": 2037,
+    "output_chars": 440,
+    "runtime_ms": 74045,
+    "narrator_ms": 74090,
+    "unfolded_during_generation": true
+  },
+  "model": {
+    "name": "Gemma 4 E2B",
+    "runtime_android": "0.15.0 unchanged",
+    "sha256": "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c",
+    "bytes": 2588147712
+  },
+  "limits": [
+    "Gameplay only; preparation/main menu/Settings are not made fold-aware.",
+    "Native emulator DeviceState overrides and real WindowInfoTracker events, not a physical foldable.",
+    "Off-centre/thick/edge/invalid folds are covered by synthetic geometry/mapper/UI tests; the native Pixel Fold reports a zero-width crease.",
+    "iOS shared simulator compilation only; no native iOS fold detection or UI execution.",
+    "One spanning fold supported.",
+    "74-second generation is one emulator observation, not a mobile benchmark or evidence of an inference performance regression.",
+    "Tablets use the same test snapshot as fixture data; this is not a cross-device synchronization feature."
+  ]
+}

@@ -12,7 +12,7 @@ Nano gameplay on Android in airplane mode.
 
 - **Model**: Gemma 4 E2B (2B instruction-tuned)
 - **File**: `gemma-4-E2B-it.litertlm`
-- **Expected size**: 2,588,147,712 bytes (~2.4 GB)
+- **Expected size**: 2,588,147,712 bytes (2.59 GB / 2.41 GiB)
 - **SHA-256**: `181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c`
 - **Device path**: `<filesDir>/models/gemma-4-E2B-it.litertlm`
 - **Backend**: CPU (via LiteRT-LM `Backend.CPU()`)
@@ -144,6 +144,46 @@ constraints were observed. Findings surfaced an ANR risk from blocking I/O
 on the main thread, the need for a download progress indicator, and UX
 issues with the startup model-load flow. These led directly to Task 021B
 hardening work.
+
+## Offline CPU baseline (2026-11-22)
+
+Single run on a physical Samsung SM-S931B (Android 16 / API 36), using the
+debug build at `9af9971`, LiteRT-LM Android `0.15.0`, and Gemma 4 E2B on
+CPU. The normal in-app download produced a 2,588,147,712-byte file. The
+first SHA-256 verification took 4,773 ms and the first model load took
+2,686 ms, both after download and before going offline. These timings do
+not imply an OS cold cache.
+
+| Turn | Action text | Prompt chars | Output chars | Full response (ms) |
+| --- | --- | ---: | ---: | ---: |
+| 1 | Inspect the seams of the obsidian gate. | 1,917 | 445 | 6,911 |
+| 2 | Ask the whispering custodian about the vault. | 1,955 | 764 | 6,364 |
+| 3 | Move across the sigil floor without touching a rune. | 1,995 | 385 | 5,982 |
+| 4 | Use the brass key on the obsidian gate. | 2,040 | 541 | 7,033 |
+| 5 | Strike the guardian behind the gate. | 2,077 | 521 | 6,081 |
+
+All five turns returned non-empty text. Median full-response latency was
+6,364 ms (range: 5,982–7,033 ms). The synchronous narrator measures the
+complete response, not time to first token. This is a device-specific
+baseline, not a fixed-dice or cross-platform comparison.
+
+### Reproduce the run
+
+1. Build the same revision with `./gradlew :androidApp:assembleDebug`.
+   Verify the runtime with `./gradlew :androidApp:dependencyInsight --dependency litertlm-android --configuration debugRuntimeClasspath`.
+2. Install the debug APK on the physical device. Use Model Setup to download
+   Gemma on Wi-Fi, wait for READY, and record the first verification and load
+   from the `LiteRtRuntime` messages in Logcat. If the verification sidecar
+   was reused, record that rather than treating it as a fresh hash.
+3. With the device attached by USB, enable airplane mode and turn Wi-Fi off.
+   Confirm `adb -d shell settings get global airplane_mode_on` returns `1`,
+   `adb -d shell settings get global wifi_on` returns `0`, and
+   `adb -d shell dumpsys connectivity` reports `Active default network: none`.
+4. Create Mira, a Rogue, and start at Vault Antechamber. Submit the listed
+   actions via the normal text input, waiting for each response. Use the
+   `LiteRtNarrator` completion logs for full-response timings and count
+   explicit blank-response log entries separately. Verify that the device
+   still has no default network at the end.
 
 ## Quality Evaluation Criteria
 

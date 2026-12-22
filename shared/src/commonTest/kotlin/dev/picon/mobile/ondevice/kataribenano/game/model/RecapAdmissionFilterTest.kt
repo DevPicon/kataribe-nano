@@ -38,8 +38,8 @@ class RecapAdmissionFilterTest {
     }
 
     @Test
-    fun customAlwaysAdmitted() {
-        assertTrue(RecapAdmissionFilter.shouldAdmit(resolution(ActionType.CUSTOM, success = true)))
+    fun customRequestWithoutAnEngineEventIsNotAdmitted() {
+        assertFalse(RecapAdmissionFilter.shouldAdmit(resolution(ActionType.CUSTOM, success = true)))
     }
 
     @Test

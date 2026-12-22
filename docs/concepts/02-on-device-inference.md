@@ -29,7 +29,7 @@ flowchart LR
 | User data leaves device | Yes | Never |
 | Latency | ~100–500ms (network) | 4–6s (CPU inference) |
 | Cost per call | API pricing | Free after download |
-| Model size | Server-side, unlimited | Fits on device (~1.5 GB) |
+| Model size | Server-side, unlimited | Fits on device (~2.59 GB / 2.41 GiB) |
 | Offline play | No | Yes |
 
 ---
@@ -80,8 +80,10 @@ The `READY` state means the model's weights are loaded into memory and a
 session is live. Generation calls are fast (~4–6s on current hardware).
 
 Transitions `VERIFIED → LOADING → READY` happen on "LOAD MODEL" tap.
-The SHA-256 step (`DOWNLOADED → VERIFYING`) takes ~120 seconds for the 1.5 GB
-model file. A verification cache (Task 042) will skip this on warm loads.
+The first SHA-256 step (`DOWNLOADED → VERIFYING`) can take about two minutes
+for the ~2.59 GB model on iOS. Task 042 now uses a metadata-checked `.verify`
+sidecar to skip the digest on warm loads and invalidate it when the descriptor,
+file size, or modification time changes.
 
 ---
 
@@ -122,7 +124,8 @@ directly. Platform code implements the interface and handles all native APIs.
 
 1. **Privacy by design** — player actions, character data, and story content
    never leave the device. No privacy policy required for inference.
-2. **Offline play** — the game works in airplane mode, in a subway, anywhere.
+2. **Offline play after setup** — once the model is downloaded and verified, the
+   game works in airplane mode, in a subway, anywhere.
 3. **Educational value** — the constraints of on-device inference (token budget,
    latency, memory pressure) are the interesting engineering problems.
    Cloud inference hides all of them.

@@ -1,0 +1,8 @@
+
+dev.picon.mobile.ondevice.kataribenano.GameplayUiTest:......
+
+Time: 22.609
+
+OK (6 tests)
+
+

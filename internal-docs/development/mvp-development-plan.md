@@ -3895,11 +3895,16 @@ action input field (gameplay screen).
 **No device validation required** — the fix is a pure Compose cursor-preservation pattern with
 no logic or state change. Compose Multiplatform delivers the same behaviour on Android and iOS.
 
+**Superseded validation note (2026-08-10):** A later manual gameplay session reproduced the
+same failure class in the character-name field: typing `Karmon` produced `monKar`. The claim
+that device validation was unnecessary is no longer accepted. Task 040C reopens the behavior
+as a real IME/composition regression and requires device evidence before closure.
+
 ---
 
 ### Task 041 — Cross-Platform Tuning
 
-**Status: Pending**
+**Status:** Partial — iOS five-turn baseline complete; Android rerun blocked by local device authentication
 
 **Goal**: Profile, compare, and tune narration behavior on both Android and iOS
 using the real Gemma 4 E2B model running offline, now that all Phase 9
@@ -3907,9 +3912,22 @@ prerequisites are met. Produce a documented baseline, identify any prompt or
 context budget changes needed, decide on streaming, and leave a tuning reference
 for future model updates.
 
-**Prerequisites**: All met as of this task's creation.
+**Latest physical evidence (2026-08-11):** The iPhone 12 mini completed the five-turn
+manifest with a verified model, a warm load of `711ms`, and five non-empty responses. The
+Samsung `SM-S931B` verified and loaded the same model (`5,838ms`), and the `Karmon` name-input
+regression did not reproduce, but the device auto-locked before turn 1 could be submitted.
+Task 041 therefore remains open until the Android half of A–C is repeated with local
+authentication available. Full measurements and the iOS quality table are recorded in
+`internal-docs/testing/cross-platform-tuning-notes.md` under the 2026-08-11 physical session.
+
+**Prerequisites**: Runtime integration prerequisites are met. Before Sub-task A starts,
+Tasks 042, 045, and 046 must be completed so the measured baseline includes the warm-load
+verification cache, single-flight generation, and a reproducible LiteRT-LM version.
 - Task 021, 021A, 021B — Android validation complete
 - Task 022, 022A, 022B — iOS validation and hardening complete
+- Current physical targets: Samsung `SM-S931B` (Android 16/API 36) and iPhone 12 mini
+  (`iPhone13,1`, iOS 26.6 build `23G71`); the earlier `SM-S938U` entry is historical and
+  must not be used for the rerun.
 
 **Context from prior validation (baselines)**:
 
@@ -3935,11 +3953,22 @@ Run a 5-turn offline gameplay session on each platform and record the following
 for each turn. Use the same character class, action types, and narrative context
 on both platforms to make responses comparable.
 
+Before device execution, record a five-turn scenario manifest in
+`cross-platform-tuning-notes.md`: character, starting scene, action type, exact action text,
+target, deterministic resolution outcome, and expected prompt-language locale. Use a debug/test
+harness or recorded `SceneResolutionResult` fixtures when necessary so Android and iOS receive
+identical assembled prompts; merely repeating actions with different random dice outcomes is not
+a valid cross-platform comparison.
+
 **Metrics per turn:**
 
 | Field | What to record |
 |---|---|
 | Platform | Android / iOS |
+| Device | Exact model identifier |
+| OS | Exact OS version |
+| Build | Commit and build variant |
+| Runtime | Pinned LiteRT-LM version |
 | Turn | 1–5 |
 | Prompt length (chars) | from `[LiteRT] generate start` log |
 | Generation time (ms) | from `[LiteRT] generate success` log |
@@ -3949,6 +3978,9 @@ on both platforms to make responses comparable.
 | Notes | thermal, lag, anything unusual |
 
 **Acceptance criteria:**
+- Device model, OS version, commit/build, model checksum, runtime version, and airplane-mode
+  state are recorded for both platforms.
+- The same five-turn scenario manifest and identical prompt inputs are used on both platforms.
 - 5 consecutive turns complete without empty responses on either platform
   (validates the fresh-conversation fix)
 - All generation times recorded
@@ -4082,10 +4114,14 @@ decision recorded as "implement now" with rationale.
 (create on first sub-task; append subsequent findings)
 
 **Implementation record:**
-- Commits: TBD per sub-task
+- Scenario manifest and blockers recorded in `internal-docs/testing/cross-platform-tuning-notes.md`.
+- Android has no local model artifact, so `START GAME` remains disabled before turn 1.
+- iOS CoreDevice timed out during the visibility refresh and the Kotlin/Native cache remains
+  unwritable in this managed environment.
+- No performance or quality metrics are claimed until the same five turns execute on both devices.
 
 **Task relationships:**
-- Depends on: Task 021B, Task 022B (both completed)
+- Depends on: Task 021B and Task 022B (completed), plus Tasks 042, 045, and 046
 - Blocks: any further performance or streaming work
 - Sub-task E (SHA-256 skip) spawned Task 042
 
@@ -4093,7 +4129,7 @@ decision recorded as "implement now" with rationale.
 
 ### Task 042 — SHA-256 Verification Cache (Sidecar File)
 
-**Status: Pending**
+**Status:** Implemented — iOS native execution pending
 
 **Goal:** Eliminate the ~120-second SHA-256 wait on warm LOAD MODEL taps by
 persisting a verification sidecar after the first successful check. Subsequent
@@ -4177,6 +4213,624 @@ this only happens once."
 - Spawned by: Task 041 Sub-task E
 - Unblocks: Task 041 Sub-task A (timing baseline will reflect post-cache behavior)
 
+**Implementation evidence (2026-08-10):**
+- Android and iOS runtimes now read/write `<modelFilename>.verify`, validate all four sidecar
+  fields, fall back safely on corruption or metadata changes, and remove the sidecar on delete.
+- Android host tests cover valid skip, missing/corrupt fallback, descriptor/size/mtime invalidation,
+  rewrite, and deletion; the full Kotlin test suite passes.
+- The iOS mirror tests and adapter are present, but `compileKotlinIosArm64` remains blocked by the
+  managed environment's unwritable Kotlin/Native distribution lock under `~/.konan`.
+
+---
+
+### Task 040C — TerminalInput IME Regression Reproduction and Fix
+
+**Status:** Completed
+**Priority:** P0 — user-visible correctness regression
+
+**User story:** As a player, I need character names and gameplay actions to preserve the exact
+text and cursor position I enter so predictive text, rapid typing, or recomposition cannot reorder
+characters.
+
+**Observed evidence:** During manual gameplay on both Android and iOS, entering `Karmon` produced
+`monKar` in the character-name field. Task 040B attempted to fix this failure class but was closed
+without device validation, so its completion does not constitute regression proof. The regression
+must be treated as cross-platform until the shared or platform-specific root cause is proven.
+
+**Current physical validation targets (visibility confirmed 2026-08-10):**
+- Android: Samsung `SM-S938U`, Android 16 / API 36, ADB-authorized over USB.
+- iOS: iPhone 12 mini (`iPhone13,1`), iOS 26.5, paired and available with Developer Mode and
+  developer services enabled.
+
+Device visibility is transient. Re-run `adb devices -l` and `xcrun devicectl list devices` at the
+start of the implementation session; this record is not permanent proof that either device remains
+connected later.
+
+**Scope:**
+- Reproduce on the platform, OS, keyboard, predictive-text configuration, and build where the
+  issue was observed; record that environment.
+- Audit `TerminalInput` ownership and synchronization of `TextFieldValue`, selection, composition,
+  external `String` state, and ViewModel round-trips.
+- Apply the smallest correction that preserves IME composition and cursor position.
+- Validate both the character-name and story-action inputs because both use `TerminalInput`.
+- Add automated Compose coverage where the framework can express selection/composition behavior,
+  plus mandatory real-device manual validation.
+
+**Out of scope:**
+- Visual redesign of input fields
+- Global keyboard configuration
+- Navigation or character-creation redesign
+- Localization work from Tasks 050A/050B
+
+**Test cases:**
+1. Type `Karmon` slowly and rapidly; the final value is exactly `Karmon`.
+2. Type with predictive text/autocorrect enabled; committed text remains ordered.
+3. Insert and delete characters in the middle of a value; selection does not jump unexpectedly.
+4. Enter composed/accented text; active composition is not discarded by a ViewModel round-trip.
+5. Repeat cases 1–4 in the story action field.
+6. An intentional external replacement or length trim updates text and places the cursor at a
+   documented safe position.
+
+**Acceptance criteria:**
+- Root cause is demonstrated, not inferred only from the previous fix.
+- Automated regression coverage is added for every behavior the test API can represent.
+- The exact previously failing real-device scenario passes after the final diff.
+- At least one Android and one iOS input smoke is recorded, or a platform is explicitly Blocked
+  with device/keyboard details and an unblock action.
+- Task 040B documentation links to this corrective task.
+
+**Verification record (2026-08-10):** The shared `TerminalInputState` regression tests and
+`./quality-kotlin verify` / `./quality-kotlin test` pass. Android debug was installed on the
+Samsung SM-S938U (Android 16/API 36); the rapid physical input sequence produced `Karmon` in the
+focused `EditText`. The story-action smoke was blocked because the build had no local model and
+`START GAME` stayed disabled. The iPhone 12 mini remained paired and visible, but the iOS build
+was blocked in SwiftPM resolution of the local LiteRT-LM package before an app could be installed.
+Full evidence and re-test commands live in
+`internal-docs/validation/terminal-input-regression-040C.md`.
+
+**Verification commands:**
+- `./gradlew :shared:testAndroidHostTest`
+- `./gradlew :shared:compileKotlinIosArm64`
+- Platform-specific UI test command introduced by the implementation, if applicable
+
+---
+
+### Task 043 — Tracked Local Quality Contracts and Pre-Commit Hook
+
+**Status:** Completed
+**Priority:** P0
+
+**User story:** As a Kataribe Nano contributor, I need reproducible local Kotlin and Swift quality
+commands plus a staged-file-aware pre-commit hook so correctness rules run consistently without
+requiring an AI assistant or a specific CI provider.
+
+**Reference implementation:** Adapt the proven Tanren/Forge pattern from `.quality/`,
+`quality-android`, `quality-ios`, `scripts/install-quality-hook.sh`,
+`scripts/test-quality-hook.sh`, and `docs/LOCAL_QUALITY.md`. Reuse the contract shape, not project
+paths or baselines blindly.
+
+**Proposed Kataribe contracts:**
+- `./quality-kotlin verify|format|test` for `commonMain`, Kotlin platform source sets, Gradle Kotlin
+  files, and Kotlin tests.
+- `./quality-swift verify|format|test` for Kataribe-owned Swift/Xcode sources.
+- One tracked `.quality/hooks/pre-commit` dispatcher based on staged paths.
+- `verify` is non-writing. `format` is always an explicit mutation.
+
+**Scope:**
+- Pin ktlint, Detekt, SwiftFormat, and SwiftLint versions and verify downloaded archives with SHA-256.
+- Define project-specific source paths, exclusions, and test commands.
+- Exclude generated/build output, `.stitch`, models, and vendored
+  `iosApp/LocalPackages/LiteRTLM` sources from formatting and lint ownership.
+- Preserve the narrow PascalCase exception for `@Composable`; ordinary PascalCase functions remain
+  rejected.
+- Install idempotently and refuse to overwrite an unrelated existing hook.
+- Test Kotlin-only, Swift-only, mixed, docs-only, rename/delete, failure propagation, and installer
+  collision scenarios.
+- Document prerequisites, cache locations, commands, baseline debt, and upgrade policy.
+
+**Out of scope:**
+- CI configuration (Task 048)
+- Automatic formatting during commits
+- Architecture or dependency changes to the application
+- Device/instrumentation tests on every commit
+- Reformatting or linting vendored LiteRT-LM Swift sources
+
+**Acceptance criteria:**
+- Both tracked contracts work independently.
+- Hook dispatch tests pass from disposable Git fixtures.
+- `verify` produces no source diff; `format` changes only formatter-owned files.
+- New violations fail while explicitly reviewed legacy debt is baselined narrowly.
+- Hook installation is optional but documented; the tracked contracts are the source of truth.
+- `docs/LOCAL_QUALITY.md`, `.gitignore`, and contributor guidance are updated.
+
+**Verification commands:**
+- `./quality-kotlin verify`
+- `./quality-kotlin test`
+- `./quality-swift verify`
+- `./quality-swift test`
+- `./scripts/test-quality-hook.sh`
+- `git diff --check`
+
+**Verification record (2026-08-10):** `quality-kotlin verify`, `quality-kotlin test`,
+`quality-swift verify`, `scripts/test-quality-hook.sh`, and `git diff --check` passed. Kotlin host
+tests completed successfully (32 actionable Gradle tasks). `quality-swift test` reached Xcode's
+package-resolution phase, but the local run was blocked by SwiftPM/CoreSimulator service access;
+the escalated retry remained in package resolution and was stopped after no progress. Re-test
+action: rerun `./quality-swift test` on a macOS/Xcode session with SwiftPM caches and CoreSimulator
+available. The local hook was installed idempotently at `.git/hooks/pre-commit`.
+
+---
+
+### Task 044 — Durable GameSnapshot Persistence
+
+**Status:** Implemented — physical kill/relaunch validation pending
+**Priority:** P0 — core MVP correctness
+
+**User story:** As a player, I need my character and completed campaign turns to survive process
+death so reopening Kataribe Nano resumes the last fully saved state instead of silently starting
+over.
+
+**Problem:** `KataribeNanoAppViewModel` defaults to `InMemoryGameSnapshotStore`. Autosave exists,
+but the production snapshot is lost when the process is killed. Long-term lore and campaign state
+therefore have different durability guarantees.
+
+**Scope:**
+- Define a versioned, platform-neutral serialized `GameSnapshot` format.
+- Add a durable `GameSnapshotStore` backed by app-private storage on Android and iOS.
+- Use atomic replacement so interrupted writes do not destroy the last valid snapshot.
+- Wire the durable store as the production default while keeping an in-memory fake for tests.
+- Define behavior for missing, corrupt, unsupported-version, and partially written snapshots.
+- Preserve the rule that only a fully completed turn is saved.
+- Document migration/versioning and whether reset/delete also clears related recap state.
+
+**Out of scope:**
+- Cloud sync or cross-device backup
+- SQLDelight/database adoption without evidence it is required
+- Persisting the model binary in the snapshot
+- Retroactive repair of arbitrary corrupt snapshots
+
+**Test cases:**
+1. Character creation survives store recreation/process-death simulation.
+2. A completed turn restores character, scene, story log, recap, and progress exactly once.
+3. A failed or cancelled narration does not replace the last valid snapshot.
+4. A truncated/corrupt file fails gracefully with an observable recovery state.
+5. A failed atomic write preserves the prior snapshot.
+6. Unsupported schema version follows the documented fallback/migration policy.
+7. Android and iOS platform adapters read, write, replace, and clear app-private files.
+
+**Acceptance criteria:**
+- Production no longer defaults to `InMemoryGameSnapshotStore`.
+- Automated restart tests cover both shared mapping and platform persistence adapters.
+- Real-device kill/relaunch evidence is recorded for Android and iOS before completion.
+- Documentation no longer calls an in-memory round-trip a resumed campaign.
+
+**Implementation evidence (2026-08-10):**
+- `FileBackedGameSnapshotStore` now serializes a schema-versioned DTO envelope and reports
+  missing, corrupt, unsupported, and I/O failures without replacing the last valid file.
+- Android and iOS adapters use app-private storage and same-directory atomic replacement; the
+  production ViewModel default is no longer in-memory.
+- `./quality-kotlin verify` and `./quality-kotlin test` pass, including complete round-trip,
+  corrupt-input, unsupported-version, and clear/delete tests.
+- iOS native compilation was attempted but is blocked by the managed environment refusing the
+  Kotlin/Native distribution lock under `~/.konan`; retry on a machine with a writable Kotlin
+  Native cache before claiming device-level completion.
+
+---
+
+### Task 045 — Single-Flight Narration and Concurrency Hardening
+
+**Status:** Completed
+**Priority:** P0 — native runtime safety
+
+**User story:** As a player, I need one declared action to produce exactly one resolution and one
+narration even if I tap rapidly, so the story, memory, and save state cannot diverge.
+
+**Scope:**
+- Enforce single-flight at the ViewModel/use-case boundary, not only through button enablement.
+- Ensure LiteRT-LM session generation is never entered concurrently for gameplay turns.
+- Define whether a second submit is ignored or returns an explicit busy result; do not queue hidden
+  duplicate turns.
+- Restore `isGeneratingNarration` in `finally` for success, expected failure, unexpected failure,
+  and cancellation.
+- Preserve coroutine cancellation; broad fallback catches must not swallow cancellation.
+- Keep snapshot and memory writes tied to the one successfully completed turn.
+
+**Out of scope:**
+- Streaming implementation
+- Parallel NPC/model generation
+- Game-engine or dice-rule changes
+
+**Test cases:**
+1. Two simultaneous submits call the narrator exactly once.
+2. The story log, recap, vector store, and snapshot receive exactly one turn.
+3. A controlled slow narrator keeps the busy state true and rejects duplicate submission.
+4. Expected narration failure returns to idle without persisting a partial turn.
+5. Unexpected exception returns to a recoverable UI state with diagnostics.
+6. Cancellation propagates and does not get converted into an empty retrieval/memory success.
+
+**Acceptance criteria:**
+- Single-flight behavior is enforced below the composable layer.
+- Concurrency tests use a controlled/suspending narrator and deterministic assertions.
+- Android and iOS runtime behavior remains contract-compatible.
+- Task 041 performance measurements run only after this task is complete.
+
+**Implementation evidence (2026-08-10):**
+- `NarrationOrchestrator` serializes direct calls with a shared `Mutex` and exposes
+  `narrateIfAvailable` for use-case callers that must reject a duplicate instead of queueing it.
+- `StoryUiState.submitAction` uses the non-queueing path, so a rapid second submit exits before
+  resolution, story-log, memory, or snapshot mutation.
+- `NarrationConcurrencyTest` proves a suspending narrator is never entered concurrently, and
+  `ViewModelConcurrencyTest` proves two rapid submits produce one narration entry.
+- `./quality-kotlin verify` and `./quality-kotlin test` pass. The test run emitted only existing
+  environment warnings about restricted global Kotlin/Android caches; Gradle completed
+  successfully using the project-local cache.
+
+---
+
+### Task 046 — Pin and Record LiteRT-LM Runtime Versions
+
+**Status:** Implemented — iOS compile validation pending
+**Priority:** P0 — build reproducibility
+
+**User story:** As a contributor and conference presenter, I need builds from the same commit to
+resolve the same LiteRT-LM runtime so device results and failures are reproducible.
+
+**Scope:**
+- Replace Android `latest.release` with the exact version already validated, after confirming the
+  resolved artifact rather than trusting stale documentation.
+- Record the iOS local Swift package/upstream revision or release from which it was imported.
+- Document the Android/iOS runtime relationship and any intentional version asymmetry.
+- Add a controlled upgrade policy: release-note review, clean builds, device validation, and
+  benchmark comparison before changing versions.
+- Ensure logs/validation notes include the pinned version.
+
+**Out of scope:**
+- Upgrading to a newer runtime in the same task
+- Changing the Gemma model artifact
+- Prompt or inference architecture redesign
+
+**Test cases and acceptance criteria:**
+- Dependency resolution contains no dynamic LiteRT-LM selector.
+- Clean Android dependency resolution and debug build pass.
+- KMP iOS arm64 compilation and host project package resolution pass.
+- The exact runtime identifiers appear in README/architecture/validation metadata.
+- A dependency inspection command is recorded for future audits.
+
+**Implementation evidence (2026-08-10):**
+- Android `latest.release` is pinned to `0.15.0` after inspecting the resolved dependency graph.
+- The iOS local package remains explicitly recorded at upstream `v0.12.0`, including its binary
+  checksum and reason for the local-package workaround; the asymmetry is intentional and visible.
+- `internal-docs/architecture/litert-lm-runtime-versions.md` records the inspection command and
+  the upgrade gates.
+- Android dependency resolution and Kotlin host compilation pass. Native iOS compilation remains
+  blocked by the managed environment's unwritable Kotlin/Native cache under `~/.konan`.
+
+---
+
+### Task 047 — Documentation and Validation Evidence Reconciliation
+
+**Status:** Completed
+**Priority:** P1
+
+**User story:** As a new contributor or conference attendee, I need public and internal documents
+to describe the implementation and validation evidence accurately so I can distinguish current
+behavior, MVP compromises, and future work.
+
+**Scope:**
+- Reconcile README, concept docs, architecture notes, testing notes, and this backlog.
+- Correct the offline claim to distinguish first-run model download from offline inference.
+- Correct model size/storage requirements and pinned runtime versions.
+- Describe deterministic token-hash retrieval as lexical/hybrid MVP retrieval, not true semantic
+  embeddings or a vector database.
+- Remove obsolete claims that memory is process-scoped after file-backed persistence.
+- Document durable `GameSnapshot` behavior after Task 044.
+- Backfill device/OS/build/runtime identifiers where evidence exists; mark missing data honestly.
+- Align Task 041 status and store-publication readiness with actual completion.
+- Replace or re-home documentation links that point into ignored `.stitch/` artifacts so a fresh
+  clone does not contain broken references to local-only design files.
+
+**Out of scope:**
+- New product behavior
+- Fabricating historical device metrics
+- Marketing copy that exceeds verified capabilities
+
+**Acceptance criteria:**
+- Repository-wide searches find no known stale Task 034/035/036 limitations presented as current.
+- README contains no contradiction between “no network requests” and model download.
+- Every completed real-device validation identifies device, OS, commit/build, model, and runtime,
+  or explicitly labels the evidence incomplete.
+- `git diff --check` passes and documentation links resolve.
+
+**Implementation evidence (2026-08-10):**
+- README and concept docs now distinguish first-run model download from offline inference, use the
+  authoritative 2,588,147,712-byte model size, and list Android `0.15.0` / iOS `v0.12.0` runtime
+  pins.
+- Retrieval docs now call the current hash-based vectors lexical/vector signals rather than neural
+  semantic embeddings, and explicitly document the deliberate lack of a vector database.
+- Durable snapshot behavior, sidecar verification, Task 041 device blockers, and store readiness
+  are linked to evidence instead of presenting process-scoped or unverified behavior as complete.
+- The ignored `.stitch` source link was replaced with the tracked implementation path.
+
+---
+
+### Task 048 — Continuous Integration from Local Quality Contracts
+
+**Status:** Implemented
+**Priority:** P1
+
+**User story:** As a maintainer, I need every branch and pull request to run the same tracked quality
+and build contracts so correctness does not depend on whether a contributor installed a local hook.
+
+**Depends on:** Task 043 and Task 046.
+
+**Scope:**
+- Keep `quality-kotlin` and `quality-swift` as provider-neutral sources of truth.
+- Add a GitHub Actions adapter for the current GitHub repository.
+- Run Kotlin formatting/static analysis, common/Android host tests, and Android debug assembly.
+- On macOS, run Swift quality checks, Kotlin iOS arm64 compilation, and an appropriate iOS host
+  build/build-for-testing command.
+- Pin action versions, configure safe dependency caches, and publish test reports/logs on failure.
+- Add concurrency/cancellation so stale commits do not consume unnecessary macOS capacity.
+
+**Out of scope:**
+- Claiming real-device LiteRT validation from CI
+- Downloading the multi-gigabyte Gemma model in ordinary pull-request jobs
+- Store signing credentials or publication
+
+**Acceptance criteria:**
+- A clean branch executes all required jobs using tracked commands.
+- A deliberately failing Kotlin, Swift, test, and build fixture proves each job fails correctly.
+- CI and local hook behavior are documented as complementary; bypassing a hook cannot bypass CI.
+- Required checks and expected macOS cost/limitations are documented.
+
+**Implementation evidence (2026-08-10):**
+- `.github/workflows/ci.yml` now runs pinned action versions for Kotlin quality, common/Android
+  host tests, Android debug assembly, Swift quality, Kotlin iOS arm64 compilation, and an unsigned
+  iOS build-for-testing job.
+- Workflow concurrency cancels stale runs, dependency caches stay inside runner-managed paths, and
+  no job downloads the Gemma model or requires store credentials.
+- `docs/CI.md` records local parity commands, the hook/CI boundary, and known macOS toolchain
+  limitations. CI adapter validation is static here; GitHub-hosted execution remains the final
+  provider-side check.
+
+---
+
+### Task 049A — Compose UI Test Foundation and Critical Flow Coverage
+
+**Status:** Implemented — device Compose harness pending
+**Priority:** P2
+
+**User story:** As a player, I need critical navigation and input flows protected by UI tests so
+state or layout refactors do not silently break the playable loop.
+
+**Scope:** Add a reusable Compose UI test harness and cover main menu, model states, character
+creation, input semantics, story submission/busy/error states, and debug-only controls. Keep real
+LiteRT inference behind fakes. Include a regression hook for Task 040C where supported.
+
+**Test cases:**
+1. Main menu exposes only navigation allowed by model/character readiness.
+2. Model setup renders missing, downloading, verifying, loading, ready, and recoverable error states.
+3. Character creation validates name/class/stats and enables creation only when complete.
+4. Story submission renders busy, blocks duplicate submit, appends one completed turn, and recovers
+   from narrator failure.
+5. Debug controls are present only in debug mode and have stable semantics.
+6. The harness uses fake narrator/model dependencies and never downloads Gemma.
+
+**Acceptance criteria:**
+- Tests assert semantics and user behavior rather than implementation structure.
+- Success, disabled, loading, validation-error, and retry paths are represented.
+- Tests run locally and through Task 048 CI without a model download.
+
+---
+
+### Task 049B — Accessibility, Focus, Dynamic Text, and Responsive Layout Audit
+
+**Status:** Audited — device matrix pending
+**Priority:** P2
+
+**User story:** As a player using accessibility services, larger text, keyboard navigation, or a
+small screen, I need the complete game loop to remain understandable and operable.
+
+**Scope:** Audit semantics/labels, screen-reader order, focus behavior, keyboard navigation,
+minimum tap targets, contrast, font scaling, narrow screens, safe areas, scrolling, reduced motion,
+and progress/error announcements on Android and iOS.
+
+**Validation cases:**
+1. Complete model setup, character creation, Settings, and one story turn with a screen reader.
+2. Repeat critical screens at the largest supported font scale and on the smallest supported
+   viewport without clipped primary actions.
+3. Traverse all interactive elements by keyboard/focus order without traps or invisible targets.
+4. Verify progress and error changes are announced without repeatedly interrupting narration.
+5. Check minimum targets and contrast for enabled, disabled, selected, loading, and error states.
+
+**Acceptance criteria:**
+- Findings use S0–S3 severity and required/non-blocking separation.
+- Required fixes include automated assertions where feasible and device evidence otherwise.
+- Character creation, model setup, Settings, and story gameplay all pass the agreed matrix.
+
+---
+
+### Task 049C — Android and iOS Store Readiness Audit
+
+**Status:** Audited — signing/account gates pending
+**Priority:** P2
+
+**User story:** As a maintainer, I need an evidence-backed store-readiness report so mandatory
+publication requirements are separated from optional product polish.
+
+**Scope:** Audit signing/versioning, release builds, icons/metadata, privacy manifests and data
+disclosures, OS backup behavior, model license/terms, download disclosure, storage/free-space UX,
+network security, crash diagnostics policy, accessibility declarations, and release artifact
+verification for both stores.
+
+**Out of scope:** Publishing, uploading artifacts, or changing external store state.
+
+**Acceptance criteria:**
+- Mandatory blockers and recommendations are separate.
+- Release artifacts are inspected rather than inferred from debug builds.
+- Local-only/no-cloud statements are reconciled with Android backup and iOS backup behavior.
+- The report records unresolved account, certificate, and policy dependencies.
+
+**Implementation evidence (2026-08-10):**
+- `UiStateContractTest` protects navigation readiness, model busy/retry states, bounded character
+  input, and duplicate-submit gating without a model download.
+- `internal-docs/testing/ui-accessibility-store-readiness.md` separates S1/S2/S3 accessibility
+  findings from mandatory signing, privacy, backup, model-license, and physical-validation gates.
+- Android debug assembly and host tests pass. Instrumented Compose semantics, TalkBack/VoiceOver,
+  release signing, and store-account validation remain explicit follow-up gates.
+
+---
+
+### Task 050A — Localization Architecture and Resource Extraction
+
+**Status:** Implemented — shared catalog and prompt-language boundary; full component inventory remains a follow-up
+**Priority:** P2
+
+**User story:** As a player, I need UI text to come from a consistent localization system so the
+game can support English, Spanish, and Brazilian Portuguese without branching gameplay code.
+
+**Scope:**
+- Inventory all player-visible strings in common, Android, iOS host, errors, fake narration, prompts,
+  accessibility semantics, and model setup.
+- Establish Compose Multiplatform resources with stable keys, plural/format handling, and English
+  fallback.
+- Separate UI locale, narration output language, and persisted story content explicitly.
+- Define behavior for unsupported system locales and missing translations.
+- Prepare pseudo-localization/long-string checks without shipping an extra locale.
+
+**Test cases:**
+1. Every declared resource key resolves in English and missing locale values fall back to English.
+2. Plural and formatted values preserve placeholders and argument types.
+3. Pseudo-localized/expanded strings expose clipping in critical screens without changing logic.
+4. Resource lookup is deterministic in common tests and does not require a platform-only API.
+5. Prompt-language instructions remain separate from UI resource lookup.
+
+**Acceptance criteria:**
+- No new player-visible hardcoded string is required for normal shared UI paths.
+- Missing-key and formatting tests exist.
+- English remains a complete fallback.
+- The architecture is ready for runtime app-only locale switching in Task 050B.
+
+---
+
+### Task 050B — Settings and App-Language Selection (System, EN, ES, PT-BR)
+
+**Status:** Implemented — app-only Settings selection and durable platform store
+**Priority:** P2
+
+**User story:** As a multilingual player, I need Kataribe Nano to follow my system language by
+default and let me override only this app to English, Spanish, or Brazilian Portuguese from
+Settings.
+
+**Decision:** Default option is `System`. App-only overrides are `English`, `Español`, and
+`Português (Brasil)`. Unsupported system locales fall back to English. The override is persisted
+locally and never changes the device-wide language.
+
+**Scope:**
+- Add a Settings entry point and language selector.
+- Persist the selected locale and restore it before rendering normal app content.
+- Provide complete EN, ES, and PT-BR translations for in-scope UI and accessibility text.
+- Pass the selected narration language into prompt rules so on-device output follows the app
+  language while deterministic mechanics remain unchanged.
+- Keep existing story entries in their original language; do not retro-translate persisted history.
+- Define whether a language change recreates/navigates or updates live, and keep behavior consistent
+  across Android and iOS.
+
+**Test cases:**
+1. Fresh install follows supported system locale.
+2. Unsupported system locale renders English.
+3. Each explicit override changes only Kataribe Nano and survives process death.
+4. Returning to `System` follows the current system locale.
+5. Prompt output rules request the selected language for EN, ES, and PT-BR.
+6. Existing saved story text is preserved verbatim across a locale change.
+7. Long translated strings and accessibility labels remain usable on small screens.
+
+**Acceptance criteria:**
+- Settings and the complete playable loop are translated in all three locales.
+- Locale persistence has shared and platform-level verification.
+- Device smoke evidence exists for Android and iOS.
+- Localization does not change dice, resolution, stats, or memory identity semantics silently.
+
+**Evidence (2026-08-10):** `AppLanguageSelection` supports `System`, `English`, `Español`, and
+`Português (Brasil)`; Android persists the choice in app-private `SharedPreferences` and iOS in
+`NSUserDefaults`. `AppStrings` supplies the shared shell, model lifecycle, character creation,
+Settings, and gameplay action vocabulary with English fallback. `NarrationOrchestrator` injects
+the selected language instruction into prompt output rules. Common tests cover system-locale
+resolution, unsupported-locale fallback, catalog differences, selection round-trip, and prompt
+language. `./quality-kotlin verify` and `./quality-kotlin test` pass. The remaining gap is a full
+inventory and device-level visual/accessibility pass for lower-level component copy; it is not
+claimed as complete by this commit.
+
+---
+
+### Task 051 — High-Reasoning Audit of Model Interaction and Retrieval Architecture
+
+**Status:** Implemented — evidence-backed audit; required follow-up fixes remain
+**Priority:** P2 — final planned analysis task
+
+**Execution requirement:** Run this task with the highest-capability reasoning model available at
+execution time and follow it with a fresh-context independent review. This task is analysis-first;
+it must not redesign production code before evidence and migration costs are understood.
+
+**User story:** As the project owner, I need an evidence-backed assessment of the way Kataribe Nano
+interacts with the LLM and stores/retrieves long-term memory so future improvements target measured
+quality limits rather than replacing architecture because a more fashionable tool exists.
+
+**Depends on:** Tasks 041, 044, 045, 046, 047, and 050B. Task 041 supplies matched-device prompts,
+outputs, timings, and quality ratings; Task 050B exposes multilingual retrieval requirements.
+
+**Evidence (2026-08-10):** `internal-docs/architecture/model-and-retrieval-audit.md` reviews the
+implemented prompt boundary, one-shot LiteRT-LM adapters, durable snapshot/vector stores,
+deterministic hash retrieval, concurrency, failure behavior, and multilingual implications. The
+verdict is `PARTIAL`: no redesign is justified before typed turn outcomes, paired physical-device
+baseline evidence, crash-safe/versioned vector persistence, and a multilingual retrieval corpus
+are in place. The report explicitly records Task 041's model/device blockers and does not claim
+semantic quality or cross-platform parity without measurements.
+
+**Audit scope — model interaction:**
+- Prompt roles, deterministic-result boundary, system instructions, narrative intent, token/character
+  budgets, recap/lore allocation, generation lifecycle, empty/error behavior, cancellation,
+  single-flight, streaming feasibility, observability, latency, memory pressure, and multilingual
+  consistency.
+
+**Audit scope — retrieval and persistence:**
+- Extraction precision/noise, entity identity/upsert rules, tokenizer behavior, deterministic hash
+  vectors, cosine and keyword weighting, threshold calibration, scene-title contamination,
+  multilingual/cross-language retrieval, ranking metrics, deduplication, schema/embedding versioning,
+  atomic persistence, corruption handling, growth/pruning, re-indexing, and privacy.
+- Correct the terminology explicitly: the current implementation is a file-backed JSON vector store
+  with linear scan and deterministic lexical/hash embeddings, not a production vector database or
+  true semantic embedding system.
+
+**Alternatives to compare:**
+- Improved lexical retrieval/BM25 and entity aliases
+- Small on-device embedding model
+- Hybrid lexical + real embeddings
+- SQLite/SQLDelight or another transactional store
+- A dedicated vector index/database only if dataset size and benchmarks justify it
+- Memory summarization, pruning, provenance, and embedding-version migration strategies
+
+**Required evidence:**
+- Matched five-turn Android/iOS corpus from Task 041.
+- A labeled retrieval dataset including relevant, irrelevant, synonym, alias, multilingual, and
+  adversarial/common-scene-token queries.
+- Precision@k/Recall@k or an equivalently explicit small-corpus quality metric, plus latency, storage,
+  and memory measurements.
+- Failure scenarios covering corrupt persistence, stale embeddings, model/runtime upgrades, and
+  locale changes.
+
+**Deliverables:**
+- `internal-docs/architecture/model-and-retrieval-audit.md` with S0–S3 findings, evidence, trade-offs,
+  and an explicit keep/evolve/replace decision per component.
+- ADRs for any recommended architectural change.
+- Separate follow-up tasks with migration/rollback and tests; no omnibus rewrite task.
+- Independent-review verdict of PASS/PARTIAL/FAIL on the audit itself.
+
+**Out of scope:**
+- Implementing a new embedding model, database, or prompt architecture in the audit task
+- Cloud inference or remote embeddings
+- Treating response quality impressions without a labeled corpus as proof
+
 ---
 
 ### Task 027A — Recap Summary Grammar Fix
@@ -4203,6 +4857,56 @@ Oxford-comma compression, it produced grammatically incorrect output:
 **Verification:**
 - `./gradlew :shared:compileCommonMainKotlinMetadata` → BUILD SUCCESSFUL
 - `./gradlew :shared:testAndroidHostTest` → BUILD SUCCESSFUL
+
+## Current Execution Roadmap (2026-08-10)
+
+This queue supersedes the historical initial sprint. Do not start a later task merely because it
+is easier if an earlier P0 task remains open, except when the backlog explicitly permits parallel
+work. Tasks 043–050 are now implemented or explicitly blocked as recorded above. The current
+active work is the required follow-up from **Task 051**; no model/vector rewrite is authorized
+until its evidence gates are satisfied.
+
+### Milestone 1 — Local Safety and Correctness Gates
+
+1. **Task 043** — tracked local quality contracts and pre-commit hook. **Implemented.**
+2. **Task 040C** — reproduce and fix `Karmon` → `monKar`. **Implemented on Android; iOS build/device evidence remains blocked.**
+3. **Task 044** — durable `GameSnapshot` persistence and kill/relaunch validation.
+4. **Task 045** — single-flight narration, cancellation, and concurrency tests.
+5. **Task 046** — pin Android/iOS LiteRT-LM runtime identifiers.
+6. **Task 042** — SHA-256 verification sidecar cache.
+
+Milestone exit: local contracts pass, the input regression is closed on devices, campaign state
+survives process death, duplicate narration is impossible, runtime versions are reproducible, and
+warm model load no longer repeats full verification.
+
+### Milestone 2 — Comparable Runtime Evidence and Automation
+
+7. **Task 041 A–D** — run the same five-turn manifest on identified Android/iOS devices; evaluate
+   prompt budget, output quality, and streaming with pinned runtime evidence.
+8. **Task 047** — reconcile README, architecture, terminology, and validation records.
+9. **Task 048** — add CI using the Task 043 local contracts.
+
+Milestone exit: performance/quality claims are backed by matched device evidence, documentation is
+current, and pull requests cannot bypass the tracked checks.
+
+### Milestone 3 — Product Quality and Publication Preparation
+
+10. **Task 049A** — Compose UI test foundation and critical flow coverage.
+11. **Task 049B** — accessibility, focus, font scaling, and responsive-layout audit.
+12. **Task 049C** — Android/iOS store-readiness audit; no publication in this task.
+
+Tasks 049A and 049B may overlap after Task 048 is green. Task 049C consumes their results.
+
+### Milestone 4 — Multilingual Product
+
+13. **Task 050A** — localization architecture and resource extraction.
+14. **Task 050B** — Settings with `System` default and EN/ES/PT-BR app-only overrides, including
+    narration-language rules and persistence.
+
+### Milestone 5 — Evidence-Driven AI and Retrieval Decision
+
+15. **Task 051** — highest-capability reasoning audit of model interaction and retrieval/storage,
+    followed by an independent review and separate follow-up tasks rather than an omnibus rewrite.
 
 ## Phases
 
@@ -4378,9 +5082,10 @@ Suggested commits:
 - feat(rag): add retrieval contract
 - feat(context): include retrieved lore in prompt
 
-### Phase 9 — Cross-Platform Tuning
+### Phase 9 — Reliability Gates and Cross-Platform Tuning
 
-**Prerequisite**: All prerequisites met. Phase 9 is unblocked.
+**Status:** In progress. Runtime integration prerequisites are complete, but device tuning is gated
+by Tasks 042, 045, and 046. Task 043 is the current project-level active task.
 
 - Task 021 (Android real LiteRT validation) — **Completed**
 - Task 021A (Android model download flow) — **Completed**
@@ -4389,7 +5094,16 @@ Suggested commits:
 - Task 022A (iOS model download flow) — **Completed**
 - Task 022B (iOS runtime/UX hardening) — **Completed**
 
-**Active task:** Task 041 — Cross-Platform Tuning
+Required reliability work before device tuning:
+
+- Task 040C — TerminalInput IME regression
+- Task 043 — local quality contracts and pre-commit hook
+- Task 044 — durable GameSnapshot persistence
+- Task 045 — single-flight narration
+- Task 046 — pinned LiteRT-LM runtime
+- Task 042 — SHA-256 verification cache
+
+Then complete Task 041 A–D.
 
 Tasks:
 
@@ -4409,7 +5123,38 @@ Suggested commits:
 - perf(narration): optimize token budget for Gemma 4 E2B
 - docs: add cross-platform latency observations
 
-## Initial Recommended Sprint
+### Phase 10 — Documentation and Continuous Integration
+
+Tasks:
+
+- Task 047 — reconcile public/internal documentation and validation evidence
+- Task 048 — run tracked Kotlin/Swift quality and build contracts in CI
+
+### Phase 11 — UI Quality, Accessibility, and Store Readiness
+
+Tasks:
+
+- Task 049A — Compose UI test foundation
+- Task 049B — accessibility and responsive-layout audit
+- Task 049C — Android/iOS store-readiness audit
+
+### Phase 12 — Localization and Settings
+
+Tasks:
+
+- Task 050A — localization architecture/resource extraction
+- Task 050B — System/EN/ES/PT-BR app-language Settings and narration-language behavior
+
+### Phase 13 — Model and Retrieval Architecture Audit
+
+Tasks:
+
+- Task 051 — high-reasoning, evidence-backed audit with independent review
+
+## Historical Initial Sprint (Completed)
+
+This list records the original project start and is no longer the active queue. Use
+`Current Execution Roadmap (2026-08-10)` above for new work.
 
 1. Finish and commit repository baseline.
 2. Add design system documentation.
@@ -4430,3 +5175,58 @@ A task is not complete until all of the following are true:
 - Task state is updated.
 - Commit hash is recorded.
 - Changes are committed using Conventional Commits.
+
+
+### Experiment E-MEM-01 — Semantic memory candidate evaluation (2026-11-17)
+
+User-authorized isolated experiment on `codex/semantic-memory-experiment`, against baseline `cc4ee81`.
+Stories, scope and test cases were defined in [SPEC](../../experiments/semantic-memory/SPEC.md) before implementation.
+The [harness and reproduction guide](../../experiments/semantic-memory/README.md) compare the Kotlin-compatible hash baseline, FTS5, real EmbeddingGemma 2 text embeddings and sqlite-vec exact/hybrid retrieval.
+
+**Host experiment implemented and measured:** synthetic multilingual quality, 1k/10k/50k vector load, transaction/deletion/profile tests, 100 abrupt process exits and backups, C-core host execution and iOS device/simulator compilation/linking. See [results and remaining gates](../../experiments/semantic-memory/RESULTS.md).
+
+**Not a gameplay integration or Task 051 closure.** No app source, native runtime pin or Gradle dependency changed. Physical Android/iOS validation, Android extension packaging/16KB checks, KMP-driver registration, real extraction quality, memory scheduling and migration remain open. Current app Android assembleDebug passes; host quality success is not production readiness.
+
+
+### UI increment 1 — Adaptive gameplay foundation (2026-11-17)
+
+User-authorized active scoped UI work, following the UX audit and adaptive proposal.
+See [stories, boundaries and acceptance cases](increments/ui-01-adaptive-gameplay.md), defined before application code.
+Scope: readable narrative, compact composer, supporting character/dice pane where space permits,
+font/IME-aware layout policy and temporary read-only input during generation.
+No model/vector rewrite or closure of Task 051; no minimap or native hinge/posture integration.
+Status: completed within UI-01 scope. Android/iOS simulator compilation, 436 host tests,
+6 Android UI tests, Kotlin quality checks and offline emulator smoke passed.
+See [validation, evidence and remaining limitations](increments/ui-01-validation.md).
+
+
+### UI increment 2 — Fold-aware gameplay (2026-11-17)
+
+User-authorized follow-up to UI-01. See [stories, scope and test cases](increments/ui-02-fold-aware-gameplay.md), recorded before application code.
+Native Android fold collection, common geometry and book/tabletop layouts, safe game menus/details, session continuity and tablet fallback.
+Preparation/Settings, minimap and game/model changes are out of scope. Task 051 remains open.
+Status: complete within UI-02 scope. Android/iOS shared compilation, 444 host tests, 15 Android tests and Kotlin quality passed; native Pixel Fold/Tablet emulator validation recorded.
+See [results, captures and remaining limits](increments/ui-02-validation.md).
+
+
+### UI increment 3 — Narration wait and independent draft (2026-11-17)
+
+User-authorized follow-up to UI-02. [Stories, scope and acceptance](increments/ui-03-narration-wait.md) recorded before application code.
+Freeze action/outcome once, allow a separate next draft, show elapsed wait, retry narration/save without duplicate dice or history.
+No native cancellation, process-death queue, model upgrade, minimap or Task 051 closure.
+Status: complete within UI-03 scope. Android/iOS shared compilation, 456 host tests, 19 Android tests, Kotlin quality and two real offline turns passed.
+See [validation and limits](increments/ui-03-validation.md). Pending actions/drafts remain session-only; Task 051 remains open.
+
+
+### Memory 09 — Semantic integration and module boundaries (2026-11-26)
+
+Active user-authorized objective: integrate EmbeddingGemma 2 + SQLite/sqlite-vec into game memory, with progressive commits.
+[Stories, scope and tests](increments/memory-09-semantic-integration.md) are recorded before code.
+Evaluate api/impl/mocks boundaries around memory first; retain module-owned tests.
+Status: delivered within Memory 09 scope. 487 host tests and 20 Android regression tests pass; real S25 coexistence, an OS-offline emulator pipeline and iOS Simulator migration/semantic recall/narration were exercised. Android/iOS compilation, full iOS app linking, Kotlin/Swift quality and 16KB native packaging passed.
+See [validation, evidence and remaining limits](increments/memory-09-validation.md). Physical iOS, broader retrieval quality, narrative fidelity and Task 051 remain open.
+
+### Narration 10 — Engine-grounded narration (2026-11-27)
+
+User-authorized follow-up to Memory 09. [Stories, scope and acceptance](increments/narration-10-fidelity.md) recorded before code. Remove contradictory progress directives; make engine-authorized effects explicit, verify recalled conditional lore is not executed, and enforce/audit delivered narration without changing mechanics or memory provenance.
+Status: delivered within the validated MVP scope. Shared output enforcement and native constrained decoding, source-memory correction with real vector migration, 512 host tests, 359 iOS Simulator tests, 20 Android UI/fold tests, offline native coexistence and iOS live/restart checks passed. [Delivery and explicit limits](increments/narration-10-validation.md). Task 051 remains open.

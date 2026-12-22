@@ -1,0 +1,316 @@
+{
+  "date": "2026-12-21",
+  "device": "sdk_gphone64_arm64",
+  "android_api": 36,
+  "device_ram_mib": 3916,
+  "emulator": true,
+  "model_sha256": "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c",
+  "samples": [
+    {
+      "max_num_tokens": 4096,
+      "device": "sdk_gphone64_arm64",
+      "android_api": 36,
+      "load_ms": 1116,
+      "limit_error": "Failed to call nativeSendMessage: INVALID_ARGUMENT: Input token ids are too long. Exceeding the maximum number of tokens allowed: 4361 >= 4096",
+      "baseline": {
+        "private_kib": 152332,
+        "file_kib": 72268,
+        "swap_kib": 25584
+      },
+      "loaded": {
+        "private_kib": 416896,
+        "file_kib": 255624,
+        "swap_kib": 25456
+      },
+      "typical_turn": {
+        "private_kib": 476752,
+        "file_kib": 1061836,
+        "swap_kib": 25304,
+        "tokens_used": 1011,
+        "turn_ms": 9804
+      },
+      "full_context": {
+        "private_kib": 1008116,
+        "file_kib": 1062640,
+        "swap_kib": 25304,
+        "tokens_used": 3969,
+        "turn_ms": 11946
+      },
+      "peak_private_kib": 1008656,
+      "peak_rss_kib": 2046772,
+      "round": 1
+    },
+    {
+      "max_num_tokens": 8192,
+      "device": "sdk_gphone64_arm64",
+      "android_api": 36,
+      "load_ms": 595,
+      "limit_error": "Failed to call nativeSendMessage: INVALID_ARGUMENT: Input token ids are too long. Exceeding the maximum number of tokens allowed: 8441 >= 8192",
+      "baseline": {
+        "private_kib": 152776,
+        "file_kib": 72404,
+        "swap_kib": 25712
+      },
+      "loaded": {
+        "private_kib": 457840,
+        "file_kib": 256192,
+        "swap_kib": 25584
+      },
+      "typical_turn": {
+        "private_kib": 576440,
+        "file_kib": 1063100,
+        "swap_kib": 25200,
+        "tokens_used": 1011,
+        "turn_ms": 9800
+      },
+      "full_context": {
+        "private_kib": 1556100,
+        "file_kib": 1031552,
+        "swap_kib": 114124,
+        "tokens_used": 8083,
+        "turn_ms": 31765
+      },
+      "peak_private_kib": 1556896,
+      "peak_rss_kib": 2492792,
+      "round": 1
+    },
+    {
+      "max_num_tokens": 12288,
+      "device": "sdk_gphone64_arm64",
+      "android_api": 36,
+      "load_ms": 987,
+      "limit_error": "Failed to call nativeSendMessage: INVALID_ARGUMENT: Input token ids are too long. Exceeding the maximum number of tokens allowed: 12555 >= 12288",
+      "baseline": {
+        "private_kib": 152264,
+        "file_kib": 70540,
+        "swap_kib": 25596
+      },
+      "loaded": {
+        "private_kib": 499744,
+        "file_kib": 251632,
+        "swap_kib": 25468
+      },
+      "typical_turn": {
+        "private_kib": 676884,
+        "file_kib": 1056036,
+        "swap_kib": 25292,
+        "tokens_used": 1011,
+        "turn_ms": 9976
+      },
+      "full_context": {
+        "private_kib": 2107356,
+        "file_kib": 1031228,
+        "swap_kib": 465560,
+        "tokens_used": 12163,
+        "turn_ms": 68123
+      },
+      "peak_private_kib": 2108704,
+      "peak_rss_kib": 2882564,
+      "round": 1
+    },
+    {
+      "max_num_tokens": 8192,
+      "device": "sdk_gphone64_arm64",
+      "android_api": 36,
+      "load_ms": 979,
+      "limit_error": "Failed to call nativeSendMessage: INVALID_ARGUMENT: Input token ids are too long. Exceeding the maximum number of tokens allowed: 8441 >= 8192",
+      "baseline": {
+        "private_kib": 152512,
+        "file_kib": 70192,
+        "swap_kib": 25728
+      },
+      "loaded": {
+        "private_kib": 458216,
+        "file_kib": 254000,
+        "swap_kib": 25600
+      },
+      "typical_turn": {
+        "private_kib": 576576,
+        "file_kib": 1086196,
+        "swap_kib": 25444,
+        "tokens_used": 1011,
+        "turn_ms": 10187
+      },
+      "full_context": {
+        "private_kib": 1556796,
+        "file_kib": 1052672,
+        "swap_kib": 126052,
+        "tokens_used": 8083,
+        "turn_ms": 32161
+      },
+      "peak_private_kib": 1556928,
+      "peak_rss_kib": 2612220,
+      "round": 2
+    },
+    {
+      "max_num_tokens": 12288,
+      "device": "sdk_gphone64_arm64",
+      "android_api": 36,
+      "load_ms": 515,
+      "limit_error": "Failed to call nativeSendMessage: INVALID_ARGUMENT: Input token ids are too long. Exceeding the maximum number of tokens allowed: 12555 >= 12288",
+      "baseline": {
+        "private_kib": 151808,
+        "file_kib": 70452,
+        "swap_kib": 25852
+      },
+      "loaded": {
+        "private_kib": 498664,
+        "file_kib": 253948,
+        "swap_kib": 25596
+      },
+      "typical_turn": {
+        "private_kib": 676460,
+        "file_kib": 1065244,
+        "swap_kib": 25384,
+        "tokens_used": 1011,
+        "turn_ms": 9587
+      },
+      "full_context": {
+        "private_kib": 2107444,
+        "file_kib": 883248,
+        "swap_kib": 413604,
+        "tokens_used": 12163,
+        "turn_ms": 66102
+      },
+      "peak_private_kib": 2107720,
+      "peak_rss_kib": 2928660,
+      "round": 2
+    },
+    {
+      "max_num_tokens": 4096,
+      "device": "sdk_gphone64_arm64",
+      "android_api": 36,
+      "load_ms": 2309,
+      "limit_error": "Failed to call nativeSendMessage: INVALID_ARGUMENT: Input token ids are too long. Exceeding the maximum number of tokens allowed: 4361 >= 4096",
+      "baseline": {
+        "private_kib": 152432,
+        "file_kib": 68056,
+        "swap_kib": 25816
+      },
+      "loaded": {
+        "private_kib": 415272,
+        "file_kib": 250732,
+        "swap_kib": 25432
+      },
+      "typical_turn": {
+        "private_kib": 476860,
+        "file_kib": 1083072,
+        "swap_kib": 25432,
+        "tokens_used": 1011,
+        "turn_ms": 9000
+      },
+      "full_context": {
+        "private_kib": 1008208,
+        "file_kib": 1081116,
+        "swap_kib": 25432,
+        "tokens_used": 3969,
+        "turn_ms": 11570
+      },
+      "peak_private_kib": 1008516,
+      "peak_rss_kib": 2064148,
+      "round": 2
+    },
+    {
+      "max_num_tokens": 12288,
+      "device": "sdk_gphone64_arm64",
+      "android_api": 36,
+      "load_ms": 511,
+      "limit_error": "Failed to call nativeSendMessage: INVALID_ARGUMENT: Input token ids are too long. Exceeding the maximum number of tokens allowed: 12555 >= 12288",
+      "baseline": {
+        "private_kib": 152420,
+        "file_kib": 71964,
+        "swap_kib": 25812
+      },
+      "loaded": {
+        "private_kib": 498496,
+        "file_kib": 255136,
+        "swap_kib": 25684
+      },
+      "typical_turn": {
+        "private_kib": 676876,
+        "file_kib": 1086656,
+        "swap_kib": 25556,
+        "tokens_used": 1011,
+        "turn_ms": 9856
+      },
+      "full_context": {
+        "private_kib": 2107136,
+        "file_kib": 888176,
+        "swap_kib": 195024,
+        "tokens_used": 12163,
+        "turn_ms": 72780
+      },
+      "peak_private_kib": 2108252,
+      "peak_rss_kib": 2801956,
+      "round": 3
+    },
+    {
+      "max_num_tokens": 4096,
+      "device": "sdk_gphone64_arm64",
+      "android_api": 36,
+      "load_ms": 2295,
+      "limit_error": "Failed to call nativeSendMessage: INVALID_ARGUMENT: Input token ids are too long. Exceeding the maximum number of tokens allowed: 4361 >= 4096",
+      "baseline": {
+        "private_kib": 151872,
+        "file_kib": 71736,
+        "swap_kib": 25940
+      },
+      "loaded": {
+        "private_kib": 415200,
+        "file_kib": 253724,
+        "swap_kib": 25484
+      },
+      "typical_turn": {
+        "private_kib": 476416,
+        "file_kib": 1082940,
+        "swap_kib": 25484,
+        "tokens_used": 1011,
+        "turn_ms": 9177
+      },
+      "full_context": {
+        "private_kib": 1008244,
+        "file_kib": 1082492,
+        "swap_kib": 25484,
+        "tokens_used": 3969,
+        "turn_ms": 12124
+      },
+      "peak_private_kib": 1008480,
+      "peak_rss_kib": 2065380,
+      "round": 3
+    },
+    {
+      "max_num_tokens": 8192,
+      "device": "sdk_gphone64_arm64",
+      "android_api": 36,
+      "load_ms": 624,
+      "limit_error": "Failed to call nativeSendMessage: INVALID_ARGUMENT: Input token ids are too long. Exceeding the maximum number of tokens allowed: 8441 >= 8192",
+      "baseline": {
+        "private_kib": 152660,
+        "file_kib": 72000,
+        "swap_kib": 25812
+      },
+      "loaded": {
+        "private_kib": 457528,
+        "file_kib": 254284,
+        "swap_kib": 25684
+      },
+      "typical_turn": {
+        "private_kib": 576780,
+        "file_kib": 1081232,
+        "swap_kib": 25456,
+        "tokens_used": 1011,
+        "turn_ms": 9872
+      },
+      "full_context": {
+        "private_kib": 1556524,
+        "file_kib": 991248,
+        "swap_kib": 60144,
+        "tokens_used": 8083,
+        "turn_ms": 32063
+      },
+      "peak_private_kib": 1556796,
+      "peak_rss_kib": 2610428,
+      "round": 3
+    }
+  ]
+}

@@ -55,6 +55,9 @@ node_modules/
 .local-prompts/
 .ai-scratch/
 
+# Local design tool artifacts
+.stitch/
+
 # AI / Models
 models/
 downloads/
@@ -63,6 +66,10 @@ cache/
 # LiteRT / experimentation artifacts
 *.litertlm
 *.task
+*.klib
+
+# Local quality-tool caches
+.quality/**/cache/
 
 # Temporary files
 tmp/

@@ -1,0 +1,259 @@
+{
+  "label": "26-book-ime",
+  "pid": "10495",
+  "native_window_event": "11-17 17:52:49.979 10495 10495 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[HardwareFoldingFeature { Bounds { [1104,0,1104,1840] }, type=FOLD, state=HALF_OPENED }] }",
+  "excluded_fold": [
+    1104,
+    0,
+    1104,
+    1840
+  ],
+  "density": 2.625,
+  "font_scale": "1.0",
+  "rotation": "0",
+  "ime_shown": true,
+  "image_size": [
+    2208,
+    1840
+  ],
+  "capture_display": "screencap default physical display",
+  "snapshot_sha256": "bad1e58171a209fc981b6c2d6d85b880e847fbbb8a1cb622d9c5abae081b46eb",
+  "story_entries": 13,
+  "checked_nodes": [
+    {
+      "label": "android.view.View",
+      "bounds": [
+        42,
+        74,
+        220,
+        200
+      ]
+    },
+    {
+      "label": "< BACK",
+      "bounds": [
+        74,
+        113,
+        188,
+        161
+      ]
+    },
+    {
+      "label": "Vault Antechamber",
+      "bounds": [
+        220,
+        117,
+        1031,
+        157
+      ]
+    },
+    {
+      "label": "[NARRATION]",
+      "bounds": [
+        42,
+        232,
+        246,
+        262
+      ]
+    },
+    {
+      "label": "As you inspect the sigil floor, the damp stone beneath your boots feels strangel",
+      "bounds": [
+        42,
+        273,
+        1031,
+        558
+      ]
+    },
+    {
+      "label": "Akira",
+      "bounds": [
+        1210,
+        106,
+        1317,
+        146
+      ]
+    },
+    {
+      "label": "Fighter",
+      "bounds": [
+        1210,
+        188,
+        1343,
+        225
+      ]
+    },
+    {
+      "label": "[ROLL RESOLUTION]",
+      "bounds": [
+        1252,
+        309,
+        1614,
+        349
+      ]
+    },
+    {
+      "label": "1d20 +0",
+      "bounds": [
+        1252,
+        360,
+        1385,
+        397
+      ]
+    },
+    {
+      "label": "[TOTAL 16]",
+      "bounds": [
+        1887,
+        320,
+        2072,
+        350
+      ]
+    },
+    {
+      "label": "Dice: 16",
+      "bounds": [
+        1252,
+        429,
+        1404,
+        466
+      ]
+    },
+    {
+      "label": "Modifier: 0",
+      "bounds": [
+        1252,
+        498,
+        1461,
+        535
+      ]
+    },
+    {
+      "label": "Total: 16",
+      "bounds": [
+        1252,
+        567,
+        1491,
+        616
+      ]
+    },
+    {
+      "label": "[ATTRIBUTE MATRIX]",
+      "bounds": [
+        1252,
+        742,
+        1636,
+        782
+      ]
+    },
+    {
+      "label": "Six classic attributes generated with 4d6, dropping the lowest die.",
+      "bounds": [
+        1252,
+        793,
+        2093,
+        888
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        42,
+        579,
+        251,
+        705
+      ]
+    },
+    {
+      "label": "Custom ▾",
+      "bounds": [
+        74,
+        618,
+        219,
+        666
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        682,
+        579,
+        879,
+        705
+      ]
+    },
+    {
+      "label": "Details",
+      "bounds": [
+        714,
+        618,
+        847,
+        666
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        879,
+        579,
+        1031,
+        705
+      ]
+    },
+    {
+      "label": "⋯",
+      "bounds": [
+        943,
+        618,
+        967,
+        666
+      ]
+    },
+    {
+      "label": "Inspect the sigil floor again.",
+      "bounds": [
+        42,
+        705,
+        850,
+        873
+      ]
+    },
+    {
+      "label": "ACTION INPUT",
+      "bounds": [
+        84,
+        711,
+        306,
+        741
+      ]
+    },
+    {
+      "label": ">",
+      "bounds": [
+        84,
+        780,
+        105,
+        820
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        871,
+        726,
+        1031,
+        852
+      ]
+    },
+    {
+      "label": "Send",
+      "bounds": [
+        913,
+        765,
+        989,
+        813
+      ]
+    }
+  ],
+  "overlaps_excluded_band": []
+}

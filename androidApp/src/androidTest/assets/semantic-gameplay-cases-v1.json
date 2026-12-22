@@ -1,0 +1,254 @@
+[
+  {
+    "split": "calibration",
+    "language": "en",
+    "text": "Does the brass key unlock the sealed gate?",
+    "expected": "brass-key",
+    "scope": "own"
+  },
+  {
+    "split": "calibration",
+    "language": "en",
+    "text": "What happens when the floor runes are touched?",
+    "expected": "sigil-floor-warning",
+    "scope": "own"
+  },
+  {
+    "split": "calibration",
+    "language": "es",
+    "text": "¿Para qué sirve la llave de latón?",
+    "expected": "brass-key",
+    "scope": "own"
+  },
+  {
+    "split": "calibration",
+    "language": "es",
+    "text": "¿Qué peligro tienen los símbolos del suelo?",
+    "expected": "sigil-floor-warning",
+    "scope": "own"
+  },
+  {
+    "split": "calibration",
+    "language": "pt-BR",
+    "text": "A chave de latão abre o portão?",
+    "expected": "brass-key",
+    "scope": "own"
+  },
+  {
+    "split": "calibration",
+    "language": "pt-BR",
+    "text": "O que acontece ao tocar nas runas do piso?",
+    "expected": "sigil-floor-warning",
+    "scope": "own"
+  },
+  {
+    "split": "calibration",
+    "language": "en",
+    "text": "Which dragon destroyed the northern village?",
+    "expected": null,
+    "scope": "own"
+  },
+  {
+    "split": "calibration",
+    "language": "es",
+    "text": "¿Quién gobierna el reino del desierto?",
+    "expected": null,
+    "scope": "own"
+  },
+  {
+    "split": "calibration",
+    "language": "pt-BR",
+    "text": "Qual remédio cura envenenamento?",
+    "expected": null,
+    "scope": "own"
+  },
+  {
+    "split": "calibration",
+    "language": "en",
+    "text": "What happens when touching the runes?",
+    "expected": null,
+    "scope": "key-only"
+  },
+  {
+    "split": "calibration",
+    "language": "es",
+    "text": "¿Qué abre la llave de latón?",
+    "expected": null,
+    "scope": "new-campaign"
+  },
+  {
+    "split": "calibration",
+    "language": "pt-BR",
+    "text": "As runas do piso reagem ao toque?",
+    "expected": null,
+    "scope": "new-campaign"
+  },
+  {
+    "split": "evaluation",
+    "language": "en",
+    "text": "What unlocks the obsidian entrance?",
+    "expected": "brass-key",
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "en",
+    "text": "Did the custodian warn me against touching the floor symbols?",
+    "expected": "sigil-floor-warning",
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "es",
+    "text": "¿Con qué puedo abrir la entrada sellada?",
+    "expected": "brass-key",
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "es",
+    "text": "¿Qué ocurre al tocar las runas del suelo?",
+    "expected": "sigil-floor-warning",
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "pt-BR",
+    "text": "Como destrancar a entrada de obsidiana?",
+    "expected": "brass-key",
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "pt-BR",
+    "text": "É seguro encostar nos símbolos do chão?",
+    "expected": "sigil-floor-warning",
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "en",
+    "text": "Remind me how to open that sealed door.",
+    "expected": "brass-key",
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "en",
+    "text": "Would touching those markings make them light up?",
+    "expected": "sigil-floor-warning",
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "es",
+    "text": "Recuérdame cómo desbloquear el portón.",
+    "expected": "brass-key",
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "es",
+    "text": "¿Los grabados del piso se iluminan al contacto?",
+    "expected": "sigil-floor-warning",
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "pt-BR",
+    "text": "Que objeto permite abrir o portão fechado?",
+    "expected": "brass-key",
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "pt-BR",
+    "text": "As marcas no chão brilham quando alguém toca nelas?",
+    "expected": "sigil-floor-warning",
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "en",
+    "text": "Where can I buy a horse?",
+    "expected": null,
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "es",
+    "text": "¿Qué nave me lleva a la luna?",
+    "expected": null,
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "pt-BR",
+    "text": "Quem roubou a coroa do rei?",
+    "expected": null,
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "en",
+    "text": "Which spell cures the plague?",
+    "expected": null,
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "es",
+    "text": "¿Cuántas monedas tengo en la mochila?",
+    "expected": null,
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "pt-BR",
+    "text": "Como derrotar o dragão vermelho?",
+    "expected": null,
+    "scope": "own"
+  },
+  {
+    "split": "evaluation",
+    "language": "en",
+    "text": "Do the floor symbols react to touch?",
+    "expected": null,
+    "scope": "key-only"
+  },
+  {
+    "split": "evaluation",
+    "language": "es",
+    "text": "¿Las runas del piso se encienden al tocarlas?",
+    "expected": null,
+    "scope": "key-only"
+  },
+  {
+    "split": "evaluation",
+    "language": "pt-BR",
+    "text": "As marcas do piso reagem ao contato?",
+    "expected": null,
+    "scope": "key-only"
+  },
+  {
+    "split": "evaluation",
+    "language": "en",
+    "text": "What opens the obsidian gate?",
+    "expected": null,
+    "scope": "new-campaign"
+  },
+  {
+    "split": "evaluation",
+    "language": "es",
+    "text": "¿Qué pasa al tocar los símbolos del suelo?",
+    "expected": null,
+    "scope": "new-campaign"
+  },
+  {
+    "split": "evaluation",
+    "language": "pt-BR",
+    "text": "A chave de latão abre a entrada?",
+    "expected": null,
+    "scope": "new-campaign"
+  }
+]

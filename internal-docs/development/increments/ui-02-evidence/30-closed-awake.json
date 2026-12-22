@@ -1,0 +1,164 @@
+{
+  "label": "30-closed-awake",
+  "pid": "10495",
+  "native_window_event": "11-17 17:54:56.602 10495 10495 D KataribeWindow: features=WindowLayoutInfo{ DisplayFeatures[] }",
+  "excluded_fold": null,
+  "density": 2.625,
+  "font_scale": "1.0",
+  "rotation": "0",
+  "ime_shown": false,
+  "image_size": [
+    1080,
+    2092
+  ],
+  "capture_display": "4619827551948147201",
+  "snapshot_sha256": "bad1e58171a209fc981b6c2d6d85b880e847fbbb8a1cb622d9c5abae081b46eb",
+  "story_entries": 13,
+  "checked_nodes": [
+    {
+      "label": "android.view.View",
+      "bounds": [
+        152,
+        74,
+        330,
+        200
+      ]
+    },
+    {
+      "label": "< BACK",
+      "bounds": [
+        184,
+        113,
+        298,
+        161
+      ]
+    },
+    {
+      "label": "Vault Antechamber",
+      "bounds": [
+        330,
+        117,
+        1080,
+        157
+      ]
+    },
+    {
+      "label": "[NARRATION]",
+      "bounds": [
+        152,
+        232,
+        356,
+        262
+      ]
+    },
+    {
+      "label": "As you inspect the sigil floor, the damp stone beneath your boots feels strangel",
+      "bounds": [
+        152,
+        273,
+        1080,
+        832
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        1122,
+        702,
+        1331,
+        828
+      ]
+    },
+    {
+      "label": "Custom ▾",
+      "bounds": [
+        1154,
+        741,
+        1299,
+        789
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        1701,
+        702,
+        1898,
+        828
+      ]
+    },
+    {
+      "label": "Details",
+      "bounds": [
+        1733,
+        741,
+        1866,
+        789
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        1898,
+        702,
+        2050,
+        828
+      ]
+    },
+    {
+      "label": "⋯",
+      "bounds": [
+        1962,
+        741,
+        1986,
+        789
+      ]
+    },
+    {
+      "label": "Inspect the sigil floor again.",
+      "bounds": [
+        1122,
+        828,
+        1869,
+        996
+      ]
+    },
+    {
+      "label": "ACTION INPUT",
+      "bounds": [
+        1164,
+        834,
+        1386,
+        864
+      ]
+    },
+    {
+      "label": ">",
+      "bounds": [
+        1164,
+        903,
+        1185,
+        943
+      ]
+    },
+    {
+      "label": "android.view.View",
+      "bounds": [
+        1890,
+        849,
+        2050,
+        975
+      ]
+    },
+    {
+      "label": "Send",
+      "bounds": [
+        1932,
+        888,
+        2008,
+        936
+      ]
+    }
+  ],
+  "overlaps_excluded_band": []
+}

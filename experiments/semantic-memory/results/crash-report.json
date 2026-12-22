@@ -1,0 +1,505 @@
+{
+  "scope": "host process-exit and backup tests; not mobile lifecycle or flash durability",
+  "runs": [
+    {
+      "iteration": 0,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 1,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 2,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 3,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 4,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 5,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 6,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 7,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 8,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 9,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 10,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 11,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 12,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 13,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 14,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 15,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 16,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 17,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 18,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 19,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 20,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 21,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 22,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 23,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 24,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 25,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 26,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 27,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 28,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 29,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 30,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 31,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 32,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 33,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 34,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 35,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 36,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 37,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 38,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 39,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 40,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 41,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 42,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 43,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 44,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 45,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 46,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 47,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 48,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 49,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 50,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 51,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 52,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 53,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 54,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 55,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 56,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 57,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 58,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 59,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 60,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 61,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 62,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 63,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 64,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 65,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 66,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 67,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 68,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 69,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 70,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 71,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 72,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 73,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 74,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 75,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 76,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 77,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 78,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 79,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 80,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 81,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 82,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 83,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 84,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 85,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 86,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 87,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 88,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 89,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 90,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 91,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 92,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 93,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 94,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 95,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 96,
+      "phase": "before-commit",
+      "passed": true
+    },
+    {
+      "iteration": 97,
+      "phase": "after-commit",
+      "passed": true
+    },
+    {
+      "iteration": 98,
+      "phase": "after-delete",
+      "passed": true
+    },
+    {
+      "iteration": 99,
+      "phase": "before-commit",
+      "passed": true
+    }
+  ]
+}

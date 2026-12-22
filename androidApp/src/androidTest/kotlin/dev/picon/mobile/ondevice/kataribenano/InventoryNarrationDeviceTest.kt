@@ -29,7 +29,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -57,6 +56,7 @@ class InventoryNarrationDeviceTest {
         val type: ActionType = ActionType.CUSTOM,
         val hasKey: Boolean = false,
         val lore: List<String> = emptyList(),
+        val describesScene: Boolean = false,
     )
 
     private val cases =
@@ -75,9 +75,9 @@ class InventoryNarrationDeviceTest {
             Case("Do I still have the brass key?"),
             Case("Play my lute", ActionType.USE_ITEM),
             Case("Use the thieves' tools", ActionType.USE_ITEM),
-            Case("Look around"),
-            Case("Look around", ActionType.INSPECT),
-            Case("Where am I?", lore = listOf(keyFact)),
+            Case("Look around", describesScene = true),
+            Case("Look around", ActionType.INSPECT, describesScene = true),
+            Case("Where am I?", lore = listOf(keyFact), describesScene = true),
             Case("Inspect the obsidian gate", ActionType.INSPECT),
             Case("Use the brass key on the obsidian gate", ActionType.USE_ITEM, hasKey = true),
         )
@@ -122,16 +122,14 @@ class InventoryNarrationDeviceTest {
         if (resolution.mechanicalSummary.startsWith("You ") || case.type == ActionType.USE_ITEM) {
             assertTrue(case.text, output.text.contains(resolution.mechanicalSummary))
         }
-        val sceneOffered = output.prompt.contains("\"s0\":")
-        if (!sceneOffered) assertFalse(case.text, output.text.contains(vault.description))
+        assertEquals(case.text, case.describesScene, output.text.contains(vault.description))
         return buildJsonObject {
             put("text", case.text)
             put("type", case.type.name)
             put("lore", JsonArray(case.lore.map { JsonPrimitive(it) }))
             put("item_offered", output.prompt.contains("\"i0\":"))
             put("item_selected", "i0" in diagnostics.selectedReferences)
-            put("scene_offered", sceneOffered)
-            put("scene_selected", "s0" in diagnostics.selectedReferences)
+            put("scene_shown", "s0" in diagnostics.selectedReferences)
             put("selected", JsonArray(diagnostics.selectedReferences.map { JsonPrimitive(it) }))
             put("delivery", diagnostics.delivery.name)
             put("issues", JsonArray(diagnostics.issues.map { JsonPrimitive(it) }))

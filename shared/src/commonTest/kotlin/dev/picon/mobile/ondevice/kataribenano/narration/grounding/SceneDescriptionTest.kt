@@ -10,14 +10,8 @@ import dev.picon.mobile.ondevice.kataribenano.dice.model.D20CheckResult
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DiceCheck
 import dev.picon.mobile.ondevice.kataribenano.dice.model.DieRoll
 import dev.picon.mobile.ondevice.kataribenano.game.engine.DefaultActionResolver
-import dev.picon.mobile.ondevice.kataribenano.memory.engine.RetrievalEngine
 import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryEntry
-import dev.picon.mobile.ondevice.kataribenano.memory.model.MemoryQuery
 import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievedMemory
-import dev.picon.mobile.ondevice.kataribenano.narration.engine.LocalNarrator
-import dev.picon.mobile.ondevice.kataribenano.narration.engine.NarrationOrchestrator
-import dev.picon.mobile.ondevice.kataribenano.narration.model.NarrationInput
-import dev.picon.mobile.ondevice.kataribenano.narration.model.NarrationOutput
 import dev.picon.mobile.ondevice.kataribenano.settings.AppLanguage
 import dev.picon.mobile.ondevice.kataribenano.story.engine.SceneTargetResolver
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
@@ -37,7 +31,6 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 class SceneDescriptionTest {
     private val vault = StoryUiState.createMock().scene
@@ -50,7 +43,7 @@ class SceneDescriptionTest {
     private val keyed = bard.copy(inventory = listOf(InventoryItem("brass-key", "Brass key", "Opens the gate.")))
     private val fact = RetrievedMemory(MemoryEntry("fact", "The runes flare when touched."), 1f)
 
-    @Test fun ordinaryTurnsNeverOfferTheDescription() =
+    @Test fun ordinaryTurnsNeverShowTheDescription() =
         runTest {
             val turns =
                 listOf(
@@ -66,14 +59,19 @@ class SceneDescriptionTest {
                     ActionType.SNEAK to "Sneak past the custodian",
                     ActionType.USE_ITEM to "Play my lute",
                     ActionType.USE_ITEM to "Use the brass key on the obsidian gate",
+                    ActionType.CUSTOM to "Would the key be safe near the sigil floor?",
                 )
             for ((type, text) in turns) {
                 val narration = narration(turn(type, text), listOf(fact))
-                assertFalse("s0" in narration.meanings(), text)
-                assertFalse("\"s0\"" in narration.responseSchema, text)
-                val forced = narration.deliver(plan(narration.required() + "s0"))
-                assertEquals(listOf("unknown_reference"), forced.diagnostics!!.issues, text)
-                assertFalse(vault.description in forced.text, text)
+                val answer = narration.required().ifEmpty { listOf("l0") }
+                // The model selects s0 almost always, so the engine must leave it out of an otherwise valid plan.
+                for (beats in listOf(listOf("s0") + answer, answer + "s0")) {
+                    val delivered = narration.deliver(plan(beats))
+                    assertEquals(NarrativeDelivery.MODEL_PLAN, delivered.diagnostics!!.delivery, text)
+                    assertEquals(answer, delivered.diagnostics!!.selectedReferences, text)
+                    assertEquals(narration.deliver(plan(answer)).text, delivered.text, text)
+                    assertFalse(vault.description in delivered.text, text)
+                }
             }
         }
 
@@ -144,30 +142,15 @@ class SceneDescriptionTest {
             }
 
             // The next turn in the new scene is ordinary again.
-            assertFalse("s0" in narration(turn(ActionType.CUSTOM, "Who wrote this?", scene = archive)).meanings())
+            val next = narration(turn(ActionType.CUSTOM, "Who wrote this?", scene = archive))
+            assertFalse(archive.description in next.deliver(plan(listOf("s0", "u0"))).text)
         }
 
-    @Test fun thePromptMentionsTheReferenceOnlyOnArrival() =
+    @Test fun lookingAroundOffersTheDescriptionOnce() =
         runTest {
-            val arrival = prompt(turn(ActionType.USE_ITEM, "Use the brass key on the obsidian gate", keyed))
-            assertContains(arrival, "Optionally add s0")
-            assertFalse("s0" in prompt(turn(ActionType.CUSTOM, "Who built this vault?")))
-            val look = prompt(turn(ActionType.CUSTOM, "Look around"))
-            assertFalse("Optionally add s0" in look)
-            assertTrue("s0" in look)
+            val request = narration(turn(ActionType.CUSTOM, "Look around")).json()
+            assertFalse("s0" in request.getValue("optional_beats").jsonArray.map { it.jsonPrimitive.content })
         }
-
-    private suspend fun prompt(result: SceneResolutionResult): String {
-        val narrator =
-            object : LocalNarrator {
-                override suspend fun narrate(input: NarrationInput) = NarrationOutput(text = "{}")
-            }
-        val retrieval =
-            object : RetrievalEngine {
-                override suspend fun retrieve(query: MemoryQuery) = emptyList<RetrievedMemory>()
-            }
-        return NarrationOrchestrator(narrator, retrieval).narrate(result, bard).prompt
-    }
 
     private fun narration(
         result: SceneResolutionResult,

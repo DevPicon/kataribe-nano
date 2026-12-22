@@ -96,6 +96,8 @@ class NarrationOrchestrator(
                             "Optionally add up to two relevant l0/l1/etc memory IDs and s0 for scene description.",
                             "For a question, select only memories directly answering its named subject. " +
                                 "An unrelated key, place or person is not an answer. Otherwise select u0.",
+                            "When i0 is offered, add it: it confirms a mentioned item the player holds now. " +
+                                "It does not replace u0 or a memory.",
                             "Keep conditional warnings conditional. " +
                                 "Place required_beats first in their supplied order.",
                             "Use u0 ONLY when the supplied memories do not answer the question. " +

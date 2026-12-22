@@ -26,6 +26,7 @@ internal object ArchiveCaravanChoice {
             "Custodian's writ",
             "A stamped credential authorizing a records request in the custodian's name.",
         )
+    val items = listOf(page, evidence, writ)
     private const val OPTIONS =
         "Choose Use Item and enter ‘Keep the caravan page at the Archive ledger’ to retain the evidence. " +
             "Or enter ‘Hand the caravan page to the custodian at the Archive ledger’ to trade it for a stamped writ. " +

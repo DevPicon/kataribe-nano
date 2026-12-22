@@ -61,7 +61,7 @@ private fun formatCharacterState(character: PlayerCharacter?): String {
     }
 
     val inventorySummary =
-        character.inventory
+        character.carriedItems
             .map { it.name }
             .takeIf { it.isNotEmpty() }
             ?.joinToString(separator = ", ")

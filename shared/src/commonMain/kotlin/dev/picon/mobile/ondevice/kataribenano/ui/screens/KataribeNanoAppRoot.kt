@@ -775,7 +775,7 @@ internal fun DossierSheetContent(
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = "Weapon: ${character.loadout.startingWeapon}",
+                        text = "Carrying: ${character.carriedItems.joinToString { it.name }}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )

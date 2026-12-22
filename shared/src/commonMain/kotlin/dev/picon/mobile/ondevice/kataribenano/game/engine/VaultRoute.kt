@@ -24,6 +24,7 @@ internal object VaultRoute {
             name = "Brass key",
             description = "The key handed over by the Whispering custodian.",
         )
+    val items = listOf(brassKey)
     private val keyUse =
         Regex(
             """(?:use (?:the )?brass[\s-]+key on (?:the )?obsidian gate|""" +

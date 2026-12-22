@@ -42,6 +42,7 @@ import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.ModelReadinessSta
 import dev.picon.mobile.ondevice.kataribenano.settings.AppLanguageSelection
 import dev.picon.mobile.ondevice.kataribenano.settings.AppLanguageState
 import dev.picon.mobile.ondevice.kataribenano.settings.AppStrings
+import dev.picon.mobile.ondevice.kataribenano.settings.RELEASED_LANGUAGES
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
 import dev.picon.mobile.ondevice.kataribenano.ui.components.ActionChip
 import dev.picon.mobile.ondevice.kataribenano.ui.components.AttributeRollBreakdownPanel
@@ -248,7 +249,9 @@ private fun SettingsScreen(
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
-            AppLanguageSelection.entries.forEach { selection ->
+            // A single released language leaves nothing to choose.
+            val choices = if (RELEASED_LANGUAGES.size > 1) AppLanguageSelection.entries else emptyList()
+            choices.forEach { selection ->
                 TerminalButton(
                     onClick = { onLanguageSelectionChange(selection) },
                     modifier = Modifier.fillMaxWidth(),

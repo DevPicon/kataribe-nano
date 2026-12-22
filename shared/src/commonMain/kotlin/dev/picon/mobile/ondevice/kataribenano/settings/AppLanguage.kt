@@ -51,13 +51,23 @@ data class AppLanguageState(
     val effectiveLanguage: AppLanguage,
 )
 
-fun AppLanguageSelection.resolve(systemLanguageTag: String): AppLanguage =
-    when (this) {
-        AppLanguageSelection.SYSTEM -> AppLanguage.fromLanguageTag(systemLanguageTag)
-        AppLanguageSelection.ENGLISH -> AppLanguage.ENGLISH
-        AppLanguageSelection.SPANISH -> AppLanguage.SPANISH
-        AppLanguageSelection.PORTUGUESE_BRAZIL -> AppLanguage.PORTUGUESE_BRAZIL
-    }
+/** Languages the whole game can be played in: commands, targets and items, not only labels and narration. */
+val RELEASED_LANGUAGES: Set<AppLanguage> = setOf(AppLanguage.ENGLISH)
+
+/** Falls back to English when the saved or system language is not released, without discarding the preference. */
+fun AppLanguageSelection.resolve(
+    systemLanguageTag: String,
+    released: Set<AppLanguage> = RELEASED_LANGUAGES,
+): AppLanguage {
+    val requested =
+        when (this) {
+            AppLanguageSelection.SYSTEM -> AppLanguage.fromLanguageTag(systemLanguageTag)
+            AppLanguageSelection.ENGLISH -> AppLanguage.ENGLISH
+            AppLanguageSelection.SPANISH -> AppLanguage.SPANISH
+            AppLanguageSelection.PORTUGUESE_BRAZIL -> AppLanguage.PORTUGUESE_BRAZIL
+        }
+    return if (requested in released) requested else AppLanguage.ENGLISH
+}
 
 /** Minimal product vocabulary shared by Compose screens and previews. */
 data class AppStrings(
@@ -132,7 +142,7 @@ data class AppStrings(
                         prompt = "PROMPT",
                         language = "Language",
                         systemDefault = "System default",
-                        languageDescription = "Choose the language used by this app and its narrator.",
+                        languageDescription = "The game is currently available in English only.",
                         noOperator = "No operator is on record. Tap to create.",
                     )
                 }

@@ -25,14 +25,13 @@ data class PlayerCharacter(
         }
     }
 
-    private fun isPlaceholder(): Boolean {
-        return id.isBlank() &&
+    private fun isPlaceholder(): Boolean =
+        id.isBlank() &&
             name.isBlank() &&
             characterClass == null &&
             stats.values.isEmpty() &&
             loadout == CharacterLoadout() &&
             inventory.isEmpty()
-    }
 
     companion object {
         fun create(
@@ -41,13 +40,14 @@ data class PlayerCharacter(
             characterClass: CharacterClass,
             stats: CharacterStats,
             inventory: List<InventoryItem> = emptyList(),
-        ): PlayerCharacter = PlayerCharacter(
-            id = id,
-            name = name.trim(),
-            characterClass = characterClass,
-            stats = stats,
-            loadout = CharacterLoadout.presetFor(characterClass),
-            inventory = inventory,
-        )
+        ): PlayerCharacter =
+            PlayerCharacter(
+                id = id,
+                name = name.trim(),
+                characterClass = characterClass,
+                stats = stats,
+                loadout = CharacterLoadout.presetFor(characterClass),
+                inventory = inventory,
+            )
     }
 }

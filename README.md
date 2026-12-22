@@ -110,13 +110,13 @@ See [memory module boundaries](internal-docs/architecture/memory-modules.md).
 - Android Studio Meerkat or later
 - Android NDK `29.0.14206865` (builds the native SQLite library)
 - Android device or emulator (API 24+, `arm64-v8a` or `x86_64`)
-- At least 3 GB of free storage for the model and setup headroom
+- Free storage for the ~2.6 GB model, plus room for the app and temporary download files
 
 **iOS:**
 - Xcode 16 or later
 - iOS 18.5+ device, or an arm64 iOS Simulator (functional checks only; its
   timings do not represent a physical iPhone)
-- At least 3 GB of free storage for the model and setup headroom
+- Free storage for the ~2.6 GB model, plus room for the app and temporary download files
 - Apple Developer account for running on a device (free tier is sufficient)
 
 ---
@@ -148,10 +148,11 @@ and **EmbeddingGemma 2 text 270M** for semantic memory. Neither is included in
 the repository.
 
 On first launch, the app's model setup screen guides you through the download.
-The narration model is about 2.59 GB (2.41 GiB) and is downloaded directly to the
-device's sandboxed storage. SHA-256 integrity verification runs automatically
-after download; subsequent warm loads use a metadata-checked `.verify` sidecar
-and re-hash whenever the descriptor, size, or modification time changes.
+The narration model download is about 2.6 GB (2,588,147,712 bytes). It is saved to
+the device's sandboxed storage. Leave additional free space for the app and any
+temporary download files. SHA-256 integrity verification runs automatically after
+download; subsequent warm loads use a metadata-checked `.verify` sidecar and
+re-hash whenever the descriptor, size, or modification time changes.
 
 The embedding model (157 MiB) is optional and prepared separately from the main
 menu. The game never downloads it on its own; without it, memory uses basic

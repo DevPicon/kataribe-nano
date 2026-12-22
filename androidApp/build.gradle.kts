@@ -21,6 +21,7 @@ dependencies {
     implementation(libs.compose.uiToolingPreview)
     debugImplementation(libs.compose.uiTooling)
     androidTestImplementation(projects.memory.impl)
+    androidTestImplementation(libs.litertlm.android)
     androidTestImplementation(libs.kotlinx.serialization.json)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.compose.foundation)

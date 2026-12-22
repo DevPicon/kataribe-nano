@@ -5238,5 +5238,5 @@ Status: implemented and checked with the real model on an Android emulator. Phys
 
 ### Narration 12 — Scene description on request (2026-12-22)
 
-Follow-up to Inventory 11. [Stories, decisions and validation](increments/narration-12-scene-description.md). The engine offers the scene description only on arrival and requires it when the player asks to look around, instead of leaving the choice to the model in every turn.
+Follow-up to Inventory 11. [Stories, decisions and validation](increments/narration-12-scene-description.md). The engine shows the scene description only on arrival or when the player asks to look around, whatever the model selects.
 Status: implemented and checked with the real model on an Android emulator. Physical devices and Task 051 remain open.

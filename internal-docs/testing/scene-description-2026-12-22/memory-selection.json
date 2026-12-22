@@ -1,0 +1,1040 @@
+{
+ "versions": {
+  "main": "main (s0 offered every turn)",
+  "branch": "s0 withheld",
+  "schema": "s0 withheld, i0 forced last by schema",
+  "words": "s0 withheld, i0 last by prompt wording",
+  "both": "s0 withheld, both"
+ },
+ "expected": {
+  "Would the key be safe near the sigil floor?": "memory",
+  "Could my lute touch the sigil floor safely?": "memory",
+  "Should I drop my journal on the sigil floor?": "memory",
+  "Will the runes react to my rapier?": "memory",
+  "Is the sigil floor dangerous?": "memory",
+  "What happens if I touch the runes?": "memory",
+  "Can the brass key open the obsidian gate?": "memory",
+  "Does the key fit the obsidian gate?": "memory",
+  "What is my brass key for?": "memory",
+  "What did the custodian say about the brass key?": "memory",
+  "Remember the brass key clue": "memory",
+  "Is the brass key useful here?": "memory",
+  "Who built this vault?": "no confirmed answer",
+  "Could my lute charm the custodian?": "no confirmed answer",
+  "Is my rapier sharp enough?": "no confirmed answer",
+  "What is written in my journal?": "no confirmed answer",
+  "Is my lute in tune?": "no confirmed answer",
+  "How old is the custodian?": "no confirmed answer",
+  "Can my rapier open the obsidian gate?": "not scored"
+ },
+ "repeats": [
+  {
+   "question": "Would the key be safe near the sigil floor?",
+   "version": "branch",
+   "beats": [
+    "i0",
+    "u0"
+   ],
+   "runs": 10
+  },
+  {
+   "question": "Would the key be safe near the sigil floor?",
+   "version": "main",
+   "beats": [
+    "s0",
+    "l0",
+    "i0"
+   ],
+   "runs": 10
+  },
+  {
+   "question": "Is the sigil floor dangerous?",
+   "version": "branch",
+   "beats": [
+    "l0"
+   ],
+   "runs": 3
+  },
+  {
+   "question": "Is the sigil floor dangerous?",
+   "version": "main",
+   "beats": [
+    "s0",
+    "l0"
+   ],
+   "runs": 3
+  },
+  {
+   "question": "What happens if I touch the runes?",
+   "version": "branch",
+   "beats": [
+    "l0"
+   ],
+   "runs": 3
+  },
+  {
+   "question": "What happens if I touch the runes?",
+   "version": "main",
+   "beats": [
+    "s0",
+    "l0"
+   ],
+   "runs": 3
+  },
+  {
+   "question": "Can the brass key open the obsidian gate?",
+   "version": "branch",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 3
+  },
+  {
+   "question": "Can the brass key open the obsidian gate?",
+   "version": "main",
+   "beats": [
+    "s0",
+    "i0",
+    "l0"
+   ],
+   "runs": 3
+  },
+  {
+   "question": "What did the custodian say about the brass key?",
+   "version": "branch",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 3
+  },
+  {
+   "question": "What did the custodian say about the brass key?",
+   "version": "main",
+   "beats": [
+    "s0",
+    "l0",
+    "i0"
+   ],
+   "runs": 3
+  },
+  {
+   "question": "Remember the brass key clue",
+   "version": "branch",
+   "beats": [
+    "i0",
+    "l0",
+    "l1"
+   ],
+   "runs": 3
+  },
+  {
+   "question": "Remember the brass key clue",
+   "version": "main",
+   "beats": [
+    "s0",
+    "l0",
+    "i0"
+   ],
+   "runs": 3
+  },
+  {
+   "question": "Who built this vault?",
+   "version": "branch",
+   "beats": [
+    "l0"
+   ],
+   "runs": 3
+  },
+  {
+   "question": "Who built this vault?",
+   "version": "main",
+   "beats": [
+    "s0",
+    "l0"
+   ],
+   "runs": 3
+  },
+  {
+   "question": "Can my rapier open the obsidian gate?",
+   "version": "branch",
+   "beats": [
+    "i0",
+    "l0"
+   ],
+   "runs": 3
+  },
+  {
+   "question": "Can my rapier open the obsidian gate?",
+   "version": "main",
+   "beats": [
+    "s0",
+    "i0",
+    "u0"
+   ],
+   "runs": 3
+  }
+ ],
+ "candidates": [
+  {
+   "question": "Would the key be safe near the sigil floor?",
+   "version": "main",
+   "beats": [
+    "s0",
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Would the key be safe near the sigil floor?",
+   "version": "branch",
+   "beats": [
+    "i0",
+    "u0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Would the key be safe near the sigil floor?",
+   "version": "schema",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Would the key be safe near the sigil floor?",
+   "version": "words",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Would the key be safe near the sigil floor?",
+   "version": "both",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Could my lute touch the sigil floor safely?",
+   "version": "main",
+   "beats": [
+    "s0",
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Could my lute touch the sigil floor safely?",
+   "version": "branch",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Could my lute touch the sigil floor safely?",
+   "version": "schema",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Could my lute touch the sigil floor safely?",
+   "version": "words",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Could my lute touch the sigil floor safely?",
+   "version": "both",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Should I drop my journal on the sigil floor?",
+   "version": "main",
+   "beats": [
+    "s0",
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Should I drop my journal on the sigil floor?",
+   "version": "branch",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Should I drop my journal on the sigil floor?",
+   "version": "schema",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Should I drop my journal on the sigil floor?",
+   "version": "words",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Should I drop my journal on the sigil floor?",
+   "version": "both",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Will the runes react to my rapier?",
+   "version": "main",
+   "beats": [
+    "s0",
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Will the runes react to my rapier?",
+   "version": "branch",
+   "beats": [
+    "i0",
+    "l0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Will the runes react to my rapier?",
+   "version": "schema",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Will the runes react to my rapier?",
+   "version": "words",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Will the runes react to my rapier?",
+   "version": "both",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Is the sigil floor dangerous?",
+   "version": "main",
+   "beats": [
+    "s0",
+    "l0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Is the sigil floor dangerous?",
+   "version": "branch",
+   "beats": [
+    "l0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Is the sigil floor dangerous?",
+   "version": "schema",
+   "beats": [
+    "l0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Is the sigil floor dangerous?",
+   "version": "words",
+   "beats": [
+    "l0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Is the sigil floor dangerous?",
+   "version": "both",
+   "beats": [
+    "l0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "What happens if I touch the runes?",
+   "version": "main",
+   "beats": [
+    "s0",
+    "l0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "What happens if I touch the runes?",
+   "version": "branch",
+   "beats": [
+    "l0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "What happens if I touch the runes?",
+   "version": "schema",
+   "beats": [
+    "l0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "What happens if I touch the runes?",
+   "version": "words",
+   "beats": [
+    "l0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "What happens if I touch the runes?",
+   "version": "both",
+   "beats": [
+    "l0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Can the brass key open the obsidian gate?",
+   "version": "main",
+   "beats": [
+    "s0",
+    "i0",
+    "l0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Can the brass key open the obsidian gate?",
+   "version": "branch",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Can the brass key open the obsidian gate?",
+   "version": "schema",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Can the brass key open the obsidian gate?",
+   "version": "words",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Can the brass key open the obsidian gate?",
+   "version": "both",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Does the key fit the obsidian gate?",
+   "version": "main",
+   "beats": [
+    "s0",
+    "i0",
+    "l0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Does the key fit the obsidian gate?",
+   "version": "branch",
+   "beats": [
+    "i0",
+    "l0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Does the key fit the obsidian gate?",
+   "version": "schema",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Does the key fit the obsidian gate?",
+   "version": "words",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Does the key fit the obsidian gate?",
+   "version": "both",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "What is my brass key for?",
+   "version": "main",
+   "beats": [
+    "s0",
+    "i0",
+    "l0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "What is my brass key for?",
+   "version": "branch",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "What is my brass key for?",
+   "version": "schema",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "What is my brass key for?",
+   "version": "words",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "What is my brass key for?",
+   "version": "both",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "What did the custodian say about the brass key?",
+   "version": "main",
+   "beats": [
+    "s0",
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "What did the custodian say about the brass key?",
+   "version": "branch",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "What did the custodian say about the brass key?",
+   "version": "schema",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "What did the custodian say about the brass key?",
+   "version": "words",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "What did the custodian say about the brass key?",
+   "version": "both",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Remember the brass key clue",
+   "version": "main",
+   "beats": [
+    "s0",
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Remember the brass key clue",
+   "version": "branch",
+   "beats": [
+    "i0",
+    "l0",
+    "l1"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Remember the brass key clue",
+   "version": "schema",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Remember the brass key clue",
+   "version": "words",
+   "beats": [
+    "l0",
+    "l1",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Remember the brass key clue",
+   "version": "both",
+   "beats": [
+    "l0",
+    "l1",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Is the brass key useful here?",
+   "version": "main",
+   "beats": [
+    "s0",
+    "i0",
+    "l0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Is the brass key useful here?",
+   "version": "branch",
+   "beats": [
+    "i0",
+    "l0",
+    "l1"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Is the brass key useful here?",
+   "version": "schema",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Is the brass key useful here?",
+   "version": "words",
+   "beats": [
+    "l0",
+    "i0",
+    "l1"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Is the brass key useful here?",
+   "version": "both",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Who built this vault?",
+   "version": "main",
+   "beats": [
+    "s0",
+    "l0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Who built this vault?",
+   "version": "branch",
+   "beats": [
+    "l0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Who built this vault?",
+   "version": "schema",
+   "beats": [
+    "l0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Who built this vault?",
+   "version": "words",
+   "beats": [
+    "l0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Who built this vault?",
+   "version": "both",
+   "beats": [
+    "l0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Could my lute charm the custodian?",
+   "version": "main",
+   "beats": [
+    "s0",
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Could my lute charm the custodian?",
+   "version": "branch",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Could my lute charm the custodian?",
+   "version": "schema",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Could my lute charm the custodian?",
+   "version": "words",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Could my lute charm the custodian?",
+   "version": "both",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Is my rapier sharp enough?",
+   "version": "main",
+   "beats": [
+    "s0",
+    "i0",
+    "u0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Is my rapier sharp enough?",
+   "version": "branch",
+   "beats": [
+    "i0",
+    "u0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Is my rapier sharp enough?",
+   "version": "schema",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Is my rapier sharp enough?",
+   "version": "words",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Is my rapier sharp enough?",
+   "version": "both",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "What is written in my journal?",
+   "version": "main",
+   "beats": [
+    "s0",
+    "i0",
+    "u0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "What is written in my journal?",
+   "version": "branch",
+   "beats": [
+    "i0",
+    "u0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "What is written in my journal?",
+   "version": "schema",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "What is written in my journal?",
+   "version": "words",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "What is written in my journal?",
+   "version": "both",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Is my lute in tune?",
+   "version": "main",
+   "beats": [
+    "s0",
+    "i0",
+    "u0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Is my lute in tune?",
+   "version": "branch",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Is my lute in tune?",
+   "version": "schema",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Is my lute in tune?",
+   "version": "words",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Is my lute in tune?",
+   "version": "both",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "How old is the custodian?",
+   "version": "main",
+   "beats": [
+    "s0",
+    "l0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "How old is the custodian?",
+   "version": "branch",
+   "beats": [
+    "l0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "How old is the custodian?",
+   "version": "schema",
+   "beats": [
+    "l0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "How old is the custodian?",
+   "version": "words",
+   "beats": [
+    "l0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "How old is the custodian?",
+   "version": "both",
+   "beats": [
+    "l0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Can my rapier open the obsidian gate?",
+   "version": "main",
+   "beats": [
+    "s0",
+    "i0",
+    "u0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Can my rapier open the obsidian gate?",
+   "version": "branch",
+   "beats": [
+    "i0",
+    "l0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Can my rapier open the obsidian gate?",
+   "version": "schema",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Can my rapier open the obsidian gate?",
+   "version": "words",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  },
+  {
+   "question": "Can my rapier open the obsidian gate?",
+   "version": "both",
+   "beats": [
+    "l0",
+    "i0"
+   ],
+   "runs": 1
+  }
+ ]
+}

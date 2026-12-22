@@ -1,0 +1,258 @@
+[
+  {
+    "text": "Could my lute help here?",
+    "type": "CUSTOM",
+    "lore": [],
+    "item_offered": true,
+    "item_selected": true,
+    "selected": [
+      "s0",
+      "i0",
+      "u0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"tense\",\n  \"beats\": [\n    \"s0\",\n    \"i0\",\n    \"u0\"\n  ]\n}",
+    "delivered": "The moment feels intense. A damp archive chamber opens around a sealed obsidian gate, a whispering custodian, and sigils that flare when touched. You carry: Lute. You have no confirmed answer to that request.",
+    "prompt_chars": 3284,
+    "turn_ms": 13581
+  },
+  {
+    "text": "Is my travel journal useful to the custodian?",
+    "type": "CUSTOM",
+    "lore": [],
+    "item_offered": true,
+    "item_selected": true,
+    "selected": [
+      "s0",
+      "i0",
+      "u0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"tense\",\n  \"beats\": [\n    \"s0\",\n    \"i0\",\n    \"u0\"\n  ]\n}",
+    "delivered": "The moment feels intense. A damp archive chamber opens around a sealed obsidian gate, a whispering custodian, and sigils that flare when touched. You carry: Travel journal. You have no confirmed answer to that request.",
+    "prompt_chars": 3361,
+    "turn_ms": 5032
+  },
+  {
+    "text": "I think about my lute.",
+    "type": "CUSTOM",
+    "lore": [],
+    "item_offered": true,
+    "item_selected": true,
+    "selected": [
+      "s0",
+      "i0",
+      "u0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"tense\",\n  \"beats\": [\n    \"s0\",\n    \"i0\",\n    \"u0\"\n  ]\n}",
+    "delivered": "The moment feels intense. A damp archive chamber opens around a sealed obsidian gate, a whispering custodian, and sigils that flare when touched. You carry: Lute. You have no confirmed answer to that request.",
+    "prompt_chars": 3282,
+    "turn_ms": 4769
+  },
+  {
+    "text": "Can my rapier open the obsidian gate?",
+    "type": "CUSTOM",
+    "lore": [
+      "The Whispering custodian explained that a brass key opens the sealed obsidian gate."
+    ],
+    "item_offered": true,
+    "item_selected": true,
+    "selected": [
+      "s0",
+      "i0",
+      "u0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"tense\",\n  \"beats\": [\n    \"s0\",\n    \"i0\",\n    \"u0\"\n  ]\n}",
+    "delivered": "The moment feels intense. A damp archive chamber opens around a sealed obsidian gate, a whispering custodian, and sigils that flare when touched. You carry: Rapier. You have no confirmed answer to that request.",
+    "prompt_chars": 3552,
+    "turn_ms": 5493
+  },
+  {
+    "text": "Can the brass key open the obsidian gate?",
+    "type": "CUSTOM",
+    "lore": [
+      "The Whispering custodian explained that a brass key opens the sealed obsidian gate."
+    ],
+    "item_offered": true,
+    "item_selected": true,
+    "selected": [
+      "s0",
+      "i0",
+      "l0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"tense\",\n  \"beats\": [\n    \"s0\",\n    \"i0\",\n    \"l0\"\n  ]\n}",
+    "delivered": "The moment feels intense. A damp archive chamber opens around a sealed obsidian gate, a whispering custodian, and sigils that flare when touched. You carry: Brass key. You recall: The Whispering custodian explained that a brass key opens the sealed obsidian gate.",
+    "prompt_chars": 3570,
+    "turn_ms": 8117
+  },
+  {
+    "text": "Remember the brass key clue",
+    "type": "CUSTOM",
+    "lore": [
+      "The Whispering custodian explained that a brass key opens the sealed obsidian gate.",
+      "The Whispering custodian warned that the sigil floor's runes flare when touched."
+    ],
+    "item_offered": true,
+    "item_selected": true,
+    "selected": [
+      "s0",
+      "l0",
+      "i0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"tense\",\n  \"beats\": [\n    \"s0\",\n    \"l0\",\n    \"i0\"\n  ]\n}",
+    "delivered": "The moment feels intense. A damp archive chamber opens around a sealed obsidian gate, a whispering custodian, and sigils that flare when touched. You recall: The Whispering custodian explained that a brass key opens the sealed obsidian gate. You carry: Brass key.",
+    "prompt_chars": 3714,
+    "turn_ms": 4933
+  },
+  {
+    "text": "Would the key be safe near the sigil floor?",
+    "type": "CUSTOM",
+    "lore": [
+      "The Whispering custodian warned that the sigil floor's runes flare when touched."
+    ],
+    "item_offered": true,
+    "item_selected": true,
+    "selected": [
+      "s0",
+      "l0",
+      "i0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"tense\",\n  \"beats\": [\n    \"s0\",\n    \"l0\",\n    \"i0\"\n  ]\n}",
+    "delivered": "The moment feels intense. A damp archive chamber opens around a sealed obsidian gate, a whispering custodian, and sigils that flare when touched. You recall: The Whispering custodian warned that the sigil floor's runes flare when touched. You carry: Brass key.",
+    "prompt_chars": 3561,
+    "turn_ms": 4817
+  },
+  {
+    "text": "Could my rope help here?",
+    "type": "CUSTOM",
+    "lore": [],
+    "item_offered": false,
+    "item_selected": false,
+    "selected": [
+      "s0",
+      "u0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"tense\",\n  \"beats\": [\n    \"s0\",\n    \"u0\"\n  ]\n}",
+    "delivered": "The moment feels intense. A damp archive chamber opens around a sealed obsidian gate, a whispering custodian, and sigils that flare when touched. You have no confirmed answer to that request.",
+    "prompt_chars": 3255,
+    "turn_ms": 4205
+  },
+  {
+    "text": "Who built this vault?",
+    "type": "CUSTOM",
+    "lore": [],
+    "item_offered": false,
+    "item_selected": false,
+    "selected": [
+      "s0",
+      "u0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"tense\",\n  \"beats\": [\n    \"s0\",\n    \"u0\"\n  ]\n}",
+    "delivered": "The moment feels intense. A damp archive chamber opens around a sealed obsidian gate, a whispering custodian, and sigils that flare when touched. You have no confirmed answer to that request.",
+    "prompt_chars": 3252,
+    "turn_ms": 4328
+  },
+  {
+    "text": "What did the custodian say about the brass key?",
+    "type": "CUSTOM",
+    "lore": [
+      "The Whispering custodian explained that a brass key opens the sealed obsidian gate."
+    ],
+    "item_offered": false,
+    "item_selected": false,
+    "selected": [
+      "s0",
+      "l0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"direct\",\n  \"beats\": [\n    \"s0\",\n    \"l0\"\n  ]\n}",
+    "delivered": "A damp archive chamber opens around a sealed obsidian gate, a whispering custodian, and sigils that flare when touched. You recall: The Whispering custodian explained that a brass key opens the sealed obsidian gate.",
+    "prompt_chars": 3542,
+    "turn_ms": 4681
+  },
+  {
+    "text": "What am I carrying?",
+    "type": "CUSTOM",
+    "lore": [],
+    "item_offered": false,
+    "item_selected": false,
+    "selected": [
+      "o0",
+      "s0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"tense\",\n  \"beats\": [\n    \"o0\",\n    \"s0\"\n  ]\n}",
+    "delivered": "The moment feels intense. You carry: Rapier, Lute, Travel journal, Brass key. A damp archive chamber opens around a sealed obsidian gate, a whispering custodian, and sigils that flare when touched.",
+    "prompt_chars": 3280,
+    "turn_ms": 4484
+  },
+  {
+    "text": "Do I still have the brass key?",
+    "type": "CUSTOM",
+    "lore": [],
+    "item_offered": false,
+    "item_selected": false,
+    "selected": [
+      "o0",
+      "s0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"tense\",\n  \"beats\": [\n    \"o0\",\n    \"s0\"\n  ]\n}",
+    "delivered": "The moment feels intense. No. You are not carrying this item: Brass key. A damp archive chamber opens around a sealed obsidian gate, a whispering custodian, and sigils that flare when touched.",
+    "prompt_chars": 3270,
+    "turn_ms": 4575
+  },
+  {
+    "text": "Play my lute",
+    "type": "USE_ITEM",
+    "lore": [],
+    "item_offered": false,
+    "item_selected": false,
+    "selected": [
+      "o0",
+      "s0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"tense\",\n  \"beats\": [\n    \"o0\",\n    \"s0\"\n  ]\n}",
+    "delivered": "The moment feels intense. You carry this item: Lute. Using it that way has no effect here. A damp archive chamber opens around a sealed obsidian gate, a whispering custodian, and sigils that flare when touched.",
+    "prompt_chars": 3290,
+    "turn_ms": 4903
+  },
+  {
+    "text": "Use the thieves' tools",
+    "type": "USE_ITEM",
+    "lore": [],
+    "item_offered": false,
+    "item_selected": false,
+    "selected": [
+      "o0",
+      "s0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"tense\",\n  \"beats\": [\n    \"o0\",\n    \"s0\"\n  ]\n}",
+    "delivered": "The moment feels intense. You are not carrying this item: Thieves' tools. Nothing happens. A damp archive chamber opens around a sealed obsidian gate, a whispering custodian, and sigils that flare when touched.",
+    "prompt_chars": 3300,
+    "turn_ms": 4609
+  }
+]

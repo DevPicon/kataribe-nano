@@ -5234,4 +5234,4 @@ Status: delivered within the validated MVP scope. Shared output enforcement and 
 ### Inventory 11 — Possession-checked item use (2026-12-22)
 
 User-authorized follow-up to Narration 10. [Stories, decisions and validation](increments/inventory-11-use-item.md). Generic item use is resolved from one list of carried items instead of always succeeding; inventory questions are answered by the engine. The game is released in English only, which supersedes the language choices offered by Task 050B.
-Status: implemented; the device evaluation with the real model was not repeated. Task 051 remains open.
+Status: implemented and checked with the real model on an Android emulator. Physical devices and Task 051 remain open.

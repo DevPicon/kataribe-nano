@@ -186,6 +186,11 @@ Current MVP includes:
 
 Features outside MVP should be avoided unless justified.
 
+The game is released in English only. Offering another language requires its
+commands, targets, item names and authored routes to be playable, not only its
+labels and narration. See
+internal-docs/development/increments/inventory-11-use-item.md.
+
 ---
 
 ---

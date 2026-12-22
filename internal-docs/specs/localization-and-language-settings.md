@@ -1,5 +1,9 @@
 # Localization and language settings
 
+> Since 2026-12-22 the game is released in English only. The stories below describe the localization
+> that remains in the code but is not offered. See
+> [Inventory 11](../development/increments/inventory-11-use-item.md).
+
 ## User stories
 
 ### US-050A — Localized product vocabulary

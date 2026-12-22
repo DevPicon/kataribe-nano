@@ -21,9 +21,19 @@ class AppLanguageTest {
 
     @Test
     fun systemSelectionFollowsSupportedLanguagePrefix() {
-        assertEquals(AppLanguage.SPANISH, AppLanguageSelection.SYSTEM.resolve("es-CL"))
-        assertEquals(AppLanguage.PORTUGUESE_BRAZIL, AppLanguageSelection.SYSTEM.resolve("pt-PT"))
-        assertEquals(AppLanguage.ENGLISH, AppLanguageSelection.SYSTEM.resolve("de-DE"))
+        val all = AppLanguage.entries.toSet()
+        assertEquals(AppLanguage.SPANISH, AppLanguageSelection.SYSTEM.resolve("es-CL", all))
+        assertEquals(AppLanguage.PORTUGUESE_BRAZIL, AppLanguageSelection.SYSTEM.resolve("pt-PT", all))
+        assertEquals(AppLanguage.ENGLISH, AppLanguageSelection.SYSTEM.resolve("de-DE", all))
+    }
+
+    @Test
+    fun onlyEnglishIsReleasedForEverySavedOrSystemLanguage() {
+        for (selection in AppLanguageSelection.entries) {
+            for (tag in listOf("es-CL", "pt-BR", "en-US")) {
+                assertEquals(AppLanguage.ENGLISH, selection.resolve(tag))
+            }
+        }
     }
 
     @Test

@@ -10,7 +10,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class RecapAdmissionFilterTest {
-
     // — Always-admitted action types —
 
     @Test
@@ -52,64 +51,70 @@ class RecapAdmissionFilterTest {
 
     @Test
     fun inspectWithLowDcNotAdmitted() {
-        val result = resolution(
-            type = ActionType.INSPECT,
-            success = true,
-            difficultyClass = 11,
-        )
+        val result =
+            resolution(
+                type = ActionType.INSPECT,
+                success = true,
+                difficultyClass = 11,
+            )
         assertFalse(RecapAdmissionFilter.shouldAdmit(result))
     }
 
     @Test
     fun inspectWithHighDcSuccessAdmitted() {
-        val result = resolution(
-            type = ActionType.INSPECT,
-            success = true,
-            difficultyClass = RecapAdmissionFilter.MEANINGFUL_DC_THRESHOLD,
-        )
+        val result =
+            resolution(
+                type = ActionType.INSPECT,
+                success = true,
+                difficultyClass = RecapAdmissionFilter.MEANINGFUL_DC_THRESHOLD,
+            )
         assertTrue(RecapAdmissionFilter.shouldAdmit(result))
     }
 
     @Test
     fun inspectWithNamedTargetSuccessAdmitted() {
-        val result = resolution(
-            type = ActionType.INSPECT,
-            success = true,
-            difficultyClass = 11,
-            target = ActionTarget(type = ActionTargetType.OBJECT, id = "gate", displayName = "Obsidian gate"),
-        )
+        val result =
+            resolution(
+                type = ActionType.INSPECT,
+                success = true,
+                difficultyClass = 11,
+                target = ActionTarget(type = ActionTargetType.OBJECT, id = "gate", displayName = "Obsidian gate"),
+            )
         assertTrue(RecapAdmissionFilter.shouldAdmit(result))
     }
 
     @Test
     fun inspectFailureNotAdmitted() {
         // Failures of excluded actions are never meaningful.
-        val result = resolution(
-            type = ActionType.INSPECT,
-            success = false,
-            difficultyClass = 20,
-        )
+        val result =
+            resolution(
+                type = ActionType.INSPECT,
+                success = false,
+                difficultyClass = 20,
+            )
         assertFalse(RecapAdmissionFilter.shouldAdmit(result))
     }
 
     @Test
     fun inspectWithNamedTargetButFailureNotAdmitted() {
-        val result = resolution(
-            type = ActionType.INSPECT,
-            success = false,
-            difficultyClass = 11,
-            target = ActionTarget(type = ActionTargetType.OBJECT, id = "gate", displayName = "Obsidian gate"),
-        )
+        val result =
+            resolution(
+                type = ActionType.INSPECT,
+                success = false,
+                difficultyClass = 11,
+                target = ActionTarget(type = ActionTargetType.OBJECT, id = "gate", displayName = "Obsidian gate"),
+            )
         assertFalse(RecapAdmissionFilter.shouldAdmit(result))
     }
 
     @Test
     fun inspectJustBelowThresholdNotAdmitted() {
-        val result = resolution(
-            type = ActionType.INSPECT,
-            success = true,
-            difficultyClass = RecapAdmissionFilter.MEANINGFUL_DC_THRESHOLD - 1,
-        )
+        val result =
+            resolution(
+                type = ActionType.INSPECT,
+                success = true,
+                difficultyClass = RecapAdmissionFilter.MEANINGFUL_DC_THRESHOLD - 1,
+            )
         assertFalse(RecapAdmissionFilter.shouldAdmit(result))
     }
 
@@ -118,9 +123,10 @@ class RecapAdmissionFilterTest {
         success: Boolean,
         difficultyClass: Int? = null,
         target: ActionTarget? = null,
-    ): SceneResolutionResult = SceneResolutionResult(
-        action = PlayerAction.create(type = type, rawInput = "action", target = target),
-        success = success,
-        difficultyClass = difficultyClass,
-    )
+    ): SceneResolutionResult =
+        SceneResolutionResult(
+            action = PlayerAction.create(type = type, rawInput = "action", target = target),
+            success = success,
+            difficultyClass = difficultyClass,
+        )
 }

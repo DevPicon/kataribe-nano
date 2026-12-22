@@ -40,20 +40,23 @@ class DefaultActionResolver(
         }
 
         val modifier = request.character.modifierFor(rule.stat)
-        val check = DiceCheck(
-            difficultyClass = rule.difficultyClass,
-            modifier = modifier,
-            reason = "${rule.label} check",
-        )
+        val check =
+            DiceCheck(
+                difficultyClass = rule.difficultyClass,
+                modifier = modifier,
+                reason = "${rule.label} check",
+            )
         val checkResult = diceEngine.resolve(check)
-        val success = requireNotNull(checkResult.success) {
-            "Action resolver requires a success value for check-based actions."
-        }
-        val diceResolution = DiceRollResult(
-            roll = DiceRoll(diceCount = 1, sides = 20, modifier = modifier),
-            dice = listOf(checkResult.dieRoll),
-            total = checkResult.total,
-        )
+        val success =
+            requireNotNull(checkResult.success) {
+                "Action resolver requires a success value for check-based actions."
+            }
+        val diceResolution =
+            DiceRollResult(
+                roll = DiceRoll(diceCount = 1, sides = 20, modifier = modifier),
+                dice = listOf(checkResult.dieRoll),
+                total = checkResult.total,
+            )
 
         val learnedFact = if (success && action.rawInput.isNotBlank()) authoredDialogueFact(request) else null
         val grantedItem = VaultRoute.keyGrant(learnedFact, request.character)
@@ -63,23 +66,25 @@ class DefaultActionResolver(
             diceResolution = diceResolution,
             difficultyClass = rule.difficultyClass,
             success = success,
-            mechanicalSummary = mechanicalSummary(
-                label = rule.label,
-                target = action.target,
-                total = checkResult.total,
-                difficultyClass = rule.difficultyClass,
-                success = success,
-            ),
+            mechanicalSummary =
+                mechanicalSummary(
+                    label = rule.label,
+                    target = action.target,
+                    total = checkResult.total,
+                    difficultyClass = rule.difficultyClass,
+                    success = success,
+                ),
             learnedDialogueFact = learnedFact,
             grantedItem = grantedItem,
-            storyEntries = listOf(
-                StoryEntry(
-                    id = storyEntryId(action),
-                    type = StoryEntryType.DICE_RESULT,
-                    text = "${rule.label} check ${checkResult.total} vs DC ${rule.difficultyClass}",
-                    diceResolution = diceResolution,
-                )
-            ),
+            storyEntries =
+                listOf(
+                    StoryEntry(
+                        id = storyEntryId(action),
+                        type = StoryEntryType.DICE_RESULT,
+                        text = "${rule.label} check ${checkResult.total} vs DC ${rule.difficultyClass}",
+                        diceResolution = diceResolution,
+                    ),
+                ),
         )
     }
 
@@ -99,39 +104,57 @@ class DefaultActionResolver(
     private fun ruleFor(
         action: PlayerAction,
         character: PlayerCharacter?,
-    ): ActionRule? = when (action.type) {
-        ActionType.ATTACK -> ActionRule(
-            stat = CharacterStat.STRENGTH,
-            difficultyClass = 12,
-            label = "Attack",
-        )
-        ActionType.INSPECT -> ActionRule(
-            stat = CharacterStat.WISDOM,
-            difficultyClass = 11,
-            label = "Inspect",
-        )
-        ActionType.TALK -> ActionRule(
-            stat = CharacterStat.CHARISMA,
-            difficultyClass = 10,
-            label = "Talk",
-        )
-        ActionType.CAST_SPELL -> ActionRule(
-            stat = spellcastingStat(character),
-            difficultyClass = 13,
-            label = "Spell",
-        )
-        ActionType.SNEAK -> ActionRule(
-            stat = CharacterStat.DEXTERITY,
-            difficultyClass = 14,
-            label = "Sneak",
-        )
-        ActionType.USE_ITEM,
-        ActionType.CUSTOM,
-        -> null
-    }
+    ): ActionRule? =
+        when (action.type) {
+            ActionType.ATTACK -> {
+                ActionRule(
+                    stat = CharacterStat.STRENGTH,
+                    difficultyClass = 12,
+                    label = "Attack",
+                )
+            }
 
-    private fun spellcastingStat(character: PlayerCharacter?): CharacterStat {
-        return when (character?.characterClass) {
+            ActionType.INSPECT -> {
+                ActionRule(
+                    stat = CharacterStat.WISDOM,
+                    difficultyClass = 11,
+                    label = "Inspect",
+                )
+            }
+
+            ActionType.TALK -> {
+                ActionRule(
+                    stat = CharacterStat.CHARISMA,
+                    difficultyClass = 10,
+                    label = "Talk",
+                )
+            }
+
+            ActionType.CAST_SPELL -> {
+                ActionRule(
+                    stat = spellcastingStat(character),
+                    difficultyClass = 13,
+                    label = "Spell",
+                )
+            }
+
+            ActionType.SNEAK -> {
+                ActionRule(
+                    stat = CharacterStat.DEXTERITY,
+                    difficultyClass = 14,
+                    label = "Sneak",
+                )
+            }
+
+            ActionType.USE_ITEM,
+            ActionType.CUSTOM,
+            -> {
+                null
+            }
+        }
+
+    private fun spellcastingStat(character: PlayerCharacter?): CharacterStat =
+        when (character?.characterClass) {
             CharacterClass.BARD,
             CharacterClass.PALADIN,
             CharacterClass.SORCERER,
@@ -154,7 +177,6 @@ class DefaultActionResolver(
             null,
             -> CharacterStat.INTELLIGENCE
         }
-    }
 
     private fun automaticSummary(action: PlayerAction): String {
         val target = action.target?.displayName?.takeIf { it.isNotBlank() }
@@ -172,13 +194,18 @@ class DefaultActionResolver(
         difficultyClass: Int,
         success: Boolean,
     ): String {
-        val targetText = target?.displayName?.takeIf { it.isNotBlank() }?.let { " on $it" }.orEmpty()
+        val targetText =
+            target
+                ?.displayName
+                ?.takeIf { it.isNotBlank() }
+                ?.let { " on $it" }
+                .orEmpty()
         val outcome = if (success) "succeeds" else "fails"
         return "$label check$targetText $outcome ($total vs DC $difficultyClass)."
     }
 
-    private fun storyEntryId(action: PlayerAction): String {
-        return buildString {
+    private fun storyEntryId(action: PlayerAction): String =
+        buildString {
             append("dice-")
             append(action.type.name.lowercase())
             action.target?.id?.takeIf { it.isNotBlank() }?.let {
@@ -186,7 +213,6 @@ class DefaultActionResolver(
                 append(it)
             }
         }
-    }
 
     private fun PlayerCharacter?.modifierFor(stat: CharacterStat): Int {
         val score = this?.stats?.get(stat) ?: return 0

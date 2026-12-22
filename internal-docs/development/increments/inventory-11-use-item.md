@@ -37,7 +37,18 @@ Run on 2026-12-22:
 - `InventoryRulesTest` covers absent, consumed, unknown and ineffective items, short names, inventory questions, authored-route priority, recap and memory exclusion, and the narrator reference.
 - `:androidApp:assembleDebug`, `:androidApp:assembleDebugAndroidTest` and `:shared:compileKotlinIosArm64`: passed.
 
-Not run:
+Real model, Android emulator (API 36.1, 4 GB, CPU), one run of 14 cases fixed beforehand in `InventoryNarrationDeviceTest`:
 
-- The real model was not evaluated with the new `i0` reference or its prompt rule. If Gemma ignores it, the turn still renders a valid plan, but the mentioned item may be left out.
-- The changed Settings and dossier screens were not checked on a device or emulator.
+- 14 of 14 valid plans, no engine repair. The seven turns that offered `i0` all selected it; the other seven did not offer it.
+- Naming an item the player does not hold ("Could my rope help here?") produced no claim about it.
+- Retrieval was fixed per case, so this does not measure semantic recall. One run on an emulator says nothing about phone timings.
+- In the app, a system set to Spanish stays in English, the dossier lists carried items after restoring a save, and a full turn mentions the carried cloak.
+
+See [raw answers](../../testing/inventory-2026-12-22/native-narration.json), [dossier](../../testing/inventory-2026-12-22/dossier.png) and [Settings](../../testing/inventory-2026-12-22/settings-english-only.png).
+Repeat it with an isolated `-PqaApplicationId`, the narrator model in the QA app's `files/models/`, and `-e inventoryNarrationValidation true`.
+
+Found, not changed here:
+
+- Gemma adds the scene description to every answer (14 of 14). The Narration 10 v2 traces already did (14 of 14), so it predates this work, but it makes turns repetitive.
+- Settings has no way back to the menu. On Android the system Back gesture leaves the app.
+- Not run on a physical phone or an iPhone.

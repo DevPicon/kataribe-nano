@@ -5230,3 +5230,8 @@ See [validation, evidence and remaining limits](increments/memory-09-validation.
 
 User-authorized follow-up to Memory 09. [Stories, scope and acceptance](increments/narration-10-fidelity.md) recorded before code. Remove contradictory progress directives; make engine-authorized effects explicit, verify recalled conditional lore is not executed, and enforce/audit delivered narration without changing mechanics or memory provenance.
 Status: delivered within the validated MVP scope. Shared output enforcement and native constrained decoding, source-memory correction with real vector migration, 512 host tests, 359 iOS Simulator tests, 20 Android UI/fold tests, offline native coexistence and iOS live/restart checks passed. [Delivery and explicit limits](increments/narration-10-validation.md). Task 051 remains open.
+
+### Inventory 11 — Possession-checked item use (2026-12-22)
+
+User-authorized follow-up to Narration 10. [Stories, decisions and validation](increments/inventory-11-use-item.md). Generic item use is resolved from one list of carried items instead of always succeeding; inventory questions are answered by the engine. The game is released in English only, which supersedes the language choices offered by Task 050B.
+Status: implemented; the device evaluation with the real model was not repeated. Task 051 remains open.

@@ -120,6 +120,14 @@ style: format Kotlin files
 
 ---
 
+## Branch Integration
+
+- Bring the latest `main` into a working branch with `git rebase origin/main`. Never merge `main` into it.
+- If the branch was already pushed, update it with `git push --force-with-lease`. Never force-push `main`.
+- Integrate a pull request into `main` with squash or rebase, once the three CI checks pass. Merge commits are disabled.
+
+---
+
 ## Commit Guidelines
 
 - Prefer small, focused commits.

@@ -2,10 +2,12 @@ package dev.picon.mobile.ondevice.kataribenano.narration.grounding
 
 import dev.picon.mobile.ondevice.kataribenano.character.model.PlayerCharacter
 import dev.picon.mobile.ondevice.kataribenano.game.engine.ItemMentions
+import dev.picon.mobile.ondevice.kataribenano.game.engine.SceneLook
 import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievedMemory
 import dev.picon.mobile.ondevice.kataribenano.narration.model.NarrationOutput
 import dev.picon.mobile.ondevice.kataribenano.settings.AppLanguage
 import dev.picon.mobile.ondevice.kataribenano.story.model.AuthoredOutcome
+import dev.picon.mobile.ondevice.kataribenano.story.model.Scene
 import dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionResult
 import dev.picon.mobile.ondevice.kataribenano.story.model.StoryEntryType
 import kotlinx.serialization.json.JsonArray
@@ -20,6 +22,8 @@ internal class GroundedNarration(
     private val language: AppLanguage,
     retrieved: List<RetrievedMemory>,
 ) {
+    private val looksAround = result.destinationScene == null && SceneLook.isRequested(result)
+    private val showsScene = looksAround || result.destinationScene != null
     private val required = engineAtoms()
     private val lore =
         retrieved.sortedByDescending { it.relevanceScore }.take(5).mapIndexed { index, memory ->
@@ -32,9 +36,9 @@ internal class GroundedNarration(
     private val optional: List<NarrativeAtom> =
         buildList {
             addAll(lore)
-            (result.destinationScene ?: result.scene)?.description?.takeIf { it.isNotBlank() }?.let {
-                add(NarrativeAtom("s0", WorldNarrationWords.text(it, language)))
-            }
+            // Offered in every turn, but only shown when showsScene. Without it the model stops choosing some
+            // relevant memories; see internal-docs/development/increments/narration-12-scene-description.md.
+            if (required.none { it.id == "s0" }) sceneAtom(result.destinationScene ?: result.scene)?.let { add(it) }
             if (required.isEmpty()) {
                 // Offered only for items the player mentioned, so a held item is not ignored or listed at random.
                 ItemMentions
@@ -78,8 +82,10 @@ internal class GroundedNarration(
                 NarrativeTone.DIRECT,
                 required.map { it.id }.ifEmpty { listOf("u0") },
             )
+        // The validator never accepts s0 as the only answer, so something always remains.
+        val shown = plan.beats.filter { it != "s0" || showsScene }
         val delivered =
-            plan.beats.joinToString(if (plan.tone == NarrativeTone.REFLECTIVE) "\n\n" else " ") {
+            shown.joinToString(if (plan.tone == NarrativeTone.REFLECTIVE) "\n\n" else " ") {
                 atoms.getValue(it).text
             }
         val prefix =
@@ -119,7 +125,7 @@ internal class GroundedNarration(
                     if (checked.plan == null) NarrativeDelivery.ENGINE_REPAIR else NarrativeDelivery.MODEL_PLAN,
                     raw.take(2048),
                     checked.issues,
-                    plan.beats,
+                    shown,
                     plan.tone,
                 ),
         )
@@ -187,7 +193,17 @@ internal class GroundedNarration(
                     add(NarrativeAtom("d0", words("You enter ", "Entras en ", "Você entra em ") + it.title + "."))
                 }
             }
+            // Asking to see the scene is answered by its description, never by "no confirmed answer".
+            if (looksAround) {
+                sceneAtom(result.scene)?.let { add(it) }
+            }
         }
+
+    private fun sceneAtom(scene: Scene?): NarrativeAtom? =
+        scene
+            ?.description
+            ?.takeIf { it.isNotBlank() }
+            ?.let { NarrativeAtom("s0", WorldNarrationWords.text(it, language)) }
 
     private fun inventoryAtoms(): List<NarrativeAtom> =
         buildList {

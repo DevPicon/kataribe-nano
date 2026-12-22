@@ -35,7 +35,7 @@ import org.junit.Test
 import java.io.File
 
 /**
- * Records which references the real model selects when the player mentions items.
+ * Records which references the real model selects when the player mentions items, looks around or arrives.
  * Retrieval is fixed per case, so only the narrator model is needed. Read the report: the assertions
  * cover what the engine guarantees, not whether the model's optional choices are good.
  */
@@ -56,6 +56,7 @@ class InventoryNarrationDeviceTest {
         val type: ActionType = ActionType.CUSTOM,
         val hasKey: Boolean = false,
         val lore: List<String> = emptyList(),
+        val describesScene: Boolean = false,
     )
 
     private val cases =
@@ -74,6 +75,11 @@ class InventoryNarrationDeviceTest {
             Case("Do I still have the brass key?"),
             Case("Play my lute", ActionType.USE_ITEM),
             Case("Use the thieves' tools", ActionType.USE_ITEM),
+            Case("Look around", describesScene = true),
+            Case("Look around", ActionType.INSPECT, describesScene = true),
+            Case("Where am I?", lore = listOf(keyFact), describesScene = true),
+            Case("Inspect the obsidian gate", ActionType.INSPECT),
+            Case("Use the brass key on the obsidian gate", ActionType.USE_ITEM, hasKey = true),
         )
 
     @Test(timeout = 900_000)
@@ -116,12 +122,14 @@ class InventoryNarrationDeviceTest {
         if (resolution.mechanicalSummary.startsWith("You ") || case.type == ActionType.USE_ITEM) {
             assertTrue(case.text, output.text.contains(resolution.mechanicalSummary))
         }
+        assertEquals(case.text, case.describesScene, output.text.contains(vault.description))
         return buildJsonObject {
             put("text", case.text)
             put("type", case.type.name)
             put("lore", JsonArray(case.lore.map { JsonPrimitive(it) }))
             put("item_offered", output.prompt.contains("\"i0\":"))
             put("item_selected", "i0" in diagnostics.selectedReferences)
+            put("scene_shown", "s0" in diagnostics.selectedReferences)
             put("selected", JsonArray(diagnostics.selectedReferences.map { JsonPrimitive(it) }))
             put("delivery", diagnostics.delivery.name)
             put("issues", JsonArray(diagnostics.issues.map { JsonPrimitive(it) }))

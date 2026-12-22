@@ -3,6 +3,7 @@ package dev.picon.mobile.ondevice.kataribenano.game.model
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionTarget
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionTargetType
 import dev.picon.mobile.ondevice.kataribenano.story.model.ActionType
+import dev.picon.mobile.ondevice.kataribenano.story.model.AuthoredOutcome
 import dev.picon.mobile.ondevice.kataribenano.story.model.PlayerAction
 import dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionResult
 import kotlin.test.Test
@@ -31,9 +32,14 @@ class RecapAdmissionFilterTest {
     }
 
     @Test
-    fun useItemAlwaysAdmitted() {
-        assertTrue(RecapAdmissionFilter.shouldAdmit(resolution(ActionType.USE_ITEM, success = true)))
-        assertTrue(RecapAdmissionFilter.shouldAdmit(resolution(ActionType.USE_ITEM, success = false)))
+    fun useItemIsAdmittedOnlyWithAnAuthoredOutcomeOrAnEffect() {
+        val withoutEffect = resolution(ActionType.USE_ITEM, success = false)
+        assertFalse(RecapAdmissionFilter.shouldAdmit(withoutEffect))
+        assertFalse(RecapAdmissionFilter.shouldAdmit(withoutEffect.copy(success = true)))
+        assertTrue(
+            RecapAdmissionFilter.shouldAdmit(withoutEffect.copy(authoredOutcome = AuthoredOutcome.GATE_WRONG_USE)),
+        )
+        assertTrue(RecapAdmissionFilter.shouldAdmit(withoutEffect.copy(consumedItemId = "caravan-page")))
     }
 
     @Test

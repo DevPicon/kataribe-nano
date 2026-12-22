@@ -1,6 +1,7 @@
 package dev.picon.mobile.ondevice.kataribenano.narration.grounding
 
 import dev.picon.mobile.ondevice.kataribenano.character.model.PlayerCharacter
+import dev.picon.mobile.ondevice.kataribenano.game.engine.ItemMentions
 import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievedMemory
 import dev.picon.mobile.ondevice.kataribenano.narration.model.NarrationOutput
 import dev.picon.mobile.ondevice.kataribenano.settings.AppLanguage
@@ -35,6 +36,12 @@ internal class GroundedNarration(
                 add(NarrativeAtom("s0", WorldNarrationWords.text(it, language)))
             }
             if (required.isEmpty()) {
+                // Offered only for items the player mentioned, so a held item is not ignored or listed at random.
+                ItemMentions
+                    .carriedIn(result.action.rawInput, character?.carriedItems.orEmpty())
+                    .takeIf { it.isNotEmpty() }
+                    ?.joinToString { it.name }
+                    ?.let { add(NarrativeAtom("i0", words("You carry: ", "Llevas: ", "Você carrega: ") + it + ".")) }
                 add(
                     NarrativeAtom(
                         "u0",

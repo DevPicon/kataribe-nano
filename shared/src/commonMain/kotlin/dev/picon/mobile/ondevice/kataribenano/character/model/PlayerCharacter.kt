@@ -8,6 +8,13 @@ data class PlayerCharacter(
     val loadout: CharacterLoadout = CharacterLoadout(),
     val inventory: List<InventoryItem> = emptyList(),
 ) {
+    /**
+     * Everything the character holds now: starting weapon and kit, then items acquired in play.
+     * Derived, so existing saves need no migration. [inventory] stays the persisted list of acquired items.
+     */
+    val carriedItems: List<InventoryItem>
+        get() = (StartingItems.of(loadout) + inventory).distinctBy { it.id }
+
     init {
         if (!isPlaceholder()) {
             require(name.isNotBlank()) {

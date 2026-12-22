@@ -39,6 +39,15 @@ object RecapAdmissionFilter {
                 resolution.diceResolution,
             ).any { it != null }
         }
+        if (resolution.action.type == ActionType.USE_ITEM) {
+            // Without an authored outcome or an item/scene change, nothing was used.
+            return listOf(
+                resolution.authoredOutcome,
+                resolution.destinationScene,
+                resolution.grantedItem,
+                resolution.consumedItemId,
+            ).any { it != null }
+        }
         return if (resolution.action.type !in DEFAULT_EXCLUSIONS) {
             true
         } else {

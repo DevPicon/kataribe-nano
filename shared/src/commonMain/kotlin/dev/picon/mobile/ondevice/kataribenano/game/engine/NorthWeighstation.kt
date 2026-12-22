@@ -60,6 +60,7 @@ internal object NorthWeighstation {
                     "The clerk verifies the writ and lets you take the official towpath to River Fork.",
                 ),
         )
+    val items = routes.values.map { it.reward }
 
     fun resolve(request: SceneResolutionRequest): SceneResolutionResult? {
         val input =

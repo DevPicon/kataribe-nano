@@ -24,9 +24,7 @@ class DefaultActionResolver(
 ) : ActionResolver {
 
     override suspend fun resolve(request: SceneResolutionRequest): SceneResolutionResult {
-        VaultRoute.resolveGateUse(request)?.let { return it }
-        NorthWeighstation.resolve(request)?.let { return it }
-        ArchiveCaravanChoice.resolve(request)?.let { return it }
+        resolveWithoutDice(request)?.let { return it }
         val action = request.action
         val rule = ruleFor(action, request.character)
 
@@ -87,6 +85,14 @@ class DefaultActionResolver(
                 ),
         )
     }
+
+    /** Authored routes keep priority over the generic possession check. */
+    private fun resolveWithoutDice(request: SceneResolutionRequest): SceneResolutionResult? =
+        InventoryRules.answerQuestion(request)
+            ?: VaultRoute.resolveGateUse(request)
+            ?: NorthWeighstation.resolve(request)
+            ?: ArchiveCaravanChoice.resolve(request)
+            ?: InventoryRules.resolveUse(request)
 
     private fun authoredDialogueFact(request: SceneResolutionRequest): DialogueFact? {
         val action = request.action

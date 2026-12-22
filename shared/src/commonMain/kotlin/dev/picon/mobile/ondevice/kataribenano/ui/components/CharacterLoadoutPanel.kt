@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterClass
 import dev.picon.mobile.ondevice.kataribenano.character.model.CharacterLoadout
+import dev.picon.mobile.ondevice.kataribenano.character.model.StartingItems
 import dev.picon.mobile.ondevice.kataribenano.ui.theme.ArcaneConsoleTheme
 
 @Composable
@@ -47,7 +48,7 @@ fun CharacterLoadoutPanel(
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
-                text = "Kit: ${loadout.inventoryItemIds.joinToString()}",
+                text = "Kit: ${loadout.inventoryItemIds.joinToString { StartingItems.kitItem(it).name }}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

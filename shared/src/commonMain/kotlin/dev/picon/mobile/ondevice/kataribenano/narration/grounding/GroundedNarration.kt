@@ -2,10 +2,12 @@ package dev.picon.mobile.ondevice.kataribenano.narration.grounding
 
 import dev.picon.mobile.ondevice.kataribenano.character.model.PlayerCharacter
 import dev.picon.mobile.ondevice.kataribenano.game.engine.ItemMentions
+import dev.picon.mobile.ondevice.kataribenano.game.engine.SceneLook
 import dev.picon.mobile.ondevice.kataribenano.memory.model.RetrievedMemory
 import dev.picon.mobile.ondevice.kataribenano.narration.model.NarrationOutput
 import dev.picon.mobile.ondevice.kataribenano.settings.AppLanguage
 import dev.picon.mobile.ondevice.kataribenano.story.model.AuthoredOutcome
+import dev.picon.mobile.ondevice.kataribenano.story.model.Scene
 import dev.picon.mobile.ondevice.kataribenano.story.model.SceneResolutionResult
 import dev.picon.mobile.ondevice.kataribenano.story.model.StoryEntryType
 import kotlinx.serialization.json.JsonArray
@@ -32,9 +34,8 @@ internal class GroundedNarration(
     private val optional: List<NarrativeAtom> =
         buildList {
             addAll(lore)
-            (result.destinationScene ?: result.scene)?.description?.takeIf { it.isNotBlank() }?.let {
-                add(NarrativeAtom("s0", WorldNarrationWords.text(it, language)))
-            }
+            // The model adds this to every turn that offers it, so only an arrival does.
+            sceneAtom(result.destinationScene)?.let { add(it) }
             if (required.isEmpty()) {
                 // Offered only for items the player mentioned, so a held item is not ignored or listed at random.
                 ItemMentions
@@ -55,6 +56,9 @@ internal class GroundedNarration(
             }
         }
     private val atoms = (required + optional).associateBy { it.id }
+
+    /** False when the description is absent or already required; the prompt must not mention it then. */
+    val offersSceneDescription: Boolean = optional.any { it.id == "s0" }
 
     val responseSchema: String = NarrativeResponseSchema.create(atoms.keys, required.map { it.id })
 
@@ -187,7 +191,17 @@ internal class GroundedNarration(
                     add(NarrativeAtom("d0", words("You enter ", "Entras en ", "Você entra em ") + it.title + "."))
                 }
             }
+            // Asking to see the scene is answered by its description, never by "no confirmed answer".
+            if (result.destinationScene == null && SceneLook.isRequested(result)) {
+                sceneAtom(result.scene)?.let { add(it) }
+            }
         }
+
+    private fun sceneAtom(scene: Scene?): NarrativeAtom? =
+        scene
+            ?.description
+            ?.takeIf { it.isNotBlank() }
+            ?.let { NarrativeAtom("s0", WorldNarrationWords.text(it, language)) }
 
     private fun inventoryAtoms(): List<NarrativeAtom> =
         buildList {

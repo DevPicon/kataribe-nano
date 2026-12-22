@@ -1,0 +1,368 @@
+[
+  {
+    "text": "Could my lute help here?",
+    "type": "CUSTOM",
+    "lore": [],
+    "item_offered": true,
+    "item_selected": true,
+    "scene_offered": false,
+    "scene_selected": false,
+    "selected": [
+      "i0",
+      "u0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"tense\",\n  \"beats\": [\n    \"i0\",\n    \"u0\"\n  ]\n}",
+    "delivered": "The moment feels intense. You carry: Lute. You have no confirmed answer to that request.",
+    "prompt_chars": 3123,
+    "turn_ms": 21824
+  },
+  {
+    "text": "Is my travel journal useful to the custodian?",
+    "type": "CUSTOM",
+    "lore": [],
+    "item_offered": true,
+    "item_selected": true,
+    "scene_offered": false,
+    "scene_selected": false,
+    "selected": [
+      "i0",
+      "u0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"direct\",\n  \"beats\": [\n    \"i0\",\n    \"u0\"\n  ]\n}",
+    "delivered": "You carry: Travel journal. You have no confirmed answer to that request.",
+    "prompt_chars": 3200,
+    "turn_ms": 6758
+  },
+  {
+    "text": "I think about my lute.",
+    "type": "CUSTOM",
+    "lore": [],
+    "item_offered": true,
+    "item_selected": true,
+    "scene_offered": false,
+    "scene_selected": false,
+    "selected": [
+      "i0",
+      "u0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"tense\",\n  \"beats\": [\n    \"i0\",\n    \"u0\"\n  ]\n}",
+    "delivered": "The moment feels intense. You carry: Lute. You have no confirmed answer to that request.",
+    "prompt_chars": 3121,
+    "turn_ms": 4821
+  },
+  {
+    "text": "Can my rapier open the obsidian gate?",
+    "type": "CUSTOM",
+    "lore": [
+      "The Whispering custodian explained that a brass key opens the sealed obsidian gate."
+    ],
+    "item_offered": true,
+    "item_selected": true,
+    "scene_offered": false,
+    "scene_selected": false,
+    "selected": [
+      "i0",
+      "u0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"tense\",\n  \"beats\": [\n    \"i0\",\n    \"u0\"\n  ]\n}",
+    "delivered": "The moment feels intense. You carry: Rapier. You have no confirmed answer to that request.",
+    "prompt_chars": 3391,
+    "turn_ms": 5948
+  },
+  {
+    "text": "Can the brass key open the obsidian gate?",
+    "type": "CUSTOM",
+    "lore": [
+      "The Whispering custodian explained that a brass key opens the sealed obsidian gate."
+    ],
+    "item_offered": true,
+    "item_selected": true,
+    "scene_offered": false,
+    "scene_selected": false,
+    "selected": [
+      "l0",
+      "i0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"tense\",\n  \"beats\": [\n    \"l0\",\n    \"i0\"\n  ]\n}",
+    "delivered": "The moment feels intense. You recall: The Whispering custodian explained that a brass key opens the sealed obsidian gate. You carry: Brass key.",
+    "prompt_chars": 3409,
+    "turn_ms": 5293
+  },
+  {
+    "text": "Remember the brass key clue",
+    "type": "CUSTOM",
+    "lore": [
+      "The Whispering custodian explained that a brass key opens the sealed obsidian gate.",
+      "The Whispering custodian warned that the sigil floor's runes flare when touched."
+    ],
+    "item_offered": true,
+    "item_selected": true,
+    "scene_offered": false,
+    "scene_selected": false,
+    "selected": [
+      "i0",
+      "l0",
+      "l1"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"reflective\",\n  \"beats\": [\n    \"i0\",\n    \"l0\",\n    \"l1\"\n  ]\n}",
+    "delivered": "For a moment, you take stock. You carry: Brass key.\n\nYou recall: The Whispering custodian explained that a brass key opens the sealed obsidian gate.\n\nYou recall: The Whispering custodian warned that the sigil floor's runes flare when touched.",
+    "prompt_chars": 3553,
+    "turn_ms": 4762
+  },
+  {
+    "text": "Would the key be safe near the sigil floor?",
+    "type": "CUSTOM",
+    "lore": [
+      "The Whispering custodian warned that the sigil floor's runes flare when touched."
+    ],
+    "item_offered": true,
+    "item_selected": true,
+    "scene_offered": false,
+    "scene_selected": false,
+    "selected": [
+      "i0",
+      "u0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"tense\",\n  \"beats\": [\n    \"i0\",\n    \"u0\"\n  ]\n}",
+    "delivered": "The moment feels intense. You carry: Brass key. You have no confirmed answer to that request.",
+    "prompt_chars": 3400,
+    "turn_ms": 4309
+  },
+  {
+    "text": "Could my rope help here?",
+    "type": "CUSTOM",
+    "lore": [],
+    "item_offered": false,
+    "item_selected": false,
+    "scene_offered": false,
+    "scene_selected": false,
+    "selected": [
+      "u0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"tense\",\n  \"beats\": [\n    \"u0\"\n  ]\n}",
+    "delivered": "The moment feels intense. You have no confirmed answer to that request.",
+    "prompt_chars": 3094,
+    "turn_ms": 4011
+  },
+  {
+    "text": "Who built this vault?",
+    "type": "CUSTOM",
+    "lore": [],
+    "item_offered": false,
+    "item_selected": false,
+    "scene_offered": false,
+    "scene_selected": false,
+    "selected": [
+      "u0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"direct\",\n  \"beats\": [\n    \"u0\"\n  ]\n}",
+    "delivered": "You have no confirmed answer to that request.",
+    "prompt_chars": 3091,
+    "turn_ms": 4447
+  },
+  {
+    "text": "What did the custodian say about the brass key?",
+    "type": "CUSTOM",
+    "lore": [
+      "The Whispering custodian explained that a brass key opens the sealed obsidian gate."
+    ],
+    "item_offered": false,
+    "item_selected": false,
+    "scene_offered": false,
+    "scene_selected": false,
+    "selected": [
+      "l0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"direct\",\n  \"beats\": [\n    \"l0\"\n  ]\n}",
+    "delivered": "You recall: The Whispering custodian explained that a brass key opens the sealed obsidian gate.",
+    "prompt_chars": 3381,
+    "turn_ms": 4216
+  },
+  {
+    "text": "What am I carrying?",
+    "type": "CUSTOM",
+    "lore": [],
+    "item_offered": false,
+    "item_selected": false,
+    "scene_offered": false,
+    "scene_selected": false,
+    "selected": [
+      "o0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"direct\",\n  \"beats\": [\n    \"o0\"\n  ]\n}",
+    "delivered": "You carry: Rapier, Lute, Travel journal, Brass key.",
+    "prompt_chars": 3120,
+    "turn_ms": 3722
+  },
+  {
+    "text": "Do I still have the brass key?",
+    "type": "CUSTOM",
+    "lore": [],
+    "item_offered": false,
+    "item_selected": false,
+    "scene_offered": false,
+    "scene_selected": false,
+    "selected": [
+      "o0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"direct\",\n  \"beats\": [\n    \"o0\"\n  ]\n}",
+    "delivered": "No. You are not carrying this item: Brass key.",
+    "prompt_chars": 3110,
+    "turn_ms": 3804
+  },
+  {
+    "text": "Play my lute",
+    "type": "USE_ITEM",
+    "lore": [],
+    "item_offered": false,
+    "item_selected": false,
+    "scene_offered": false,
+    "scene_selected": false,
+    "selected": [
+      "o0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"direct\",\n  \"beats\": [\n    \"o0\"\n  ]\n}",
+    "delivered": "You carry this item: Lute. Using it that way has no effect here.",
+    "prompt_chars": 3130,
+    "turn_ms": 3738
+  },
+  {
+    "text": "Use the thieves' tools",
+    "type": "USE_ITEM",
+    "lore": [],
+    "item_offered": false,
+    "item_selected": false,
+    "scene_offered": false,
+    "scene_selected": false,
+    "selected": [
+      "o0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"tense\",\n  \"beats\": [\n    \"o0\"\n  ]\n}",
+    "delivered": "The moment feels intense. You are not carrying this item: Thieves' tools. Nothing happens.",
+    "prompt_chars": 3140,
+    "turn_ms": 3788
+  },
+  {
+    "text": "Look around",
+    "type": "CUSTOM",
+    "lore": [],
+    "item_offered": false,
+    "item_selected": false,
+    "scene_offered": true,
+    "scene_selected": true,
+    "selected": [
+      "s0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"tense\",\n  \"beats\": [\n    \"s0\"\n  ]\n}",
+    "delivered": "The moment feels intense. A damp archive chamber opens around a sealed obsidian gate, a whispering custodian, and sigils that flare when touched.",
+    "prompt_chars": 3155,
+    "turn_ms": 3760
+  },
+  {
+    "text": "Look around",
+    "type": "INSPECT",
+    "lore": [],
+    "item_offered": false,
+    "item_selected": false,
+    "scene_offered": true,
+    "scene_selected": true,
+    "selected": [
+      "o0",
+      "s0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"tense\",\n  \"beats\": [\n    \"o0\",\n    \"s0\"\n  ]\n}",
+    "delivered": "The moment feels intense. Your examination does not succeed. A damp archive chamber opens around a sealed obsidian gate, a whispering custodian, and sigils that flare when touched.",
+    "prompt_chars": 3118,
+    "turn_ms": 3987
+  },
+  {
+    "text": "Where am I?",
+    "type": "CUSTOM",
+    "lore": [
+      "The Whispering custodian explained that a brass key opens the sealed obsidian gate."
+    ],
+    "item_offered": false,
+    "item_selected": false,
+    "scene_offered": true,
+    "scene_selected": true,
+    "selected": [
+      "s0",
+      "l0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"tense\",\n  \"beats\": [\n    \"s0\",\n    \"l0\"\n  ]\n}",
+    "delivered": "The moment feels intense. A damp archive chamber opens around a sealed obsidian gate, a whispering custodian, and sigils that flare when touched. You recall: The Whispering custodian explained that a brass key opens the sealed obsidian gate.",
+    "prompt_chars": 3372,
+    "turn_ms": 4177
+  },
+  {
+    "text": "Inspect the obsidian gate",
+    "type": "INSPECT",
+    "lore": [],
+    "item_offered": false,
+    "item_selected": false,
+    "scene_offered": false,
+    "scene_selected": false,
+    "selected": [
+      "o0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"direct\",\n  \"beats\": [\n    \"o0\"\n  ]\n}",
+    "delivered": "Your examination succeeds.",
+    "prompt_chars": 3033,
+    "turn_ms": 3751
+  },
+  {
+    "text": "Use the brass key on the obsidian gate",
+    "type": "USE_ITEM",
+    "lore": [],
+    "item_offered": false,
+    "item_selected": false,
+    "scene_offered": true,
+    "scene_selected": true,
+    "selected": [
+      "o0",
+      "s0"
+    ],
+    "delivery": "MODEL_PLAN",
+    "issues": [],
+    "raw": "{\n  \"version\": 1,\n  \"tone\": \"direct\",\n  \"beats\": [\n    \"o0\",\n    \"s0\"\n  ]\n}",
+    "delivered": "The brass key opens the obsidian gate. You enter the Inner Archive and keep the key. A ledger rests on the reading desk. Beyond the obsidian gate, an open ledger rests on a stone reading desk among quiet shelves.",
+    "prompt_chars": 3618,
+    "turn_ms": 5124
+  }
+]

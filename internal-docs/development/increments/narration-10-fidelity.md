@@ -2,7 +2,7 @@
 
 Date: 2026-11-27 (America/Santiago). Base: 5852936.
 User objective: improve memory and make Gemma respect engine outcomes without invented consequences; work incrementally with progressive commits.
-Status: active. Stories precede application-code changes.
+Status: delivered within the validated MVP scope on 2026-11-27. Stories preceded application-code changes. See [delivery and limits](narration-10-validation.md).
 
 ## User stories and acceptance
 

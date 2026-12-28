@@ -105,6 +105,18 @@ class AndroidModelDownloadTest {
     }
 
     @Test
+    fun downloadReplacesExistingFile() {
+        val modelsDirectory = createTempDirectory().toFile()
+        val descriptor = testDescriptor()
+        File(modelsDirectory, descriptor.localFilename).writeText("wrong")
+        val downloader = AndroidModelDownloader(modelsDirectory, FakeDownloadSource("expected-content"))
+
+        val file = runSuspend { downloader.download(descriptor) }
+
+        assertEquals("expected-content", file.readText())
+    }
+
+    @Test
     fun missingUrlThrowsDownloadException() {
         val modelsDirectory = createTempDirectory().toFile()
         val descriptor = testDescriptor(downloadUrl = null)

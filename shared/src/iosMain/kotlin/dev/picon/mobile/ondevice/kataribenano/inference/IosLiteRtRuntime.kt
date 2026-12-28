@@ -377,7 +377,7 @@ private fun sha256(filePath: String): String {
 }
 
 @OptIn(ExperimentalForeignApi::class)
-private fun statOrNull(path: String): FileStatus? =
+internal fun statOrNull(path: String): FileStatus? =
     memScoped {
         val fileStatus = alloc<stat>()
         if (stat(path, fileStatus.ptr) == 0) {
@@ -391,7 +391,7 @@ private fun statOrNull(path: String): FileStatus? =
         }
     }
 
-private data class FileStatus(
+internal data class FileStatus(
     val mode: Int,
     val size: Long,
     val lastModifiedSec: Long,

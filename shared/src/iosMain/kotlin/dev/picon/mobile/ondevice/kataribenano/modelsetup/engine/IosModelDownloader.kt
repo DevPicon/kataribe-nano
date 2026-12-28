@@ -2,6 +2,7 @@
 
 package dev.picon.mobile.ondevice.kataribenano.modelsetup.engine
 
+import dev.picon.mobile.ondevice.kataribenano.inference.statOrNull
 import dev.picon.mobile.ondevice.kataribenano.modelsetup.model.LocalModelDescriptor
 import platform.Foundation.NSError
 import platform.Foundation.NSFileManager
@@ -53,12 +54,12 @@ internal class IosModelDownloader(
         val finalPath = "$modelsDirectoryPath/${descriptor.localFilename}"
         val tempPath = "$finalPath.tmp"
 
-        // Guard: if the final file is already on disk, skip the network download.
-        // Correctness validation (size, SHA-256) is delegated to runtime.prepare(), which is
-        // called separately on LOAD MODEL. Re-download is only possible after deleteModel()
-        // removes the file, restoring MISSING state.
+        // Guard: skip the network when the final file is already on disk, unless its size shows
+        // that runtime.prepare() would reject it. SHA-256 is still checked only by prepare(), so
+        // a file with the right size and wrong contents needs deleteModel() first.
         if (fileManager.fileExistsAtPath(finalPath)) {
-            return
+            val expectedSize = descriptor.expectedSizeBytes
+            if (expectedSize == null || statOrNull(finalPath)?.size == expectedSize) return
         }
 
         if (fileManager.fileExistsAtPath(tempPath)) {

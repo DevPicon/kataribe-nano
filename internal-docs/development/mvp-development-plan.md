@@ -5235,3 +5235,8 @@ Status: delivered within the validated MVP scope. Shared output enforcement and 
 
 User-authorized follow-up to Narration 10. [Stories, decisions and validation](increments/inventory-11-use-item.md). Generic item use is resolved from one list of carried items instead of always succeeding; inventory questions are answered by the engine. The game is released in English only, which supersedes the language choices offered by Task 050B.
 Status: implemented and checked with the real model on an Android emulator. Physical devices and Task 051 remain open.
+
+### Model 12 — Pinned narrator download (2026-12-27)
+
+Fix for new installs: the narrator URL followed a branch whose file was replaced, so every download was rejected. [Stories, acceptance and validation](increments/model-12-pinned-narrator-download.md) recorded before code. The URL now names a fixed revision, and retrying the download on iOS replaces a file of the wrong size.
+Status: implemented. Not checked with a full download on a device.

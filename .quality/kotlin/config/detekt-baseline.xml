@@ -31,7 +31,6 @@
     <ID>MaxLineLength:CharacterCreationUiStateTest.kt$CharacterCreationUiStateTest$AttributeRollResult(rawRolls = listOf(6, 3, 3, 1), droppedValue = 1, keptValues = listOf(6, 3, 3), score = 12)</ID>
     <ID>MaxLineLength:CharacterCreationUiStateTest.kt$CharacterCreationUiStateTest$AttributeRollResult(rawRolls = listOf(6, 5, 4, 1), droppedValue = 1, keptValues = listOf(6, 5, 4), score = 15)</ID>
     <ID>MaxLineLength:CharacterCreationUiStateTest.kt$CharacterCreationUiStateTest$AttributeRollResult(rawRolls = listOf(6, 6, 2, 2), droppedValue = 2, keptValues = listOf(6, 6, 2), score = 14)</ID>
-    <ID>MaxLineLength:DefaultLocalModels.kt$DefaultLocalModels$downloadUrl = "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm"</ID>
     <ID>MaxLineLength:DeterministicRetrievalEngineTest.kt$DeterministicRetrievalEngineTest$"Semantic contribution must enable retrieval when keyword-only hybrid contribution (0.21) is below threshold (0.25)"</ID>
     <ID>MaxLineLength:FileBackedVectorStore.kt$FileBackedVectorStore$score = semScore * HybridScoringWeights.SEMANTIC_WEIGHT + kwScore * HybridScoringWeights.KEYWORD_WEIGHT</ID>
     <ID>MaxLineLength:InMemoryVectorStore.kt$InMemoryVectorStore$score = semScore * HybridScoringWeights.SEMANTIC_WEIGHT + kwScore * HybridScoringWeights.KEYWORD_WEIGHT</ID>

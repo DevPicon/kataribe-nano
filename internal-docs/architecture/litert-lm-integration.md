@@ -302,10 +302,12 @@ Later iOS validation should confirm:
 ### Downloader Existence Guard
 
 `IosModelDownloader.download()` checks whether the final model file already
-exists on disk before starting any network activity. If the file exists, the
-download is skipped immediately. Correctness validation (size, SHA-256) is
-handled by `IosLiteRtRuntime.prepare()`, which runs on the separate LOAD MODEL
-action. Re-download is only possible after `deleteModel()` removes the file.
+exists on disk before starting any network activity. If it exists with the
+expected size (or the descriptor has no size), the download is skipped. A file
+with another size is replaced, so DOWNLOAD MODEL can recover from a wrong file.
+SHA-256 validation is handled by `IosLiteRtRuntime.prepare()`, which runs on the
+separate LOAD MODEL action. A file with the right size and wrong contents can
+only be downloaded again after `deleteModel()` removes it.
 
 This prevents accidental re-download of the full 2.4 GB model if `download()`
 is ever called while the model is already on disk.

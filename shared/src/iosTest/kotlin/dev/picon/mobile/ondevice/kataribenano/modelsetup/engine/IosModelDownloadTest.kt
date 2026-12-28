@@ -20,6 +20,7 @@ import platform.posix.fread
 import platform.posix.fwrite
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -167,6 +168,39 @@ class IosModelDownloadTest {
         downloader.download(descriptor)
         assertEquals(1, source.fetchCallCount, "Source must be contacted after file is deleted.")
         assertEquals("new-content", readFile(finalPath), "New content must be written after re-download.")
+    }
+
+    @Test
+    fun existingFileWithUnexpectedSizeIsReplaced() {
+        val modelsDir = createTempModelsDirectory("guard-wrong-size")
+        val content = "expected-content"
+        val descriptor = testDescriptor(expectedSizeBytes = content.encodeToByteArray().size.toLong())
+        val finalPath = "$modelsDir/${descriptor.localFilename}"
+        writeFile(finalPath, "wrong".encodeToByteArray())
+        val source = FakeIosModelDownloadSource(content = content)
+        val downloader = IosModelDownloader(modelsDir, source)
+
+        downloader.download(descriptor)
+        assertEquals(1, source.fetchCallCount, "A file with the wrong size must be downloaded again.")
+        assertEquals(content, readFile(finalPath))
+
+        downloader.download(descriptor)
+        assertEquals(1, source.fetchCallCount, "A file with the expected size must not be downloaded again.")
+    }
+
+    @Test
+    fun failedReplacementKeepsExistingFile() {
+        val modelsDir = createTempModelsDirectory("guard-wrong-size-failure")
+        val descriptor = testDescriptor(expectedSizeBytes = 100)
+        val finalPath = "$modelsDir/${descriptor.localFilename}"
+        writeFile(finalPath, "wrong".encodeToByteArray())
+        val source = FakeIosModelDownloadSource(content = "data", statusCode = 500)
+
+        assertFailsWith<IosModelDownloader.IosModelDownloadException> {
+            IosModelDownloader(modelsDir, source).download(descriptor)
+        }
+
+        assertEquals("wrong", readFile(finalPath))
     }
 
     @Test
